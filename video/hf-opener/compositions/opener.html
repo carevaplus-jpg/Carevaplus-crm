@@ -1,0 +1,71 @@
+<template>
+  <style>
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/plus-jakarta-sans-latin-800-normal.woff2") format("woff2"); font-weight: 800; }
+    @font-face { font-family: "Jakarta"; src: url("assets/fonts/plus-jakarta-sans-latin-600-normal.woff2") format("woff2"); font-weight: 600; }
+    @font-face { font-family: "Instrument"; src: url("assets/fonts/instrument-serif-latin-400-italic.woff2") format("woff2"); font-style: italic; }
+    #root {
+      position: absolute; inset: 0; overflow: hidden;
+      background:
+        radial-gradient(60% 38% at 50% 44%, rgba(46, 120, 210, 0.42), rgba(7, 26, 51, 0) 70%),
+        radial-gradient(70% 40% at 50% 100%, rgba(107, 179, 58, 0.16), rgba(7, 26, 51, 0) 70%),
+        #071a33;
+      font-family: "Jakarta", sans-serif;
+    }
+    /* film grain made from a fixed SVG noise tile (deterministic, no CSS filter on footage) */
+    #op-grain { position: absolute; inset: 0; opacity: 0.07; mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+    #op-plus { position: absolute; left: 50%; top: 760px; width: 300px; height: 300px; margin-left: -150px; }
+    #op-plus path { fill: none; stroke: url(#op-g); stroke-width: 7; stroke-linecap: round; filter: drop-shadow(0 0 10px rgba(79,195,247,.8)); }
+    #op-plate { position: absolute; left: 50%; top: 668px; width: 760px; height: 300px; margin-left: -380px;
+      border-radius: 44px; background: #ffffff; overflow: hidden;
+      box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+    #op-logo { position: absolute; left: 40px; top: 26px; width: 680px; height: 248px; object-fit: contain; }
+    #op-sweep { position: absolute; top: -40px; left: -260px; width: 180px; height: 380px;
+      background: linear-gradient(100deg, rgba(255,255,255,0), rgba(255,255,255,0.85), rgba(255,255,255,0)); }
+    .op-line { position: absolute; left: 0; right: 0; text-align: center; overflow: hidden; }
+    .op-line span { display: inline-block; }
+    #op-l1 { top: 1070px; height: 120px; }
+    #op-l1 span { font-weight: 800; font-size: 92px; letter-spacing: -0.03em; color: #f4f7fb; }
+    #op-l2 { top: 1172px; height: 156px; padding-top: 8px; }
+    #op-l2 span { font-family: "Instrument", serif; font-style: italic; font-size: 104px; letter-spacing: -0.01em; color: #9bd86b; }
+    #op-rule { position: absolute; left: 50%; top: 1350px; width: 120px; height: 3px; margin-left: -60px; background: #9bd86b; border-radius: 2px; }
+    #op-kicker { position: absolute; left: 0; right: 0; top: 1390px; text-align: center; font-weight: 600;
+      font-size: 28px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(244, 247, 251, 0.72); }
+  </style>
+  <div id="root" data-composition-id="opener" data-width="1080" data-height="1920">
+    <div id="op-grain"></div>
+    <svg id="op-plus" class="clip" data-start="0" data-duration="2.2" viewBox="0 0 300 300">
+      <defs><linearGradient id="op-g" gradientUnits="userSpaceOnUse" x1="20" y1="20" x2="280" y2="280"><stop offset="0" stop-color="#4fc3f7" /><stop offset="1" stop-color="#9bd86b" /></linearGradient></defs>
+      <path id="op-h" d="M 20 150 L 280 150" />
+      <path id="op-v" d="M 150 20 L 150 280" />
+    </svg>
+    <div id="op-plate" class="clip" data-start="1.1" data-duration="4.15" data-layout-allow-overflow>
+      <img id="op-logo" src="assets/logo.png" alt="Careva Plus" />
+      <div id="op-sweep"></div>
+    </div>
+    <div id="op-l1" class="op-line clip" data-start="2.1" data-duration="3.15"><span id="op-l1t" data-var-text="line1">Hospital care,</span></div>
+    <div id="op-l2" class="op-line clip" data-start="2.35" data-duration="2.9"><span id="op-l2t" data-var-text="line2">in the comfort of home.</span></div>
+    <div id="op-rule" class="clip" data-start="3.0" data-duration="2.25"></div>
+    <div id="op-kicker" class="clip" data-start="2.9" data-duration="2.35" data-var-text="kicker">Careva Plus Home Health Care · Salem</div>
+  </div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    const expo = "expo.out", expoIn = "expo.in";
+    // 1 — the light line draws the Careva "+" (motif)
+    tl.fromTo("#op-h", { strokeDasharray: 260, strokeDashoffset: 260 }, { strokeDashoffset: 0, duration: 0.7, ease: "power3.inOut" }, 0.15);
+    tl.fromTo("#op-v", { strokeDasharray: 260, strokeDashoffset: 260 }, { strokeDashoffset: 0, duration: 0.7, ease: "power3.inOut" }, 0.45);
+    tl.fromTo("#op-plus", { scale: 1, rotation: 0, opacity: 1 }, { scale: 0.55, rotation: 90, opacity: 0, duration: 0.7, ease: expoIn }, 1.25);
+    // 2 — logo plate resolves from the plus
+    tl.fromTo("#op-plate", { scale: 0.86, opacity: 0, filter: "blur(18px)" }, { scale: 1, opacity: 1, filter: "blur(0px)", duration: 0.9, ease: expo }, 1.15);
+    tl.fromTo("#op-plate", { y: 0 }, { y: -40, duration: 1.2, ease: "power2.inOut" }, 2.0);
+    tl.fromTo("#op-sweep", { x: 0 }, { x: 1250, duration: 0.9, ease: "power2.inOut" }, 1.9);
+    // 3 — tagline rises line by line (masked)
+    tl.fromTo("#op-l1t", { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: expo }, 2.1);
+    tl.fromTo("#op-l2t", { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: expo }, 2.35);
+    tl.fromTo("#op-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: expo }, 3.0);
+    tl.fromTo("#op-kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: expo }, 2.9);
+    // 4 — hold, then leave upward so the first service can wipe in
+    tl.fromTo(["#op-plate", "#op-l1", "#op-l2", "#op-rule", "#op-kicker"], { opacity: 1, y: 0 }, { opacity: 0, y: -60, duration: 0.45, ease: expoIn, stagger: 0.03 }, 4.7);
+    window.__timelines["opener"] = tl;
+  </script>
+</template>

@@ -9,3 +9,6 @@ app/.env
 *.jks
 app/dist-html/
 app/dist-test/
+video/hf-opener/.hyperframes/
+video/hf-opener/renders/
+video/hf-opener/node_modules/
