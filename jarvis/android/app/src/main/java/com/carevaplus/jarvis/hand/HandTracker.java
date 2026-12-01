@@ -70,6 +70,13 @@ public final class HandTracker {
     private boolean cpuFallbackDone;       // under lock
     private static final long GPU_SILENCE_MS = 3000;
 
+    /** Current display rotation; Activity.getDisplay() is API 30+, so use the window manager (minSdk 26). */
+    @SuppressWarnings("deprecation")
+    public static int displayRotation(android.app.Activity a) {
+        android.view.Display d = a.getWindowManager().getDefaultDisplay();
+        return d != null ? d.getRotation() : android.view.Surface.ROTATION_0;
+    }
+
     /** Keeps the analysis rotation in step with the display (the activity handles its own rotation changes). */
     public void setTargetRotation(int rotation) {
         ImageAnalysis a = analysis;
@@ -125,7 +132,7 @@ public final class HandTracker {
                 .setTargetResolution(new Size(640, 480))
                 .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                .setTargetRotation(activity.getDisplay() != null ? activity.getDisplay().getRotation() : android.view.Surface.ROTATION_0)
+                .setTargetRotation(displayRotation(activity))
                 .build();
         analysis.setAnalyzer(analysisExecutor, this::analyze);
         try {

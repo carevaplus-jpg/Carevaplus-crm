@@ -60,6 +60,7 @@ public class HandModeActivity extends ComponentActivity {
     private boolean panelOpen;
     private View hovered;
     private HoloButton tvButton;
+    private TextView panelClose;
     private boolean cameraMessageShown;
     private boolean far;
 
@@ -88,6 +89,8 @@ public class HandModeActivity extends ComponentActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        android.hardware.display.DisplayManager dm = (android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE);
+        if (dm != null) dm.registerDisplayListener(displayListener, null);
         if (glView != null) glView.onResume();
         if (hasCameraPermission()) startTracking();
         else if (!permissionAsked) { permissionAsked = true; permissionLauncher.launch(Manifest.permission.CAMERA); }
@@ -99,6 +102,8 @@ public class HandModeActivity extends ComponentActivity {
         if (tracker != null) tracker.stop();
         indicator.setVisibility(View.INVISIBLE);
         if (glView != null) glView.onPause();
+        android.hardware.display.DisplayManager dm = (android.hardware.display.DisplayManager) getSystemService(DISPLAY_SERVICE);
+        if (dm != null) dm.unregisterDisplayListener(displayListener);
         super.onStop();
     }
 
@@ -206,7 +211,7 @@ public class HandModeActivity extends ComponentActivity {
         if (panelOpen && tvPanel != null) {
             // The panel covers the screen: only its keys and the TV toggle can be hit.
             for (View v : tvPanel.hitTargets()) if (contains(v, sx, sy)) { hit = v; break; }
-            if (hit == null && contains(tvButton, sx, sy)) hit = tvButton;
+            if (hit == null && contains(panelClose, sx, sy)) hit = panelClose;
         } else {
             for (HoloButton hb : buttons) if (contains(hb, sx, sy)) { hit = hb; break; }
         }
@@ -390,6 +395,18 @@ public class HandModeActivity extends ComponentActivity {
         ScrollView sv = new ScrollView(this);
         sv.addView(col);
         panelHost.addView(sv, new FrameLayout.LayoutParams(-1, -1));
+        panelClose = new TextView(this);
+        panelClose.setText("✕  Close");
+        panelClose.setTextColor(Ui.ACCENT);
+        panelClose.setTextSize(16);
+        panelClose.setGravity(Gravity.CENTER);
+        panelClose.setPadding(Ui.dp(this, 20), Ui.dp(this, 10), Ui.dp(this, 20), Ui.dp(this, 10));
+        panelClose.setBackground(Ui.pill(this, Ui.CARD, Ui.ACCENT));
+        panelClose.setContentDescription("Close TV remote");
+        panelClose.setOnClickListener(v -> closePanel());
+        FrameLayout.LayoutParams pc = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
+        pc.setMargins(Ui.dp(this, 16), Ui.dp(this, 24), 0, 0);
+        panelHost.addView(panelClose, pc);
         root.addView(panelHost, new FrameLayout.LayoutParams(-1, -1));
     }
 
@@ -413,10 +430,22 @@ public class HandModeActivity extends ComponentActivity {
         }
     }
 
+    private void syncRotation() {
+        if (tracker != null) tracker.setTargetRotation(HandTracker.displayRotation(this));
+    }
+
+    /** A 0 to 180 degree flip does not change the configuration, so watch the display itself. */
+    private final android.hardware.display.DisplayManager.DisplayListener displayListener =
+            new android.hardware.display.DisplayManager.DisplayListener() {
+                @Override public void onDisplayAdded(int id) { }
+                @Override public void onDisplayRemoved(int id) { }
+                @Override public void onDisplayChanged(int id) { syncRotation(); }
+            };
+
     @Override
     public void onConfigurationChanged(android.content.res.Configuration c) {
         super.onConfigurationChanged(c);
-        if (tracker != null && getDisplay() != null) tracker.setTargetRotation(getDisplay().getRotation());
+        syncRotation();
         root.post(this::layoutAll);
     }
 }
