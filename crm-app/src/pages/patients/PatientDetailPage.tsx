@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarPlus, ClipboardList, FilePlus2, FileText, HeartPulse, MoreHorizontal, Pencil, Pill, Plus, ReceiptIndianRupee, Trash2, UserPlus } from 'lucide-react';
+import { ArrowLeft, CalendarPlus, ClipboardCheck, ClipboardList, FilePlus2, FileText, HeartPulse, MoreHorizontal, Pencil, Pill, Plus, ReceiptIndianRupee, Trash2, UserPlus } from 'lucide-react';
 import { useStore } from '@/store';
 import { useAssignments, useCarePlans, useDocuments, usePatient, usePayments, useTerms, useVisits, derivedInvoiceStatus, invoiceBalance, invoiceTotal, daysBetween } from '@/store/homecare';
 import { useInvoices } from '@/store/selectors';
@@ -113,6 +113,7 @@ export function PatientDetailPage() {
               <Button size="sm" icon={<CalendarPlus className="size-3.5" />} onClick={() => setVisitOpen({})}>{t.visit}</Button>
               <Button size="sm" icon={<UserPlus className="size-3.5" />} onClick={() => setAssignOpen({})}>Assign {t.staff.toLowerCase()}</Button>
               <Button size="sm" icon={<ReceiptIndianRupee className="size-3.5" />} onClick={() => setInvoiceOpen(true)}>Bill</Button>
+              <Button size="sm" icon={<ClipboardCheck className="size-3.5" />} onClick={() => navigate(`/portal?patient=${patient.id}`)}>Duty sheet</Button>
             </div>
           </div>
           <Menu

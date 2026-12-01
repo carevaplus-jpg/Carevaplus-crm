@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CalendarDays,
   CheckSquare,
+  ClipboardCheck,
   ClipboardList,
   FileText,
   FolderLock,
@@ -48,6 +49,7 @@ export function buildNav(modules: Record<ModuleKey, boolean>, t: Terminology): N
       label: 'Care',
       items: [
         { to: '/patients', label: t.clients, icon: HeartPulse, module: 'patients' },
+        { to: '/portal', label: `${t.client} portal`, icon: ClipboardCheck, module: 'patients' },
         { to: '/enquiries', label: t.enquiries, icon: Inbox, module: 'enquiries' },
         { to: '/schedule', label: 'Schedule', icon: CalendarClock, module: 'schedule' },
         { to: '/assignments', label: t.assignments, icon: ClipboardList, module: 'assignments' },
