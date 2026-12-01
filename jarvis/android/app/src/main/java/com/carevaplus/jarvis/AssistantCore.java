@@ -1,6 +1,7 @@
 package com.carevaplus.jarvis;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
@@ -71,7 +72,7 @@ final class AssistantCore {
 
     // ------------------------------------------------------------------ state
 
-    List<ChatStore.Msg> messages() { return msgs; }
+    List<ChatStore.Msg> messages() { return Collections.unmodifiableList(msgs); }
 
     boolean isBusy() { return busy; }
 
@@ -79,7 +80,7 @@ final class AssistantCore {
     List<ChatStore.Msg> reload() {
         msgs.clear();
         msgs.addAll(log.load());
-        return msgs;
+        return messages();
     }
 
     /** Starts a new conversation. */
@@ -152,8 +153,8 @@ final class AssistantCore {
                 break;
             default:
                 if (!brains.ready()) { view.onNeedsSetup(); return; }
-                addNote("user", said);
-                ask();
+                addNote("user", raw);
+                ask(said);
         }
     }
 
@@ -161,7 +162,7 @@ final class AssistantCore {
         if (busy) return;
         List<String[]> h = ChatStore.history(msgs, MAX_HISTORY);
         if (h.isEmpty() || !"user".equals(h.get(h.size() - 1)[0])) return;
-        ask();
+        ask(null);
     }
 
     /** "use the heavy model", "switch to Groq", "go offline" ... then whatever was asked after it. */
@@ -176,12 +177,16 @@ final class AssistantCore {
         addNote("note", result);
         if (!cmd.remainder.isEmpty()) {
             addNote("user", cmd.remainder);
-            ask();
+            ask(null);
         }
     }
 
-    private void ask() {
+    /** @param brainText what the brain should see as the last user turn instead of the shown text, or null */
+    private void ask(String brainText) {
         final List<String[]> history = ChatStore.history(msgs, MAX_HISTORY);
+        if (brainText != null && !history.isEmpty() && "user".equals(history.get(history.size() - 1)[0])) {
+            history.get(history.size() - 1)[1] = brainText;
+        }
         final Brain brain;
         try {
             brain = brains.create();

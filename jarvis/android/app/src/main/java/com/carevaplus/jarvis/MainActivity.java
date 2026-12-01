@@ -64,6 +64,7 @@ public class MainActivity extends Activity
     private TextView liveBubble;
     private ValueAnimator typingAnim;
     private AssistantCore core;
+    private String sentText;
     private String lastShownDownload = "";
 
     private int dp(float v) { return Ui.dp(this, v); }
@@ -606,6 +607,7 @@ public class MainActivity extends Activity
         String text = input.getText().toString().trim();
         if (text.isEmpty()) return;
         input.setText("");
+        sentText = text;
         core.submit(text, false);
     }
 
@@ -666,6 +668,7 @@ public class MainActivity extends Activity
 
     @Override
     public void onNeedsSetup() {
+        if (sentText != null) input.setText(sentText);      // keep the draft
         Toast.makeText(this, "Set up Jarvis's brain first", Toast.LENGTH_SHORT).show();
         startActivity(new Intent(this, SettingsActivity.class));
     }

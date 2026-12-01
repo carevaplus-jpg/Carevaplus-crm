@@ -254,7 +254,6 @@ public class AssistantCoreTest {
     @Test public void submitWhileBusyIsIgnoredAndStopStopsTheBrain() {
         final List<Runnable> queue = new ArrayList<>();
         final boolean[] stopped = {false};
-        brains.brain.reply = "late";
         AssistantCore c = new AssistantCore(log, new FakeBrains() {
             @Override public Brain create() {
                 return new FakeBrain() { @Override public void stop() { stopped[0] = true; } };
@@ -276,5 +275,23 @@ public class AssistantCoreTest {
         log.saved.add(new ChatStore.Msg("user", "from another phone", 1));
         assertEquals(1, core.reload().size());
         assertFalse(core.isBusy());
+    }
+
+    @Test public void longTypedMessageWithCameraWordsGoesToTheBrain() {
+        core.submit("Read this enquiry and draft a reply: Mrs Devi needs a nurse from Monday", false);
+        assertEquals(1, brains.brain.calls);
+        assertEquals(0, actions.vision);
+        assertEquals("assistant", log.saved.get(log.saved.size() - 1).role);
+    }
+
+    @Test public void userBubbleShowsRawTextButBrainGetsStrippedText() {
+        core.submit("Hey Jarvis, tell me a joke", false);
+        assertEquals("Hey Jarvis, tell me a joke", log.saved.get(0).text);
+        assertEquals("tell me a joke", brains.brain.lastHistory.get(0)[1]);
+    }
+
+    @Test public void messagesListCannotBeModified() {
+        try { core.messages().add(new ChatStore.Msg("user", "x", 1)); org.junit.Assert.fail(); }
+        catch (UnsupportedOperationException expected) { }
     }
 }

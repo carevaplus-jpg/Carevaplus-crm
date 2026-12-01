@@ -60,4 +60,12 @@ public class RouterTest {
         r("open the camera.", false, Route.Kind.LIVE_CAMERA);
         r("open the camera?", false, Route.Kind.LIVE_CAMERA);
     }
+
+    @Test public void longOrStructuredTextIsChat() {
+        r("Read this enquiry and draft a reply: Mrs Devi needs a nurse from Monday", false, Route.Kind.CHAT);
+        r("Describe this service for our brochure", false, Route.Kind.CHAT);
+        r("what is this, can you explain home ICU care?", false, Route.Kind.CHAT);
+        r("what is this\nplease explain", false, Route.Kind.CHAT);
+        r("read this enquiry and draft a reply: Mrs Devi needs a nurse", true, Route.Kind.CHAT);
+    }
 }
