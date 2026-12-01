@@ -6,13 +6,13 @@ set -euo pipefail
 cd "$(dirname "$0")"
 : "${ANDROID_NDK:?Set ANDROID_NDK to your Android NDK folder}"
 : "${LLAMA_DIR:?Set LLAMA_DIR to a llama.cpp checkout (git clone https://github.com/ggml-org/llama.cpp)}"
-OUT=libs/arm64-v8a
+OUT=app/src/main/jniLibs/arm64-v8a
 mkdir -p "$OUT"
 STRIP="$ANDROID_NDK/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-strip"
 build() {  # $1 = library name, $2 = CPU target
     local dir="build/native-$1"
     rm -rf "$dir"
-    cmake -S jni -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+    cmake -S app/src/main/cpp -B "$dir" -G Ninja -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_TOOLCHAIN_FILE="$ANDROID_NDK/build/cmake/android.toolchain.cmake" \
         -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-24 \
         -DGGML_CPU_ARM_ARCH="$2" -DJARVIS_LIB_NAME="$1" -DLLAMA_DIR="$LLAMA_DIR" >/dev/null
