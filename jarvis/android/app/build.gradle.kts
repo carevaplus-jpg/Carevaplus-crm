@@ -1,6 +1,7 @@
 plugins {
     id("com.android.application")
     id("com.google.protobuf")
+    id("org.jetbrains.kotlin.android")
 }
 
 android {
@@ -13,7 +14,6 @@ android {
         targetSdk = 34
         versionCode = 5
         versionName = "5.0"
-        ndk { abiFilters += "arm64-v8a" }
     }
 
     signingConfigs {
@@ -26,10 +26,21 @@ android {
     }
 
     buildTypes {
+        // Native code ships for 64-bit ARM phones only. Debug builds also carry x86_64 (sherpa-onnx
+        // only) so they can run on x86_64 test machines; code using a native library must cope with it missing.
         release {
             isMinifyEnabled = false
             signingConfig = signingConfigs.getByName("release")
+            ndk { abiFilters += "arm64-v8a" }
         }
+        debug {
+            ndk { abiFilters += listOf("arm64-v8a", "x86_64") }
+        }
+    }
+
+    androidResources {
+        // The keyword-spotting models are read straight from the APK, so keep them uncompressed.
+        noCompress += "onnx"
     }
 
     compileOptions {
@@ -40,6 +51,10 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+}
+
+kotlin {
+    compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) }
 }
 
 protobuf {

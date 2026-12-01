@@ -1,0 +1,20 @@
+Jarvis (Android) bundles the following third-party components.
+
+sherpa-onnx v1.12.21 (k2-fsa, Xiaomi Corporation) - Apache License 2.0
+  https://github.com/k2-fsa/sherpa-onnx
+  - Kotlin API files, copied unmodified: app/src/main/java/com/k2fsa/sherpa/onnx/
+  - libsherpa-onnx-jni.so (fetched by scripts/fetch-native.sh, not in git)
+
+ONNX Runtime (Microsoft) - MIT License
+  https://github.com/microsoft/onnxruntime
+  - libonnxruntime.so, shipped with sherpa-onnx (fetched by scripts/fetch-native.sh, not in git)
+
+sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01 keyword-spotting model (k2-fsa) - Apache License 2.0
+  - app/src/main/assets/kws/ (sources and SHA-256 in kws/SOURCE.txt)
+
+MediaPipe Hand Landmarker model (Google) - Apache License 2.0
+  https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
+  - app/src/main/assets/hand_landmarker.task (source and SHA-256 in assets/SOURCES.txt)
+
+Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+MIT License: https://opensource.org/licenses/MIT

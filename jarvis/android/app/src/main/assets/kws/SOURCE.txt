@@ -1,0 +1,30 @@
+Wake-word ("Hey Jarvis") keyword-spotting model
+================================================
+Model:    sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01 (k2-fsa; zipformer transducer,
+          ~3.3M parameters, trained on GigaSpeech with icefall, BPE units)
+Licence:  Apache-2.0 (per the model repository card)
+Fetched:  https://huggingface.co/mobilebytesensei/sherpa-onnx-kws-zipformer-gigaspeech-3.3M
+          (resolve/main, commit e8ca74a794ce66e38a100e7c60c0214189ff4100), an unmodified mirror of the
+          official k2-fsa release (GitHub release downloads are blocked in the build environment).
+Verified: every file below is byte-identical (size and SHA-256) to the official k2-fsa copy at
+          https://www.modelscope.cn/models/pkufool/sherpa-onnx-kws-zipformer-gigaspeech-3.3M-2024-01-01
+          Note: the mirror's README hash table lists a different, smaller encoder (4,000,908 bytes,
+          7d5a25fb...; from the "-mobile" archive). The mirror replaced it with the encoder below in
+          commit e8ca74a7, and that encoder is the one in the official repository.
+
+SHA-256                                                           file
+1e721676515bcd42a186979733981213c66c80db680e1cc582dfedf3be76e678  encoder-epoch-12-avg-2-chunk-16-left-64.int8.onnx
+f61ebd3eed3773a44d088d53dfae92dbb6aec4839f4dcaee2d402414741663a3  decoder-epoch-12-avg-2-chunk-16-left-64.onnx
+eae9da0c7e1e6c6a3f4cc42d167899c388f6c6701b94cb96320e4f55df79624c  joiner-epoch-12-avg-2-chunk-16-left-64.int8.onnx
+fd2ded4050a55d2b1578870ba8697d02371980217806b7558bd0a5cc60f3ba53  tokens.txt
+42b47547e3ae5b2cfbbd0bc93d6ed45036d83757e1ef9d985f3d68661d561eb7  keywords.txt (made here, see below)
+
+keywords.txt is "HEY JARVIS :1.5 #0.25" (boost 1.5, trigger threshold 0.25) tokenised with the
+model's bpe.model (not bundled; same repository, SHA-256
+c8a2a0129c4ab8e463164c142f82d25649661b122c8cd0b7aab5c9e80b90ad24):
+  pip install sherpa-onnx sentencepiece
+  echo "HEY JARVIS :1.5 #0.25" > keywords_raw.txt
+  sherpa-onnx-cli text2token --tokens tokens.txt --tokens-type bpe --bpe-model bpe.model \
+      keywords_raw.txt keywords.txt
+Host check: python3 -I scripts/kws_check.py app/src/main/assets/kws  (3/3 detected, 0 false triggers)
+Re-fetch and verify: bash scripts/fetch-native.sh
