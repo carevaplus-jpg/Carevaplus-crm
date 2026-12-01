@@ -98,6 +98,7 @@ public class MainActivity extends Activity
         ModelDownloads.watch(this);
         SyncManager.watch(this);
         onChange();
+        onSyncChange();                                  // show Q&A that the Look screen added to the chat
         if (SyncManager.signedIn(prefs)) SyncManager.syncNow(prefs, null);   // fetch changes made on another phone
     }
 
@@ -681,10 +682,13 @@ public class MainActivity extends Activity
     }
 
     @Override
-    public void vision(String camera, String question, String lang) { core.addNote("note", "Camera questions are coming soon."); }
+    public void vision(String camera, String question, String lang) {
+        startActivity(new Intent(this, LookActivity.class)
+                .putExtra("camera", camera).putExtra("question", question).putExtra("lang", lang));
+    }
 
     @Override
-    public void liveCamera() { core.addNote("note", "The live camera is coming soon."); }
+    public void liveCamera() { startActivity(new Intent(this, LookActivity.class).putExtra("camera", "back")); }
 
     @Override
     public void handMode() { core.addNote("note", "Hand mode is coming soon."); }
