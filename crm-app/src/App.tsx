@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom';
 import { AppLayout } from '@/components/AppLayout';
 import { DashboardPage } from '@/pages/DashboardPage';
 import { ContactsPage } from '@/pages/contacts/ContactsPage';
@@ -32,11 +32,15 @@ import { useStore } from '@/store';
 import { Toasts, ConfirmHost } from '@/ui';
 import { hideNativeSplash } from '@/lib/native';
 import { OnboardingPage } from '@/pages/OnboardingPage';
+import { CarePulse, CareSplash } from '@/motion';
+
+// Static previews (no server rewrites) use #/ routes; the real app keeps clean URLs.
+const Router = import.meta.env.VITE_HASH_ROUTER ? HashRouter : BrowserRouter;
 
 function LoadingScreen() {
   return (
-    <div className="h-screen flex items-center justify-center bg-surface-50">
-      <div className="h-12 w-12 rounded-[14px] bg-gradient-to-br from-brand-400 to-brand-700 shadow-float animate-pulse" />
+    <div className="h-screen flex items-center justify-center bg-surface-50 text-brand-600">
+      <CarePulse size={56} mode="draw" label="Loading" />
     </div>
   );
 }
@@ -49,6 +53,17 @@ export default function App() {
     if (hydrated) hideNativeSplash();
   }, [hydrated]);
 
+  // The opening animation sits outside every branch so it keeps playing
+  // while the app finishes loading underneath it.
+  return (
+    <>
+      <AppBody hydrated={hydrated} hasOwner={hasOwner} />
+      <CareSplash />
+    </>
+  );
+}
+
+function AppBody({ hydrated, hasOwner }: { hydrated: boolean; hasOwner: boolean }) {
   if (!hydrated) return <LoadingScreen />;
   if (!hasOwner)
     return (
@@ -60,7 +75,7 @@ export default function App() {
     );
 
   return (
-    <BrowserRouter>
+    <Router>
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<DashboardPage />} />
@@ -94,6 +109,6 @@ export default function App() {
       </Routes>
       <Toasts />
       <ConfirmHost />
-    </BrowserRouter>
+    </Router>
   );
 }

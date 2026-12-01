@@ -11,6 +11,7 @@ import { ENQUIRY_OPEN, ENQUIRY_STATUS, VISIT_STATUS } from '@/lib/status';
 import { Avatar, Badge, Card, cn } from '@/ui';
 import { GetStarted } from '@/components/GetStarted';
 import { CompanyMark } from '@/components/workspace/CompanyMark';
+import { CountUp } from '@/motion';
 
 function greetingWord() {
   const h = new Date().getHours();
@@ -19,11 +20,11 @@ function greetingWord() {
   return 'Good evening';
 }
 
-function Tile({ label, value, sub, icon: Icon, tone, onClick }: { label: string; value: string | number; sub?: string; icon: typeof HeartPulse; tone: string; onClick?: () => void }) {
+function Tile({ label, value, sub, icon: Icon, tone, onClick, live }: { label: string; value: string | number; sub?: string; icon: typeof HeartPulse; tone: string; onClick?: () => void; live?: boolean }) {
   return (
-    <button onClick={onClick} className="text-left rounded-[var(--radius-xl)] bg-white/80 backdrop-blur-xl ring-1 ring-black/[0.05] shadow-card p-4 hover-lift press-scale">
-      <div className={cn('h-9 w-9 rounded-2xl flex items-center justify-center mb-3', tone)}><Icon className="size-[18px]" strokeWidth={2.2} /></div>
-      <p className="font-display text-2xl font-bold tabular-nums text-ink-900 leading-none">{value}</p>
+    <button onClick={onClick} className="text-left rounded-[var(--radius-xl)] bg-white/80 backdrop-blur-xl ring-1 ring-black/[0.05] shadow-card p-4 hover-lift press-scale sheen-sweep">
+      <div className={cn('h-9 w-9 rounded-2xl flex items-center justify-center mb-3', tone)}><Icon className={cn('size-[18px]', live && 'beat')} strokeWidth={2.2} /></div>
+      <p className="font-display text-2xl font-bold tabular-nums text-ink-900 leading-none"><CountUp value={value} /></p>
       <p className="text-[13px] font-medium text-ink-600 mt-1.5">{label}</p>
       {sub && <p className="text-[11px] text-ink-400 mt-0.5">{sub}</p>}
     </button>
@@ -96,14 +97,14 @@ export function HomeCareDashboard() {
 
       <GetStarted />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
-        <Tile label={`${t.clients} under care`} value={patients.filter((p) => p.status === 'active').length} sub={`${onDuty} ${t.staffPlural.toLowerCase()} on duty`} icon={HeartPulse} tone="bg-brand-50 text-brand-600" onClick={() => navigate('/patients')} />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5 stagger">
+        <Tile label={`${t.clients} under care`} value={patients.filter((p) => p.status === 'active').length} sub={`${onDuty} ${t.staffPlural.toLowerCase()} on duty`} icon={HeartPulse} live tone="bg-brand-50 text-brand-600" onClick={() => navigate('/patients')} />
         <Tile label={`${t.visits} today`} value={todayVisits.length} sub={`${todayVisits.filter((v) => v.status === 'completed').length} done`} icon={CalendarClock} tone="bg-sky-50 text-sky-600" onClick={() => navigate('/schedule')} />
         <Tile label="Still to collect" value={money(toCollect)} sub={`${money(collected)} collected this month`} icon={IndianRupee} tone="bg-warning-50 text-warning-600" onClick={() => navigate('/invoices')} />
         <Tile label="Billing per day" value={money(dailyBilling)} sub={`${active.length} running ${t.assignments.toLowerCase()}`} icon={BedDouble} tone="bg-success-50 text-success-600" onClick={() => navigate('/assignments')} />
       </div>
 
-      <div className="grid lg:grid-cols-3 gap-4">
+      <div className="grid lg:grid-cols-3 gap-4 stagger" style={{ ['--stagger-base' as string]: '240ms', ['--stagger-step' as string]: '60ms' }}>
         <Section title={`Today's ${t.visits.toLowerCase()}`} action="Schedule" onAction={() => navigate('/schedule')}>
           {todayVisits.length === 0 ? (
             <Empty>No {t.visits.toLowerCase()} scheduled today.</Empty>

@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { cn } from './cn';
+import { CountUp } from '@/motion/CountUp';
 
 export function KpiCard({
   label,
@@ -25,7 +26,7 @@ export function KpiCard({
   };
   const positive = (delta ?? 0) >= 0;
   return (
-    <div className="glass-panel glass-sheen hover-lift rounded-xl p-4 flex flex-col gap-3">
+    <div className="glass-panel glass-sheen hover-lift sheen-sweep rounded-xl p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between">
         <span className="text-xs font-medium text-ink-500">{label}</span>
         <div className={cn('h-8 w-8 rounded-lg flex items-center justify-center ring-1 ring-black/5', tintClasses[tint])}>
@@ -33,7 +34,7 @@ export function KpiCard({
         </div>
       </div>
       <div className="flex items-end justify-between">
-        <span className="font-display text-2xl font-bold text-ink-900 tabular-nums tracking-tight">{value}</span>
+        <span className="font-display text-2xl font-bold text-ink-900 tabular-nums tracking-tight"><CountUp value={value} /></span>
         {delta !== undefined && (
           <span className={cn('inline-flex items-center gap-0.5 text-xs font-semibold', positive ? 'text-success-600' : 'text-danger-500')}>
             {positive ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}

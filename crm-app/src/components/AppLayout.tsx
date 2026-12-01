@@ -43,7 +43,9 @@ export function AppLayout() {
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
         <Topbar onOpenCommand={() => setCommandOpen(true)} />
         <main className="flex-1 min-w-0 pb-28 lg:pb-6">
-          <Outlet />
+          <div key={pathname} className="page-enter">
+            <Outlet />
+          </div>
         </main>
       </div>
       <BottomDock onMore={() => setMobileNavOpen(true)} />
