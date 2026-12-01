@@ -1,6 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
 import { cn } from './cn';
+import { CarePulse } from '@/motion/CarePulse';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'gold';
 type Size = 'sm' | 'md' | 'lg';
@@ -43,7 +43,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
       type="button"
       {...rest}
     >
-      {loading ? <Loader2 className="size-4 animate-spin" /> : icon}
+      {loading ? <CarePulse size={17} label="Working" /> : icon}
       {children}
       {!loading && iconRight}
     </button>
