@@ -53,4 +53,25 @@ public class TvCommandsTest {
         assertNull(TvCommands.parse("use the heavy model"));
         assertNull(TvCommands.parse(null));
     }
+
+    @Test public void reviewFixes() {
+        check("turn down the volume", TvCommand.Action.VOL_DOWN, "1");
+        assertNull(TvCommands.parse("டிவியில் ஒரு பாட்டு போடு"));
+        check("டிவி போடு", TvCommand.Action.POWER_ON, null);
+        check("டிவியை போடு", TvCommand.Action.POWER_ON, null);
+        check("டிவியில் யூடியூப் போடு", TvCommand.Action.OPEN_APP, "youtube");
+        assertNull(TvCommands.parse("how do I mute my phone"));
+        assertNull(TvCommands.parse("போனை ம்யூட் பண்ணு"));
+        check("mute", TvCommand.Action.MUTE, null);
+        check("mute the TV", TvCommand.Action.MUTE, null);
+    }
+
+    @Test public void channelsAndDpad() {
+        check("previous channel", TvCommand.Action.CH_DOWN, "1");
+        check("channel down 3", TvCommand.Action.CH_DOWN, "3");
+        check("அடுத்த சேனல்", TvCommand.Action.CH_UP, "1");
+        check("up", TvCommand.Action.UP, null);
+        check("press left", TvCommand.Action.LEFT, null);
+        check("press OK", TvCommand.Action.OK, null);
+    }
 }

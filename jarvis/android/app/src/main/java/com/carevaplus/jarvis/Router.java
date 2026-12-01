@@ -64,7 +64,7 @@ final class Router {
 
     static Route route(String raw, boolean locked) {
         String text = PREFIX.matcher(Lang.clean(raw)).replaceFirst("").trim();
-        String lower = text.toLowerCase(Locale.ROOT);
+        String lower = text.toLowerCase(Locale.ROOT).replaceAll("[\\s?!.]+$", "");
 
         TvCommand tv = TvCommands.parse(text);
         if (tv != null) return new Route(Route.Kind.TV, null, tv, null, text);

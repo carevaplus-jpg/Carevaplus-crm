@@ -26,7 +26,7 @@ final class TvCommands {
     private static final Pattern TV_WORD = Lang.pattern("\\b(?:tv|telly|television)\\b|டிவி|டீவி");
 
     // Words around volume / channel, shared by English, Tamil and Tanglish lists.
-    private static final String VOL_NOUN = "(?:volume|sound|வால்யூம்|சத்த\\S*|சவுண்ட்\\S*|ஒலி\\S*|sattham|saththam|sound)";
+    private static final String VOL_NOUN = "(?:volume|sound|வால்யூம்|சத்த\\S*|சவுண்ட்\\S*|ஒலி\\S*|sattham|saththam)";
     private static final String CH_NOUN = "(?:channel|சேனல்\\S*|சானல்\\S*)";
     private static final String UP_TA = "(?:கூட்டு|கூட்ட\\S*|ஏத்து|ஏற்று|அதிகம்|அதிகரி\\S*|kootu|kooti|koottu|athigam|ethu|eththu)";
     private static final String DOWN_TA = "(?:குறை\\S*|கம்மி|கொறை\\S*|kammi|kurai\\S*|korai\\S*|kuraiyu)";
@@ -41,6 +41,7 @@ final class TvCommands {
             "\\bvolume\\s+(?:down|lower|less|decrease)\\b",
             "\\b(?:lower|reduce|decrease|drop)\\s+(?:the\\s+)?(?:volume|sound)\\b",
             "\\b(?:turn|bring|take)\\s+(?:the\\s+)?(?:volume|sound|tv|it)\\s+down\\b",
+            "\\bturn\\s+down\\s+(?:the\\s+)?(?:volume|sound|tv|it)\\b",
             "\\b(?:quieter|softer)\\b",
             VOL_NOUN + ".*" + DOWN_TA, DOWN_TA + ".*" + VOL_NOUN);
     private static final Pattern[] VOL_UP = list(
@@ -62,7 +63,7 @@ final class TvCommands {
             "\\b(?:off|shut\\s?(?:down|off)|power\\s+down)\\b", "ஆ[ஃ]?ப்|அணை\\S*|\\baff\\b|\\banai\\b");
     private static final Pattern[] POWER_ON = list(
             "\\b(?:turn|switch|power|start|put|boot)\\b.*\\bon\\b", "\\bpower\\s+up\\b", "\\b(?:tv|telly|television)\\s+on\\b",
-            "ஆன்|ஓன்|போடு|போட்டு", "\\bpodu\\b|\\bpotu\\b");
+            "ஆன்|ஓன்", "(?:டிவி|டீவி)\\S*\\s+(?:போடு|போட்டு)\\s*$", "\\b(?:tv|telly)\\s+(?:podu|potu)\\b");
     private static final Pattern[] HOME = list("\\b(?:go|take me|press|open|show)\\s+(?:to\\s+)?(?:the\\s+)?home\\b", "ஹோம்");
     private static final Pattern[] BACK = list("\\b(?:go|press|step)\\s+back\\b", "\\bback\\s+(?:button|key)\\b", "பேக்");
 
@@ -72,6 +73,9 @@ final class TvCommands {
     private static final Pattern[] LEFT = list("^(?:(?:press|move|go|navigate)\\s+(?:the\\s+)?)?left$", "^(?:press|move|go|navigate)\\s+(?:the\\s+)?left\\b");
     private static final Pattern[] RIGHT = list("^(?:(?:press|move|go|navigate)\\s+(?:the\\s+)?)?right$", "^(?:press|move|go|navigate)\\s+(?:the\\s+)?right\\b");
     private static final Pattern[] OK = list("^(?:press|click|hit)\\s+(?:the\\s+)?(?:ok|okay|select|enter)\\b");
+
+    // Without a TV word, volume/mute/channel/D-pad words are ignored when another device is named.
+    private static final Pattern OTHER_DEVICE = Lang.pattern("\\b(?:phone|mobile|call|mic|microphone|laptop|computer)\\b|போன|மொபைல்");
 
     private static final Pattern NUMBER = Pattern.compile("\\b(\\d{1,3})\\b");
     private static final Pattern NUMBER_WORD = Pattern.compile("\\b(one|two|three|four|five|six|seven|eight|nine|ten)\\b");
@@ -89,6 +93,7 @@ final class TvCommands {
             String app = app(text);
             if (app != null) return new TvCommand(TvCommand.Action.OPEN_APP, app);
         }
+        if (!tv && OTHER_DEVICE.matcher(text).find()) return null;
         if (any(VOL_DOWN, text)) return new TvCommand(TvCommand.Action.VOL_DOWN, steps(text));
         if (any(VOL_UP, text)) return new TvCommand(TvCommand.Action.VOL_UP, steps(text));
         if (any(MUTE, text)) return new TvCommand(TvCommand.Action.MUTE, null);

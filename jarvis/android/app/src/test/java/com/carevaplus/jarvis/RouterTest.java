@@ -53,4 +53,11 @@ public class RouterTest {
         r("tell me a joke", true, Route.Kind.CHAT);
         r("which brain are you using", true, Route.Kind.STATUS);
     }
+
+    @Test public void trailingPunctuation() {
+        vision("what is this?", "back");
+        vision("what's this?", "back");
+        r("open the camera.", false, Route.Kind.LIVE_CAMERA);
+        r("open the camera?", false, Route.Kind.LIVE_CAMERA);
+    }
 }
