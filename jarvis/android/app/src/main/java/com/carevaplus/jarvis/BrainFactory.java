@@ -76,4 +76,18 @@ final class BrainFactory {
         if (!p.contains(K_BRAIN) && (p.contains("claude_key") || p.contains(K_URL))) e.putString(K_BRAIN, "claude");
         e.putInt("prefs_version", 3).apply();
     }
+
+    /**
+     * Free vision brains that have a key, in order: Gemini, NVIDIA, OpenRouter. Never Claude (paid).
+     * Null when none is set up.
+     */
+    static VisionBrain createVision(Context c) {
+        SharedPreferences p = prefs(c);
+        List<VisionBrain> chain = new ArrayList<>();
+        if (isReady(c, "gemini")) chain.add(new GeminiBrain(p.getString(keyPref("gemini"), ""), "", p.getString(modelPref("gemini"), "")));
+        if (isReady(c, "nvidia")) chain.add(new OpenAICompatBrain(Providers.NVIDIA, p.getString(keyPref("nvidia"), ""), OpenAICompatBrain.NVIDIA_VISION_MODEL, ""));
+        if (isReady(c, "openrouter")) chain.add(new OpenAICompatBrain(Providers.OPENROUTER, p.getString(keyPref("openrouter"), ""), "", ""));
+        if (chain.isEmpty()) return null;
+        return chain.size() == 1 ? chain.get(0) : new VisionChain(chain);
+    }
 }

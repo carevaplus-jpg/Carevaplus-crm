@@ -14,7 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Google Gemini via the Generative Language API. Picks the newest stable "Flash" model automatically. */
-public class GeminiBrain implements Brain {
+public class GeminiBrain implements Brain, VisionBrain {
     static final String BASE = "https://generativelanguage.googleapis.com/v1beta";
 
     private final String apiKey;
@@ -44,10 +44,7 @@ public class GeminiBrain implements Brain {
 
     @Override
     public String reply(List<String[]> history) throws JarvisClient.JarvisException {
-        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your Gemini API key in Settings (⚙).");
         try {
-            if (model.isEmpty()) model = autoModel;
-            if (model.isEmpty()) { model = pickModel(); autoModel = model; }
             JSONArray contents = new JSONArray();
             for (String[] m : Http.trimToUserStart(history)) {
                 contents.put(new JSONObject()
@@ -58,6 +55,39 @@ public class GeminiBrain implements Brain {
                     .put("systemInstruction", new JSONObject().put("parts",
                             new JSONArray().put(new JSONObject().put("text", system))))
                     .put("contents", contents);
+            return generate(body);
+        } catch (JSONException e) {
+            throw new JarvisClient.JarvisException("Gemini sent a reply this app could not read. Please try again.");
+        }
+    }
+
+    /** One photo plus a question, answered in one go (no streaming). The "About you" profile is never sent. */
+    @Override
+    public String see(String question, byte[] jpeg, String lang) throws JarvisClient.JarvisException {
+        try {
+            String b64 = android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP);
+            return generate(visionBody(VisionBrain.systemPrompt(lang), question, b64));
+        } catch (JSONException e) {
+            throw new JarvisClient.JarvisException("Gemini sent a reply this app could not read. Please try again.");
+        }
+    }
+
+    static JSONObject visionBody(String system, String question, String base64Jpeg) throws JSONException {
+        JSONArray parts = new JSONArray()
+                .put(new JSONObject().put("text", question))
+                .put(new JSONObject().put("inline_data", new JSONObject()
+                        .put("mime_type", "image/jpeg").put("data", base64Jpeg)));
+        return new JSONObject()
+                .put("systemInstruction", new JSONObject().put("parts",
+                        new JSONArray().put(new JSONObject().put("text", system))))
+                .put("contents", new JSONArray().put(new JSONObject().put("role", "user").put("parts", parts)));
+    }
+
+    private String generate(JSONObject body) throws JarvisClient.JarvisException, JSONException {
+        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your Gemini API key in Settings (⚙).");
+        try {
+            if (model.isEmpty()) model = autoModel;
+            if (model.isEmpty()) { model = pickModel(); autoModel = model; }
             Http.Response r = Http.send("POST", base + "/models/" + model + ":generateContent",
                     headers(), body.toString(), 15000, 5 * 60 * 1000);
             if (r.code == 404) {

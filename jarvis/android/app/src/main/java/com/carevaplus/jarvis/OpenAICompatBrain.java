@@ -21,7 +21,7 @@ import java.util.List;
  * Brains with an OpenAI-compatible chat API: NVIDIA, Groq and OpenRouter.
  * Streams the answer so text appears as it is written.
  */
-public class OpenAICompatBrain implements Brain {
+public class OpenAICompatBrain implements Brain, VisionBrain {
     private static final String[] NOT_CHAT = {"embed", "guard", "safety", "clip", "retriever", "detector",
             "calibration", "translate", "starcoder", "reward", "whisper", "tts", "orpheus", "prompt-guard",
             "cosmos", "lyria", "image", "nemoretriever", "content-safety"};
@@ -32,6 +32,7 @@ public class OpenAICompatBrain implements Brain {
     private final String chosenModel;   // "" = auto
     private final String base;
     private String resolved = "";
+    private String visionResolved = "";
     private Listener listener;
     private volatile HttpURLConnection active;
     private volatile boolean stopped;
@@ -158,6 +159,88 @@ public class OpenAICompatBrain implements Brain {
             active = null;
             if (c != null) c.disconnect();
         }
+    }
+
+    static final String NVIDIA_VISION_MODEL = "nvidia/nemotron-3.5-super-vl-120b-a12b";
+    static final String OPENROUTER_VISION_MODEL = "nvidia/nemotron-3.5-super-vl:free";
+
+    /** One photo plus a question, answered in one go (no streaming). The "About you" profile is never sent. */
+    @Override
+    public String see(String question, byte[] jpeg, String lang) throws JarvisClient.JarvisException {
+        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your " + provider.name + " key in Settings (⚙).");
+        try {
+            resolved = visionModel();
+            String b64 = android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP);
+            JSONObject body = visionBody(resolved, VisionBrain.systemPrompt(lang), question, b64);
+            Http.Response r = Http.send("POST", base + "/chat/completions", headers(), body.toString(), 15000, 120_000);
+            if (r.code != 200) throw error(r.code, r.body);
+            JSONArray choices = new JSONObject(r.body).optJSONArray("choices");
+            JSONObject msg = choices == null || choices.length() == 0 ? null : choices.getJSONObject(0).optJSONObject("message");
+            String text = msg == null || msg.isNull("content") ? "" : Http.cleanReply(msg.optString("content", ""));
+            if (text.isEmpty()) throw new JarvisClient.JarvisException(provider.name + " sent an empty reply. Please try again.", true);
+            return text;
+        } catch (JSONException e) {
+            throw new JarvisClient.JarvisException(provider.name + " sent a reply this app could not read. Please try again.", true);
+        } catch (SocketTimeoutException e) {
+            throw new JarvisClient.JarvisException(provider.name + " took too long to answer.", true);
+        } catch (UnknownHostException e) {
+            throw new JarvisClient.JarvisException("No internet connection. Check your Wi-Fi or mobile data.");
+        } catch (IOException e) {
+            throw new JarvisClient.JarvisException("Connection problem with " + provider.name + ": " + e.getMessage(), true);
+        }
+    }
+
+    private java.util.Map<String, String> headers() {
+        java.util.Map<String, String> h = new java.util.HashMap<>();
+        h.put("Authorization", "Bearer " + apiKey);
+        if (provider == Providers.OPENROUTER) {
+            h.put("HTTP-Referer", "https://github.com/carevaplus-jpg/Carevaplus-crm");
+            h.put("X-Title", "Careva+ Jarvis");
+        }
+        return h;
+    }
+
+    /** NVIDIA: the fixed vision model. OpenRouter: the preferred free vision model, else any free model that takes images. */
+    private String visionModel() throws IOException, JSONException {
+        if (provider != Providers.OPENROUTER) return NVIDIA_VISION_MODEL;
+        if (!visionResolved.isEmpty()) return visionResolved;
+        Http.Response r = Http.send("GET", base + "/models", headers(), null, 15000, 30000);
+        String pick = null;
+        if (r.code == 200) {
+            pick = pickFreeVisionModel(new JSONObject(r.body).optJSONArray("data"),
+                    java.util.Collections.singletonList(OPENROUTER_VISION_MODEL));
+        }
+        visionResolved = pick != null ? pick : OPENROUTER_VISION_MODEL;
+        return visionResolved;
+    }
+
+    static JSONObject visionBody(String model, String system, String question, String base64Jpeg) throws JSONException {
+        JSONArray content = new JSONArray()
+                .put(new JSONObject().put("type", "text").put("text", question))
+                .put(new JSONObject().put("type", "image_url").put("image_url",
+                        new JSONObject().put("url", "data:image/jpeg;base64," + base64Jpeg)));
+        JSONArray messages = new JSONArray()
+                .put(new JSONObject().put("role", "system").put("content", system))
+                .put(new JSONObject().put("role", "user").put("content", content));
+        return new JSONObject().put("model", model).put("messages", messages)
+                .put("stream", false).put("max_tokens", 600);
+    }
+
+    /** First preferred id offered, else the first ":free" model that accepts images, else null. */
+    static String pickFreeVisionModel(JSONArray models, List<String> preferred) throws JSONException {
+        if (models == null) return null;
+        List<String> ids = new ArrayList<>();
+        for (int i = 0; i < models.length(); i++) ids.add(models.getJSONObject(i).optString("id"));
+        if (preferred != null) for (String p : preferred) if (ids.contains(p)) return p;
+        for (int i = 0; i < models.length(); i++) {
+            JSONObject m = models.getJSONObject(i);
+            String id = m.optString("id");
+            if (!id.endsWith(":free")) continue;
+            JSONObject arch = m.optJSONObject("architecture");
+            JSONArray in = arch == null ? null : arch.optJSONArray("input_modalities");
+            for (int j = 0; in != null && j < in.length(); j++) if ("image".equals(in.optString(j))) return id;
+        }
+        return null;
     }
 
     private JarvisClient.JarvisException error(int code, String body) {
