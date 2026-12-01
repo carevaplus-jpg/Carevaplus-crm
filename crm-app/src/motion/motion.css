@@ -240,6 +240,12 @@ html[data-splash] #root * {
   opacity: 0;
   animation: splashWords 0.8s 1.12s var(--ease-care) forwards;
 }
+.care-splash__logo {
+  display: block;
+  width: min(240px, 62vw);
+  height: auto;
+  margin: 2px auto 0;
+}
 .care-splash__tag {
   margin-top: 4px;
   font-size: 13px;
@@ -531,5 +537,222 @@ html[data-splash] #root * {
   }
   .dock-lens {
     transition: none;
+  }
+}
+
+/* ───────────────── Assistant-style motion (round two) ─────────────────
+   The touches people know from AI chat apps: words that stream in, a
+   shimmering status line, a composer bar with suggestion chips, and rows
+   that answer the pointer. */
+
+/* ── Streaming text: each word arrives soft and settles into focus ──── */
+.stream-word {
+  display: inline-block;
+  white-space: pre;
+  animation: streamIn 0.5s var(--ease-care) backwards;
+  animation-delay: calc(var(--stream-base, 0ms) + var(--w, 0) * var(--stream-step, 34ms));
+}
+@keyframes streamIn {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(3px);
+  }
+}
+/* The little pulse that rides at the end while the line is "being written",
+   then bows out once the last word lands. */
+.stream-tail {
+  display: inline-flex;
+  vertical-align: -3px;
+  margin-left: 4px;
+  animation: streamTail 0.36s var(--ease-care) forwards;
+  animation-delay: calc(var(--stream-base, 0ms) + var(--words, 0) * var(--stream-step, 34ms) + 420ms);
+}
+@keyframes streamTail {
+  to {
+    opacity: 0;
+    transform: scale(0.4);
+    width: 0;
+    margin-left: 0;
+  }
+}
+
+/* ── Shimmering status text ("Getting your day ready…") ─────────────── */
+.shimmer-text {
+  color: transparent;
+  background: linear-gradient(
+      100deg,
+      var(--color-ink-400) 0%,
+      var(--color-ink-400) 40%,
+      color-mix(in oklab, var(--color-brand-500) 60%, white) 50%,
+      var(--color-ink-400) 60%,
+      var(--color-ink-400) 100%
+    )
+    0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmer 1.8s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 125% 0;
+  }
+  to {
+    background-position: -125% 0;
+  }
+}
+
+/* ── Brand hero: the company logo on frosted glass ──────────────────── */
+.brand-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.brand-hero__logo {
+  animation: logoIn 0.9s 0.08s var(--ease-care) backwards;
+}
+@keyframes logoIn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(6px) scale(0.97);
+  }
+}
+/* One slow sweep of light across the logo as the screen opens. */
+.brand-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.7) 48%, transparent 66%);
+  transform: translateX(-120%);
+  animation: heroSweep 1.5s 0.55s var(--ease-care) forwards;
+}
+@keyframes heroSweep {
+  to {
+    transform: translateX(120%);
+  }
+}
+/* A soft halo of the brand colour drifting behind the logo. */
+.brand-hero__halo {
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  left: -60px;
+  top: -110px;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-brand-300) 55%, transparent), transparent);
+  animation: haloDrift 9s ease-in-out infinite alternate;
+}
+.brand-hero__halo--b {
+  left: auto;
+  right: -80px;
+  top: auto;
+  bottom: -140px;
+  background: radial-gradient(closest-side, rgba(56, 161, 255, 0.22), transparent);
+  animation-duration: 11s;
+}
+@keyframes haloDrift {
+  to {
+    transform: translate(40px, 24px) scale(1.12);
+  }
+}
+
+/* ── Composer bar with suggestion chips ─────────────────────────────── */
+.composer {
+  transition: box-shadow 0.25s var(--ease-care), transform 0.25s var(--ease-care);
+}
+.composer:focus-within,
+.composer:hover {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-brand-400) 18%, transparent), 0 10px 30px -12px rgba(15, 22, 38, 0.18);
+}
+.chip {
+  transition: transform 0.22s var(--ease-bounce), background-color 0.2s, box-shadow 0.22s var(--ease-care);
+}
+.chip:active {
+  transform: scale(0.95);
+}
+.chip__icon {
+  transition: transform 0.35s var(--ease-bounce);
+}
+@media (hover: hover) {
+  .chip:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -10px rgba(15, 22, 38, 0.28);
+  }
+  .chip:hover .chip__icon {
+    transform: rotate(-8deg) scale(1.12);
+  }
+}
+
+/* ── List rows that answer the pointer ──────────────────────────────── */
+.row-go {
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity 0.2s, transform 0.25s var(--ease-care);
+}
+@media (hover: hover) {
+  .row-hover:hover .row-go {
+    opacity: 1;
+    transform: none;
+  }
+}
+.row-hover {
+  transition: background-color 0.18s;
+}
+
+/* A small "done" pop for buttons that just finished something. */
+.pop-in {
+  animation: popIn 0.42s var(--ease-bounce) backwards;
+}
+@keyframes popIn {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Cards that move when the home layout is rearranged. */
+.reorder-flash {
+  animation: reorderFlash 0.6s var(--ease-care);
+}
+@keyframes reorderFlash {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-brand-400) 45%, transparent);
+    transform: scale(1.01);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+/* ── Calm motion, chosen in Personalize (same as the device setting) ── */
+html[data-motion='calm'] *,
+html[data-motion='calm'] *::before,
+html[data-motion='calm'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+}
+html[data-motion='calm'] .care-pulse__spark,
+html[data-motion='calm'] .empty-halo,
+html[data-motion='calm'] .brand-hero::after,
+html[data-motion='calm'] .stream-tail {
+  opacity: 0;
+}
+html[data-motion='calm'] .shimmer-text {
+  color: var(--color-ink-500);
+  background: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-hero::after,
+  .stream-tail {
+    opacity: 0;
+  }
+  .shimmer-text {
+    color: var(--color-ink-500);
+    background: none;
   }
 }

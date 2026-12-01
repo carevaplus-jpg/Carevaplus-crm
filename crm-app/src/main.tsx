@@ -5,9 +5,12 @@ import './index.css'
 import App from './App.tsx'
 import { setupServiceWorker } from './lib/pwa'
 import { setupNativeShell } from './lib/native'
+import { applyMotionLevel, usePrefs } from './store/prefs'
 
 setupServiceWorker()
 setupNativeShell()
+// Follow the motion choice from Personalize before the first frame.
+applyMotionLevel(usePrefs.getState().motion)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

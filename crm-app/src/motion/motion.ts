@@ -1,6 +1,8 @@
-/** True when the person has asked their device for less motion. */
+/** True when the person has asked their device, or this app, for less motion. */
 export function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (typeof window === 'undefined') return false;
+  if (document.documentElement.dataset.motion === 'calm') return true;
+  return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
 /** Fast at first, settling softly: the curve used for counting numbers up. */

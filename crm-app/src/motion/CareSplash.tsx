@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { useStore } from '@/store';
 import { PACKS } from '@/industry/packs';
 import { haptic, ImpactStyle } from '@/lib/native';
+import { usePrefs } from '@/store/prefs';
+import { CAREVA_LOGO, isCareva } from '@/lib/brandAssets';
 import { prefersReducedMotion, setSplashActive } from './motion';
 
 const SEEN_KEY = 'careva:splash-seen';
@@ -36,7 +38,7 @@ export function CareSplash() {
   const hydrated = useStore((s) => s.hydrated);
   const orgName = useStore((s) => s.orgName);
   const industry = useStore((s) => s.settings.industry);
-  const [phase, setPhase] = useState<'off' | 'play' | 'exit'>(() => (alreadySeen() || prefersReducedMotion() ? 'off' : 'play'));
+  const [phase, setPhase] = useState<'off' | 'play' | 'exit'>(() => (alreadySeen() || prefersReducedMotion() || !usePrefs.getState().openingAnimation ? 'off' : 'play'));
   const [held, setHeld] = useState(false);
   const exitTimer = useRef<number | undefined>(undefined);
 
@@ -149,7 +151,11 @@ export function CareSplash() {
         </div>
 
         <div className="care-splash__words">
-          <p className="care-splash__name">{name}</p>
+          {isCareva(name) ? (
+            <img className="care-splash__name care-splash__logo" src={CAREVA_LOGO} alt={name} />
+          ) : (
+            <p className="care-splash__name">{name}</p>
+          )}
           <p className="care-splash__tag">{tagline}</p>
         </div>
       </div>
