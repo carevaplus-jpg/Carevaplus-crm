@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -35,7 +36,8 @@ import java.util.function.Consumer;
 public final class HeadlessTurn implements RecognitionListener, AssistantCore.View, AssistantCore.Actions {
     private static final String TAG = "HeadlessTurn";
     private static final long SILENCE_MS = 8_000;
-    private static final long ANSWER_TIMEOUT_MS = 90_000;
+    static final long TURN_TIMEOUT_MS = 30_000;       // start() until a result arrives
+    static final long ANSWER_TIMEOUT_MS = 90_000;
 
     private final Context app;
     private final Runnable done;
@@ -43,6 +45,10 @@ public final class HeadlessTurn implements RecognitionListener, AssistantCore.Vi
     private final Speaker speaker;
     private final Runnable silence = () -> {
         Log.i(TAG, "nothing said");
+        finish();
+    };
+    private final Runnable turnWatchdog = () -> {
+        Log.w(TAG, "recognition did not finish");
         finish();
     };
     private final Runnable tooSlow = () -> {
@@ -56,6 +62,7 @@ public final class HeadlessTurn implements RecognitionListener, AssistantCore.Vi
     private boolean locked;
     private boolean spoke;
     private boolean tvPending;
+    private int spokenChars;
     private String lang = Lang.EN;
     private String lastNote;
 
@@ -103,11 +110,15 @@ public final class HeadlessTurn implements RecognitionListener, AssistantCore.Vi
             i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, app.getPackageName());
             recognizer.startListening(i);
             main.postDelayed(silence, SILENCE_MS);
+            main.postDelayed(turnWatchdog, TURN_TIMEOUT_MS);
         } catch (RuntimeException e) {
             Log.w(TAG, "speech recognition failed to start", e);
             finish();
         }
     }
+
+    /** Characters spoken so far; the service waits out the speech before it listens again. */
+    public int spokenChars() { return spokenChars; }
 
     /** Ends the turn early (listening switched off). */
     public void cancel() { finish(); }
@@ -116,6 +127,7 @@ public final class HeadlessTurn implements RecognitionListener, AssistantCore.Vi
         if (finished) return;
         finished = true;
         main.removeCallbacks(silence);
+        main.removeCallbacks(turnWatchdog);
         main.removeCallbacks(tooSlow);
         releaseRecognizer();
         if (core != null) core.close();
@@ -135,7 +147,8 @@ public final class HeadlessTurn implements RecognitionListener, AssistantCore.Vi
         rememberLanguage(app, text);
         lang = Lang.detect(text);
         KeyguardManager km = app.getSystemService(KeyguardManager.class);
-        locked = km == null || km.isKeyguardLocked();
+        PowerManager pm = app.getSystemService(PowerManager.class);
+        locked = km == null || pm == null || TurnPolicy.isLocked(km.isKeyguardLocked(), pm.isInteractive());
         Log.i(TAG, "question (" + lang + (locked ? ", locked" : "") + ")");
         core = Assistant.create(app, this, this);
         main.postDelayed(tooSlow, ANSWER_TIMEOUT_MS);
@@ -154,6 +167,7 @@ public final class HeadlessTurn implements RecognitionListener, AssistantCore.Vi
 
     private void say(String text, String language) {
         spoke = true;
+        spokenChars += text.length();
         Log.i(TAG, "reply (" + language + ", " + text.length() + " chars)");
         speaker.say(text, language);
     }
@@ -178,6 +192,7 @@ public final class HeadlessTurn implements RecognitionListener, AssistantCore.Vi
     public void onResults(Bundle results) {
         if (finished) return;
         main.removeCallbacks(silence);
+        main.removeCallbacks(turnWatchdog);
         List<String> said = results == null ? null : results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
         releaseRecognizer();                 // free the mic before answering
         String text = said == null || said.isEmpty() ? "" : said.get(0).trim();

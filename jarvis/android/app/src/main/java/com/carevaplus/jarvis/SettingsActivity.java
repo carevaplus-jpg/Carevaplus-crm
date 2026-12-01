@@ -529,7 +529,11 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
             SyncManager.resetPassword(e, (ok, msg) -> { result.setText((ok ? "✓ " : "✗ ") + msg); result.setTextColor(ok ? Ui.OK : Ui.ERROR); });
         });
     }
-    @Override protected void onDestroy() { bg.shutdownNow(); super.onDestroy(); }
+    @Override protected void onDestroy() {
+        ui.removeCallbacksAndMessages(null);
+        bg.shutdownNow();
+        super.onDestroy();
+    }
 
     // ------------------------------------------------------------------ provider cards
 

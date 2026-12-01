@@ -44,6 +44,8 @@ public final class ListenService extends Service {
     private static final String ACTION_STOP = "com.carevaplus.jarvis.action.STOP_LISTENING";
     private static final long CHIME_MS = 350;
     private static final long HANDOFF_TIMEOUT_MS = 60_000;
+    // backstop for a headless turn: recognition watchdog + answer timeout + margin
+    private static final long HEADLESS_TIMEOUT_MS = HeadlessTurn.TURN_TIMEOUT_MS + HeadlessTurn.ANSWER_TIMEOUT_MS + 10_000;
 
     private static ListenService instance;
     private static boolean toldUnavailable;
@@ -51,7 +53,8 @@ public final class ListenService extends Service {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ListenStateMachine machine = new ListenStateMachine();
     private final Runnable retry = () -> { machine.retryTick(); listen(); };
-    private final Runnable handOffTimeout = this::turnDone;
+    private final Runnable handOffTimeout = this::turnTimeout;
+    private final Runnable resume = this::resumeListening;
     private final SharedPreferences.OnSharedPreferenceChangeListener prefWatch = (p, key) -> {
         if (K_ENABLED.equals(key) && !p.getBoolean(K_ENABLED, false)) stopSelf();   // switched off here or by sync
     };
@@ -59,6 +62,7 @@ public final class ListenService extends Service {
     private SharedPreferences prefs;
     private WakeWord wake;
     private HeadlessTurn turn;
+    private boolean cooling;
     private PowerManager.WakeLock cpu;
     private ToneGenerator tone;
 
@@ -287,6 +291,7 @@ public final class ListenService extends Service {
             }
         }
         turn = new HeadlessTurn(this, this::turnDone);
+        main.postDelayed(handOffTimeout, HEADLESS_TIMEOUT_MS);
         turn.start();
     }
 
@@ -299,8 +304,33 @@ public final class ListenService extends Service {
     }
 
     private void turnDone() {
+        if (cooling) return;
         main.removeCallbacks(handOffTimeout);
+        int chars = 0;
+        if (turn != null) { HeadlessTurn t = turn; turn = null; chars = t.spokenChars(); t.cancel(); }
+        if (machine.state() != State.HANDOFF) return;
+        long cool = TurnPolicy.cooldownMs(chars);
+        if (cool > 0) {                       // let the spoken reply finish before the wake word listens
+            cooling = true;
+            main.postDelayed(resume, cool);
+        } else {
+            resumeListening();
+        }
+    }
+
+    /** The turn hung: end it and listen again. */
+    private void turnTimeout() {
+        Log.w(TAG, "turn timed out");
+        cooling = false;
+        main.removeCallbacks(resume);
         if (turn != null) { HeadlessTurn t = turn; turn = null; t.cancel(); }
+        if (machine.state() != State.HANDOFF) return;
+        machine.turnTimeout();
+        listen();
+    }
+
+    private void resumeListening() {
+        cooling = false;
         if (machine.state() != State.HANDOFF) return;
         machine.turnDone();
         listen();

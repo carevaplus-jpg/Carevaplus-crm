@@ -67,4 +67,15 @@ public class ListenStateMachineTest {
         if (s == State.MIC_BUSY) m.micFailed();
         return m;
     }
+
+    @Test public void turnTimeoutResumesListening() {
+        ListenStateMachine m = new ListenStateMachine();
+        m.enable();
+        m.wake();
+        assertEquals(State.HANDOFF, m.state());
+        m.turnTimeout();
+        assertEquals(State.LISTENING, m.state());
+        m.turnTimeout();                       // ignored when not handing off
+        assertEquals(State.LISTENING, m.state());
+    }
 }

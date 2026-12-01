@@ -33,6 +33,9 @@ public final class ListenStateMachine {
         if (state == State.HANDOFF) state = State.LISTENING;
     }
 
+    /** The turn never finished (watchdog): same as done, so listening resumes. */
+    public void turnTimeout() { turnDone(); }
+
     /** The microphone could not be opened, or another app took it. */
     public void micFailed() {
         if (state != State.OFF) state = State.MIC_BUSY;
