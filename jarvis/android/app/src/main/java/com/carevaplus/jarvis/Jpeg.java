@@ -27,7 +27,7 @@ final class Jpeg {
     /** EXIF rotation wins; when EXIF says normal, CameraX's own rotation is used. */
     static int rotation(int exifDegrees, int cameraXDegrees) { return exifDegrees != 0 ? exifDegrees : cameraXDegrees; }
 
-    /** Decodes, applies EXIF rotation, scales to maxEdge and re-encodes. Returns the input if it cannot be decoded. */
+    /** Decodes, applies EXIF rotation, scales to maxEdge and re-encodes. Returns null if it cannot be decoded (never the full-size original). */
     static byte[] shrink(byte[] jpeg, int maxEdge, int quality) { return shrink(jpeg, maxEdge, quality, 0); }
 
     /** As above; fallbackDegrees (from ImageInfo) is used when the EXIF orientation is normal. */
@@ -42,7 +42,7 @@ final class Jpeg {
             while (bounds.outWidth / (sample * 2) >= t[0] && bounds.outHeight / (sample * 2) >= t[1]) sample *= 2;
             o.inSampleSize = sample;
             Bitmap src = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.length, o);
-            if (src == null) return jpeg;
+            if (src == null) return null;
 
             int degrees = 0;
             try {
@@ -65,7 +65,7 @@ final class Jpeg {
             src.recycle();
             return bos.toByteArray();
         } catch (RuntimeException | OutOfMemoryError e) {
-            return jpeg;
+            return null;
         }
     }
 

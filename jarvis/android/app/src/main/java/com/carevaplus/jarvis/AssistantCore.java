@@ -20,7 +20,8 @@ public final class AssistantCore {
     }
 
     interface BrainSource {
-        Brain create();
+        /** @param locked true on a locked phone: build the brain with the persona only, no About-you profile */
+        Brain create(boolean locked);
         /** Applies a brain-switch command and returns the confirmation (or problem) text. */
         String switchTo(BrainCommands.Command c);
         String status();
@@ -153,7 +154,7 @@ public final class AssistantCore {
             default:
                 if (!brains.ready()) { view.onNeedsSetup(); return; }
                 addNote("user", raw);
-                ask(said);
+                ask(said, locked);
         }
     }
 
@@ -161,7 +162,7 @@ public final class AssistantCore {
         if (busy) return;
         List<String[]> h = ChatStore.history(msgs, MAX_HISTORY);
         if (h.isEmpty() || !"user".equals(h.get(h.size() - 1)[0])) return;
-        ask(null);
+        ask(null, false);
     }
 
     /** "use the heavy model", "switch to Groq", "go offline" ... then whatever was asked after it. */
@@ -176,19 +177,26 @@ public final class AssistantCore {
         addNote("note", result);
         if (!cmd.remainder.isEmpty()) {
             addNote("user", cmd.remainder);
-            ask(null);
+            ask(null, false);
         }
     }
 
     /** @param brainText what the brain should see as the last user turn instead of the shown text, or null */
-    private void ask(String brainText) {
-        final List<String[]> history = ChatStore.history(msgs, MAX_HISTORY);
-        if (brainText != null && !history.isEmpty() && "user".equals(history.get(history.size() - 1)[0])) {
+    private void ask(String brainText, boolean locked) {
+        final List<String[]> history;
+        if (locked) {
+            // Locked phone: the hosted brain sees only what was just said, never earlier conversation.
+            history = new ArrayList<>();
+            history.add(new String[]{"user", brainText != null ? brainText : lastUserText()});
+        } else {
+            history = ChatStore.history(msgs, MAX_HISTORY);
+        }
+        if (!locked && brainText != null && !history.isEmpty() && "user".equals(history.get(history.size() - 1)[0])) {
             history.get(history.size() - 1)[1] = brainText;
         }
         final Brain brain;
         try {
-            brain = brains.create();
+            brain = brains.create(locked);
         } catch (RuntimeException e) {
             addNote("error", "Something went wrong: " + e.getMessage());
             view.onBrainLabel(null);
@@ -227,6 +235,11 @@ public final class AssistantCore {
                 });
             }
         });
+    }
+
+    private String lastUserText() {
+        for (int i = msgs.size() - 1; i >= 0; i--) if ("user".equals(msgs.get(i).role)) return msgs.get(i).text;
+        return "";
     }
 
     private void finish(Brain brain) {

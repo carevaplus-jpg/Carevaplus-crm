@@ -34,6 +34,8 @@ public final class TvIdentity {
     public static final String PREF_NAME = "dev_tv_name";
     public static final String PREF_HOST = "dev_tv_host";
     public static final String PREF_CERT = "dev_tv_cert";
+    /** Set after pairing: the first good command-port handshake re-pins to the certificate it shows. */
+    public static final String PREF_REPIN = "dev_tv_repin";
     /** Which key parameters the jarvis_tv key was made with; an older key is replaced (and the TV re-paired). */
     static final String PREF_KEY_VERSION = "dev_tv_key_v";
     static final int KEY_VERSION = 2;
@@ -66,9 +68,19 @@ public final class TvIdentity {
         return build(c, new X509TrustManager() {
             @Override public void checkClientTrusted(X509Certificate[] chain, String type) {}
             @Override public void checkServerTrusted(X509Certificate[] chain, String type) throws CertificateException {
-                String pinned = prefs.getString(PREF_CERT, "");
-                if (!pinned.isEmpty() && !pinned.equals(sha256(chain))) {
-                    throw new CertificateException(new TvException(TvException.IDENTITY_CHANGED));
+                String presented = sha256(chain);
+                TvPin.Verdict v = TvPin.decide(prefs.getString(PREF_CERT, ""), !prefs.getString(PREF_HOST, "").isEmpty(),
+                        prefs.getBoolean(PREF_REPIN, false), presented);
+                switch (v) {
+                    case ACCEPT_AND_RECORD:
+                        prefs.edit().putString(PREF_CERT, presented).putBoolean(PREF_REPIN, false).apply();
+                        break;
+                    case NOT_PAIRED:
+                        throw new CertificateException(new TvException(TvException.NOT_PAIRED));
+                    case IDENTITY_CHANGED:
+                        throw new CertificateException(new TvException(TvException.IDENTITY_CHANGED));
+                    default:
+                        break;
                 }
             }
             @Override public X509Certificate[] getAcceptedIssuers() { return new X509Certificate[0]; }

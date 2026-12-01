@@ -91,7 +91,7 @@ final class ModelDownloads {
                     long size = VoiceFiles.SIZES[i];
                     if (f.isFile() && f.length() == size) { before += size; continue; }
                     final long base = before;
-                    d.download(VoiceFiles.url(VoiceFiles.PATHS[i]), f, size, (done, total) -> {
+                    d.download(VoiceFiles.url(VoiceFiles.PATHS[i]), f, size, VoiceFiles.SHA256[i], (done, total) -> {
                         long all = base + done;
                         voicePercent = (int) (all * 100 / VoiceFiles.TOTAL_BYTES);
                         voiceStatus = String.format(Locale.US, "Downloading voice %d%% (%d of %d MB)",

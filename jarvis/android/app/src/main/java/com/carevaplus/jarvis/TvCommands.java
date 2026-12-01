@@ -77,6 +77,16 @@ final class TvCommands {
     // Without a TV word, volume/mute/channel/D-pad words are ignored when another device is named.
     private static final Pattern OTHER_DEVICE = Lang.pattern("\\b(?:phone|mobile|call|mic|microphone|laptop|computer)\\b|போன|மொபைல்");
 
+    // Words that also turn up in ordinary writing ("make the reply softer", "the last channel we used"). Without a TV
+    // word they only count when they are essentially the whole utterance (a few filler words are allowed).
+    private static final Pattern AMBIGUOUS = Lang.pattern("\\b(?:softer|quieter|louder|mute|unmute)\\b|\\b(?:next|last|previous|prev)\\s+channel\\b");
+    private static final Pattern AMBIGUOUS_WHOLE = Lang.pattern(
+            "^(?:(?:make it|go|be|a bit|a little|little|bit)\\s+)*(?:softer|quieter|louder|(?:un)?mute|(?:next|last|previous|prev)\\s+channel)"
+                    + "(?:\\s+(?:a bit|a little))?$");
+    private static final Pattern FILLER = Lang.pattern("\\b(?:please|jarvis|now|hey|the|it)\\b");
+    // "turn up the volume of our Instagram posts": a volume word about something else.
+    private static final Pattern ABOUT_SOMETHING = Lang.pattern("\\b(?:of|for|about)\\s+(?:our|my|your|his|her|their|the|this|that)\\b");
+
     private static final Pattern NUMBER = Pattern.compile("\\b(\\d{1,3})\\b");
     private static final Pattern NUMBER_WORD = Pattern.compile("\\b(one|two|three|four|five|six|seven|eight|nine|ten)\\b");
     private static final String NUMBER_WORDS = "one two three four five six seven eight nine ten";
@@ -94,6 +104,11 @@ final class TvCommands {
             if (app != null) return new TvCommand(TvCommand.Action.OPEN_APP, app);
         }
         if (!tv && OTHER_DEVICE.matcher(text).find()) return null;
+        if (!tv && ABOUT_SOMETHING.matcher(text).find()) return null;
+        if (!tv && AMBIGUOUS.matcher(text).find()) {
+            String bare = FILLER.matcher(text).replaceAll(" ").replaceAll("[\\s,]+", " ").trim();
+            if (!AMBIGUOUS_WHOLE.matcher(bare).find()) return null;
+        }
         if (any(VOL_DOWN, text)) return new TvCommand(TvCommand.Action.VOL_DOWN, steps(text));
         if (any(VOL_UP, text)) return new TvCommand(TvCommand.Action.VOL_UP, steps(text));
         if (any(MUTE, text)) return new TvCommand(TvCommand.Action.MUTE, null);

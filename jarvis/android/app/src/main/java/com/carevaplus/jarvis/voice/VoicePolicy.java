@@ -15,6 +15,24 @@ public final class VoicePolicy {
         return ELEVEN;
     }
 
+    /** After a network failure ElevenLabs is skipped for this long, so an offline phone is not made to wait. */
+    public static final long NETWORK_COOLDOWN_SEC = 60;
+
+    /**
+     * Whether reply text may be sent to ElevenLabs at all. Never when the owner chose a private brain
+     * ("local" on the phone, "computer" their own PC); never without a key; not when the phone is offline
+     * or a network failure was seen less than a minute ago.
+     * @param failedAtSec when the last network failure happened (0 = none)
+     */
+    public static boolean mayUseEleven(String brainId, boolean hasKey, boolean online, long nowSec, long failedAtSec) {
+        if (!hasKey || isPrivateBrain(brainId) || !online) return false;
+        return !(failedAtSec > 0 && nowSec - failedAtSec < NETWORK_COOLDOWN_SEC);
+    }
+
+    public static boolean isPrivateBrain(String brainId) {
+        return "local".equals(brainId) || "computer".equals(brainId);
+    }
+
     public static boolean shouldAnnounceOffline(boolean announced) { return !announced; }
 
     public static boolean shouldAnnounceBack(boolean announced, long nowSec, long resetSec) {

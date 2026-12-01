@@ -95,4 +95,21 @@ public class VoicePolicyTest {
     @Test public void exhaustedWindowForcesOffline() {
         assertEquals("offline", plan(NOW, 100, LATER, false, 0, true).choice);
     }
+
+    @Test public void privateBrainNeverUsesEleven() {
+        assertFalse(VoicePolicy.mayUseEleven("local", true, true, 1000, 0));
+        assertFalse(VoicePolicy.mayUseEleven("computer", true, true, 1000, 0));
+        assertTrue(VoicePolicy.mayUseEleven("groq", true, true, 1000, 0));
+    }
+
+    @Test public void needsKeyAndNetwork() {
+        assertFalse(VoicePolicy.mayUseEleven("groq", false, true, 1000, 0));
+        assertFalse(VoicePolicy.mayUseEleven("groq", true, false, 1000, 0));
+    }
+
+    @Test public void networkFailureIsSkippedForAMinute() {
+        assertFalse(VoicePolicy.mayUseEleven("groq", true, true, 1030, 1000));
+        assertFalse(VoicePolicy.mayUseEleven("groq", true, true, 1059, 1000));
+        assertTrue(VoicePolicy.mayUseEleven("groq", true, true, 1060, 1000));
+    }
 }

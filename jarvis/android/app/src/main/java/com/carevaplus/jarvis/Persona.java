@@ -42,6 +42,9 @@ public final class Persona {
         return SOUL + "\n\n" + LANGUAGE + "\n\n" + VISION_RULES;
     }
 
+    /** The profile to put in the prompt: none on a locked phone. */
+    public static String profileFor(boolean locked, String profile) { return locked ? "" : profile; }
+
     /** Full system prompt: persona plus the user's own profile, if they filled one in. */
     public static String systemPrompt(String profile) {
         String p = profile == null ? "" : profile.trim();

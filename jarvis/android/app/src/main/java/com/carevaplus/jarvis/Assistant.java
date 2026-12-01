@@ -36,7 +36,7 @@ public final class Assistant {
         };
 
         AssistantCore.BrainSource brains = new AssistantCore.BrainSource() {
-            @Override public Brain create() { return BrainFactory.createWithBackups(app); }
+            @Override public Brain create(boolean locked) { return BrainFactory.createWithBackups(app, locked); }
             @Override public boolean ready() { return BrainFactory.isReady(app, BrainFactory.chosen(prefs)); }
             @Override public void release() { LocalBrain.unload(); }
 

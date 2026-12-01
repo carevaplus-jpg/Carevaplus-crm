@@ -80,7 +80,7 @@ public final class ElevenLabsTts {
             active = c;
             if (cancelled) return;
             c.setRequestMethod("POST");
-            c.setConnectTimeout(10_000);
+            c.setConnectTimeout(3_000);
             c.setReadTimeout(20_000);
             c.setRequestProperty("xi-api-key", key);
             c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
@@ -119,7 +119,7 @@ public final class ElevenLabsTts {
         HttpURLConnection c = null;
         try {
             c = (HttpURLConnection) new URL(API + "user/subscription").openConnection();
-            c.setConnectTimeout(10_000);
+            c.setConnectTimeout(3_000);
             c.setReadTimeout(15_000);
             c.setRequestProperty("xi-api-key", key);
             int code = c.getResponseCode();

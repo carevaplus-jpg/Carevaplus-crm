@@ -185,6 +185,7 @@ public class TvActivity extends Activity {
                         .putString(TvIdentity.PREF_NAME, tv.name)
                         .putString(TvIdentity.PREF_HOST, tv.host)
                         .putString(TvIdentity.PREF_CERT, id.certHash())
+                        .putBoolean(TvIdentity.PREF_REPIN, true)
                         .apply();
                 TvController.get(this).disconnect();
                 runOnUiThread(() -> { if (!destroyed) showPanel(); });

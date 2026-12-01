@@ -19,13 +19,22 @@ final class PhotoTaker {
         Shot(byte[] jpeg, int rotationDegrees) { this.jpeg = jpeg; this.rotationDegrees = rotationDegrees; }
 
         /** Decode, rotate and shrink for sending. Heavy: call off the main thread. */
-        byte[] shrunk() { return Jpeg.shrink(jpeg, Jpeg.MAX_EDGE, Jpeg.QUALITY, rotationDegrees); }
+        byte[] shrunk() throws JarvisClient.JarvisException {
+            byte[] out = Jpeg.shrink(jpeg, Jpeg.MAX_EDGE, Jpeg.QUALITY, rotationDegrees);
+            if (out == null) throw new JarvisClient.JarvisException("I couldn't prepare the photo. Please try again.");
+            return out;
+        }
     }
 
     private final Context context;
     private ImageCapture capture;
 
+    private java.util.function.BooleanSupplier destroyedCheck;
+
     PhotoTaker(Context context) { this.context = context; }
+
+    /** Late camera callbacks are dropped once this says the screen is gone. */
+    void setDestroyedCheck(java.util.function.BooleanSupplier check) { destroyedCheck = check; }
 
     /** The use case to bind next to the preview; call once per camera binding. */
     ImageCapture newUseCase(int targetRotation) {
@@ -46,6 +55,7 @@ final class PhotoTaker {
         c.setTargetRotation(targetRotation);
         c.takePicture(ContextCompat.getMainExecutor(context), new ImageCapture.OnImageCapturedCallback() {
             @Override public void onCaptureSuccess(ImageProxy image) {
+                if (destroyedCheck != null && destroyedCheck.getAsBoolean()) { image.close(); return; }
                 Shot shot = null;
                 try {
                     ByteBuffer buf = image.getPlanes()[0].getBuffer();
@@ -57,7 +67,11 @@ final class PhotoTaker {
                 } finally {
                     image.close();
                 }
-                if (shot != null) ok.accept(shot); else err.accept("Couldn't read the photo.");
+                try {
+                    if (shot != null) ok.accept(shot); else err.accept("Couldn't read the photo.");
+                } catch (java.util.concurrent.RejectedExecutionException e) {
+                    // the screen closed while the photo was being taken: nothing left to do
+                }
             }
 
             @Override public void onError(ImageCaptureException e) {

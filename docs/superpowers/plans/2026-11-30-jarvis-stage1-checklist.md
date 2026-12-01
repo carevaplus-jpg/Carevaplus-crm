@@ -7,6 +7,7 @@ Install `Jarvis-Careva.apk` over your current Jarvis. Allow the camera, micropho
 
 ## 1. Install and old data
 
+- [ ] First: pair the TV, then say or press **Volume up**. If it says the TV is not paired, tell Claude.
 - [ ] Install the APK over version 4 (do not uninstall first). Open it: your old chats, brain choice and keys are still there.
 - [ ] Send "hi": a reply streams in and is spoken (if "Speak replies" is on). The chips above the message box read **Look, TV, Hand, Voice** and then the work chips.
 - [ ] Send "use groq": a note confirms the switch and the status chip changes. "Which brain are you using?" answers.
@@ -43,10 +44,11 @@ The phone must prove its identity to the TV using the phone's secure key store, 
 - [ ] Settings, **Hey Jarvis**, switch on, allow microphone and notifications. The notification "Jarvis is listening for 'Hey Jarvis'" appears with a Stop button, and Settings shows the same text.
 - [ ] Turn the screen off. Say "Hey Jarvis, tell me a joke": a rising chime, then a spoken joke. Next time you open the app, the question and answer are in the chat.
 - [ ] Lock the phone (PIN or pattern). Say "Hey Jarvis, tell me a joke": it still answers aloud. "Hey Jarvis, turn on the TV": the TV works while locked.
-- [ ] Still locked: "Hey Jarvis, what's in front of me" and "Hey Jarvis, what did I ask you earlier" both answer "Please unlock the phone first." (The camera, chat history, brain switching and settings stay closed while locked.)
+- [ ] Still locked: "Hey Jarvis, what's in front of me" and "Hey Jarvis, what did I ask you earlier" both answer "Please unlock the phone first." (The camera, chat history, brain switching and settings stay closed while locked.) Also locked: ask "What did we discuss yesterday" or "Summarise our conversation": Jarvis answers without any past conversation (it cannot recall earlier chats while locked).
 - [ ] Say a Tamil question after "Hey Jarvis" (voice language: Auto): the reply is in Tamil. If the first Tamil try answers in English, set the voice language to தமிழ் once, or ask once with the Voice chip. On Android 13 or older, Auto follows the last language you spoke.
 - [ ] Start a phone or WhatsApp call: within a few seconds the notification says "Microphone busy - Jarvis will listen again when it's free". After the call it goes back to listening within about 5 seconds.
 - [ ] With the Jarvis chat open, say "Hey Jarvis": a chime, the phone's speech dialog opens, and the answer appears in the chat. Tapping the Voice chip by hand works too, and listening resumes afterwards.
+- [ ] Leave the TV news on for 30 minutes with Hey Jarvis enabled: there should be no false wakes (no chime, no answer).
 - [ ] Battery note: while listening, Jarvis keeps the phone's processor awake, which uses some battery. Look at Settings, Battery after a few hours and decide if you want it on all day.
 - [ ] After Jarvis speaks a long reply, it waits (up to 20 seconds) before it listens again, so a "Hey Jarvis" said right after a long answer can be missed. Wait a moment and say it again. That is expected.
 - [ ] Tap **Stop** on the notification: it disappears and the Settings switch turns off.

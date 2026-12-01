@@ -202,6 +202,8 @@ public final class HandTracker {
         return HandLandmarker.createFromOptions(activity.getApplicationContext(), o);
     }
 
+    private java.nio.ByteBuffer packed;
+
     /** Analysis thread. The ImageProxy is closed exactly once, in finally. */
     private void analyze(ImageProxy image) {
         try {
@@ -212,8 +214,25 @@ public final class HandTracker {
             if (bitmap == null || bitmap.getWidth() != w || bitmap.getHeight() != h) {
                 bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
             }
-            image.getPlanes()[0].getBuffer().rewind();
-            bitmap.copyPixelsFromBuffer(image.getPlanes()[0].getBuffer());
+            ImageProxy.PlaneProxy plane = image.getPlanes()[0];
+            java.nio.ByteBuffer src = plane.getBuffer();
+            src.rewind();
+            int rowStride = plane.getRowStride();
+            if (rowStride == w * 4) {
+                bitmap.copyPixelsFromBuffer(src);
+            } else {
+                // padded rows: copy the w*4 useful bytes of each row
+                if (packed == null || packed.capacity() != w * h * 4) packed = java.nio.ByteBuffer.allocateDirect(w * h * 4);
+                packed.clear();
+                byte[] row = new byte[w * 4];
+                for (int y = 0; y < h; y++) {
+                    src.position(y * rowStride);
+                    src.get(row, 0, Math.min(row.length, src.remaining()));
+                    packed.put(row);
+                }
+                packed.rewind();
+                bitmap.copyPixelsFromBuffer(packed);
+            }
             MPImage mp = new BitmapImageBuilder(bitmap).build();
             ImageProcessingOptions opts = ImageProcessingOptions.builder()
                     .setRotationDegrees(image.getImageInfo().getRotationDegrees()).build();

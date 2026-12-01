@@ -27,7 +27,7 @@ public final class BrainFactory {
 
     static File modelFile(Context c) { return new File(c.getFilesDir(), LocalBrain.MODEL_FILE); }
 
-    static String chosen(SharedPreferences p) { return p.getString(K_BRAIN, "groq"); }
+    public static String chosen(SharedPreferences p) { return p.getString(K_BRAIN, "groq"); }
 
     static boolean isReady(Context c, String id) {
         SharedPreferences p = prefs(c);
@@ -38,9 +38,12 @@ public final class BrainFactory {
         }
     }
 
-    static Brain create(Context c, String id) {
+    static Brain create(Context c, String id) { return create(c, id, false); }
+
+    /** @param locked true on a locked phone: the "About you" profile is left out of the system prompt */
+    static Brain create(Context c, String id, boolean locked) {
         SharedPreferences p = prefs(c);
-        String profile = p.getString(K_PROFILE, "");
+        String profile = Persona.profileFor(locked, p.getString(K_PROFILE, ""));
         String key = p.getString(keyPref(id), "");
         String model = p.getString(modelPref(id), "");
         switch (id) {
@@ -53,16 +56,18 @@ public final class BrainFactory {
     }
 
     /** The chosen brain, plus (if enabled) the other free online brains that have keys, as backups. */
-    static Brain createWithBackups(Context c) {
+    static Brain createWithBackups(Context c) { return createWithBackups(c, false); }
+
+    static Brain createWithBackups(Context c, boolean locked) {
         SharedPreferences p = prefs(c);
         String id = chosen(p);
-        Brain main = create(c, id);
+        Brain main = create(c, id, locked);
         boolean backups = p.getBoolean(K_BACKUP, true);
         if (!backups || "local".equals(id) || "computer".equals(id)) return main;
         List<Brain> chain = new ArrayList<>();
         chain.add(main);
         for (Providers.Provider pr : Providers.BACKUP_ORDER) {
-            if (!pr.id.equals(id) && isReady(c, pr.id)) chain.add(create(c, pr.id));
+            if (!pr.id.equals(id) && isReady(c, pr.id)) chain.add(create(c, pr.id, locked));
         }
         return chain.size() == 1 ? main : new FallbackBrain(chain);
     }

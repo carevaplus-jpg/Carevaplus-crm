@@ -33,8 +33,10 @@ public class ElevenLabsRequestTest {
 
     @Test public void voiceFilesAreComplete() {
         assertEquals(VoiceFiles.PATHS.length, VoiceFiles.SIZES.length);
+        assertEquals(VoiceFiles.PATHS.length, VoiceFiles.SHA256.length);
+        for (String h : VoiceFiles.SHA256) assertEquals(64, h.length());
         assertEquals("en_GB-alan-medium.onnx", VoiceFiles.PATHS[0]);
-        assertEquals("https://huggingface.co/csukuangfj/vits-piper-en_GB-alan-medium/resolve/main/espeak-ng-data/voices/!v/Mr%20serious",
+        assertEquals("https://huggingface.co/csukuangfj/vits-piper-en_GB-alan-medium/resolve/a449faf03a5e8e2eed012793ce95441d0738b605/espeak-ng-data/voices/!v/Mr%20serious",
                 VoiceFiles.url("espeak-ng-data/voices/!v/Mr serious"));
     }
 }

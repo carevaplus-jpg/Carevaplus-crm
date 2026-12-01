@@ -68,4 +68,19 @@ public class RouterTest {
         r("what is this\nplease explain", false, Route.Kind.CHAT);
         r("read this enquiry and draft a reply: Mrs Devi needs a nurse", true, Route.Kind.CHAT);
     }
+
+    @Test public void draftingAndMarketingTalkIsNotTv() {
+        r("Make the reply to the family softer", false, Route.Kind.CHAT);
+        r("Draft a quieter, calmer message to the family", false, Route.Kind.CHAT);
+        r("Turn up the volume of our Instagram posts", false, Route.Kind.CHAT);
+        r("Which is the next channel we should post on for marketing", false, Route.Kind.CHAT);
+        r("what is the last channel we used", false, Route.Kind.CHAT);
+    }
+
+    @Test public void bareTvWordsStillWork() {
+        r("louder", false, Route.Kind.TV);
+        r("please mute", false, Route.Kind.TV);
+        r("Jarvis, next channel now", false, Route.Kind.TV);
+        r("make the TV softer", false, Route.Kind.TV);
+    }
 }

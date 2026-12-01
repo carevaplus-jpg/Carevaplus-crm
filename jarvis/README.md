@@ -2,7 +2,8 @@
 
 Jarvis is a personal AI assistant built on [OpenJarvis](https://github.com/open-jarvis/OpenJarvis)
 (Stanford's open-source, local-first assistant framework).
-It runs **on your own computer**. Your patients' details never go to a cloud AI service.
+The computer version runs **on your own computer**: with it, nothing goes to a cloud AI service.
+The Android app is different: it sends your messages to whichever online brain you choose, unless you choose **On this phone** or **My computer** (see Privacy below).
 
 Jarvis is set up to help with Careva+ work:
 
@@ -154,7 +155,9 @@ If you installed an older Jarvis app before, this one installs over it.
 
 - Online brains (Groq, NVIDIA, OpenRouter, Gemini, Claude) send your messages to that company.
 - Free tiers may keep prompts; OpenRouter's free models in particular may log them.
+- **My computer** sends your messages over your Wi-Fi to your own computer (unencrypted, so only on Wi-Fi you trust). They do not go to an online AI company.
 - For sensitive patient details, use **On this phone** or **My computer**.
+- Spoken questions are turned into text by the phone's speech service. Unless the offline speech pack for your language is installed, that service (Google's) may send the audio online.
 - Your keys and chats are stored only on the phone.
 
 **Using the on-phone brain:**
@@ -264,10 +267,10 @@ Tap **Hand** (or say "hand mode"). The front camera follows your hand and Jarvis
 
 | Feature | What leaves the phone |
 |---|---|
-| Chat | Your message goes to the brain you chose (not for On this phone / My computer) |
+| Chat | Your message goes to the brain you chose. With On this phone nothing leaves the phone; with My computer it goes over your Wi-Fi to your own computer. On a locked phone only the current question is sent, with no earlier chat and no "About you" profile |
 | Look | One photo per question, to an online vision brain, only when you ask. Never stored, never synced |
-| Hey Jarvis | Nothing before the wake word: that audio is processed on the phone and never stored. After it, your question is turned into text by the phone's speech service |
-| ElevenLabs voice | The text of the reply, only when a key is set. Without it, the voice stays on the phone |
+| Hey Jarvis | Nothing before the wake word: that audio is processed on the phone and never stored. After it, your question is turned into text by the phone's speech service, which may use Google's online service unless the offline speech pack is installed |
+| ElevenLabs voice | The text of the reply goes to ElevenLabs only when you have set an ElevenLabs key **and** chosen a free online brain. Never in private mode (On this phone or My computer), when offline, or without a key: then the offline voice on the phone speaks |
 | TV | Nothing leaves your Wi-Fi |
 | Hand mode | Nothing. Video stays on the phone |
 | Cloud backup | Encrypted on the phone first. TV pairing, photos and other device-only settings are never uploaded |

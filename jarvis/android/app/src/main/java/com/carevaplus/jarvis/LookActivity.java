@@ -28,6 +28,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.carevaplus.jarvis.voice.ListenService;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
@@ -102,6 +103,7 @@ public class LookActivity extends ComponentActivity {
         prefs = BrainFactory.prefs(this);
         core = Assistant.create(this, noView, noActions);
         photoTaker = new PhotoTaker(this);
+        photoTaker.setDestroyedCheck(() -> isDestroyed() || isFinishing());
 
         Intent in = getIntent();
         front = "front".equals(in.getStringExtra("camera"));
@@ -114,6 +116,7 @@ public class LookActivity extends ComponentActivity {
             else showAnswer("I need camera permission to see. Allow it in the phone's Settings for Jarvis.", true);
         });
         voiceLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
+            ListenService.handOffDone();
             Intent d = r.getData();
             if (r.getResultCode() == RESULT_OK && d != null) {
                 ArrayList<String> res = d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
@@ -267,14 +270,14 @@ public class LookActivity extends ComponentActivity {
         if (busy) return;
         setBusy(true);
         showAnswer("Looking…", false);
-        photoTaker.take(rotation(), shot -> worker.execute(() -> {
+        photoTaker.take(rotation(), shot -> { if (isDestroyed() || isFinishing()) return; try { worker.execute(() -> {
             String answer = null, error = null;
             try { answer = vision.see(question, shot.shrunk(), lang); }
             catch (JarvisClient.JarvisException e) { error = e.getMessage(); }
             catch (RuntimeException e) { error = "Something went wrong: " + e.getMessage(); }
             final String a = answer, err = error;
             handler.post(() -> done(question, lang, a, err));
-        }), err -> handler.post(() -> done(question, lang, null, err)));
+        }); } catch (java.util.concurrent.RejectedExecutionException ignored) { } }, err -> handler.post(() -> done(question, lang, null, err)));
     }
 
     private void done(String question, String lang, String answer, String error) {
@@ -290,6 +293,7 @@ public class LookActivity extends ComponentActivity {
             String msg = error != null ? error : "I couldn't tell what I'm looking at.";
             showAnswer(msg, true);
             core.addNote("error", msg);
+            if (prefs.getBoolean(BrainFactory.K_SPEAK, true) && msg.length() <= 120) Assistant.speaker(this).say(msg, lang);
         }
     }
 
@@ -309,8 +313,10 @@ public class LookActivity extends ComponentActivity {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Ask about what you see");
+        ListenService.pauseForVoice();                            // the wake word lets go of the mic meanwhile
         try { voiceLauncher.launch(i); }
         catch (ActivityNotFoundException e) {
+            ListenService.handOffDone();
             Toast.makeText(this, "Voice input is not available on this phone", Toast.LENGTH_LONG).show();
         }
     }

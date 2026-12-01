@@ -16,6 +16,11 @@ final class ModelDownloader {
     void cancel() { cancelled = true; }
 
     void download(String url, File dest, long expectedBytes, Progress progress) throws JarvisClient.JarvisException {
+        download(url, dest, expectedBytes, null, progress);
+    }
+
+    /** @param sha256 expected SHA-256 (hex) of the finished file, or null to skip the check; a mismatch deletes the file */
+    void download(String url, File dest, long expectedBytes, String sha256, Progress progress) throws JarvisClient.JarvisException {
         File part = new File(dest.getPath() + ".part");
         long have = part.isFile() ? part.length() : 0;
         if (dest.getParentFile() != null) dest.getParentFile().mkdirs();
@@ -27,6 +32,7 @@ final class ModelDownloader {
         HttpURLConnection conn = null;
         try {
             String next = url;
+            if (!isHttps(next)) throw new JarvisClient.JarvisException("Download refused: the address is not secure.");
             // Follow redirects manually (Hugging Face redirects to a CDN on another host).
             for (int hops = 0; ; hops++) {
                 conn = (HttpURLConnection) new URL(next).openConnection();
@@ -39,6 +45,7 @@ final class ModelDownloader {
                     String loc = conn.getHeaderField("Location");
                     conn.disconnect();
                     next = new URL(new URL(next), loc).toString();
+                    if (!isHttps(next)) throw new JarvisClient.JarvisException("Download refused: redirected to an insecure address.");
                     continue;
                 }
                 if (code == 416) { have = part.length(); break; } // already complete
@@ -68,6 +75,26 @@ final class ModelDownloader {
             if (part.length() > expectedBytes) part.delete();
             throw new JarvisClient.JarvisException("Download incomplete. Tap Download again to continue.");
         }
+        if (sha256 != null && !sha256.equalsIgnoreCase(sha256Of(part))) {
+            part.delete();
+            throw new JarvisClient.JarvisException("A downloaded file failed its safety check and was discarded. Tap Download to try again.");
+        }
         if (!part.renameTo(dest)) throw new JarvisClient.JarvisException("Could not save the model file.");
+    }
+
+    static boolean isHttps(String url) { return url != null && url.regionMatches(true, 0, "https://", 0, 8); }
+
+    static String sha256Of(File f) throws JarvisClient.JarvisException {
+        try (InputStream in = new java.io.FileInputStream(f)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[1 << 16];
+            int n;
+            while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest()) sb.append(String.format("%02x", b & 0xff));
+            return sb.toString();
+        } catch (IOException | java.security.NoSuchAlgorithmException e) {
+            throw new JarvisClient.JarvisException("Could not check the downloaded file.");
+        }
     }
 }

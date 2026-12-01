@@ -66,7 +66,8 @@ final class Router {
         String text = PREFIX.matcher(Lang.clean(raw)).replaceFirst("").trim();
         String lower = text.toLowerCase(Locale.ROOT).replaceAll("[\\s?!.]+$", "");
 
-        TvCommand tv = TvCommands.parse(text);
+        // A TV command is a short utterance; a long or multi-line message is ordinary chat.
+        TvCommand tv = isShort(text) ? TvCommands.parse(text) : null;
         if (tv != null) return new Route(Route.Kind.TV, null, tv, null, text);
 
         BrainCommands.Command brain = BrainCommands.parse(text);

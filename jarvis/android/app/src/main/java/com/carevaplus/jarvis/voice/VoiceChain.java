@@ -2,6 +2,9 @@ package com.carevaplus.jarvis.voice;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.util.Log;
 
 import com.carevaplus.jarvis.BrainFactory;
@@ -30,6 +33,7 @@ public final class VoiceChain implements Speaker {
 
     private final SharedPreferences prefs;
     private final OfflineVoice offline;
+    private final Context app;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "jarvis-voice");
         t.setDaemon(true);
@@ -46,9 +50,10 @@ public final class VoiceChain implements Speaker {
     private long lastRefreshDay = -1;
     private long exhaustedUntilSec;
     private String lastCredentials = "";
+    private long networkFailedAtSec;
 
     public VoiceChain(Context c) {
-        Context app = c.getApplicationContext();
+        app = c.getApplicationContext();
         prefs = BrainFactory.prefs(app);
         offline = new OfflineVoice(app);
     }
@@ -100,6 +105,11 @@ public final class VoiceChain implements Speaker {
             exhaustedUntilSec = 0;
             lastRefreshSec = 0;
         }
+        // Private brain, offline, or a recent network failure: the reply is spoken by the offline voice and never sent out.
+        if (!VoicePolicy.mayUseEleven(BrainFactory.chosen(prefs), hasKey, isOnline(), now, networkFailedAtSec)) {
+            speakOffline(text, lang, g, false, now);
+            return;
+        }
         if (hasKey) refreshUsage(key, voice, now, false);
         if (!current(g)) return;
 
@@ -126,11 +136,27 @@ public final class VoiceChain implements Speaker {
                     speakOffline(text, lang, g, hasKey, now);
                     return;
                 case FAILED:
+                    networkFailedAtSec = now;
                     speakOffline(text, lang, g, false, now);   // this reply only: no announcement, no flag change
                     return;
             }
         } else {
             speakOffline(text, lang, g, hasKey, now);          // without a key there is nothing to announce
+        }
+    }
+
+    /** True when the active network has a validated internet connection (or when that cannot be told). */
+    private boolean isOnline() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) app.getSystemService(Context.CONNECTIVITY_SERVICE);
+            if (cm == null) return true;
+            Network n = cm.getActiveNetwork();                       // API 23+
+            if (n == null) return false;
+            NetworkCapabilities nc = cm.getNetworkCapabilities(n);
+            return nc != null && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+                    && nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (RuntimeException e) {
+            return true;
         }
     }
 

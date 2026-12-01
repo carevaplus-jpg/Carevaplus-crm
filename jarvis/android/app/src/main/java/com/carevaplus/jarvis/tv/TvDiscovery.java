@@ -61,7 +61,7 @@ public final class TvDiscovery {
                 main.post(() -> {
                     resolving[0] = false;
                     if (!finished[0] && info.getHost() != null) {
-                        String host = info.getHost().getHostAddress();
+                        String host = preferIpv4(info).getHostAddress();
                         boolean dup = false;
                         for (FoundTv t : found) if (t.host.equals(host)) dup = true;
                         if (!dup) found.add(new FoundTv(info.getServiceName(), host));
@@ -119,5 +119,15 @@ public final class TvDiscovery {
             Thread.currentThread().interrupt();
         }
         return result[0];
+    }
+
+    /** An IPv4 address of the TV when NSD offers one (Android 14+ lists them all); else the one it gave. */
+    private static java.net.InetAddress preferIpv4(NsdServiceInfo info) {
+        if (android.os.Build.VERSION.SDK_INT >= 34) {
+            for (java.net.InetAddress a : info.getHostAddresses()) {
+                if (a instanceof java.net.Inet4Address) return a;
+            }
+        }
+        return info.getHost();
     }
 }

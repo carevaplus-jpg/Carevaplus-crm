@@ -179,8 +179,8 @@ public final class ListenService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        if (!enabled(this) || !hasPermissions(this)) {
-            stopSelf();
+        if (!enabled(this) || !hasPermissions(this) || notificationHidden(this)) {
+            stopSelf();                      // wake_enabled stays on: listening resumes when notifications are allowed again
             return START_NOT_STICKY;
         }
         NotificationManager nm = getSystemService(NotificationManager.class);
@@ -361,7 +361,22 @@ public final class ListenService extends Service {
                 .build());
     }
 
+    /** True when the user has switched notifications off for the app or for the listening channel. */
+    static boolean notificationHidden(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return false;
+        if (!nm.areNotificationsEnabled()) return true;
+        ensureChannel(c);
+        NotificationChannel ch = nm.getNotificationChannel(CHANNEL);
+        return ch != null && ch.getImportance() == NotificationManager.IMPORTANCE_NONE;
+    }
+
     private void updateNotification() {
+        if (notificationHidden(this)) {      // never listen without a visible notification
+            Log.w(TAG, "notification is hidden; stopping");
+            stopSelf();
+            return;
+        }
         if (machine.state() != State.OFF) notify(this, NOTE_ID, notification());
     }
 
