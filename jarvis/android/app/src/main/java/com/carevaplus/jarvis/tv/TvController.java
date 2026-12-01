@@ -74,20 +74,24 @@ public final class TvController {
     }
 
     private TvControllerLogic.Connector connector() {
-        return host -> {
-        if (remote == null || !remote.isConnected() || !host.equals(remoteHost)) {
-            closeRemote();
-            TvRemote r = new TvRemote(TvIdentity.sslFactory(app), host, CONNECT_TIMEOUT_MS);
-            r.connect();
-            remote = r;
-            remoteHost = host;
-        }
-        TvRemote r = remote;
-        return new TvControllerLogic.Link() {
-            @Override public boolean isOn() { return r.isOn(); }
-            @Override public void key(int code) throws TvException { r.key(code); }
-            @Override public void launch(String appLink) throws TvException { r.launch(appLink); }
-        };
+        return new TvControllerLogic.Connector() {
+            @Override public TvControllerLogic.Link connect(String host) throws TvException {
+                if (remote == null || !remote.isConnected() || !host.equals(remoteHost)) {
+                    closeRemote();
+                    TvRemote r = new TvRemote(TvIdentity.sslFactory(app), host, CONNECT_TIMEOUT_MS);
+                    r.connect();
+                    remote = r;
+                    remoteHost = host;
+                }
+                TvRemote r = remote;
+                return new TvControllerLogic.Link() {
+                    @Override public boolean isOn() { return r.isOn(); }
+                    @Override public void key(int code) throws TvException { r.key(code); }
+                    @Override public void launch(String appLink) throws TvException { r.launch(appLink); }
+                };
+            }
+
+            @Override public void drop() { closeRemote(); }
         };
     }
 

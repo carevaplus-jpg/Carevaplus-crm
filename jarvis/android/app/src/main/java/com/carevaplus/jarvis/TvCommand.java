@@ -6,6 +6,8 @@ public final class TvCommand {
     public static final class Action {
         public static final String POWER_ON = "POWER_ON";
         public static final String POWER_OFF = "POWER_OFF";
+        /** The power key as the remote panel sends it: it does not know whether the TV is on. */
+        public static final String POWER_TOGGLE = "POWER_TOGGLE";
         public static final String VOL_UP = "VOL_UP";
         public static final String VOL_DOWN = "VOL_DOWN";
         public static final String MUTE = "MUTE";

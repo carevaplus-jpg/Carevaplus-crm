@@ -41,6 +41,9 @@ public final class TvControllerLogic {
     /** Opens (or reuses) a connection to the TV at an IP address. */
     public interface Connector {
         Link connect(String host) throws TvException;
+
+        /** Forgets a cached connection that may have died, so the next connect() opens a fresh one. */
+        default void drop() {}
     }
 
     /** Looks for a TV on the network by its name. */
@@ -61,6 +64,10 @@ public final class TvControllerLogic {
         List<Step> steps = new ArrayList<>();
         if (TvCommand.Action.POWER_ON.equals(c.action) && isOn) {
             steps.add(Step.say("tv_on_already"));
+            return steps;
+        }
+        if (TvCommand.Action.POWER_OFF.equals(c.action) && !isOn) {
+            steps.add(Step.say("tv_off_already")); // the power key toggles: it would wake a standby TV
             return steps;
         }
         if (TvCommand.Action.OPEN_APP.equals(c.action)) {
@@ -121,9 +128,14 @@ public final class TvControllerLogic {
             }
             settings.saveHost(found);
         }
+        List<Step> steps = plan(c, link.isOn());
+        if (steps.isEmpty()) return "tv_cant";
         String answer = "done";
         boolean pressedKey = false;
-        for (Step s : plan(c, link.isOn())) {
+        boolean retried = false;
+        String current = settings.host();
+        for (int i = 0; i < steps.size(); i++) {
+            Step s = steps.get(i);
             try {
                 if ("key".equals(s.kind)) {
                     if (pressedKey) pause();
@@ -135,7 +147,16 @@ public final class TvControllerLogic {
                     answer = s.text;
                 }
             } catch (TvException e) {
-                return reasonToPhrase(e.reason);
+                if (retried || !TvException.UNREACHABLE.equals(e.reason)) return reasonToPhrase(e.reason);
+                // A reused connection may have died since the last command: reconnect once and retry.
+                retried = true;
+                connector.drop();
+                try {
+                    link = connector.connect(current);
+                } catch (TvException again) {
+                    return reasonToPhrase(again.reason);
+                }
+                i--;
             }
         }
         return answer;

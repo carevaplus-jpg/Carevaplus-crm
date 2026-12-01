@@ -14,7 +14,8 @@ public final class TvKeys {
         if (action == null) return NONE;
         switch (action) {
             case TvCommand.Action.POWER_ON:
-            case TvCommand.Action.POWER_OFF: return 26;   // KEYCODE_POWER
+            case TvCommand.Action.POWER_OFF:
+            case TvCommand.Action.POWER_TOGGLE: return 26;   // KEYCODE_POWER
             case TvCommand.Action.VOL_UP: return 24;      // KEYCODE_VOLUME_UP
             case TvCommand.Action.VOL_DOWN: return 25;    // KEYCODE_VOLUME_DOWN
             case TvCommand.Action.MUTE: return 164;       // KEYCODE_VOLUME_MUTE

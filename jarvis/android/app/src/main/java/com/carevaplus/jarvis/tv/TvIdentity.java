@@ -34,6 +34,9 @@ public final class TvIdentity {
     public static final String PREF_NAME = "dev_tv_name";
     public static final String PREF_HOST = "dev_tv_host";
     public static final String PREF_CERT = "dev_tv_cert";
+    /** Which key parameters the jarvis_tv key was made with; an older key is replaced (and the TV re-paired). */
+    static final String PREF_KEY_VERSION = "dev_tv_key_v";
+    static final int KEY_VERSION = 2;
 
     private TvIdentity() {}
 
@@ -81,7 +84,16 @@ public final class TvIdentity {
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);
-            if (!ks.containsAlias(ALIAS)) createKey();
+            SharedPreferences prefs = BrainFactory.prefs(c);
+            if (ks.containsAlias(ALIAS) && prefs.getInt(PREF_KEY_VERSION, 1) != KEY_VERSION) {
+                // Made with older parameters, which TLS may not be able to sign with: start over.
+                ks.deleteEntry(ALIAS);
+                prefs.edit().remove(PREF_CERT).remove(PREF_HOST).remove(PREF_NAME).apply();
+            }
+            if (!ks.containsAlias(ALIAS)) {
+                createKey();
+                prefs.edit().putInt(PREF_KEY_VERSION, KEY_VERSION).apply();
+            }
             PrivateKey key = (PrivateKey) ks.getKey(ALIAS, null);
             java.security.cert.Certificate[] chain = ks.getCertificateChain(ALIAS);
             SSLContext ctx = SSLContext.getInstance("TLS");
@@ -95,10 +107,15 @@ public final class TvIdentity {
     private static void createKey() throws Exception {
         long now = System.currentTimeMillis();
         KeyPairGenerator g = KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_RSA, "AndroidKeyStore");
-        g.initialize(new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN)
+        g.initialize(new KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_SIGN
+                        | KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
                 .setKeySize(2048)
-                .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA384, KeyProperties.DIGEST_SHA512)
+                // Conscrypt signs TLS through whichever of NONEwithRSA, RSA/ECB/PKCS1Padding or
+                // RSA/ECB/NoPadding it picks, so allow all of them.
+                .setDigests(KeyProperties.DIGEST_NONE, KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA384, KeyProperties.DIGEST_SHA512)
                 .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1, KeyProperties.SIGNATURE_PADDING_RSA_PSS)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE, KeyProperties.ENCRYPTION_PADDING_RSA_PKCS1)
+                .setRandomizedEncryptionRequired(false)
                 .setCertificateSubject(new X500Principal("CN=Jarvis"))
                 .setCertificateSerialNumber(java.math.BigInteger.valueOf(now))
                 .setCertificateNotBefore(new Date(now - 24L * 3600 * 1000))

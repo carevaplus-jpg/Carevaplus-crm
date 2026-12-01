@@ -18,7 +18,6 @@ import com.carevaplus.jarvis.tv.TvDiscovery;
 import com.carevaplus.jarvis.tv.TvException;
 import com.carevaplus.jarvis.tv.TvIdentity;
 import com.carevaplus.jarvis.tv.TvPairing;
-import com.carevaplus.jarvis.tv.TvPanelView;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -35,6 +34,8 @@ public class TvActivity extends Activity {
     private SharedPreferences prefs;
     private LinearLayout body;
     private boolean destroyed;
+    /** Bumped by every search, so the answer to an older search is ignored. */
+    private int searchId;
 
     private TvPairing pairing;
     private TvIdentity.Pairing identity;
@@ -98,7 +99,8 @@ public class TvActivity extends Activity {
         body.removeAllViews();
         body.addView(heading("Looking for your TV…"));
         body.addView(text(HELP, Ui.MUTED, 13));
-        TvDiscovery.find(this, SEARCH_MS, list -> { if (!destroyed) showFound(list); });
+        int mine = ++searchId;
+        TvDiscovery.find(this, SEARCH_MS, list -> { if (!destroyed && mine == searchId) showFound(list); });
     }
 
     private void showFound(List<TvDiscovery.FoundTv> list) {
@@ -181,6 +183,11 @@ public class TvActivity extends Activity {
                 TvController.get(this).disconnect();
                 runOnUiThread(() -> { if (!destroyed) showPanel(); });
             } catch (TvException e) {
+                if (TvException.WRONG_CODE.equals(e.reason) && p.isStarted()) {
+                    // not sent (typo): the TV still shows the same code, so let the user retype it
+                    runOnUiThread(() -> { if (!destroyed) showCodeStep("That code didn't match. Check it and try again."); });
+                    return;
+                }
                 if (TvException.WRONG_CODE.equals(e.reason)) {
                     try {
                         p.start(); // the TV drops the attempt after a wrong code; ask it for a new one

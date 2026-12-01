@@ -60,13 +60,20 @@ public class TvControllerLogicTest {
         String host = "192.168.1.10";
         String liveHost;
         boolean on = true;
+        boolean failFirstSend;
+        int connects;
         final List<String> sent = new ArrayList<>();
 
         @Override public TvControllerLogic.Link connect(String h) throws TvException {
             if (!h.equals(liveHost)) throw new TvException(TvException.UNREACHABLE);
+            connects++;
+            final boolean dead = failFirstSend && connects == 1;
             return new TvControllerLogic.Link() {
                 @Override public boolean isOn() { return on; }
-                @Override public void key(int code) { sent.add(h + " key " + code); }
+                @Override public void key(int code) throws TvException {
+                    if (dead) throw new TvException(TvException.UNREACHABLE);
+                    sent.add(h + " key " + code);
+                }
                 @Override public void launch(String link) { sent.add(h + " launch " + link); }
             };
         }
@@ -103,5 +110,28 @@ public class TvControllerLogicTest {
         f.liveHost = f.host;
         assertEquals("tv_on_already", TvControllerLogic.runWith(f, f, f, cmd("POWER_ON", null)));
         assertEquals("[]", f.sent.toString());
+    }
+
+    @Test public void powerOffWhenAlreadyOff() {
+        assertEquals("say:tv_off_already", kinds(TvControllerLogic.plan(cmd("POWER_OFF", null), false)));
+    }
+
+    @Test public void powerToggleAlwaysPressesPower() {
+        assertEquals("key:26 say:done", kinds(TvControllerLogic.plan(cmd("POWER_TOGGLE", null), false)));
+    }
+
+    @Test public void unknownAppIsRefused() {
+        Fake f = new Fake();
+        f.liveHost = f.host;
+        assertEquals("tv_cant", TvControllerLogic.runWith(f, f, f, cmd("OPEN_APP", "bogus")));
+    }
+
+    @Test public void reconnectsOnceWhenReusedConnectionIsDead() {
+        Fake f = new Fake();
+        f.liveHost = f.host;
+        f.failFirstSend = true;
+        assertEquals("done", TvControllerLogic.runWith(f, f, f, cmd("POWER_OFF", null)));
+        assertEquals("[192.168.1.10 key 26]", f.sent.toString());
+        assertEquals(2, f.connects);
     }
 }

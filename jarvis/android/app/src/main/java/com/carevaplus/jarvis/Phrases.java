@@ -9,6 +9,8 @@ public final class Phrases {
             {"unlock", "Please unlock the phone first.", "முதலில் போனை அன்லாக் செய்யுங்கள்."},
             {"done", "Done.", "சரி, முடிந்தது."},
             {"tv_on_already", "The TV is already on.", "டிவி ஏற்கனவே ஆன் ஆக உள்ளது."},
+            {"tv_off_already", "The TV is already off.", "டிவி ஏற்கனவே ஆஃப் ஆக உள்ளது."},
+            {"tv_cant", "Sorry, I can't do that on the TV.", "மன்னிக்கவும், டிவியில் அதைச் செய்ய முடியவில்லை."},
             {"tv_unreachable", "I can't reach the TV. Is it switched on and on the same Wi-Fi?",
                     "டிவியை அணுக முடியவில்லை. அது ஆன் ஆகி, அதே Wi-Fi-யில் இருக்கிறதா?"},
             {"tv_not_paired", "The TV isn't paired yet. Open Jarvis and tap TV to pair it.",

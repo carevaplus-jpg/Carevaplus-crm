@@ -1,7 +1,6 @@
-package com.carevaplus.jarvis.tv;
+package com.carevaplus.jarvis;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -9,18 +8,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import com.carevaplus.jarvis.TvCommand;
+import com.carevaplus.jarvis.tv.TvController;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 
 /** The on-screen TV remote: big round HUD buttons. Every press goes through {@link TvController}. */
 public final class TvPanelView extends LinearLayout {
-    private static final int CYAN = Color.parseColor("#29C5F6");
-    private static final int TEXT = Color.parseColor("#E8F4FA");
-    private static final int FILL = Color.parseColor("#121E2B");
-    private static final int STROKE = Color.parseColor("#1F3547");
-    private static final int RED = Color.parseColor("#FF8A80");
 
     private final String lang;
     private final Consumer<String> onResult;
@@ -37,7 +31,7 @@ public final class TvPanelView extends LinearLayout {
         setOrientation(VERTICAL);
         setGravity(Gravity.CENTER_HORIZONTAL);
 
-        addRow(round("⏻", TvCommand.Action.POWER_OFF, null, true, 64),
+        addRow(round("⏻", TvCommand.Action.POWER_TOGGLE, null, true, 64),
                 round("🔇", TvCommand.Action.MUTE, null, false, 56));
         addRow(round("−", TvCommand.Action.VOL_DOWN, null, false, 56), label("VOL"),
                 round("+", TvCommand.Action.VOL_UP, null, false, 56));
@@ -80,7 +74,7 @@ public final class TvPanelView extends LinearLayout {
     private TextView label(String text) {
         TextView t = new TextView(getContext());
         t.setText(text);
-        t.setTextColor(CYAN);
+        t.setTextColor(Ui.ACCENT);
         t.setTextSize(12);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setGravity(Gravity.CENTER);
@@ -91,19 +85,19 @@ public final class TvPanelView extends LinearLayout {
     private TextView round(String text, String action, String arg, boolean accent, int sizeDp) {
         TextView b = new TextView(getContext());
         b.setText(text);
-        b.setTextColor(accent ? CYAN : TEXT);
+        b.setTextColor(accent ? Ui.ACCENT : Ui.TEXT);
         b.setTextSize(accent ? 20 : 22);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER);
         GradientDrawable d = new GradientDrawable();
         d.setShape(GradientDrawable.OVAL);
-        d.setColor(FILL);
-        d.setStroke(dp(accent ? 2 : 1), accent ? CYAN : STROKE);
+        d.setColor(Ui.CARD);
+        d.setStroke(dp(accent ? 2 : 1), accent ? Ui.ACCENT : Ui.CARD_STROKE);
         b.setBackground(d);
         b.setLayoutParams(new LayoutParams(dp(sizeDp), dp(sizeDp)));
         b.setContentDescription(describe(action, arg));
         press(b, action, arg);
-        if (TvCommand.Action.POWER_OFF.equals(action)) b.setTextColor(RED); // the power key toggles standby
+        if (TvCommand.Action.POWER_TOGGLE.equals(action)) b.setTextColor(Ui.ERROR); // the power key toggles standby
         targets.add(b);
         return b;
     }
@@ -111,7 +105,7 @@ public final class TvPanelView extends LinearLayout {
     private TextView tile(String name, String appId) {
         TextView b = new TextView(getContext());
         b.setText(name);
-        b.setTextColor(TEXT);
+        b.setTextColor(Ui.TEXT);
         b.setTextSize(14);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setGravity(Gravity.CENTER);
@@ -125,9 +119,9 @@ public final class TvPanelView extends LinearLayout {
 
     private GradientDrawable outline() {
         GradientDrawable d = new GradientDrawable();
-        d.setColor(FILL);
+        d.setColor(Ui.CARD);
         d.setCornerRadius(dp(24));
-        d.setStroke(dp(1), CYAN);
+        d.setStroke(dp(1), Ui.ACCENT);
         return d;
     }
 

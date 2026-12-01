@@ -133,6 +133,9 @@ public final class TvPairing implements Closeable {
         }
     }
 
+    /** True while the TV is waiting for a code: false before start() and after the TV turned a code down. */
+    public boolean isStarted() { return socket != null; }
+
     @Override public void close() {
         if (socket != null) TvRemote.closeQuietly(socket);
         socket = null;
