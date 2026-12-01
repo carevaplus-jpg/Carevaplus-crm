@@ -1,5 +1,6 @@
 plugins {
     id("com.android.application")
+    id("com.google.protobuf")
 }
 
 android {
@@ -41,11 +42,24 @@ android {
     }
 }
 
+protobuf {
+    protoc { artifact = "com.google.protobuf:protoc:4.36.2" }
+    generateProtoTasks {
+        all().configureEach {
+            builtins {
+                create("java") { option("lite") }
+            }
+        }
+    }
+}
+
 dependencies {
     implementation("androidx.camera:camera-camera2:1.7.0")
     implementation("androidx.camera:camera-lifecycle:1.7.0")
     implementation("androidx.camera:camera-view:1.7.0")
     implementation("androidx.activity:activity:1.10.1")
+    implementation("com.google.protobuf:protobuf-javalite:4.36.2")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")
+    testImplementation("org.bouncycastle:bcpkix-jdk18on:1.87")
 }

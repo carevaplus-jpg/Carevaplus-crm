@@ -1,25 +1,25 @@
 package com.carevaplus.jarvis;
 
 /** A parsed spoken TV command. */
-final class TvCommand {
+public final class TvCommand {
     /** Actions (plain String constants, like BrainCommands.Kind). */
-    static final class Action {
-        static final String POWER_ON = "POWER_ON";
-        static final String POWER_OFF = "POWER_OFF";
-        static final String VOL_UP = "VOL_UP";
-        static final String VOL_DOWN = "VOL_DOWN";
-        static final String MUTE = "MUTE";
-        static final String CH_UP = "CH_UP";
-        static final String CH_DOWN = "CH_DOWN";
-        static final String HOME = "HOME";
-        static final String BACK = "BACK";
-        static final String UP = "UP";
-        static final String DOWN = "DOWN";
-        static final String LEFT = "LEFT";
-        static final String RIGHT = "RIGHT";
-        static final String OK = "OK";
-        static final String PLAY_PAUSE = "PLAY_PAUSE";
-        static final String OPEN_APP = "OPEN_APP";
+    public static final class Action {
+        public static final String POWER_ON = "POWER_ON";
+        public static final String POWER_OFF = "POWER_OFF";
+        public static final String VOL_UP = "VOL_UP";
+        public static final String VOL_DOWN = "VOL_DOWN";
+        public static final String MUTE = "MUTE";
+        public static final String CH_UP = "CH_UP";
+        public static final String CH_DOWN = "CH_DOWN";
+        public static final String HOME = "HOME";
+        public static final String BACK = "BACK";
+        public static final String UP = "UP";
+        public static final String DOWN = "DOWN";
+        public static final String LEFT = "LEFT";
+        public static final String RIGHT = "RIGHT";
+        public static final String OK = "OK";
+        public static final String PLAY_PAUSE = "PLAY_PAUSE";
+        public static final String OPEN_APP = "OPEN_APP";
         private Action() {}
     }
 
