@@ -61,7 +61,7 @@
             android:name=".HandModeActivity"
             android:exported="false"
             android:label="Jarvis hand mode"
-            android:screenOrientation="portrait"
+            android:screenOrientation="fullSensor"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode" />
         <activity
             android:name=".TvActivity"

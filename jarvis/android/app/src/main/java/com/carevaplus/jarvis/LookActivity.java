@@ -68,6 +68,7 @@ public class LookActivity extends ComponentActivity {
     private Button sendBtn;
 
     private ProcessCameraProvider provider;
+    private androidx.camera.core.UseCase[] bound;   // only these are unbound; the provider is process-wide
     private boolean front;
     private boolean streaming;           // the preview is live on the current binding
     private Runnable askRunnable;        // the delayed ask, so onStop removes only this
@@ -186,13 +187,15 @@ public class LookActivity extends ComponentActivity {
 
     private void bindUseCases() {
         if (provider == null || isDestroyed()) return;
-        provider.unbindAll();
+        unbindOwn();
         streaming = false;
         Preview preview = new Preview.Builder().build();
         preview.setSurfaceProvider(previewView.getSurfaceProvider());
         CameraSelector sel = front ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA;
         try {
-            provider.bindToLifecycle(this, sel, preview, photoTaker.newUseCase(rotation()));
+            androidx.camera.core.UseCase[] use = {preview, photoTaker.newUseCase(rotation())};
+            provider.bindToLifecycle(this, sel, use);
+            bound = use;
         } catch (Exception e) {
             streaming = false;
             showAnswer(front ? "This phone has no front camera I can use." : "The camera couldn't start.", true);
@@ -205,7 +208,14 @@ public class LookActivity extends ComponentActivity {
 
     private void unbindCamera() {
         streaming = false;
-        if (provider != null) provider.unbindAll();
+        unbindOwn();
+    }
+
+    private void unbindOwn() {
+        if (provider != null && bound != null) {
+            try { provider.unbind(bound); } catch (RuntimeException ignored) { }
+        }
+        bound = null;
     }
 
     private void flip() {

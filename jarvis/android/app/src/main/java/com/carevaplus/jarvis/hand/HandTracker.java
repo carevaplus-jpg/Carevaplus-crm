@@ -59,13 +59,22 @@ public final class HandTracker {
         this.out = out;
     }
 
-    /** False once MediaPipe has failed to load (checked after start(); may flip shortly after). */
-    public boolean isAvailable() {
-        synchronized (lock) { return !loadFailed; }
-    }
-
     /** Called on the main thread if MediaPipe could not load. */
     public volatile Runnable onUnavailable;
+    /** Called on the main thread once the camera is actually bound and frames will flow. */
+    public volatile Runnable onStarted;
+
+    private volatile long lastResultMs;
+    private long landmarkerCreatedMs;      // under lock
+    private boolean usingGpu;              // under lock
+    private boolean cpuFallbackDone;       // under lock
+    private static final long GPU_SILENCE_MS = 3000;
+
+    /** Keeps the analysis rotation in step with the display (the activity handles its own rotation changes). */
+    public void setTargetRotation(int rotation) {
+        ImageAnalysis a = analysis;
+        if (a != null) a.setTargetRotation(rotation);
+    }
 
     public void start() {
         if (running || closed) return;
@@ -87,8 +96,9 @@ public final class HandTracker {
         if (!running) return;
         running = false;
         if (analysis != null) analysis.clearAnalyzer();
-        if (provider != null) {
-            try { provider.unbindAll(); } catch (RuntimeException e) { Log.w(TAG, "unbind", e); }
+        // Only our own use case: the provider is process-wide and another screen may have bound its camera.
+        if (provider != null && analysis != null) {
+            try { provider.unbind(analysis); } catch (RuntimeException e) { Log.w(TAG, "unbind", e); }
         }
         analysis = null;
         Log.i(TAG, "stopped");
@@ -97,6 +107,8 @@ public final class HandTracker {
     /** Stops and releases MediaPipe. The tracker cannot be started again. */
     public void close() {
         closed = true;
+        onUnavailable = null;
+        onStarted = null;
         stop();
         analysisExecutor.execute(() -> {
             synchronized (lock) {
@@ -108,15 +120,17 @@ public final class HandTracker {
 
     private void bind() {
         if (provider == null || !running || activity.isDestroyed()) return;
-        provider.unbindAll();
+        if (analysis != null) { try { provider.unbind(analysis); } catch (RuntimeException ignored) { } }
         analysis = new ImageAnalysis.Builder()
                 .setTargetResolution(new Size(640, 480))
                 .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .setTargetRotation(activity.getDisplay() != null ? activity.getDisplay().getRotation() : android.view.Surface.ROTATION_0)
                 .build();
         analysis.setAnalyzer(analysisExecutor, this::analyze);
         try {
             provider.bindToLifecycle(activity, CameraSelector.DEFAULT_FRONT_CAMERA, analysis);
+            main.post(() -> { Runnable r = onStarted; if (r != null && running) r.run(); });
         } catch (Exception e) {
             Log.w(TAG, "bind failed", e);
             fail();
@@ -130,21 +144,40 @@ public final class HandTracker {
 
     private HandLandmarker landmarker() {
         synchronized (lock) {
+            if (landmarker != null && usingGpu && !cpuFallbackDone
+                    && SystemClock.uptimeMillis() - Math.max(lastResultMs, landmarkerCreatedMs) > GPU_SILENCE_MS) {
+                Log.w(TAG, "GPU landmarker silent for 3 s, rebuilding on CPU");
+                cpuFallbackDone = true;
+                try { landmarker.close(); } catch (RuntimeException ignored) { }
+                landmarker = null;
+                usingGpu = false;
+                return buildCpu();
+            }
             if (landmarker != null || loadFailed) return landmarker;
             try {
                 landmarker = create(Delegate.GPU);
+                usingGpu = true;
+                landmarkerCreatedMs = SystemClock.uptimeMillis();
             } catch (Throwable gpu) {
                 Log.w(TAG, "GPU delegate failed, using CPU", gpu);
-                try {
-                    landmarker = create(Delegate.CPU);
-                } catch (Throwable cpu) {
-                    Log.e(TAG, "MediaPipe unavailable", cpu);
-                    loadFailed = true;
-                    main.post(() -> { Runnable r = onUnavailable; if (r != null) r.run(); });
-                }
+                buildCpu();
             }
             return landmarker;
         }
+    }
+
+    /** Under lock. */
+    private HandLandmarker buildCpu() {
+        try {
+            landmarker = create(Delegate.CPU);
+            usingGpu = false;
+            landmarkerCreatedMs = SystemClock.uptimeMillis();
+        } catch (Throwable cpu) {
+            Log.e(TAG, "MediaPipe unavailable", cpu);
+            loadFailed = true;
+            main.post(() -> { Runnable r = onUnavailable; if (r != null) r.run(); });
+        }
+        return landmarker;
     }
 
     private HandLandmarker create(Delegate delegate) {
@@ -187,6 +220,7 @@ public final class HandTracker {
 
     /** MediaPipe thread: copy, then hop to the main thread. */
     private void onResult(HandLandmarkerResult r, MPImage input) {
+        lastResultMs = SystemClock.uptimeMillis();
         HandFrame frame = null;
         if (r != null && !r.landmarks().isEmpty()) {
             List<com.google.mediapipe.tasks.components.containers.NormalizedLandmark> pts = r.landmarks().get(0);

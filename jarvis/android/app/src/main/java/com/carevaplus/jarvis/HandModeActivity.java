@@ -26,6 +26,7 @@ import com.carevaplus.jarvis.hand.CursorView;
 import com.carevaplus.jarvis.hand.GestureEngine;
 import com.carevaplus.jarvis.hand.GestureEvent;
 import com.carevaplus.jarvis.hand.HandFrame;
+import com.carevaplus.jarvis.hand.HandLayout;
 import com.carevaplus.jarvis.hand.HandTracker;
 import com.carevaplus.jarvis.hand.HoloButton;
 
@@ -58,6 +59,8 @@ public class HandModeActivity extends ComponentActivity {
     private TextView tvStatus;
     private boolean panelOpen;
     private View hovered;
+    private HoloButton tvButton;
+    private boolean cameraMessageShown;
     private boolean far;
 
     private ActivityResultLauncher<String> permissionLauncher;
@@ -69,7 +72,7 @@ public class HandModeActivity extends ComponentActivity {
         overridePendingTransition(0, 0);
         permissionLauncher = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
             if (granted) startTracking();
-            else showMessage("Hand mode needs the camera", true);
+            else showCameraMessage();
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
             @Override public void handleOnBackPressed() { back(); }
@@ -88,7 +91,7 @@ public class HandModeActivity extends ComponentActivity {
         if (glView != null) glView.onResume();
         if (hasCameraPermission()) startTracking();
         else if (!permissionAsked) { permissionAsked = true; permissionLauncher.launch(Manifest.permission.CAMERA); }
-        else showMessage("Hand mode needs the camera", true);
+        else showCameraMessage();
     }
 
     @Override
@@ -102,6 +105,7 @@ public class HandModeActivity extends ComponentActivity {
     @Override
     protected void onDestroy() {
         if (tracker != null) { tracker.close(); tracker = null; }
+        glView = null;
         super.onDestroy();
     }
 
@@ -111,15 +115,21 @@ public class HandModeActivity extends ComponentActivity {
         return ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED;
     }
 
+    private void showCameraMessage() {
+        cameraMessageShown = true;
+        showMessage("Hand mode needs the camera", true);
+    }
+
     private void startTracking() {
+        if (cameraMessageShown) { cameraMessageShown = false; message.setVisibility(View.GONE); }
         if (trackerUnavailable) return;
         try {
             if (tracker == null) {
                 tracker = new HandTracker(this, this::onFrame);
                 tracker.onUnavailable = this::onTrackingUnavailable;
+                tracker.onStarted = () -> indicator.setVisibility(View.VISIBLE);   // only once the camera is bound
             }
             tracker.start();
-            indicator.setVisibility(View.VISIBLE);
         } catch (Throwable t) {                                  // e.g. UnsatisfiedLinkError for the phone's ABI
             Log.e(TAG, "hand tracking failed to start", t);
             onTrackingUnavailable();
@@ -171,6 +181,9 @@ public class HandModeActivity extends ComponentActivity {
             case GestureEvent.HAND_LOST:
                 cursor.setPressed2(false);
                 cursor.setAlpha(0.3f);
+                setHover(hovered, false);
+                hovered = null;
+                for (HoloButton hb : buttons) hb.clearTilt();
                 break;
             default:
                 break;
@@ -180,7 +193,7 @@ public class HandModeActivity extends ComponentActivity {
     private void applyFar() {
         for (HoloButton hb : buttons) hb.setBaseScale(far ? 1.4f : 1f);
         cursor.setScale(far ? 1.5f : 1f);
-        layoutButtons();
+        layoutAll();
     }
 
     // ------------------------------------------------------------------ hover / activate
@@ -191,9 +204,10 @@ public class HandModeActivity extends ComponentActivity {
         root.getLocationOnScreen(rootLoc);
         float sx = rootLoc[0] + cursor.x(), sy = rootLoc[1] + cursor.y();
         if (panelOpen && tvPanel != null) {
+            // The panel covers the screen: only its keys and the TV toggle can be hit.
             for (View v : tvPanel.hitTargets()) if (contains(v, sx, sy)) { hit = v; break; }
-        }
-        if (hit == null) {
+            if (hit == null && contains(tvButton, sx, sy)) hit = tvButton;
+        } else {
             for (HoloButton hb : buttons) if (contains(hb, sx, sy)) { hit = hb; break; }
         }
         if (hit != hovered) {
@@ -207,6 +221,7 @@ public class HandModeActivity extends ComponentActivity {
         }
     }
 
+    /** getLocationOnScreen already includes the view's scale (it is the transformed top-left). */
     private float centreX(View v) {
         int[] l = new int[2];
         v.getLocationOnScreen(l);
@@ -219,7 +234,7 @@ public class HandModeActivity extends ComponentActivity {
         v.getLocationOnScreen(l);
         float w = v.getWidth() * v.getScaleX(), h = v.getHeight() * v.getScaleY();
         float pad = 6 * v.getResources().getDisplayMetrics().density;
-        float cx = l[0] + v.getWidth() / 2f, cy = l[1] + v.getHeight() / 2f;
+        float cx = l[0] + w / 2f, cy = l[1] + h / 2f;
         return Math.abs(sx - cx) <= w / 2f + pad && Math.abs(sy - cy) <= h / 2f + pad;
     }
 
@@ -305,7 +320,7 @@ public class HandModeActivity extends ComponentActivity {
         root.addView(glView, new FrameLayout.LayoutParams(-1, -1));
 
         addButton("◉", "Camera", this::onCamera);
-        addButton("📺", "TV", this::toggleTv);
+        tvButton = addButton("📺", "TV", this::toggleTv);
         addButton("🧠", "Memory", this::onMemory);
         addButton("⚙", "Settings", this::onSettings);
 
@@ -343,16 +358,17 @@ public class HandModeActivity extends ComponentActivity {
         root.addView(cursor, new FrameLayout.LayoutParams(-1, -1));
 
         root.addOnLayoutChangeListener((v, l, t, r, bt, ol, ot, or, ob) -> {
-            if (r - l != or - ol || bt - t != ob - ot) { layoutButtons(); layoutCore(); }
+            if (r - l != or - ol || bt - t != ob - ot) layoutAll();
         });
     }
 
-    private void addButton(String glyph, String label, Runnable action) {
+    private HoloButton addButton(String glyph, String label, Runnable action) {
         HoloButton hb = new HoloButton(this, glyph, label);
         hb.setOnClickListener(v -> action.run());
-        int s = Ui.dp(this, 84);
+        int s = Ui.dp(this, 72);
         root.addView(hb, new FrameLayout.LayoutParams(s, s, Gravity.TOP | Gravity.START));
         buttons.add(hb);
+        return hb;
     }
 
     private void buildPanel() {
@@ -377,30 +393,30 @@ public class HandModeActivity extends ComponentActivity {
         root.addView(panelHost, new FrameLayout.LayoutParams(-1, -1));
     }
 
-    /** The core sits in the upper middle of the screen. */
-    private void layoutCore() {
+    /** Core and buttons from the pure {@link HandLayout}; called on every size change and far-mode change. */
+    private void layoutAll() {
         int w = root.getWidth(), h = root.getHeight();
-        if (w == 0 || h == 0) return;
-        int s = Math.round(Math.min(w * 0.95f, h * 0.5f));
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(s, s, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
-        lp.topMargin = Math.round(h * 0.33f - s / 2f);
+        if (w == 0 || h == 0 || glView == null) return;
+        float dp = getResources().getDisplayMetrics().density;
+        float size = 72 * dp;
+        HandLayout l = HandLayout.compute(w, h, size, far, 8 * dp, buttons.size());
+        int s = Math.round(l.coreSize);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(s, s, Gravity.TOP | Gravity.START);
+        lp.leftMargin = Math.round(l.coreCx - s / 2f);
+        lp.topMargin = Math.round(l.coreCy - s / 2f);
         glView.setLayoutParams(lp);
+        for (int i = 0; i < buttons.size(); i++) {
+            HoloButton hb = buttons.get(i);
+            hb.setTranslationX(l.centres[i][0] - size / 2f);
+            hb.setRestTranslationY(l.centres[i][1] - size / 2f);
+            hb.setTranslationY(l.centres[i][1] - size / 2f);
+        }
     }
 
-    /** The four buttons on a gentle arc below the core; wider spacing in far mode (the buttons are bigger). */
-    private void layoutButtons() {
-        int w = root.getWidth(), h = root.getHeight();
-        if (w == 0 || h == 0) return;
-        int s = Ui.dp(this, 84);
-        float span = (far ? 0.88f : 0.76f) * w;
-        for (int i = 0; i < buttons.size(); i++) {
-            float t = (i - (buttons.size() - 1) / 2f) / ((buttons.size() - 1) / 2f);   // -1 .. 1
-            float cx = w / 2f + t * span / 2f;
-            float cy = h * 0.64f + h * 0.07f * t * t;
-            HoloButton hb = buttons.get(i);
-            hb.setTranslationX(cx - s / 2f);
-            hb.setRestTranslationY(cy - s / 2f);
-            hb.setTranslationY(cy - s / 2f);
-        }
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration c) {
+        super.onConfigurationChanged(c);
+        if (tracker != null && getDisplay() != null) tracker.setTargetRotation(getDisplay().getRotation());
+        root.post(this::layoutAll);
     }
 }
