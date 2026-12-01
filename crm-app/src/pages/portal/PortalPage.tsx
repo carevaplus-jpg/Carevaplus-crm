@@ -80,10 +80,11 @@ export function PortalPage() {
           entries={entriesFor(entries, month, patient.id)}
           staffById={staffById}
           staffWord={t.staff}
+          clientWord={t.client}
           onEdit={(entry, date) => setEditing({ entry, date })}
         />
       ) : (
-        <AllPatients month={month} entries={entriesFor(entries, month)} names={Object.fromEntries(patients.map((p) => [p.id, p]))} onOpen={pick} />
+        <AllPatients clientWord={t.client} staffWord={t.staff} month={month} entries={entriesFor(entries, month)} names={Object.fromEntries(patients.map((p) => [p.id, p]))} onOpen={pick} />
       )}
 
       {adding && patient && <AddDatesModal patient={patient} month={month} entries={entries} assignments={assignments} caregivers={caregivers} onClose={() => setAdding(false)} />}
@@ -110,6 +111,7 @@ function PatientSheet({
   entries,
   staffById,
   staffWord,
+  clientWord,
   onEdit,
 }: {
   patientId: string;
@@ -117,6 +119,7 @@ function PatientSheet({
   entries: PortalEntry[];
   staffById: Record<string, Caregiver>;
   staffWord: string;
+  clientWord: string;
   onEdit: (entry: PortalEntry | undefined, date: string) => void;
 }) {
   const sum = useMemo(() => summarize(entries), [entries]);
@@ -132,7 +135,7 @@ function PatientSheet({
     <div key={patientId}>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-5">
         <Stat label="Service days" value={`${sum.serviceDays} / ${dates.length}`} tone="brand" />
-        <Stat label="Patient amount" value={money(sum.patientAmount)} />
+        <Stat label={`${clientWord} amount`} value={money(sum.patientAmount)} />
         <Stat label={`${staffWord} salary`} value={money(sum.staffSalary)} />
         <Stat label="Difference" value={money(sum.difference)} tone={sum.difference > 0 ? 'success' : sum.difference < 0 ? 'danger' : 'ink'} />
       </div>
@@ -145,7 +148,7 @@ function PatientSheet({
           <span>{staffWord}</span>
           <span>Timing</span>
           <span>Shift</span>
-          <span className="text-right">Patient</span>
+          <span className="text-right">{clientWord}</span>
           <span className="text-right">{staffWord} pay</span>
         </div>
         {dates.map((date) => {
@@ -179,7 +182,7 @@ function PatientSheet({
                     <span className={cn('text-[14px] font-semibold truncate', c ? 'text-ink-900' : 'text-ink-400')}>{c?.name ?? 'No one set'}</span>
                     {i === 0 && <span className="md:hidden text-[11px] font-semibold text-brand-700 shrink-0">Day {sum.dayNumber[date]}</span>}
                   </div>
-                  <p className="text-[13px] text-ink-600 mt-0.5 md:mt-0 truncate">
+                  <p className="text-[13px] text-ink-600 mt-0.5 md:mt-0 truncate md:whitespace-normal">
                     <span className="font-medium text-ink-800">{DUTY_HOURS[e.hours].label}</span> · {fmtTiming(e)}
                   </p>
                   <div className="mt-1 md:mt-0">
@@ -208,12 +211,12 @@ function PatientSheet({
       </GroupedList>
 
       <Card>
-        <CardHeader title="Patient amount vs staff salary" subtitle={monthLabel(month)} action={<Scale className="size-5 text-brand-500" />} />
+        <CardHeader title={`${clientWord} amount vs ${staffWord.toLowerCase()} salary`} subtitle={monthLabel(month)} action={<Scale className="size-5 text-brand-500" />} />
         {sum.duties === 0 ? (
           <p className="text-sm text-ink-400">No duties logged this month yet. Tap “Add dates” to fill the sheet.</p>
         ) : (
           <>
-            <CompareBar patient={sum.patientAmount} staff={sum.staffSalary} />
+            <CompareBar patient={sum.patientAmount} staff={sum.staffSalary} clientWord={clientWord} staffWord={staffWord} />
             <div className="mt-4 divide-y divide-black/[0.05]">
               {sum.byStaff.map((s) => {
                 const c = s.caregiverId ? staffById[s.caregiverId] : undefined;
@@ -238,15 +241,15 @@ function PatientSheet({
   );
 }
 
-function CompareBar({ patient, staff }: { patient: number; staff: number }) {
+function CompareBar({ patient, staff, clientWord, staffWord }: { patient: number; staff: number; clientWord: string; staffWord: string }) {
   const max = Math.max(patient, staff, 1);
   const diff = patient - staff;
   const margin = patient > 0 ? Math.round((diff / patient) * 100) : 0;
   return (
     <div className="space-y-3">
       {[
-        { label: 'Patient amount', value: patient, cls: 'bg-brand-500' },
-        { label: 'Staff salary', value: staff, cls: 'bg-gold-500' },
+        { label: `${clientWord} amount`, value: patient, cls: 'bg-brand-500' },
+        { label: `${staffWord} salary`, value: staff, cls: 'bg-gold-500' },
       ].map((r) => (
         <div key={r.label}>
           <div className="flex justify-between text-[13px] mb-1">
@@ -261,7 +264,7 @@ function CompareBar({ patient, staff }: { patient: number; staff: number }) {
       <p className={cn('text-[14px] font-semibold', diff > 0 ? 'text-success-600' : diff < 0 ? 'text-danger-600' : 'text-ink-700')}>
         {diff >= 0 ? 'Company keeps ' : 'Short by '}
         {money(Math.abs(diff))}
-        {patient > 0 ? ` (${margin}% of the patient amount)` : ''}
+        {patient > 0 ? ` (${margin}% of the ${clientWord.toLowerCase()} amount)` : ''}
       </p>
     </div>
   );
@@ -269,7 +272,7 @@ function CompareBar({ patient, staff }: { patient: number; staff: number }) {
 
 // ── Every patient for the month, side by side ─────────────────────────────
 
-function AllPatients({ month, entries, names, onOpen }: { month: string; entries: PortalEntry[]; names: Record<string, { name: string; code?: string; avatarHue: number }>; onOpen: (id: string) => void }) {
+function AllPatients({ clientWord, staffWord, month, entries, names, onOpen }: { clientWord: string; staffWord: string; month: string; entries: PortalEntry[]; names: Record<string, { name: string; code?: string; avatarHue: number }>; onOpen: (id: string) => void }) {
   const rows = useMemo(() => {
     const groups = new Map<string, PortalEntry[]>();
     for (const e of entries) groups.set(e.patientId, [...(groups.get(e.patientId) ?? []), e]);
@@ -280,14 +283,14 @@ function AllPatients({ month, entries, names, onOpen }: { month: string; entries
   return (
     <>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 mb-5">
-        <Stat label="Patient days" value={String(rows.reduce((s, r) => s + r.sum.serviceDays, 0))} tone="brand" />
-        <Stat label="Patient amount" value={money(total.patientAmount)} />
-        <Stat label="Staff salary" value={money(total.staffSalary)} />
+        <Stat label={`${clientWord} days`} value={String(rows.reduce((s, r) => s + r.sum.serviceDays, 0))} tone="brand" />
+        <Stat label={`${clientWord} amount`} value={money(total.patientAmount)} />
+        <Stat label={`${staffWord} salary`} value={money(total.staffSalary)} />
         <Stat label="Difference" value={money(total.difference)} tone={total.difference > 0 ? 'success' : total.difference < 0 ? 'danger' : 'ink'} />
       </div>
       <GroupedList>
         {rows.length === 0 ? (
-          <EmptyState icon={Scale} title={`Nothing logged for ${monthLabel(month)}`} body="Pick a patient above and add their dates to see the comparison here." />
+          <EmptyState icon={Scale} title={`Nothing logged for ${monthLabel(month)}`} body={`Pick a ${clientWord.toLowerCase()} above and add their dates to see the comparison here.`} />
         ) : (
           rows.map(({ id, sum }) => {
             const p = names[id];

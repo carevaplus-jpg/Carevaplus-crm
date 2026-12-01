@@ -35,10 +35,11 @@ export function fmtClock(hhmm: string): string {
   return `${h12}:${String(m || 0).padStart(2, '0')} ${ampm}`;
 }
 
-/** "8:00 AM – 8:00 PM" (adds "next day" when the duty crosses midnight or runs a full day). */
+/** "8:00 AM – 8:00 PM", or "8:00 PM – 8:00 AM next day" for a night duty. */
 export function fmtTiming(e: Pick<PortalEntry, 'startTime' | 'endTime' | 'hours'>): string {
-  const crosses = e.hours === '24h' || e.endTime <= e.startTime;
-  return `${fmtClock(e.startTime)} – ${fmtClock(e.endTime)}${crosses ? ' (next day)' : ''}`;
+  // A 24-hour duty plainly ends the next day; flag only a shorter one that crosses midnight.
+  const crosses = e.hours !== '24h' && e.endTime <= e.startTime;
+  return `${fmtClock(e.startTime)} – ${fmtClock(e.endTime)}${crosses ? ' next day' : ''}`;
 }
 
 // ── Dates ─────────────────────────────────────────────────────────────────

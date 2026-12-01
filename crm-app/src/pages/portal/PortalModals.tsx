@@ -87,7 +87,7 @@ function DutyFields({
         <Input label="Ends" type="time" value={f.endTime} onChange={(e) => change({ endTime: e.target.value })} hint={f.hours === '24h' || f.endTime <= f.startTime ? 'Next day' : undefined} />
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <Input label={perDay ? 'Patient amount (per day)' : 'Patient amount'} type="number" inputMode="numeric" min={0} value={f.patientAmount} onChange={(e) => change({ patientAmount: e.target.value })} icon={<span className="text-[13px]">₹</span>} />
+        <Input label={perDay ? `${t.client} amount (per day)` : `${t.client} amount`} type="number" inputMode="numeric" min={0} value={f.patientAmount} onChange={(e) => change({ patientAmount: e.target.value })} icon={<span className="text-[13px]">₹</span>} />
         <Input label={perDay ? `${t.staff} pay (per day)` : `${t.staff} pay`} type="number" inputMode="numeric" min={0} value={f.staffPay} onChange={(e) => change({ staffPay: e.target.value })} icon={<span className="text-[13px]">₹</span>} />
       </div>
     </div>
