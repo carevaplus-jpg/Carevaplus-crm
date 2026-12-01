@@ -45,6 +45,12 @@ android {
         noCompress += listOf("onnx", "task")
     }
 
+    packaging {
+        // Compress the .so files inside the APK so the sideloaded download is smaller (they are
+        // extracted to disk at install time).
+        jniLibs { useLegacyPackaging = true }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

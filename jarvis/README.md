@@ -108,7 +108,7 @@ Use Claude when quality matters most.
 
 - Replies appear word by word, with bold text and bullet points.
 - Under each reply you'll find **Copy**, **Share** (to WhatsApp, SMS or email) and **Read** (spoken aloud).
-- **Quick actions** above the message box start common Careva+ tasks: reply to an enquiry, follow-up, shift plan, quotation, invoice, social post, staff notice.
+- **Quick actions** above the message box start common Careva+ tasks: reply to an enquiry, follow-up, shift plan, quotation, invoice, social post, staff notice. The first chips (Look, TV, Hand, Voice) open the Jarvis 5.0 screens below.
 - Tap the status chip under the title to switch brains quickly. Tap ■ to stop a reply.
 - The conversation is kept when you close the app. Tap **＋** to start a new one.
 - Fill in **About you** in Settings (name, how to address you, city, services and prices). Every brain uses it.
@@ -179,10 +179,109 @@ This only works on the same Wi-Fi.
 Messages travel over your Wi-Fi without encryption, so use it only on Wi-Fi you trust.
 After creating a key, paste the same key into the browser app's Settings (`jarvis gui`).
 
+### What's new in Jarvis 5.0
+
+Version 5.0 installs over version 4 (same app, same signature), so your chats, brains and keys stay.
+The chips above the message box open the new screens: **Look · TV · Hand · Voice**.
+Jarvis speaks and understands **English and Tamil**, and answers in the language you used.
+
+#### Camera: "What's in front of me?"
+
+1. Tap **Look**, or say or type "what's in front of me", "read this label" or "describe this".
+2. Allow the camera the first time. Jarvis takes **one photo** for each question and answers in words, spoken aloud.
+3. Use the flip button for the front camera. Ask follow-ups by typing or with the microphone.
+
+The photo goes to a free online vision brain (Gemini, NVIDIA or OpenRouter, whichever you have set up).
+Add a free key in Settings first. With **On this phone** or **My computer** selected, Jarvis asks "Send the photo?" before anything leaves the phone.
+Claude (paid) is never used for photos. Photos are never saved on the phone and never added to cloud backup.
+
+#### "Hey Jarvis": hands-free, even with the screen off
+
+1. Settings, **Hey Jarvis**, switch on. Allow the microphone and notifications.
+2. A notification, "Jarvis is listening for 'Hey Jarvis'", stays visible while it listens. It has a **Stop** button.
+3. Say "Hey Jarvis" and then your question. A chime plays and Jarvis answers aloud, also with the screen off or the phone locked.
+4. Voice language: Auto, English or Tamil (Settings, Hey Jarvis).
+
+**While the phone is locked** Jarvis answers by voice and controls the TV, and nothing else.
+The camera, your chat history, brain switching and settings reply "Please unlock the phone first."
+
+Good to know:
+
+- Listening uses a little battery, because the phone keeps the processor awake while it listens. Switch it off in Settings when you don't need it.
+- After each spoken reply Jarvis waits (up to 20 seconds for a long reply) before it listens again, so it doesn't hear itself.
+- While you are on a call or another app is using the microphone, the notification says "Microphone busy" and listening resumes when it is free.
+- After a restart, the notification "Tap to start listening for 'Hey Jarvis'" appears. Android doesn't allow microphone listening to start by itself, so tap it once.
+
+#### Oppo / ColorOS: keep Jarvis listening
+
+Oppo phones stop background apps quickly. Open Settings, **Keep Jarvis listening on Oppo**, and follow the four steps:
+
+1. Allow background use (battery optimisation off for Jarvis).
+2. In the app info, turn on **Auto-launch** and **Allow background activity**.
+3. Open the Recents screen and **lock** the Jarvis card (padlock).
+4. Download offline speech for English (India) and Tamil in the phone's speech settings.
+
+#### Voice
+
+Settings, **Voice**:
+
+- **ElevenLabs (natural voice):** paste your ElevenLabs API key and a voice ID from the same account, then tap **Test voice**. Jarvis only uses your free monthly credits. It never pays for more.
+- **Offline voice:** tap **Download offline voice** (about 80 MB, use Wi-Fi). When the credits run out, or there's no internet, Jarvis speaks with this voice and says so once. Your usual voice comes back with next month's credits.
+- Tamil replies use the phone's own Tamil (`ta-IN`) voice. Install it in Google's text-to-speech settings if it is missing.
+
+No voice here copies any real person or actor.
+
+#### Control the Sony TV
+
+One-time setup:
+
+1. On the TV, open **Settings, Network & Internet, Remote start** and turn it **On**. This lets Jarvis switch the TV on from standby.
+2. The phone and TV must be on the same Wi-Fi.
+3. In Jarvis, tap **TV** (or Settings, **TV**, **Pair a TV**). Pick your Sony TV from the list. A code appears on the TV. Type it into Jarvis.
+
+After pairing, say or type:
+
+| You say | What happens |
+|---|---|
+| "turn on the TV" / "turn off the TV" | Power, including from standby |
+| "volume up 5", "mute" | Volume |
+| "open YouTube" (also Netflix, Prime Video, Hotstar) | Opens the app |
+| "go home", "go back", arrow keys, "next channel" | Navigation |
+
+The TV screen in Jarvis has the same buttons and a D-pad. Settings, **TV**, **Forget TV** removes the pairing.
+Pairing works with Android TV / Google TV sets such as most Sony Bravias. The key that identifies your phone to the TV stays in the phone's secure key store.
+
+#### Hand mode: control Jarvis with your hand in the air
+
+Tap **Hand** (or say "hand mode"). The front camera follows your hand and Jarvis shows a glowing core with four floating buttons.
+
+- Move your index finger to move the cursor. **Pinch** thumb and finger to click, or pinch and move to drag.
+- Swipe your hand sideways to go back.
+- Stand about 30 cm away (near mode) or up to about 1.5 m away (far mode, bigger buttons).
+- The camera is on only while this screen is open. Video is processed on the phone and never leaves it.
+
+#### Privacy: what leaves the phone
+
+| Feature | What leaves the phone |
+|---|---|
+| Chat | Your message goes to the brain you chose (not for On this phone / My computer) |
+| Look | One photo per question, to an online vision brain, only when you ask. Never stored, never synced |
+| Hey Jarvis | Nothing before the wake word: that audio is processed on the phone and never stored. After it, your question is turned into text by the phone's speech service |
+| ElevenLabs voice | The text of the reply, only when a key is set. Without it, the voice stays on the phone |
+| TV | Nothing leaves your Wi-Fi |
+| Hand mode | Nothing. Video stays on the phone |
+| Cloud backup | Encrypted on the phone first. TV pairing, photos and other device-only settings are never uploaded |
+
+#### Changelog
+
+- **5.0** Camera vision (English and Tamil), "Hey Jarvis" wake word with screen-off and locked-phone answers, natural and offline voices, Sony TV control, hand-gesture mode, Oppo setup guide. Installs over 4.x.
+- **4.x** Brain switching by voice, cloud backup, on-phone model, backup brains, chat history.
+
 **Rebuilding the app from source:**
 
-1. Run `android/build-native.sh` to build the on-phone AI engine (llama.cpp, for 64-bit ARM phones).
-2. Run `android/build.sh` to build the APK.
+1. Run `android/scripts/fetch-native.sh` for the wake-word and offline-voice libraries (`android/build.sh` does this for you when they are missing).
+2. Run `android/build-native.sh` to build the on-phone AI engine (llama.cpp, for 64-bit ARM phones). Without it the APK builds but has no "On this phone" brain, and `build.sh` warns you.
+3. Run `android/build.sh` to build the signed APK. It needs your signing keystore (`JARVIS_KEYSTORE`) and never creates one.
 
 ## Use Jarvis on your phone (Telegram)
 
@@ -230,7 +329,7 @@ jarvis config set intelligence.default_model qwen3.5:9b
 | `home/config.toml` | Model, tools, memory and privacy settings |
 | `install-jarvis.sh` / `install-jarvis.ps1` | One-command installers |
 | `setup-phone.sh` / `setup-phone.ps1` | Connect Jarvis to Telegram for phone use |
-| `android/Jarvis-Careva.apk` | Android app: Claude, Gemini, on-phone AI or your computer (source in `android/src` and `android/jni`) |
+| `android/Jarvis-Careva.apk` | Android app 5.0: chat with several brains, camera, "Hey Jarvis", TV control, hand mode (source in `android/app`) |
 
 After you edit a file in `home/`, run the installer again to apply it.
 It keeps your filled-in `USER.md`.

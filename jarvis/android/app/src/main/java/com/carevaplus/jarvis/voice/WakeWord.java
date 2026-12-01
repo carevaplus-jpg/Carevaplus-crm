@@ -108,6 +108,8 @@ public final class WakeWord {
         stream = null;
     }
 
+    /** RECORD_AUDIO is checked by ListenService before it starts; a revoked permission lands in the SecurityException catch below. */
+    @android.annotation.SuppressLint("MissingPermission")
     private static AudioRecord openMic() {
         int min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
         AudioRecord r = null;

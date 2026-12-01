@@ -43,8 +43,14 @@ public class TvActivity extends Activity {
 
     private int dp(float v) { return Ui.dp(this, v); }
 
+    @Override public void finish() {
+        super.finish();
+        overridePendingTransition(R.anim.hold, R.anim.slide_out_right);
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        overridePendingTransition(R.anim.slide_in_right, R.anim.hold);       // the TV screen slides in from the right
         prefs = BrainFactory.prefs(this);
         getWindow().setStatusBarColor(Ui.BG_TOP);
         getWindow().setNavigationBarColor(Ui.BG_BOTTOM);

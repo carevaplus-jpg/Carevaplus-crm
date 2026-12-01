@@ -282,28 +282,11 @@ public class MainActivity extends Activity
             });
             chips.addView(c, lp);
         }
-        TextView tvChip = new TextView(this);
-        tvChip.setText("\uD83D\uDCFA  TV");
-        tvChip.setTextColor(Ui.ACCENT);
-        tvChip.setTextSize(13);
-        tvChip.setPadding(dp(14), dp(7), dp(14), dp(7));
-        tvChip.setBackground(Ui.pill(this, Ui.CARD, Ui.ACCENT));
-        tvChip.setContentDescription("TV remote");
-        tvChip.setOnClickListener(v -> startActivity(new Intent(this, TvActivity.class)));
-        LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        tvLp.setMargins(dp(3), 0, dp(3), 0);
-        chips.addView(tvChip, 0, tvLp);
-        TextView handChip = new TextView(this);
-        handChip.setText("\u270B  Hand");
-        handChip.setTextColor(Ui.ACCENT);
-        handChip.setTextSize(13);
-        handChip.setPadding(dp(14), dp(7), dp(14), dp(7));
-        handChip.setBackground(Ui.pill(this, Ui.CARD, Ui.ACCENT));
-        handChip.setContentDescription("Hand mode");
-        handChip.setOnClickListener(v -> handMode());
-        LinearLayout.LayoutParams handLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        handLp.setMargins(dp(3), 0, dp(3), 0);
-        chips.addView(handChip, 1, handLp);
+        // Jarvis's own screens come first: Look · TV · Hand · Voice.
+        chips.addView(actionChip("\uD83D\uDC41  Look", "Look through the camera", v -> liveCamera()), 0, chipLp());
+        chips.addView(actionChip("\uD83D\uDCFA  TV", "TV remote", v -> startActivity(new Intent(this, TvActivity.class))), 1, chipLp());
+        chips.addView(actionChip("\u270B  Hand", "Hand mode", v -> handMode()), 2, chipLp());
+        chips.addView(actionChip("\uD83C\uDF99  Voice", "Speak to Jarvis", v -> startVoice()), 3, chipLp());
         chipsScroll.addView(chips);
         chipsScroll.setBackgroundColor(Ui.PANEL);
         root.addView(chipsScroll);
@@ -417,6 +400,25 @@ public class MainActivity extends Activity
                 .show();
     }
 
+    private LinearLayout.LayoutParams chipLp() {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.setMargins(dp(3), 0, dp(3), 0);
+        return lp;
+    }
+
+    /** A cyan-outlined chip that opens one of Jarvis's own screens. */
+    private TextView actionChip(String label, String description, View.OnClickListener onClick) {
+        TextView c = new TextView(this);
+        c.setText(label);
+        c.setTextColor(Ui.ACCENT);
+        c.setTextSize(13);
+        c.setPadding(dp(14), dp(7), dp(14), dp(7));
+        c.setBackground(Ui.pill(this, Ui.CARD, Ui.ACCENT));
+        c.setContentDescription(description);
+        c.setOnClickListener(onClick);
+        return c;
+    }
+
     // ------------------------------------------------------------------ messages
 
     private void showWelcome() {
@@ -435,8 +437,14 @@ public class MainActivity extends Activity
         hello.setPadding(0, dp(18), 0, dp(6));
         card.addView(hello);
         TextView sub = new TextView(this);
-        sub.setText("I'm Jarvis, the Careva+ assistant. Ask me to reply to enquiries, plan shifts, write quotations, "
-                + "follow-ups and posts. Tap a quick action below, type, or tap 🎤 to speak.");
+        sub.setText("I'm Jarvis, the Careva+ assistant. I can reply to enquiries, plan shifts and write quotations, "
+                + "follow-ups and posts. I can also:\n"
+                + "\uD83D\uDC41  Look through the camera: \"what's in front of me?\"\n"
+                + "\uD83C\uDF99  Listen for \"Hey Jarvis\" (switch it on in Settings)\n"
+                + "\uD83D\uDCFA  Control your Sony TV\n"
+                + "\u270B  Be controlled by your hand in the air\n"
+                + "Type, tap a chip below, or just speak.\n"
+                + "தமிழிலும் பேசலாம் - Jarvis தமிழில் பதில் சொல்லும்.");
         sub.setTextColor(Ui.MUTED);
         sub.setTextSize(14);
         sub.setGravity(Gravity.CENTER);
