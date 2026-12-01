@@ -15,6 +15,7 @@ import type {
   Patient,
   Payment,
   PayrollEntry,
+  PortalEntry,
   Terminology,
   Visit,
   WorkspaceSettings,
@@ -107,6 +108,11 @@ export function usePartners(): Partner[] {
 export function useDocuments(): CareDocument[] {
   const r = useStore((s) => s.data.documents);
   return useMemo(() => values(r).sort(byUpdated), [r]);
+}
+
+export function usePortalEntries(): PortalEntry[] {
+  const r = useStore((s) => s.data.portalEntries);
+  return useMemo(() => values(r ?? {}).sort((a, b) => a.date.localeCompare(b.date) || a.startTime.localeCompare(b.startTime)), [r]);
 }
 
 // ── Money helpers ─────────────────────────────────────────────────────────

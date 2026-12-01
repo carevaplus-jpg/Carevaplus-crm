@@ -27,6 +27,7 @@ import { PayrollPage } from '@/pages/payroll/PayrollPage';
 import { HiringPage } from '@/pages/hiring/HiringPage';
 import { PartnersPage } from '@/pages/partners/PartnersPage';
 import { DocumentsPage } from '@/pages/documents/DocumentsPage';
+import { PortalPage } from '@/pages/portal/PortalPage';
 import { useEffect } from 'react';
 import { useStore } from '@/store';
 import { Toasts, ConfirmHost } from '@/ui';
@@ -81,6 +82,7 @@ function AppBody({ hydrated, hasOwner }: { hydrated: boolean; hasOwner: boolean 
           <Route path="/" element={<DashboardPage />} />
           <Route path="/patients" element={<PatientsPage />} />
           <Route path="/patients/:id" element={<PatientDetailPage />} />
+          <Route path="/portal" element={<PortalPage />} />
           <Route path="/enquiries" element={<EnquiriesPage />} />
           <Route path="/caregivers" element={<CaregiversPage />} />
           <Route path="/caregivers/:id" element={<CaregiverDetailPage />} />
