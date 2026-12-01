@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { forwardRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import { cn } from './cn';
 
@@ -55,9 +56,12 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   return (
     <div>
       {label && <Label required={required}>{label}</Label>}
-      <select ref={ref} className={cn(BASE, 'px-3 appearance-none bg-no-repeat bg-[right_0.65rem_center]', className)} style={{ height: 38 }} {...rest}>
-        {children}
-      </select>
+      <div className="relative">
+        <select ref={ref} className={cn(BASE, 'pl-3 pr-9 appearance-none bg-no-repeat bg-[right_0.65rem_center]', className)} style={{ height: 38 }} {...rest}>
+          {children}
+        </select>
+        <ChevronDown aria-hidden className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-4 text-ink-400" />
+      </div>
     </div>
   );
 });

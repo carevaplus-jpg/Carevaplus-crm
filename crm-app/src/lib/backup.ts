@@ -38,6 +38,14 @@ export async function exportBackup(): Promise<void> {
     return;
   }
 
+  // Careva Plus CRM Android shell (android-shell/): a blob download does nothing in a WebView,
+  // so hand the file to the app, which opens Android's "Save to" picker.
+  const shell = (window as unknown as { CarevaAndroid?: { saveFile?: (name: string, mime: string, text: string) => void } }).CarevaAndroid;
+  if (shell?.saveFile) {
+    shell.saveFile(name, 'application/json', json);
+    return;
+  }
+
   const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
   const a = document.createElement('a');
   a.href = url;

@@ -17,22 +17,32 @@ export function BottomDock({ onMore }: { onMore: () => void }) {
   const tabs = dockItems(groups);
   const badges = useNavBadges();
   const { pathname } = useLocation();
-  const inTabs = tabs.some((t) => (t.end ? pathname === t.to : pathname.startsWith(t.to)));
+  const activeTab = tabs.findIndex((t) => (t.end ? pathname === t.to : pathname.startsWith(t.to)));
+  const inTabs = activeTab >= 0;
+  const at = inTabs ? activeTab : tabs.length;
 
   return (
     <nav aria-label="Tabs" className="lg:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pointer-events-none">
-      <div className="glass-dock pointer-events-auto mx-auto max-w-md rounded-full flex items-stretch p-1.5 gap-0.5">
+      <div className="glass-dock pointer-events-auto relative mx-auto max-w-md rounded-full flex items-stretch p-1.5">
+        {/* One glass lens that glides to the selected tab, with a little liquid squish. */}
+        <div className="dock-lens" style={{ ['--tabs' as string]: tabs.length + 1, ['--at' as string]: at }} aria-hidden>
+          <span key={at} className="glass-lens" />
+        </div>
         {tabs.map((t) => (
           <NavLink
             key={t.to}
             to={t.to}
             end={t.end}
             onClick={() => haptic()}
-            className={({ isActive }) => cn('relative flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full h-[54px] text-[10px] font-semibold transition-all', isActive ? 'glass-lens text-brand-600' : 'text-ink-500')}
+            className={({ isActive }) => cn('relative flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full h-[54px] text-[10px] font-semibold transition-colors duration-300', isActive ? 'text-brand-600' : 'text-ink-500')}
           >
-            <t.icon className="size-[21px]" strokeWidth={2} />
-            <span className="truncate max-w-[72px]">{t.label}</span>
-            {badges[t.to] > 0 && <span className="absolute top-1.5 right-[calc(50%-20px)] h-2 w-2 rounded-full bg-danger-500 ring-2 ring-white" />}
+            {({ isActive }) => (
+              <>
+                <t.icon className={cn('size-[21px]', isActive && 'tab-pop')} strokeWidth={isActive ? 2.3 : 2} />
+                <span className="truncate max-w-[72px]">{t.label}</span>
+                {badges[t.to] > 0 && <span className="absolute top-1.5 right-[calc(50%-20px)] h-2 w-2 rounded-full bg-danger-500 ring-2 ring-white" />}
+              </>
+            )}
           </NavLink>
         ))}
         <button
@@ -40,9 +50,9 @@ export function BottomDock({ onMore }: { onMore: () => void }) {
             haptic();
             onMore();
           }}
-          className={cn('flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full h-[54px] text-[10px] font-semibold transition-all', !inTabs ? 'glass-lens text-brand-600' : 'text-ink-500')}
+          className={cn('relative flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full h-[54px] text-[10px] font-semibold transition-colors duration-300', !inTabs ? 'text-brand-600' : 'text-ink-500')}
         >
-          <LayoutGrid className="size-[21px]" strokeWidth={2} />
+          <LayoutGrid className={cn('size-[21px]', !inTabs && 'tab-pop')} strokeWidth={!inTabs ? 2.3 : 2} />
           More
         </button>
       </div>
@@ -67,7 +77,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
         {groups.map((g) => (
           <div key={g.label || 'top'} className="mb-4">
             {g.label && <p className="px-1 pb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">{g.label}</p>}
-            <div className="grid grid-cols-4 gap-3">
+            <div className="grid grid-cols-4 gap-3 stagger" style={{ ['--stagger-step' as string]: '22ms', ['--stagger-base' as string]: '40ms' }}>
               {g.items.map((item) => (
                 <NavLink
                   key={item.to}

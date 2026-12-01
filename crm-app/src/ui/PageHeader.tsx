@@ -13,7 +13,7 @@ export function PageHeader({ title, subtitle, action }: { title: ReactNode; subt
 }
 
 export function PageShell({ children }: { children: ReactNode }) {
-  return <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-6 animate-[riseIn_.35s_var(--ease-spring)]">{children}</div>;
+  return <div className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-4 sm:pt-6 pb-6">{children}</div>;
 }
 
 /** iOS segmented control. */

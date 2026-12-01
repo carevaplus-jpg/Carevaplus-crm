@@ -1,6 +1,7 @@
 import { initials } from '@/lib/format';
 import { cn } from '@/ui';
 import type { Brand } from '@/types';
+import { CAREVA_MARK, isCareva } from '@/lib/brandAssets';
 
 /** The company's logo, or its initials on a glass tile in the brand colour. */
 export function CompanyMark({ brand, name, size = 36, className }: { brand: Brand; name: string; size?: number; className?: string }) {
@@ -11,6 +12,16 @@ export function CompanyMark({ brand, name, size = 36, className }: { brand: Bran
         alt=""
         className={cn('shrink-0 rounded-[28%] object-cover bg-white ring-1 ring-black/5 shadow-sm', className)}
         style={{ width: size, height: size }}
+      />
+    );
+  }
+  if (isCareva(name)) {
+    return (
+      <img
+        src={CAREVA_MARK}
+        alt=""
+        className={cn('shrink-0 rounded-[28%] object-contain bg-white ring-1 ring-black/5 shadow-sm', className)}
+        style={{ width: size, height: size, padding: Math.round(size * 0.08) }}
       />
     );
   }

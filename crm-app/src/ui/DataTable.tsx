@@ -65,7 +65,7 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="stagger-rows">
           {sorted.map((row) => (
             <tr
               key={rowKey(row)}

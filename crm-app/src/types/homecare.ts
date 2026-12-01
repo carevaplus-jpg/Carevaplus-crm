@@ -290,3 +290,37 @@ export interface CareDocument {
   createdAt: string;
   updatedAt: string;
 }
+
+// ── Patient portal (the daily duty sheet) ─────────────────────────────────
+
+/** How long one duty runs. */
+export type DutyHours = '12h' | '24h';
+/** Which shift the duty starts on. */
+export type DutyShift = 'day' | 'night';
+
+/**
+ * One day of service for a patient: the date, who was on duty, the timing
+ * (12 or 24 hours, with start and end time) and the shift. Each line also
+ * carries what the patient is charged and what the staff member is paid for
+ * it, so a month's sheet can compare the two.
+ */
+export interface PortalEntry {
+  id: string;
+  orgId: string;
+  patientId: string;
+  /** YYYY-MM-DD */
+  date: string;
+  caregiverId?: string;
+  hours: DutyHours;
+  shift: DutyShift;
+  /** HH:mm, 24-hour clock. */
+  startTime: string;
+  endTime: string;
+  /** What the patient is charged for this duty. */
+  patientAmount: number;
+  /** What the staff member is paid for this duty. */
+  staffPay: number;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
