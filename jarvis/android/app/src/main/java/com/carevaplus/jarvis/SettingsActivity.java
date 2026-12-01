@@ -23,12 +23,15 @@ import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import com.carevaplus.jarvis.voice.ElevenLabsTts;
+import com.carevaplus.jarvis.voice.ListenService;
 import com.carevaplus.jarvis.voice.OfflineVoice;
 import com.carevaplus.jarvis.voice.VoiceChain;
 import com.carevaplus.jarvis.voice.VoiceFiles;
+import com.carevaplus.jarvis.voice.VoiceLang;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -59,6 +62,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        AppVisibility.init(this);
         prefs = BrainFactory.prefs(this);
         getWindow().setStatusBarColor(Ui.BG_TOP);
         getWindow().setNavigationBarColor(Ui.BG_BOTTOM);
@@ -124,6 +128,9 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         box.addView(speak);
         box.addView(voiceCard());
 
+        box.addView(section("HEY JARVIS"));
+        box.addView(wakeCard());
+
         box.addView(section("TV"));
         tvBox = new LinearLayout(this);
         tvBox.setOrientation(LinearLayout.VERTICAL);
@@ -135,6 +142,106 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
 
         setContentView(root);
         refreshSelection();
+    }
+
+    private static final int REQ_WAKE = 51;
+    private static final String[][] VOICE_LANGS = {{VoiceLang.AUTO, "Auto"}, {VoiceLang.EN, "English"}, {VoiceLang.TA, "தமிழ்"}};
+
+    private Switch wakeSwitch;
+    private final android.widget.CompoundButton.OnCheckedChangeListener wakeToggled = (b, on) -> {
+        if (!on) setWake(false);
+        else if (ListenService.hasPermissions(this)) setWake(true);
+        else requestPermissions(ListenService.permissions(), REQ_WAKE);
+    };
+    private TextView wakeStatus;
+    private final Map<String, TextView> langChoices = new HashMap<>();
+
+    /** "Hey Jarvis": on/off, the language Jarvis listens for, and help for Oppo phones. */
+    private View wakeCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setBackground(Ui.card(this, Ui.CARD, Ui.CARD_STROKE, 16));
+
+        wakeSwitch = new Switch(this);
+        wakeSwitch.setText("Listen for “Hey Jarvis”");
+        wakeSwitch.setTextColor(Ui.TEXT);
+        wakeSwitch.setTextSize(15);
+        wakeSwitch.setChecked(ListenService.enabled(this));
+        wakeSwitch.setOnCheckedChangeListener(wakeToggled);
+        card.addView(wakeSwitch);
+        card.addView(small("Say “Hey Jarvis” even with the screen off or the phone locked. Listening for the wake "
+                + "word happens on this phone only: sound before it is never stored or sent. A notification shows "
+                + "whenever Jarvis is listening. When the phone is locked Jarvis answers and controls the TV, "
+                + "but asks you to unlock for the camera and your chats."));
+        wakeStatus = small("");
+        wakeStatus.setTextColor(Ui.MUTED);
+        card.addView(wakeStatus);
+
+        card.addView(small("Voice language"));
+        LinearLayout langs = new LinearLayout(this);
+        for (String[] l : VOICE_LANGS) {
+            TextView t = new TextView(this);
+            t.setText(l[1]);
+            t.setTextSize(14);
+            t.setPadding(dp(16), dp(7), dp(16), dp(7));
+            t.setOnClickListener(v -> {
+                prefs.edit().putString(VoiceLang.K_SETTING, l[0]).apply();
+                refreshLangChoice();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(0, dp(4), dp(8), dp(4));
+            langs.addView(t, lp);
+            langChoices.put(l[0], t);
+        }
+        card.addView(langs);
+        refreshLangChoice();
+
+        Button oppo = actionButton("Keep Jarvis listening on Oppo");
+        oppo.setOnClickListener(v -> startActivity(new Intent(this, OppoGuideActivity.class)));
+        card.addView(oppo);
+        return card;
+    }
+
+    private void refreshLangChoice() {
+        String chosen = prefs.getString(VoiceLang.K_SETTING, VoiceLang.AUTO);
+        if (!langChoices.containsKey(chosen)) chosen = VoiceLang.AUTO;
+        for (Map.Entry<String, TextView> e : langChoices.entrySet()) {
+            boolean sel = e.getKey().equals(chosen);
+            e.getValue().setTextColor(sel ? Ui.BG_TOP : Ui.TEXT);
+            e.getValue().setBackground(Ui.pill(this, sel ? Ui.ACCENT : Ui.CARD, sel ? Ui.ACCENT : Ui.CARD_STROKE));
+        }
+    }
+
+    private void setWake(boolean on) {
+        prefs.edit().putBoolean(ListenService.K_ENABLED, on).apply();
+        if (on) ListenService.start(this);
+        else ListenService.stop(this);
+        ui.postDelayed(this::refreshWake, 600);       // the service starts a moment later
+        refreshWake();
+    }
+
+    private void refreshWake() {
+        if (wakeSwitch == null) return;
+        boolean on = ListenService.enabled(this);
+        if (wakeSwitch.isChecked() != on) {          // e.g. switched off from the notification
+            wakeSwitch.setOnCheckedChangeListener(null);
+            wakeSwitch.setChecked(on);
+            wakeSwitch.setOnCheckedChangeListener(wakeToggled);
+        }
+        wakeStatus.setText(ListenService.statusText(this));
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_WAKE) return;
+        if (ListenService.hasPermissions(this)) {
+            setWake(true);
+        } else {
+            toast("Jarvis needs the microphone and notifications to listen for “Hey Jarvis”.");
+            setWake(false);
+        }
     }
 
     private LinearLayout tvBox;
@@ -298,6 +405,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
     @Override protected void onResume() {
         super.onResume();
         buildTv();
+        refreshWake();
         ModelDownloads.watch(this);
         SyncManager.watch(this);
         onChange();

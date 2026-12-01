@@ -11,7 +11,7 @@ public final class Lang {
     public static final String TA = "ta";
 
     /** "ta" when Tamil-block letters (U+0B80-U+0BFF) are at least 30% of all letters, otherwise "en". */
-    static String detect(String text) {
+    public static String detect(String text) {
         if (text == null || text.isEmpty()) return EN;
         int letters = 0, tamil = 0;
         for (int i = 0; i < text.length(); ) {

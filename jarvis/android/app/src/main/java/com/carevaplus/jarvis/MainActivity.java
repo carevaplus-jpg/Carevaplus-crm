@@ -29,6 +29,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.carevaplus.jarvis.voice.HeadlessTurn;
+import com.carevaplus.jarvis.voice.ListenService;
+
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -38,6 +41,15 @@ public class MainActivity extends Activity
         implements ModelDownloads.Watcher, SyncManager.Watcher, AssistantCore.View, AssistantCore.Actions {
 
     private static final int REQ_VOICE = 42;
+    private static final int REQ_LISTEN = 43;
+
+    /** Extra from the listening service: "Hey Jarvis" was heard while this screen was open, so take the question. */
+    public static final String EXTRA_WAKE = "wake";
+    /** Extra from the after-reboot notification: start listening for "Hey Jarvis" again. */
+    public static final String EXTRA_START_LISTENING = "start_listening";
+
+    /** Asked once per run, so refusing the permission never brings the dialog straight back. */
+    private static boolean askedListenPermission;
 
     /** Quick actions for everyday Careva+ work: {chip label, text put in the message box}. */
     private static final String[][] QUICK = {
@@ -74,6 +86,7 @@ public class MainActivity extends Activity
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        AppVisibility.init(this);
         prefs = BrainFactory.prefs(this);
         BrainFactory.migrate(prefs);
         getWindow().setStatusBarColor(Ui.BG_TOP);
@@ -90,6 +103,46 @@ public class MainActivity extends Activity
         if (!prefs.contains(BrainFactory.K_BRAIN)) {
             ui.postDelayed(() -> startActivity(new Intent(this, SettingsActivity.class)), 600);
         }
+        if (state == null) handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntent(intent);
+    }
+
+    private void handleIntent(Intent i) {
+        if (i == null) return;
+        if (i.getBooleanExtra(EXTRA_START_LISTENING, false)) {
+            i.removeExtra(EXTRA_START_LISTENING);
+            askedListenPermission = false;           // the user asked: onResume may ask for the permissions again
+        }
+        if (i.getBooleanExtra(EXTRA_WAKE, false)) {
+            i.removeExtra(EXTRA_WAKE);
+            startVoice();
+        }
+    }
+
+    /** "Hey Jarvis" is switched on: (re)start listening. Android only allows this while a screen is open. */
+    private void maybeListen() {
+        if (!ListenService.enabled(this)) return;
+        if (ListenService.hasPermissions(this)) {
+            ListenService.start(this);
+        } else if (!askedListenPermission) {
+            askedListenPermission = true;
+            requestPermissions(ListenService.permissions(), REQ_LISTEN);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        if (requestCode != REQ_LISTEN) return;
+        if (ListenService.hasPermissions(this)) ListenService.start(this);
+        else Toast.makeText(this, "'Hey Jarvis' needs the microphone and notifications. You can switch it off in Settings.",
+                Toast.LENGTH_LONG).show();
     }
 
     @Override
@@ -100,6 +153,7 @@ public class MainActivity extends Activity
         onChange();
         onSyncChange();                                  // show Q&A that the Look screen added to the chat
         if (SyncManager.signedIn(prefs)) SyncManager.syncNow(prefs, null);   // fetch changes made on another phone
+        maybeListen();
     }
 
     @Override
@@ -132,8 +186,7 @@ public class MainActivity extends Activity
     protected void onDestroy() {
         core.close();
         if (typingAnim != null) typingAnim.cancel();
-        Assistant.speaker(this).stop();
-        super.onDestroy();
+        super.onDestroy();          // speech keeps going: a reply started by "Hey Jarvis" must not be cut off
     }
 
     /** Download progress / result, and the status chip. */
@@ -723,12 +776,13 @@ public class MainActivity extends Activity
     // ------------------------------------------------------------------ voice
 
     private void startVoice() {
-        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        Intent i = HeadlessTurn.recognizerIntent(this);          // voice language setting (Auto / English / Tamil)
         i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to Jarvis");
+        ListenService.pauseForVoice();                            // the wake word lets go of the mic meanwhile
         try {
             startActivityForResult(i, REQ_VOICE);
         } catch (ActivityNotFoundException e) {
+            ListenService.handOffDone();
             Toast.makeText(this, "Voice input is not available on this phone", Toast.LENGTH_LONG).show();
         }
     }
@@ -736,9 +790,11 @@ public class MainActivity extends Activity
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_VOICE) ListenService.handOffDone();
         if (requestCode == REQ_VOICE && resultCode == RESULT_OK && data != null) {
             ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
             if (results != null && !results.isEmpty()) {
+                HeadlessTurn.rememberLanguage(this, results.get(0));
                 input.setText(results.get(0));
                 onSendTapped();
             }

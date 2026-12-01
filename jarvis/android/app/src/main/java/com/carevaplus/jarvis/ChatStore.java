@@ -10,11 +10,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Keeps the conversation when the app is closed (on the phone only). */
-final class ChatStore {
-    static final class Msg {
-        final String role;   // user | assistant | error | note
-        final String text;
-        final long time;
+public final class ChatStore {
+    public static final class Msg {
+        public final String role;   // user | assistant | error | note
+        public final String text;
+        public final long time;
         Msg(String role, String text, long time) { this.role = role; this.text = text; this.time = time; }
     }
 

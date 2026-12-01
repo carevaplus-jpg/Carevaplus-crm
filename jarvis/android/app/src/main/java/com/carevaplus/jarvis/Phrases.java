@@ -21,6 +21,7 @@ public final class Phrases {
             {"voice_back", "My usual voice is back.", "என் வழக்கமான குரல் மீண்டும் வந்துவிட்டது."},
             {"send_photo_q", "This needs an online vision model. Send the photo?",
                     "இதற்கு ஆன்லைன் மாடல் தேவை. புகைப்படத்தை அனுப்பலாமா?"},
+            {"needs_setup", "Open Jarvis and set up its brain first.", "முதலில் Jarvis-ஐத் திறந்து அதை அமைக்கவும்."},
             {"memory_soon", "Memory is coming in the next update.", "நினைவகம் அடுத்த அப்டேட்டில் வரும்."},
     };
 

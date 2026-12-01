@@ -11,7 +11,7 @@ import java.util.function.Consumer;
  * and asks the view to speak. Pure Java (no Android classes) so it can be tested on the JVM.
  * Every method that changes state must be called on the "main" executor's thread; the brain runs on "background".
  */
-final class AssistantCore {
+public final class AssistantCore {
     private static final int MAX_HISTORY = 20;
 
     interface ChatLog {
@@ -30,14 +30,14 @@ final class AssistantCore {
         default void release() { }
     }
 
-    interface Actions {
+    public interface Actions {
         void tv(TvCommand c, String lang, Consumer<String> spokenResult);
         void vision(String camera, String question, String lang);
         void liveCamera();
         void handMode();
     }
 
-    interface View {
+    public interface View {
         void onMessage(ChatStore.Msg m);
         /** The reply so far; an empty string means a backup brain is starting over. */
         void onPartial(String soFar);
@@ -74,7 +74,7 @@ final class AssistantCore {
 
     List<ChatStore.Msg> messages() { return Collections.unmodifiableList(msgs); }
 
-    boolean isBusy() { return busy; }
+    public boolean isBusy() { return busy; }
 
     /** Replaces the in-memory chat with what is stored (another phone may have changed it). */
     List<ChatStore.Msg> reload() {
@@ -98,19 +98,19 @@ final class AssistantCore {
     }
 
     /** Asks a reply in progress to stop as soon as possible. */
-    void stop() {
+    public void stop() {
         if (activeBrain != null) activeBrain.stop();
     }
 
     /** The screen is going away: stop any reply and free the brain's resources. */
-    void close() {
+    public void close() {
         stop();
         background.execute(brains::release);
     }
 
     // ------------------------------------------------------------------ talking
 
-    void submit(String text, boolean locked) {
+    public void submit(String text, boolean locked) {
         if (busy || text == null) return;
         String raw = text.trim();
         if (raw.isEmpty()) return;

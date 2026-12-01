@@ -12,18 +12,18 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 
 /** Android wiring for AssistantCore, and the one shared Speaker for the whole app. */
-final class Assistant {
+public final class Assistant {
     private Assistant() {}
 
     private static Speaker speaker;
 
     /** The app-wide voice. Every screen speaks through this so replies never talk over each other. */
-    static synchronized Speaker speaker(Context c) {
+    public static synchronized Speaker speaker(Context c) {
         if (speaker == null) speaker = new com.carevaplus.jarvis.voice.VoiceChain(c.getApplicationContext());
         return speaker;
     }
 
-    static AssistantCore create(Context c, AssistantCore.View v, AssistantCore.Actions a) {
+    public static AssistantCore create(Context c, AssistantCore.View v, AssistantCore.Actions a) {
         final Context app = c.getApplicationContext();
         final SharedPreferences prefs = BrainFactory.prefs(app);
 
