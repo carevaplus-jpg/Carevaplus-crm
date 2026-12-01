@@ -43,7 +43,10 @@ final class SyncManager {
     static void unwatch(Watcher w) { WATCHERS.remove(w); }
     private static void changed() { UI.post(() -> { for (Watcher w : WATCHERS) w.onSyncChange(); }); }
 
-    static boolean isLocalOnly(String key) { return key.startsWith("cloud_") || key.equals("prefs_version"); }
+    /** Keys that never leave this phone: the cloud login, and device-only settings (prefix dev_, e.g. the TV pairing). */
+    static boolean isLocalOnly(String key) {
+        return key.startsWith("cloud_") || key.startsWith("dev_") || key.equals("prefs_version");
+    }
 
     static CloudSync.Session session(SharedPreferences p) { return CloudSync.Session.fromJson(p.getString(K_SESSION, "")); }
 

@@ -14,7 +14,6 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.RecognizerIntent;
-import android.speech.tts.TextToSpeech;
 import android.text.InputType;
 import android.text.format.DateFormat;
 import android.view.Gravity;
@@ -34,14 +33,11 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
-import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
-public class MainActivity extends Activity implements TextToSpeech.OnInitListener, ModelDownloads.Watcher, SyncManager.Watcher {
+public class MainActivity extends Activity
+        implements ModelDownloads.Watcher, SyncManager.Watcher, AssistantCore.View, AssistantCore.Actions {
 
     private static final int REQ_VOICE = 42;
-    private static final int MAX_HISTORY = 20;
 
     /** Quick actions for everyday Careva+ work: {chip label, text put in the message box}. */
     private static final String[][] QUICK = {
@@ -54,9 +50,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             {"📋  Staff notice", "Write a short notice to all nurses and caretakers about "},
     };
 
-    private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final List<ChatStore.Msg> msgs = new ArrayList<>();
 
     private SharedPreferences prefs;
     private LinearLayout chat;
@@ -69,10 +63,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private View typing;
     private TextView liveBubble;
     private ValueAnimator typingAnim;
-    private TextToSpeech tts;
-    private boolean ttsReady;
-    private boolean busy;
-    private Brain activeBrain;
+    private AssistantCore core;
     private String lastShownDownload = "";
 
     private int dp(float v) { return Ui.dp(this, v); }
@@ -88,9 +79,9 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         getWindow().setNavigationBarColor(Ui.PANEL);
         getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         setContentView(buildUi());
-        tts = new TextToSpeech(this, this);
+        core = Assistant.create(this, this, this);
 
-        msgs.addAll(ChatStore.load(prefs));
+        List<ChatStore.Msg> msgs = core.messages();
         if (msgs.isEmpty()) showWelcome();
         else for (ChatStore.Msg m : msgs) addView(m);
         scrollToBottom();
@@ -121,13 +112,13 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     @Override
     public void onSyncChange() {
         refreshChip(null);
-        if (busy) return;
+        if (core.isBusy()) return;
         List<ChatStore.Msg> stored = ChatStore.load(prefs);
+        List<ChatStore.Msg> msgs = core.messages();
         boolean same = stored.size() == msgs.size()
                 && (stored.isEmpty() || stored.get(stored.size() - 1).time == msgs.get(msgs.size() - 1).time);
         if (same) return;
-        msgs.clear();
-        msgs.addAll(stored);
+        msgs = core.reload();
         chat.removeAllViews();
         welcome = null;
         if (msgs.isEmpty()) showWelcome();
@@ -136,22 +127,10 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     @Override
-    public void onInit(int result) {
-        if (result == TextToSpeech.SUCCESS && tts != null) {
-            ttsReady = true;
-            tts.setLanguage(Locale.getDefault());
-            tts.setPitch(0.9f);
-            tts.setSpeechRate(1.0f);
-        }
-    }
-
-    @Override
     protected void onDestroy() {
-        if (activeBrain != null) activeBrain.stop();
-        worker.execute(LocalBrain::unload);
-        worker.shutdown();
+        core.close();
         if (typingAnim != null) typingAnim.cancel();
-        if (tts != null) { tts.stop(); tts.shutdown(); }
+        Assistant.speaker(this).stop();
         super.onDestroy();
     }
 
@@ -161,7 +140,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         if (!ModelDownloads.running && !ModelDownloads.lastResult.isEmpty()
                 && !ModelDownloads.lastResult.equals(lastShownDownload)) {
             lastShownDownload = ModelDownloads.lastResult;
-            addMessage(ModelDownloads.lastOk ? "note" : "error", ModelDownloads.lastResult);
+            core.addNote(ModelDownloads.lastOk ? "note" : "error", ModelDownloads.lastResult);
         }
         if (ModelDownloads.running) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -399,15 +378,6 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         return g + ".";
     }
 
-    private void addMessage(String role, String text) {
-        ChatStore.Msg m = new ChatStore.Msg(role, text, System.currentTimeMillis());
-        msgs.add(m);
-        ChatStore.save(prefs, msgs);
-        SyncManager.markDirty(prefs);
-        addView(m);
-        scrollToBottom();
-    }
-
     private void addView(ChatStore.Msg m) {
         if (welcome != null) { chat.removeView(welcome); welcome = null; }
         switch (m.role) {
@@ -484,7 +454,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             String plain = JarvisClient.plainText(text);
             actions.addView(action("Copy", v -> copy(plain)));
             actions.addView(action("Share", v -> share(plain)));
-            actions.addView(action("Read", v -> speak(plain, true)));
+            actions.addView(action("Read", v -> speak(plain)));
             actions.addView(meta(time(at), Gravity.START));
             col.addView(actions);
         }
@@ -593,7 +563,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
                 .setItems(new String[]{"Copy", "Share (WhatsApp, SMS, email…)", "Read aloud"}, (d, which) -> {
                     if (which == 0) copy(text);
                     else if (which == 1) share(text);
-                    else speak(text, true);
+                    else speak(text);
                 })
                 .show();
     }
@@ -612,15 +582,14 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     }
 
     private void newConversation() {
-        if (busy) { Toast.makeText(this, "Please wait for Jarvis to finish", Toast.LENGTH_SHORT).show(); return; }
-        if (msgs.isEmpty()) return;
+        if (core.isBusy()) { Toast.makeText(this, "Please wait for Jarvis to finish", Toast.LENGTH_SHORT).show(); return; }
+        if (core.messages().isEmpty()) return;
         new AlertDialog.Builder(this)
                 .setMessage("Start a new conversation? This clears the current chat.")
                 .setPositiveButton("New conversation", (d, w) -> {
-                    msgs.clear();
-                    ChatStore.save(prefs, msgs);
+                    core.clear();
                     chat.removeAllViews();
-                    if (tts != null) tts.stop();
+                    Assistant.speaker(this).stop();
                     showWelcome();
                 })
                 .setNegativeButton("Cancel", null)
@@ -630,121 +599,92 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     // ------------------------------------------------------------------ talking to Jarvis
 
     private void onSendTapped() {
-        if (busy) {
-            if (activeBrain != null) activeBrain.stop();
+        if (core.isBusy()) {
+            core.stop();
             return;
         }
         String text = input.getText().toString().trim();
         if (text.isEmpty()) return;
-        BrainCommands.Command cmd = BrainCommands.parse(text);
-        if (cmd != null) {
-            input.setText("");
-            text = runCommand(text, cmd);
-            if (text.isEmpty()) return;          // nothing more to send
-        }
-        if (!BrainFactory.isReady(this, BrainFactory.chosen(prefs))) {
-            Toast.makeText(this, "Set up Jarvis's brain first", Toast.LENGTH_SHORT).show();
-            startActivity(new Intent(this, SettingsActivity.class));
-            return;
-        }
         input.setText("");
-        addMessage("user", text);
-        ask();
-    }
-
-    /**
-     * Carries out "use the heavy model", "switch to Groq", "go offline", "which brain are you using?" …
-     * Returns the text still to send to the (new) brain, or "" if there is none.
-     */
-    private String runCommand(String original, BrainCommands.Command cmd) {
-        addMessage("user", original);
-        String id = BrainFactory.chosen(prefs);
-        if (BrainCommands.Kind.STATUS.equals(cmd.kind)) {
-            String model = prefs.getString(BrainFactory.modelPref(id), "");
-            addMessage("note", "I'm using " + Providers.byId(id).name
-                    + (model.isEmpty() ? " (Auto model)" : " · " + OpenAICompatBrain.shortName(model))
-                    + (BrainFactory.isReady(this, id) ? "." : " — it still needs setting up in ⚙ Settings."));
-            return "";
-        }
-        String target = cmd.providerId != null ? cmd.providerId : id;
-        SharedPreferences.Editor e = prefs.edit().putString(BrainFactory.K_BRAIN, target);
-        if (cmd.model != null) e.putString(BrainFactory.modelPref(target), cmd.model);
-        e.apply();
-        refreshChip(null);
-        if (!BrainFactory.isReady(this, target)) {
-            Providers.Provider p = Providers.byId(target);
-            addMessage("error", "Switched to " + cmd.label + ", but " + p.name + " isn't set up yet. "
-                    + (p.needsKey() ? "Add its free key in Settings." : "Finish setting it up in Settings."));
-            return "";
-        }
-        addMessage("note", "Switched to " + cmd.label + ".");
-        if (!cmd.remainder.isEmpty()) {
-            addMessage("user", cmd.remainder);
-            ask();
-        }
-        return "";
+        core.submit(text, false);
     }
 
     private void retry() {
-        if (busy) return;
-        List<String[]> h = ChatStore.history(msgs, MAX_HISTORY);
+        if (core.isBusy()) return;
+        List<String[]> h = ChatStore.history(core.messages(), 20);
         if (h.isEmpty() || !"user".equals(h.get(h.size() - 1)[0])) {
             Toast.makeText(this, "Nothing to retry", Toast.LENGTH_SHORT).show();
             return;
         }
-        ask();
+        core.retry();
     }
 
-    private void ask() {
-        final List<String[]> history = ChatStore.history(msgs, MAX_HISTORY);
-        final Brain brain = BrainFactory.createWithBackups(this);
-        activeBrain = brain;
-        setBusy(true);
-        brain.setListener(partial -> ui.post(() -> {
-            if (!busy) return;
-            if (partial.isEmpty()) {                 // a backup brain is starting over
-                if (liveBubble != null) { chat.removeView((View) liveBubble.getParent().getParent()); liveBubble = null; }
-                if (typing == null) { typing = typingView(); chat.addView(typing); }
-                return;
-            }
-            if (liveBubble == null) {
-                removeTyping();
-                chat.addView(jarvisBubble(partial, System.currentTimeMillis(), true));
-            } else {
-                liveBubble.setText(Markdown.render(partial));
-            }
-            scrollToBottom();
-        }));
-        worker.execute(() -> {
-            try {
-                String reply = brain.reply(history);
-                String note = brain instanceof FallbackBrain ? ((FallbackBrain) brain).note() : "";
-                ui.post(() -> {
-                    finishLive();
-                    setBusy(false);
-                    addMessage("assistant", reply);
-                    if (!note.isEmpty()) addMessage("note", note);
-                    refreshChip(brain.label());
-                    speak(JarvisClient.plainText(reply), false);
-                });
-            } catch (JarvisClient.JarvisException e) {
-                ui.post(() -> {
-                    finishLive();
-                    setBusy(false);
-                    if (!"Stopped.".equals(e.getMessage())) addMessage("error", e.getMessage());
-                    else addMessage("note", "Stopped.");
-                    refreshChip(null);
-                });
-            } catch (RuntimeException e) {
-                ui.post(() -> {
-                    finishLive();
-                    setBusy(false);
-                    addMessage("error", "Something went wrong: " + e.getMessage());
-                    refreshChip(null);
-                });
-            }
-        });
+    // ------------------------------------------------------------------ AssistantCore.View
+
+    @Override
+    public void onMessage(ChatStore.Msg m) {
+        addView(m);
+        scrollToBottom();
     }
+
+    @Override
+    public void onPartial(String partial) {
+        if (partial.isEmpty()) {                 // a backup brain is starting over
+            if (liveBubble != null) { chat.removeView((View) liveBubble.getParent().getParent()); liveBubble = null; }
+            if (typing == null) { typing = typingView(); chat.addView(typing); }
+            return;
+        }
+        if (liveBubble == null) {
+            removeTyping();
+            chat.addView(jarvisBubble(partial, System.currentTimeMillis(), true));
+        } else {
+            liveBubble.setText(Markdown.render(partial));
+        }
+        scrollToBottom();
+    }
+
+    @Override
+    public void onBusy(boolean b) {
+        if (!b) finishLive();
+        arc.setBusy(b);
+        sendBtn.setText(b ? "■" : "➤");
+        sendBtn.setContentDescription(b ? "Stop" : "Send");
+        if (b) {
+            typing = typingView();
+            chat.addView(typing);
+            scrollToBottom();
+        }
+    }
+
+    @Override
+    public void onSpeak(String text, String lang) {
+        if (prefs.getBoolean(BrainFactory.K_SPEAK, true)) Assistant.speaker(this).say(text, lang);
+    }
+
+    @Override
+    public void onBrainLabel(String label) { refreshChip(label); }
+
+    @Override
+    public void onNeedsSetup() {
+        Toast.makeText(this, "Set up Jarvis's brain first", Toast.LENGTH_SHORT).show();
+        startActivity(new Intent(this, SettingsActivity.class));
+    }
+
+    // ------------------------------------------------------------------ AssistantCore.Actions (coming in later updates)
+
+    @Override
+    public void tv(TvCommand c, String lang, java.util.function.Consumer<String> spokenResult) {
+        spokenResult.accept("TV control is coming soon.");
+    }
+
+    @Override
+    public void vision(String camera, String question, String lang) { core.addNote("note", "Camera questions are coming soon."); }
+
+    @Override
+    public void liveCamera() { core.addNote("note", "The live camera is coming soon."); }
+
+    @Override
+    public void handMode() { core.addNote("note", "Hand mode is coming soon."); }
 
     private void finishLive() {
         removeTyping();
@@ -760,18 +700,6 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             typing = null;
         }
         if (typingAnim != null) { typingAnim.cancel(); typingAnim = null; }
-    }
-
-    private void setBusy(boolean b) {
-        busy = b;
-        arc.setBusy(b);
-        sendBtn.setText(b ? "■" : "➤");
-        sendBtn.setContentDescription(b ? "Stop" : "Send");
-        if (b) {
-            typing = typingView();
-            chat.addView(typing);
-            scrollToBottom();
-        }
     }
 
     // ------------------------------------------------------------------ voice
@@ -799,10 +727,8 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         }
     }
 
-    private void speak(String text, boolean force) {
-        if (!ttsReady || tts == null) return;
-        if (!force && !prefs.getBoolean(BrainFactory.K_SPEAK, true)) return;
-        String t = text.replace("•", "").replace("☐", "").replace("☑", "");
-        tts.speak(t.length() > 3900 ? t.substring(0, 3900) : t, TextToSpeech.QUEUE_FLUSH, null, "jarvis");
+    /** "Read aloud" works even when automatic speaking is switched off. */
+    private void speak(String text) {
+        Assistant.speaker(this).say(text, Lang.detect(text));
     }
 }
