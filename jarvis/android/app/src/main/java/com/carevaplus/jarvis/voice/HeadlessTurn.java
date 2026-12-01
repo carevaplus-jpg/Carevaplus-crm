@@ -74,9 +74,20 @@ public final class HeadlessTurn implements RecognitionListener, AssistantCore.Vi
 
     /** The speech-input intent for the voice-language setting (also used by the chat screen's mic button). */
     public static Intent recognizerIntent(Context c) {
+        return recognizerIntent(c, false);
+    }
+
+    /** True when this phone's speech screen closed at once with the language extras, so they are left out. */
+    public static boolean plainSpeech(Context c) {
+        return BrainFactory.prefs(c).getBoolean(com.carevaplus.jarvis.SttFallback.K_PLAIN, false);
+    }
+
+    /** @param plain true: leave out the language extras (the phone's own default language is used). */
+    public static Intent recognizerIntent(Context c, boolean plain) {
         android.content.SharedPreferences p = BrainFactory.prefs(c);
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        if (plain || plainSpeech(c)) return i;
         Map<String, Object> extras = VoiceLang.extras(Build.VERSION.SDK_INT,
                 p.getString(VoiceLang.K_SETTING, VoiceLang.AUTO), p.getString(VoiceLang.K_LAST, ""));
         for (Map.Entry<String, Object> e : extras.entrySet()) {

@@ -109,6 +109,12 @@ public final class ListenService extends Service {
         if (instance != null) instance.turnDone();
     }
 
+    /** True while the wake-word listener is running (not switched off or stopped by the phone). */
+    public static boolean isListening() {
+        ListenService i = instance;
+        return i != null && i.machine.state() != State.OFF;
+    }
+
     /** One line for Settings: what listening is doing now. */
     public static String statusText(Context c) {
         if (WakeWord.unavailable()) return "The wake-word engine couldn't load on this phone, so 'Hey Jarvis' can't listen.";

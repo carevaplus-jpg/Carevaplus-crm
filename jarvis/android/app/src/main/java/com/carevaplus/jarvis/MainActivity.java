@@ -65,6 +65,10 @@ public class MainActivity extends Activity
     private final Handler ui = new Handler(Looper.getMainLooper());
 
     private SharedPreferences prefs;
+    private VoiceCheckActivity.Notice voiceNotice;
+    private long voiceStartedAt;
+    private boolean voiceUsedExtras;
+    private boolean voiceRetried;
     private LinearLayout chat;
     private ScrollView scroll;
     private EditText input;
@@ -154,10 +158,12 @@ public class MainActivity extends Activity
         onSyncChange();                                  // show Q&A that the Look screen added to the chat
         if (SyncManager.signedIn(prefs)) SyncManager.syncNow(prefs, null);   // fetch changes made on another phone
         maybeListen();
+        voiceNotice.attach();
     }
 
     @Override
     protected void onPause() {
+        voiceNotice.detach();
         ModelDownloads.unwatch(this);
         SyncManager.unwatch(this);
         SyncManager.markDirty(prefs);
@@ -249,6 +255,11 @@ public class MainActivity extends Activity
         View line = new View(this);
         line.setBackgroundColor(Ui.CARD_STROKE);
         root.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1));
+
+        voiceNotice = new VoiceCheckActivity.Notice(this);
+        LinearLayout.LayoutParams noticeLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        noticeLp.setMargins(dp(10), dp(6), dp(10), 0);
+        root.addView(voiceNotice.view(), noticeLp);
 
         // Conversation
         scroll = new ScrollView(this);
@@ -794,29 +805,43 @@ public class MainActivity extends Activity
 
     // ------------------------------------------------------------------ voice
 
-    private void startVoice() {
-        Intent i = HeadlessTurn.recognizerIntent(this);          // voice language setting (Auto / English / Tamil)
+    private void startVoice() { startVoice(false); }
+
+    /** @param plain true: ask without the language extras (some phones' speech screen closes at once with them). */
+    private void startVoice(boolean plain) {
+        Intent i = HeadlessTurn.recognizerIntent(this, plain);   // voice language setting (Auto / English / Tamil)
         i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to Jarvis");
+        voiceUsedExtras = !(plain || HeadlessTurn.plainSpeech(this));
+        voiceRetried = plain;
+        voiceStartedAt = System.currentTimeMillis();
         ListenService.pauseForVoice();                            // the wake word lets go of the mic meanwhile
         try {
             startActivityForResult(i, REQ_VOICE);
         } catch (ActivityNotFoundException e) {
             ListenService.handOffDone();
-            Toast.makeText(this, "Voice input is not available on this phone", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Voice input is not available on this phone. Open Voice check in Settings.", Toast.LENGTH_LONG).show();
         }
     }
 
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_VOICE) ListenService.handOffDone();
-        if (requestCode == REQ_VOICE && resultCode == RESULT_OK && data != null) {
-            ArrayList<String> results = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-            if (results != null && !results.isEmpty()) {
-                HeadlessTurn.rememberLanguage(this, results.get(0));
-                input.setText(results.get(0));
-                onSendTapped();
-            }
+        if (requestCode != REQ_VOICE) return;
+        ListenService.handOffDone();
+        ArrayList<String> results = data == null ? null : data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+        boolean has = resultCode == RESULT_OK && results != null && !results.isEmpty();
+        String next = SttFallback.decide(voiceUsedExtras, resultCode, has, System.currentTimeMillis() - voiceStartedAt);
+        if (SttFallback.RETRY_PLAIN.equals(next)) {
+            startVoice(true);
+            return;
+        }
+        if (has) {
+            if (voiceRetried) prefs.edit().putBoolean(SttFallback.K_PLAIN, true).apply();   // the plain request works on this phone
+            HeadlessTurn.rememberLanguage(this, results.get(0));
+            input.setText(results.get(0));
+            onSendTapped();
+        } else if (SttFallback.GIVE_UP.equals(next)) {
+            Toast.makeText(this, "The speech screen closed straight away. Open Voice check in Settings.", Toast.LENGTH_LONG).show();
         }
     }
 

@@ -75,6 +75,11 @@
             android:exported="false"
             android:label="Keep Jarvis listening"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode" />
+        <activity
+            android:name=".VoiceCheckActivity"
+            android:exported="false"
+            android:label="Voice check"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode" />
 
         <service
             android:name=".voice.ListenService"

@@ -200,6 +200,9 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         Button oppo = actionButton("Keep Jarvis listening on Oppo");
         oppo.setOnClickListener(v -> startActivity(new Intent(this, OppoGuideActivity.class)));
         card.addView(oppo);
+        Button check = actionButton("Voice check");
+        check.setOnClickListener(v -> startActivity(new Intent(this, VoiceCheckActivity.class)));
+        card.addView(check);
         return card;
     }
 
@@ -265,13 +268,16 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         card.setBackground(Ui.card(this, Ui.CARD, Ui.CARD_STROKE, 16));
         card.addView(small("Jarvis speaks with an ElevenLabs voice while your free monthly credits last, then switches "
                 + "to an offline voice by itself. The key and the voice ID must come from the same ElevenLabs account. "
-                + "Leave them empty to use only the offline voice."));
+                + "Leave them empty to use only the offline voice. The voice ID starts as Jarvis Careva."));
+        Button check = actionButton("Voice check");
+        check.setOnClickListener(v -> startActivity(new Intent(this, VoiceCheckActivity.class)));
+        card.addView(check);
         card.addView(small("ElevenLabs API key"));
         EditText key = input("sk_…", prefs.getString(VoiceChain.K_KEY, ""), true);
         key.addTextChangedListener(new Watcher(sv -> prefs.edit().putString(VoiceChain.K_KEY, sv.trim()).apply()));
         card.addView(key);
         card.addView(small("Voice ID"));
-        EditText voice = input("Paste a voice ID from your ElevenLabs voices", prefs.getString(VoiceChain.K_VOICE, ""), false);
+        EditText voice = input("Paste a voice ID from your ElevenLabs voices", prefs.getString(VoiceChain.K_VOICE, VoiceChain.DEFAULT_VOICE), false);
         voice.addTextChangedListener(new Watcher(sv -> prefs.edit().putString(VoiceChain.K_VOICE, sv.trim()).apply()));
         card.addView(voice);
         LinearLayout row = new LinearLayout(this);
@@ -343,7 +349,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
     /** Reads the credits (proving the key works), then speaks a sample through the app's voice. */
     private void testVoice(TextView result) {
         String key = prefs.getString(VoiceChain.K_KEY, "").trim();
-        String voice = prefs.getString(VoiceChain.K_VOICE, "").trim();
+        String voice = prefs.getString(VoiceChain.K_VOICE, VoiceChain.DEFAULT_VOICE).trim();
         final String line = "Good evening. The television is on, and I've taken the liberty of lowering the volume.";
         if (key.isEmpty() || voice.isEmpty()) {
             result.setText("No ElevenLabs key and voice ID: using the offline voice.");

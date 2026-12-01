@@ -28,6 +28,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.carevaplus.jarvis.voice.HeadlessTurn;
 import com.carevaplus.jarvis.voice.ListenService;
 import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
@@ -55,6 +56,10 @@ public class LookActivity extends ComponentActivity {
     private static final long REVEAL_MS = 300;
 
     private SharedPreferences prefs;
+    private VoiceCheckActivity.Notice voiceNotice;
+    private long voiceStartedAt;
+    private boolean voiceUsedExtras;
+    private boolean voiceRetried;
     private AssistantCore core;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
@@ -118,9 +123,17 @@ public class LookActivity extends ComponentActivity {
         voiceLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
             ListenService.handOffDone();
             Intent d = r.getData();
-            if (r.getResultCode() == RESULT_OK && d != null) {
-                ArrayList<String> res = d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
-                if (res != null && !res.isEmpty()) { input.setText(res.get(0)); onSendTapped(); }
+            ArrayList<String> res = d == null ? null : d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            boolean has = r.getResultCode() == RESULT_OK && res != null && !res.isEmpty();
+            String next = SttFallback.decide(voiceUsedExtras, r.getResultCode(), has, System.currentTimeMillis() - voiceStartedAt);
+            if (SttFallback.RETRY_PLAIN.equals(next)) {
+                startVoice(true);
+            } else if (has) {
+                if (voiceRetried) prefs.edit().putBoolean(SttFallback.K_PLAIN, true).apply();   // the plain request works on this phone
+                input.setText(res.get(0));
+                onSendTapped();
+            } else if (SttFallback.GIVE_UP.equals(next)) {
+                Toast.makeText(this, "The speech screen closed straight away. Open Voice check in Settings.", Toast.LENGTH_LONG).show();
             }
         });
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
@@ -148,6 +161,7 @@ public class LookActivity extends ComponentActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        voiceNotice.attach();
         setBusy(false);                      // a capture cut short by onStop never reports back
         if (hasCameraPermission()) bindCamera();
         else if (!permissionAsked) { permissionAsked = true; permissionLauncher.launch(Manifest.permission.CAMERA); }
@@ -157,6 +171,7 @@ public class LookActivity extends ComponentActivity {
 
     @Override
     protected void onStop() {
+        voiceNotice.detach();
         unbindCamera();
         if (askRunnable != null) { handler.removeCallbacks(askRunnable); askRunnable = null; }
         if (consent != null) { consent.dismiss(); consent = null; }
@@ -309,10 +324,14 @@ public class LookActivity extends ComponentActivity {
 
     // ------------------------------------------------------------------ voice
 
-    private void startVoice() {
-        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+    private void startVoice() { startVoice(false); }
+
+    private void startVoice(boolean plain) {
+        Intent i = HeadlessTurn.recognizerIntent(this, plain);   // the same language setting as the main screen
         i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Ask about what you see");
+        voiceUsedExtras = !(plain || HeadlessTurn.plainSpeech(this));
+        voiceRetried = plain;
+        voiceStartedAt = System.currentTimeMillis();
         ListenService.pauseForVoice();                            // the wake word lets go of the mic meanwhile
         try { voiceLauncher.launch(i); }
         catch (ActivityNotFoundException e) {
@@ -373,6 +392,11 @@ public class LookActivity extends ComponentActivity {
         FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.TOP | Gravity.END);
         fp.setMargins(0, Ui.dp(this, 36), Ui.dp(this, 12), 0);
         root.addView(flip, fp);
+
+        voiceNotice = new VoiceCheckActivity.Notice(this);
+        FrameLayout.LayoutParams np = new FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP);
+        np.setMargins(Ui.dp(this, 64), Ui.dp(this, 36), Ui.dp(this, 64), 0);
+        root.addView(voiceNotice.view(), np);
 
         LinearLayout bottom = new LinearLayout(this);
         bottom.setOrientation(LinearLayout.VERTICAL);

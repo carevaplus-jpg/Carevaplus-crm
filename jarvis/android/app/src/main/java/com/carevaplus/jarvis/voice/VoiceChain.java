@@ -10,6 +10,7 @@ import android.util.Log;
 import com.carevaplus.jarvis.BrainFactory;
 import com.carevaplus.jarvis.Phrases;
 import com.carevaplus.jarvis.Speaker;
+import com.carevaplus.jarvis.VoiceStatus;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -21,6 +22,8 @@ import java.util.concurrent.Executors;
 public final class VoiceChain implements Speaker {
     public static final String K_KEY = "eleven_key";
     public static final String K_VOICE = "eleven_voice";
+    /** "Jarvis Careva": used until the owner types another voice ID (an emptied field stays empty). */
+    public static final String DEFAULT_VOICE = "GFuMVg9WzHPrWW0O4uDg";
     public static final String K_USED = "dev_eleven_used";
     public static final String K_LIMIT = "dev_eleven_limit";
     public static final String K_RESET = "dev_eleven_reset";
@@ -68,6 +71,7 @@ public final class VoiceChain implements Speaker {
                 speak(t, lang, mine);
             } catch (Throwable e) {          // a voice problem must never take the app down
                 Log.w(TAG, "speech failed", e);
+                VoiceStatus.get().report(VoiceStatus.VOICE_ERROR);
             }
         });
     }
@@ -95,7 +99,7 @@ public final class VoiceChain implements Speaker {
 
     private void speak(String text, String lang, int g) {
         String key = prefs.getString(K_KEY, "").trim();
-        String voice = prefs.getString(K_VOICE, "").trim();
+        String voice = prefs.getString(K_VOICE, DEFAULT_VOICE).trim();
         boolean hasKey = !key.isEmpty() && !voice.isEmpty();
         long now = System.currentTimeMillis() / 1000;
 
@@ -207,7 +211,7 @@ public final class VoiceChain implements Speaker {
 
     /** After a quota error the stored counts may be stale: pin them to "used up" until the reset. */
     private void markExhausted(long now) {
-        refreshUsage(prefs.getString(K_KEY, "").trim(), prefs.getString(K_VOICE, "").trim(), now, true);
+        refreshUsage(prefs.getString(K_KEY, "").trim(), prefs.getString(K_VOICE, DEFAULT_VOICE).trim(), now, true);
         long limit = prefs.getLong(K_LIMIT, 0);
         long reset = prefs.getLong(K_RESET, 0);
         if (limit > 0) prefs.edit().putLong(K_USED, Math.max(prefs.getLong(K_USED, 0), limit)).apply();

@@ -63,7 +63,7 @@ public final class OfflineVoice {
 
     private AndroidSpeaker systemSpeaker() {
         synchronized (systemLock) {
-            if (system == null) system = new AndroidSpeaker(app);
+            if (system == null) system = AndroidSpeaker.create(app);
             return system;
         }
     }
