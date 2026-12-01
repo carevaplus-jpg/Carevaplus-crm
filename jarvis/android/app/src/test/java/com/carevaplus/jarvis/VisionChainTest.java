@@ -12,10 +12,11 @@ public class VisionChainTest {
             public String label() { return "ok"; }
         };
     }
-    private static VisionBrain failing(boolean retryable) {
+    private static VisionBrain failing(boolean retryable) { return failing(retryable, "boom"); }
+    private static VisionBrain failing(boolean retryable, String msg) {
         return new VisionBrain() {
             public String see(String q, byte[] j, String l) throws JarvisClient.JarvisException {
-                throw new JarvisClient.JarvisException("boom", retryable);
+                throw new JarvisClient.JarvisException(msg, retryable);
             }
             public String label() { return "fail"; }
         };
@@ -31,6 +32,15 @@ public class VisionChainTest {
             fail("expected exception");
         } catch (JarvisClient.JarvisException e) {
             assertEquals("boom", e.getMessage());
+        }
+    }
+
+    @Test public void laterNonRetryableReportsItsOwnMessage() {
+        try {
+            new VisionChain(Arrays.asList(failing(true), failing(false, "bad key"))).see("q", new byte[0], "en");
+            fail("expected exception");
+        } catch (JarvisClient.JarvisException e) {
+            assertTrue(e.getMessage().contains("bad key"));
         }
     }
 

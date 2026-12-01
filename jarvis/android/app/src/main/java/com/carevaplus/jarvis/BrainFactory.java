@@ -84,7 +84,7 @@ final class BrainFactory {
     static VisionBrain createVision(Context c) {
         SharedPreferences p = prefs(c);
         List<VisionBrain> chain = new ArrayList<>();
-        if (isReady(c, "gemini")) chain.add(new GeminiBrain(p.getString(keyPref("gemini"), ""), "", p.getString(modelPref("gemini"), "")));
+        if (isReady(c, "gemini")) chain.add(new GeminiBrain(p.getString(keyPref("gemini"), ""), "", ""));
         if (isReady(c, "nvidia")) chain.add(new OpenAICompatBrain(Providers.NVIDIA, p.getString(keyPref("nvidia"), ""), OpenAICompatBrain.NVIDIA_VISION_MODEL, ""));
         if (isReady(c, "openrouter")) chain.add(new OpenAICompatBrain(Providers.OPENROUTER, p.getString(keyPref("openrouter"), ""), "", ""));
         if (chain.isEmpty()) return null;

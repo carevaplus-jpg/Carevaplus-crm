@@ -5,7 +5,7 @@ import java.util.List;
 /** Tries each vision brain in order; moves on only when the failure is retryable (same rule as FallbackBrain). */
 public class VisionChain implements VisionBrain {
     private final List<VisionBrain> chain;
-    private VisionBrain used;
+    private volatile VisionBrain used;
 
     public VisionChain(List<VisionBrain> chain) { this.chain = chain; }
 
@@ -23,7 +23,7 @@ public class VisionChain implements VisionBrain {
             } catch (JarvisClient.JarvisException e) {
                 if (first == null) first = e;
                 if (!e.retryable || i == chain.size() - 1) {
-                    throw i == 0 ? e : new JarvisClient.JarvisException(first.getMessage() + "\n(Backup vision brains were also unavailable.)");
+                    throw i == 0 || !e.retryable ? e : new JarvisClient.JarvisException(first.getMessage() + "\n(Backup vision brains were also unavailable.)");
                 }
             }
         }

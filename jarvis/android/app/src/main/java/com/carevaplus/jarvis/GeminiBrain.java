@@ -65,7 +65,7 @@ public class GeminiBrain implements Brain, VisionBrain {
     @Override
     public String see(String question, byte[] jpeg, String lang) throws JarvisClient.JarvisException {
         try {
-            String b64 = android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP);
+            String b64 = java.util.Base64.getEncoder().encodeToString(jpeg);
             return generate(visionBody(VisionBrain.systemPrompt(lang), question, b64));
         } catch (JSONException e) {
             throw new JarvisClient.JarvisException("Gemini sent a reply this app could not read. Please try again.");
