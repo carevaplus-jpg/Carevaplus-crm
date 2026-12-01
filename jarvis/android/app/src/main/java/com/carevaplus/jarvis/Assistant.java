@@ -19,7 +19,7 @@ final class Assistant {
 
     /** The app-wide voice. Every screen speaks through this so replies never talk over each other. */
     static synchronized Speaker speaker(Context c) {
-        if (speaker == null) speaker = new AndroidSpeaker(c.getApplicationContext());
+        if (speaker == null) speaker = new com.carevaplus.jarvis.voice.VoiceChain(c.getApplicationContext());
         return speaker;
     }
 

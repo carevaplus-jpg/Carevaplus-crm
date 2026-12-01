@@ -20,7 +20,7 @@ final class ModelDownloader {
         long have = part.isFile() ? part.length() : 0;
         if (dest.getParentFile() != null) dest.getParentFile().mkdirs();
         if (dest.getParentFile() != null && dest.getParentFile().getUsableSpace() < (expectedBytes - have) + 50_000_000L) {
-            throw new JarvisClient.JarvisException("Not enough free space. The AI model needs about 1.4 GB.");
+            throw new JarvisClient.JarvisException("Not enough free space for this download. Free up some storage and try again.");
         }
         HttpURLConnection conn = null;
         try {

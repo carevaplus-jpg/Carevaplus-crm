@@ -3,6 +3,8 @@ package com.carevaplus.jarvis;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.carevaplus.jarvis.voice.VoiceFiles;
+
 import java.io.File;
 import java.util.Locale;
 import java.util.Set;
@@ -18,12 +20,20 @@ final class ModelDownloads {
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final Set<Watcher> WATCHERS = new CopyOnWriteArraySet<>();
     private static ModelDownloader current;
+    private static ModelDownloader currentVoice;
 
     static volatile boolean running;
     static volatile int percent;
     static volatile String status = "";
     static volatile String lastResult = "";   // message from the last finished download
     static volatile boolean lastOk;
+
+    // The offline voice is a second, independent download (many small files into filesDir/voice/).
+    static volatile boolean voiceRunning;
+    static volatile int voicePercent;
+    static volatile String voiceStatus = "";
+    static volatile String voiceResult = "";
+    static volatile boolean voiceOk;
 
     private ModelDownloads() {}
 
@@ -61,4 +71,45 @@ final class ModelDownloads {
     }
 
     static synchronized void cancel() { if (current != null) current.cancel(); }
+
+    /** Fetches every offline-voice file that is missing into dir; the voice counts as ready only when all are present. */
+    static synchronized void startVoice(File dir) {
+        if (voiceRunning) return;
+        voiceRunning = true;
+        voicePercent = 0;
+        voiceStatus = "Starting download…";
+        voiceResult = "";
+        final ModelDownloader d = new ModelDownloader();
+        currentVoice = d;
+        changed();
+        EXEC.execute(() -> {
+            try {
+                long before = 0;
+                for (int i = 0; i < VoiceFiles.PATHS.length; i++) {
+                    File f = new File(dir, VoiceFiles.PATHS[i]);
+                    long size = VoiceFiles.SIZES[i];
+                    if (f.isFile() && f.length() == size) { before += size; continue; }
+                    final long base = before;
+                    d.download(VoiceFiles.url(VoiceFiles.PATHS[i]), f, size, (done, total) -> {
+                        long all = base + done;
+                        voicePercent = (int) (all * 100 / VoiceFiles.TOTAL_BYTES);
+                        voiceStatus = String.format(Locale.US, "Downloading voice %d%% (%d of %d MB)",
+                                voicePercent, all / 1_000_000, VoiceFiles.TOTAL_BYTES / 1_000_000);
+                        changed();
+                    });
+                    before += size;
+                }
+                voiceOk = VoiceFiles.isReady(dir);
+                voiceResult = voiceOk ? "Offline voice downloaded." : "Some voice files are missing. Tap Download again.";
+            } catch (JarvisClient.JarvisException e) {
+                voiceOk = false;
+                voiceResult = e.getMessage();
+            }
+            voiceRunning = false;
+            currentVoice = null;
+            changed();
+        });
+    }
+
+    static synchronized void cancelVoice() { if (currentVoice != null) currentVoice.cancel(); }
 }

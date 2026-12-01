@@ -25,6 +25,11 @@ import android.widget.ScrollView;
 import android.widget.Spinner;
 import android.widget.TextView;
 
+import com.carevaplus.jarvis.voice.ElevenLabsTts;
+import com.carevaplus.jarvis.voice.OfflineVoice;
+import com.carevaplus.jarvis.voice.VoiceChain;
+import com.carevaplus.jarvis.voice.VoiceFiles;
+
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -117,6 +122,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         CheckBox speak = check("Read Jarvis's replies aloud", prefs.getBoolean(BrainFactory.K_SPEAK, true));
         speak.setOnCheckedChangeListener((b, on) -> prefs.edit().putBoolean(BrainFactory.K_SPEAK, on).apply());
         box.addView(speak);
+        box.addView(voiceCard());
 
         box.addView(section("TV"));
         tvBox = new LinearLayout(this);
@@ -132,6 +138,116 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
     }
 
     private LinearLayout tvBox;
+    private TextView voiceStatus;
+    private Button voiceButton;
+
+    /** ElevenLabs key and voice id, a test button, and the on-demand offline voice download. */
+    private View voiceCard() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setBackground(Ui.card(this, Ui.CARD, Ui.CARD_STROKE, 16));
+        card.addView(small("Jarvis speaks with an ElevenLabs voice while your free monthly credits last, then switches "
+                + "to an offline voice by itself. The key and the voice ID must come from the same ElevenLabs account. "
+                + "Leave them empty to use only the offline voice."));
+        card.addView(small("ElevenLabs API key"));
+        EditText key = input("sk_…", prefs.getString(VoiceChain.K_KEY, ""), true);
+        key.addTextChangedListener(new Watcher(sv -> prefs.edit().putString(VoiceChain.K_KEY, sv.trim()).apply()));
+        card.addView(key);
+        card.addView(small("Voice ID"));
+        EditText voice = input("Paste a voice ID from your ElevenLabs voices", prefs.getString(VoiceChain.K_VOICE, ""), false);
+        voice.addTextChangedListener(new Watcher(sv -> prefs.edit().putString(VoiceChain.K_VOICE, sv.trim()).apply()));
+        card.addView(voice);
+        LinearLayout row = new LinearLayout(this);
+        Button get = actionButton("Get free key ↗");
+        get.setOnClickListener(v -> open("https://elevenlabs.io/app/settings/api-keys"));
+        row.addView(get);
+        Button test = actionButton("Test voice");
+        row.addView(test);
+        card.addView(row);
+        TextView result = small("");
+        card.addView(result);
+        test.setOnClickListener(v -> testVoice(result));
+
+        card.addView(small("Offline voice (English; Tamil uses your phone's Tamil voice)"));
+        voiceStatus = small("");
+        card.addView(voiceStatus);
+        voiceButton = actionButton("");
+        card.addView(voiceButton);
+        voiceButton.setOnClickListener(v -> {
+            File dir = OfflineVoice.voiceDir(this);
+            if (ModelDownloads.voiceRunning) {
+                ModelDownloads.cancelVoice();
+            } else if (VoiceFiles.isReady(dir)) {
+                new AlertDialog.Builder(this)
+                        .setMessage("Delete the offline voice (about 80 MB)? You can download it again later.")
+                        .setPositiveButton("Delete", (d, w) -> bg.execute(() -> {
+                            deleteTree(dir);
+                            ui.post(this::onChange);
+                        }))
+                        .setNegativeButton("Cancel", null)
+                        .show();
+            } else {
+                ModelDownloads.startVoice(dir);
+            }
+        });
+        updateVoiceStatus();
+        return card;
+    }
+
+    private void updateVoiceStatus() {
+        if (voiceStatus == null) return;
+        if (ModelDownloads.voiceRunning) {
+            voiceStatus.setText(ModelDownloads.voiceStatus + "\nKeep the app open and use Wi-Fi. If it stops, tap Download again — it continues.");
+            voiceStatus.setTextColor(Ui.ACCENT);
+            voiceButton.setText("Pause download");
+        } else if (VoiceFiles.isReady(OfflineVoice.voiceDir(this))) {
+            voiceStatus.setText("Offline voice ready.");
+            voiceStatus.setTextColor(Ui.OK);
+            voiceButton.setText("Delete offline voice");
+        } else {
+            String r = ModelDownloads.voiceResult;
+            voiceStatus.setText(r.isEmpty() ? "Not downloaded. Without it, English falls back to your phone's voice." : r);
+            voiceStatus.setTextColor(r.isEmpty() || ModelDownloads.voiceOk ? Ui.MUTED : Ui.ERROR);
+            voiceButton.setText("Download offline voice (about 80 MB)");
+        }
+    }
+
+    private static void deleteTree(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        //noinspection ResultOfMethodCallIgnored
+        f.delete();
+    }
+
+    /** Reads the credits (proving the key works), then speaks a sample through the app's voice. */
+    private void testVoice(TextView result) {
+        String key = prefs.getString(VoiceChain.K_KEY, "").trim();
+        String voice = prefs.getString(VoiceChain.K_VOICE, "").trim();
+        final String line = "Good evening. The television is on, and I've taken the liberty of lowering the volume.";
+        if (key.isEmpty() || voice.isEmpty()) {
+            result.setText("No ElevenLabs key and voice ID: using the offline voice.");
+            result.setTextColor(Ui.MUTED);
+            Assistant.speaker(this).say(line, "en");
+            return;
+        }
+        result.setText("Testing…");
+        result.setTextColor(Ui.MUTED);
+        bg.execute(() -> {
+            try {
+                ElevenLabsTts.Usage u = new ElevenLabsTts(key, voice).usage();
+                prefs.edit().putLong(VoiceChain.K_USED, u.used).putLong(VoiceChain.K_LIMIT, u.limit)
+                        .putLong(VoiceChain.K_RESET, u.resetSec).apply();
+                ui.post(() -> {
+                    result.setText(String.format(Locale.US, "✓ Key works · %,d of %,d characters used this month.", u.used, u.limit));
+                    result.setTextColor(Ui.OK);
+                    Assistant.speaker(this).say(line, "en");
+                });
+            } catch (ElevenLabsTts.ElevenException e) {
+                ui.post(() -> { result.setText("✗ " + e.getMessage()); result.setTextColor(Ui.ERROR); });
+            }
+        });
+    }
 
     /** The paired TV's name with "Pair a TV" and "Forget TV". The pairing is stored on this phone only. */
     private void buildTv() {
@@ -508,6 +624,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
 
     @Override
     public void onChange() {
+        updateVoiceStatus();
         if (localStatus == null) return;
         File f = BrainFactory.modelFile(this);
         if (ModelDownloads.running) {

@@ -4,11 +4,11 @@ import java.text.Normalizer;
 import java.util.regex.Pattern;
 
 /** Tamil / English detection plus the small text helpers the command parsers share. Pure Java. */
-final class Lang {
+public final class Lang {
     private Lang() {}
 
-    static final String EN = "en";
-    static final String TA = "ta";
+    public static final String EN = "en";
+    public static final String TA = "ta";
 
     /** "ta" when Tamil-block letters (U+0B80-U+0BFF) are at least 30% of all letters, otherwise "en". */
     static String detect(String text) {

@@ -2,11 +2,12 @@ package com.carevaplus.jarvis;
 
 import android.content.Context;
 import android.speech.tts.TextToSpeech;
+import android.util.Log;
 
 import java.util.Locale;
 
 /** Speaks with the phone's own text-to-speech: Tamil (India) or British English, else the default voice. */
-final class AndroidSpeaker implements Speaker, TextToSpeech.OnInitListener {
+public final class AndroidSpeaker implements Speaker, TextToSpeech.OnInitListener {
     private static final int MAX_CHARS = 3900;
 
     private final TextToSpeech tts;
@@ -14,7 +15,7 @@ final class AndroidSpeaker implements Speaker, TextToSpeech.OnInitListener {
     private String pendingText;
     private String pendingLang;
 
-    AndroidSpeaker(Context c) {
+    public AndroidSpeaker(Context c) {
         tts = new TextToSpeech(c.getApplicationContext(), this);
     }
 
@@ -53,6 +54,7 @@ final class AndroidSpeaker implements Speaker, TextToSpeech.OnInitListener {
         Locale wanted = Lang.TA.equals(lang) ? new Locale("ta", "IN") : Locale.UK;
         int r = tts.setLanguage(wanted);
         if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+            Log.i("OfflineVoice", wanted.getLanguage() + " unavailable, using default");
             tts.setLanguage(Locale.getDefault());
         }
     }
