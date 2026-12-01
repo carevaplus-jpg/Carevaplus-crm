@@ -6,7 +6,7 @@
  * `enum`) to stay compatible with `erasableSyntaxOnly`.
  */
 
-import type { Applicant, Assignment, CareDocument, Caregiver, CarePlan, Enquiry, Partner, Patient, Payment, PayrollEntry, Visit } from './homecare';
+import type { Applicant, Assignment, CareDocument, Caregiver, CarePlan, Enquiry, Partner, Patient, Payment, PayrollEntry, PortalEntry, Visit } from './homecare';
 
 export type Role = 'admin' | 'executive' | 'sales_rep';
 
@@ -277,6 +277,7 @@ export interface Collections {
   applicants: Record<string, Applicant>;
   partners: Record<string, Partner>;
   documents: Record<string, CareDocument>;
+  portalEntries: Record<string, PortalEntry>;
 }
 
 export type CollectionName = keyof Collections;
@@ -304,6 +305,7 @@ export const COLLECTIONS: CollectionName[] = [
   'applicants',
   'partners',
   'documents',
+  'portalEntries',
 ];
 
 export * from './homecare';
