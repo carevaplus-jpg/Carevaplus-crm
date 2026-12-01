@@ -56,6 +56,10 @@ public final class TvRemote implements Closeable {
     private final int port;
     private final int timeoutMs;
     private final AtomicReference<Connection> current = new AtomicReference<>();
+    /** Guards replacing {@link #current} and {@link #closes}; never held while waiting. */
+    private final Object lock = new Object();
+    /** Counts close() calls, so a connect() that close() overtook does not publish its socket. */
+    private long closes;
     private volatile boolean on;
 
     /** One TLS connection and its reader thread's state. */
@@ -95,13 +99,18 @@ public final class TvRemote implements Closeable {
 
     /**
      * Connects and waits until the TV has sent RemoteStart, all within about timeoutMs. Replaces
-     * any earlier connection. Mutually exclusive with {@link #close()}.
+     * any earlier connection. A {@link #close()} from another thread makes it fail promptly with
+     * unreachable once its socket is open (not during the TCP connect or TLS handshake).
      *
      * @throws TvException unreachable (no answer, refused, timed out), not_paired (TLS refused
      *     our certificate), protocol (garbled messages), or the TrustManager's own reason
      */
-    public synchronized void connect() throws TvException {
-        close();
+    public void connect() throws TvException {
+        long generation;
+        synchronized (lock) {
+            closeCurrent();
+            generation = closes;
+        }
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs);
         SSLSocket socket = open(factory, host, port, timeoutMs, TvException.NOT_PAIRED);
         Connection c;
@@ -112,7 +121,17 @@ public final class TvRemote implements Closeable {
             closeQuietly(socket);
             throw new TvException(TvException.UNREACHABLE, e);
         }
-        current.set(c);
+        synchronized (lock) {
+            if (closes != generation) { // close() was called while we were opening
+                closeQuietly(socket);
+                throw new TvException(TvException.UNREACHABLE);
+            }
+            Connection old = current.getAndSet(c);
+            if (old != null) { // another connect() published meanwhile; the newest wins
+                old.closed = true;
+                closeQuietly(old.socket);
+            }
+        }
         Thread reader = new Thread(() -> readLoop(c), "jarvis-tv-remote");
         reader.setDaemon(true);
         reader.start();
@@ -123,10 +142,10 @@ public final class TvRemote implements Closeable {
             Thread.currentThread().interrupt();
             readerDone = false;
         }
-        if (c.started) return;
-        if (!readerDone) {
-            // The TV took the connection but did not start in time: whatever the reader makes of
-            // the socket we close now is not the reason.
+        if (c.started && !c.closed) return;
+        if (!readerDone || c.closed) {
+            // The TV took the connection but did not start in time, or close() aborted us:
+            // whatever the reader makes of the closed socket is not the reason.
             c.closed = true;
             drop(c);
             throw new TvException(TvException.UNREACHABLE);
@@ -164,7 +183,15 @@ public final class TvRemote implements Closeable {
                 RemoteAppLinkLaunchRequest.newBuilder().setAppLink(appLink).build()).build());
     }
 
-    @Override public synchronized void close() {
+    /** Closes the connection; also aborts a connect() in progress on another thread. */
+    @Override public void close() {
+        synchronized (lock) {
+            closes++;
+            closeCurrent();
+        }
+    }
+
+    private void closeCurrent() {
         Connection c = current.getAndSet(null);
         if (c != null) {
             c.closed = true;

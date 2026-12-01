@@ -20,6 +20,9 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.net.ssl.X509TrustManager;
 import org.junit.After;
 import org.junit.Before;
@@ -242,6 +245,34 @@ public class TvRemoteTest {
                 for (Socket s : held) s.close();
             }
         }
+    }
+
+    @Test public void closeAbortsConnectInProgress() throws Exception {
+        tv.serveSilently();
+        remote = new TvRemote(FakeTv.clientFactory(), "127.0.0.1", tv.port(), 5000);
+        AtomicReference<Throwable> outcome = new AtomicReference<>();
+        CountDownLatch done = new CountDownLatch(1);
+        Thread connector = new Thread(() -> {
+            try {
+                remote.connect();
+            } catch (Throwable e) {
+                outcome.set(e);
+            } finally {
+                done.countDown();
+            }
+        });
+        connector.setDaemon(true);
+        connector.start();
+        Thread.sleep(200);
+        long t0 = System.nanoTime();
+        remote.close();
+        long closeMs = (System.nanoTime() - t0) / 1_000_000;
+        assertTrue("connect() still running " + (System.nanoTime() - t0) / 1_000_000 + " ms after close()",
+                done.await(1000, TimeUnit.MILLISECONDS));
+        assertTrue("close() took " + closeMs + " ms", closeMs < 1000);
+        assertTrue(outcome.get() instanceof TvException);
+        assertEquals("unreachable", ((TvException) outcome.get()).reason);
+        assertFalse(remote.isConnected());
     }
 
     @Test public void unparseableMessageIsSkipped() throws Exception {
