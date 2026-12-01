@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { StickyNote, Phone, Mail, Users as UsersIcon, ArrowRightLeft, Trophy, XCircle, CheckSquare, Send, MessageCircle, MessageSquareText } from 'lucide-react';
 import { useStore } from '@/store';
 import { useActivitiesFor, useCurrentProfile, useMessagesFor, useOrgId, useTeam } from '@/store/selectors';
-import type { ActivityType, MessageChannel } from '@/types';
+import type { ActivityType, MessageChannel, RecordRef } from '@/types';
 import { timeAgo } from '@/lib/format';
 import { uid } from '@/lib/id';
 import { Avatar, Button, Textarea, EmptyState } from '@/ui';
@@ -72,9 +72,9 @@ function Row({ item }: { item: TimelineItem }) {
   );
 }
 
-export function ActivityTimeline({ contactId, companyId, dealId }: { contactId?: string; companyId?: string; dealId?: string }) {
-  const activities = useActivitiesFor({ contactId, companyId, dealId });
-  const messages = useMessagesFor({ contactId, companyId, dealId });
+export function ActivityTimeline(ref: RecordRef) {
+  const activities = useActivitiesFor(ref);
+  const messages = useMessagesFor(ref);
   const upsert = useStore((s) => s.upsert);
   const profile = useCurrentProfile();
   const orgId = useOrgId();
@@ -101,9 +101,7 @@ export function ActivityTimeline({ contactId, companyId, dealId }: { contactId?:
       type,
       body: body.trim(),
       authorId: profile?.id,
-      contactId,
-      companyId,
-      dealId,
+      ...ref,
       at: new Date().toISOString(),
     });
     setBody('');

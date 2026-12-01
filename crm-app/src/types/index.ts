@@ -6,6 +6,8 @@
  * `enum`) to stay compatible with `erasableSyntaxOnly`.
  */
 
+import type { Applicant, Assignment, CareDocument, Caregiver, CarePlan, Enquiry, Partner, Patient, Payment, PayrollEntry, Visit } from './homecare';
+
 export type Role = 'admin' | 'executive' | 'sales_rep';
 
 export interface Profile {
@@ -126,6 +128,9 @@ export interface Task {
   contactId?: string;
   companyId?: string;
   dealId?: string;
+  patientId?: string;
+  enquiryId?: string;
+  caregiverId?: string;
   notes?: string;
   createdAt: string;
 }
@@ -141,6 +146,9 @@ export interface Activity {
   contactId?: string;
   companyId?: string;
   dealId?: string;
+  patientId?: string;
+  enquiryId?: string;
+  caregiverId?: string;
   meta?: Record<string, string>;
   at: string;
 }
@@ -187,7 +195,7 @@ export interface Quote {
   updatedAt: string;
 }
 
-export type InvoiceStatus = 'draft' | 'sent' | 'paid' | 'overdue' | 'void';
+export type InvoiceStatus = 'draft' | 'sent' | 'partial' | 'paid' | 'overdue' | 'void';
 
 export interface Invoice {
   id: string;
@@ -196,6 +204,9 @@ export interface Invoice {
   quoteId?: string;
   contactId?: string;
   companyId?: string;
+  /** Home care: the patient billed, and the assignment the bill covers. */
+  patientId?: string;
+  assignmentId?: string;
   status: InvoiceStatus;
   items: LineItem[];
   taxPct: number;
@@ -222,8 +233,21 @@ export interface MessageLogEntry {
   contactId?: string;
   companyId?: string;
   dealId?: string;
+  patientId?: string;
+  enquiryId?: string;
+  caregiverId?: string;
   authorId?: string;
   at: string;
+}
+
+/** Which record a task, note or message belongs to. */
+export interface RecordRef {
+  contactId?: string;
+  companyId?: string;
+  dealId?: string;
+  patientId?: string;
+  enquiryId?: string;
+  caregiverId?: string;
 }
 
 // ── Collections wrapper ──────────────────────────────────────────────────
@@ -241,6 +265,18 @@ export interface Collections {
   invoices: Record<string, Invoice>;
   messageLog: Record<string, MessageLogEntry>;
   profiles: Record<string, Profile>;
+  // Home care
+  patients: Record<string, Patient>;
+  enquiries: Record<string, Enquiry>;
+  caregivers: Record<string, Caregiver>;
+  assignments: Record<string, Assignment>;
+  visits: Record<string, Visit>;
+  carePlans: Record<string, CarePlan>;
+  payments: Record<string, Payment>;
+  payroll: Record<string, PayrollEntry>;
+  applicants: Record<string, Applicant>;
+  partners: Record<string, Partner>;
+  documents: Record<string, CareDocument>;
 }
 
 export type CollectionName = keyof Collections;
@@ -257,4 +293,18 @@ export const COLLECTIONS: CollectionName[] = [
   'invoices',
   'messageLog',
   'profiles',
+  'patients',
+  'enquiries',
+  'caregivers',
+  'assignments',
+  'visits',
+  'carePlans',
+  'payments',
+  'payroll',
+  'applicants',
+  'partners',
+  'documents',
 ];
+
+export * from './homecare';
+export * from './workspace';

@@ -13,11 +13,14 @@ export function Menu({ trigger, items }: { trigger: ReactNode; items: MenuItem[]
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState({ top: 0, left: 0 });
   const btnRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent) => {
-      if (btnRef.current && !btnRef.current.contains(e.target as Node)) setOpen(false);
+      const t = e.target as Node;
+      if (btnRef.current?.contains(t) || menuRef.current?.contains(t)) return;
+      setOpen(false);
     };
     document.addEventListener('mousedown', close);
     return () => document.removeEventListener('mousedown', close);
@@ -26,7 +29,7 @@ export function Menu({ trigger, items }: { trigger: ReactNode; items: MenuItem[]
   const toggle = () => {
     if (!open && btnRef.current) {
       const r = btnRef.current.getBoundingClientRect();
-      setPos({ top: r.bottom + 6, left: Math.max(8, r.right - 190) });
+      setPos({ top: Math.min(r.bottom + 6, window.innerHeight - 8 - 44 * items.length), left: Math.min(Math.max(8, r.right - 208), window.innerWidth - 216) });
     }
     setOpen((v) => !v);
   };
@@ -36,7 +39,7 @@ export function Menu({ trigger, items }: { trigger: ReactNode; items: MenuItem[]
       <div onClick={toggle}>{trigger}</div>
       {open &&
         createPortal(
-          <div className="glass-panel glass-sheen fixed z-50 w-48 rounded-xl py-1 animate-[menuIn_.16s_var(--ease-spring)]" style={{ top: pos.top, left: pos.left }}>
+          <div ref={menuRef} className="glass-panel glass-sheen fixed z-[70] w-52 rounded-2xl p-1.5 animate-[menuIn_.16s_var(--ease-spring)]" style={{ top: pos.top, left: pos.left }}>
             {items.map((item) => (
               <button
                 key={item.label}
@@ -44,7 +47,7 @@ export function Menu({ trigger, items }: { trigger: ReactNode; items: MenuItem[]
                   setOpen(false);
                   item.onClick();
                 }}
-                className={cn('w-full flex items-center gap-2.5 px-3 py-2 text-sm text-left transition-colors hover:bg-white/60', item.danger ? 'text-danger-600' : 'text-ink-700')}
+                className={cn('w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm text-left transition-colors hover:bg-white/70', item.danger ? 'text-danger-600' : 'text-ink-700')}
               >
                 {item.icon}
                 {item.label}

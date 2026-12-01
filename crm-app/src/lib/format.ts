@@ -59,3 +59,14 @@ export function daysUntil(iso: string, now = new Date()): number {
 export function pct(n: number): string {
   return `${Math.round(n * 100)}%`;
 }
+
+/** YYYY-MM-DD in the device's own time zone (toISOString would give the UTC day). */
+export function localDate(d: Date = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/** YYYY-MM in the device's own time zone. */
+export function localMonth(d: Date = new Date()): string {
+  return localDate(d).slice(0, 7);
+}
