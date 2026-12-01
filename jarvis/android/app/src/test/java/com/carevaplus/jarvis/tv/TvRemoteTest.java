@@ -13,9 +13,13 @@ import com.carevaplus.jarvis.tv.proto.RemoteProto.RemoteDirection;
 import com.carevaplus.jarvis.tv.proto.RemoteProto.RemoteMessage;
 import com.carevaplus.jarvis.tv.proto.RemoteProto.RemotePingRequest;
 import java.net.InetAddress;
+import java.io.IOException;
 import java.net.ServerSocket;
+import java.net.Socket;
 import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import javax.net.ssl.X509TrustManager;
 import org.junit.After;
 import org.junit.Before;
@@ -199,6 +203,70 @@ public class TvRemoteTest {
         } catch (TvException e) {
             assertEquals("unreachable", e.reason);
         }
+    }
+
+    private void assertUnreachableWithin(int port, int timeoutMs) throws Exception {
+        remote = new TvRemote(FakeTv.clientFactory(), "127.0.0.1", port, timeoutMs);
+        long t0 = System.nanoTime();
+        try {
+            remote.connect();
+            fail("connected to a TV that never started");
+        } catch (TvException e) {
+            assertEquals("unreachable", e.reason);
+        }
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        assertTrue("took " + ms + " ms", ms < timeoutMs + 1500);
+        assertFalse(remote.isConnected());
+    }
+
+    @Test public void silentTvAfterTlsIsUnreachable() throws Exception {
+        tv.serveSilently();
+        assertUnreachableWithin(tv.port(), 1000);
+    }
+
+    @Test public void serverThatNeverSpeaksTlsIsUnreachable() throws Exception {
+        try (ServerSocket plain = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
+            List<Socket> held = new CopyOnWriteArrayList<>();
+            Thread acceptor = new Thread(() -> {
+                try {
+                    held.add(plain.accept());
+                } catch (IOException e) {
+                    // test over
+                }
+            });
+            acceptor.setDaemon(true);
+            acceptor.start();
+            try {
+                assertUnreachableWithin(plain.getLocalPort(), 1000);
+            } finally {
+                for (Socket s : held) s.close();
+            }
+        }
+    }
+
+    @Test public void unparseableMessageIsSkipped() throws Exception {
+        connect(true);
+        tv.next();
+        tv.next();
+        // A complete frame (length 3) whose body is a length-delimited field 1 cut short.
+        tv.sendRaw(new byte[] {0x03, 0x0A, 0x05, 0x01});
+        tv.send(RemoteMessage.newBuilder().setRemotePingRequest(
+                RemotePingRequest.newBuilder().setVal1(78).build()).build());
+        RemoteMessage pong = tv.next();
+        assertNotNull(pong);
+        assertEquals(78, pong.getRemotePingResponse().getVal1());
+        assertTrue(remote.isConnected());
+    }
+
+    @Test public void powerStateIsForgottenWhenTheConnectionDrops() throws Exception {
+        connect(true);
+        tv.next();
+        tv.next();
+        assertTrue(remote.isOn());
+        tv.disconnect();
+        long deadline = System.currentTimeMillis() + 5000;
+        while (remote.isConnected() && System.currentTimeMillis() < deadline) Thread.sleep(10);
+        assertFalse(remote.isOn());
     }
 
     @Test public void keyWhenNotConnectedIsUnreachable() throws Exception {

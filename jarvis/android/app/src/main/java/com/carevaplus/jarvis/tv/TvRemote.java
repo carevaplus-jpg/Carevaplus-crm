@@ -77,6 +77,11 @@ public final class TvRemote implements Closeable {
         }
     }
 
+    /**
+     * @param host the TV's IP address literal (e.g. from NSD). A host name would be resolved
+     *     with no timeout, outside timeoutMs.
+     * @param timeoutMs how long {@link #connect()} may take in all
+     */
     public TvRemote(SSLSocketFactory factory, String host, int timeoutMs) {
         this(factory, host, PORT, timeoutMs);
     }
@@ -90,12 +95,12 @@ public final class TvRemote implements Closeable {
 
     /**
      * Connects and waits until the TV has sent RemoteStart, all within about timeoutMs. Replaces
-     * any earlier connection.
+     * any earlier connection. Mutually exclusive with {@link #close()}.
      *
      * @throws TvException unreachable (no answer, refused, timed out), not_paired (TLS refused
      *     our certificate), protocol (garbled messages), or the TrustManager's own reason
      */
-    public void connect() throws TvException {
+    public synchronized void connect() throws TvException {
         close();
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMs);
         SSLSocket socket = open(factory, host, port, timeoutMs, TvException.NOT_PAIRED);
@@ -111,12 +116,21 @@ public final class TvRemote implements Closeable {
         Thread reader = new Thread(() -> readLoop(c), "jarvis-tv-remote");
         reader.setDaemon(true);
         reader.start();
+        boolean readerDone;
         try {
-            c.ready.await(Math.max(1, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
+            readerDone = c.ready.await(Math.max(1, deadline - System.nanoTime()), TimeUnit.NANOSECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
+            readerDone = false;
         }
         if (c.started) return;
+        if (!readerDone) {
+            // The TV took the connection but did not start in time: whatever the reader makes of
+            // the socket we close now is not the reason.
+            c.closed = true;
+            drop(c);
+            throw new TvException(TvException.UNREACHABLE);
+        }
         drop(c);
         TvException failure = c.failure;
         throw failure != null ? failure : new TvException(TvException.UNREACHABLE);
@@ -128,7 +142,10 @@ public final class TvRemote implements Closeable {
         return c != null && c.started;
     }
 
-    /** The power state from the TV's last RemoteStart. */
+    /**
+     * The power state from the TV's last RemoteStart. Only meaningful while {@link #isConnected()};
+     * false once the connection is closed or dropped.
+     */
     public boolean isOn() {
         return on;
     }
@@ -147,10 +164,11 @@ public final class TvRemote implements Closeable {
                 RemoteAppLinkLaunchRequest.newBuilder().setAppLink(appLink).build()).build());
     }
 
-    @Override public void close() {
+    @Override public synchronized void close() {
         Connection c = current.getAndSet(null);
         if (c != null) {
             c.closed = true;
+            on = false;
             closeQuietly(c.socket);
         }
     }
@@ -175,8 +193,14 @@ public final class TvRemote implements Closeable {
     private void readLoop(Connection c) {
         try {
             while (true) {
-                RemoteMessage msg = Framing.read(c.in, RemoteMessage.parser());
+                byte[] frame = Framing.readFrame(c.in);
                 c.receivedAny = true;
+                RemoteMessage msg;
+                try {
+                    msg = RemoteMessage.parseFrom(frame);
+                } catch (InvalidProtocolBufferException e) {
+                    continue; // like androidtvremote2: skip a message we cannot parse, keep the connection
+                }
                 handle(c, msg);
             }
         } catch (IOException e) {
@@ -210,7 +234,7 @@ public final class TvRemote implements Closeable {
     }
 
     private void drop(Connection c) {
-        current.compareAndSet(c, null);
+        if (current.compareAndSet(c, null)) on = false;
         closeQuietly(c.socket);
     }
 
@@ -236,7 +260,8 @@ public final class TvRemote implements Closeable {
     }
 
     /**
-     * Opens a TCP connection and completes the TLS handshake, both within timeoutMs, and leaves
+     * Opens a TCP connection to {@code host}, an IP address literal (a name would be resolved
+     * with no timeout), and completes the TLS handshake, both within timeoutMs, and leaves
      * the socket's read timeout at what is left of it. A TCP failure or
      * a handshake timeout is unreachable; any other handshake failure (alert, reset) is the
      * TrustManager's TvException if it threw one, else {@code tlsFailure}.

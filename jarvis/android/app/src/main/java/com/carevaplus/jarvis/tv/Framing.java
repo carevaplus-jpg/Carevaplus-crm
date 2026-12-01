@@ -41,6 +41,17 @@ public final class Framing {
      * @throws InvalidProtocolBufferException if the length or the message is malformed
      */
     public static <T extends MessageLite> T read(InputStream in, Parser<T> parser) throws IOException {
+        return parser.parseFrom(readFrame(in));
+    }
+
+    /**
+     * Reads one length-prefixed message body without parsing it, so a caller can skip a body it
+     * cannot parse and stay in step with the stream.
+     *
+     * @throws EOFException if the stream ends before or inside the message
+     * @throws InvalidProtocolBufferException if the length is malformed
+     */
+    static byte[] readFrame(InputStream in) throws IOException {
         int length = readLength(in);
         byte[] body = new byte[length];
         int got = 0;
@@ -49,7 +60,7 @@ public final class Framing {
             if (r < 0) throw new EOFException("message cut off after " + got + " of " + length + " bytes");
             got += r;
         }
-        return parser.parseFrom(body);
+        return body;
     }
 
     private static int readLength(InputStream in) throws IOException {
@@ -57,6 +68,8 @@ public final class Framing {
         for (int shift = 0; shift < 35; shift += 7) {
             int b = in.read();
             if (b < 0) throw new EOFException(shift == 0 ? "end of stream" : "length cut off");
+            // The 5th byte may only carry the top 4 bits of a 32-bit length.
+            if (shift == 28 && (b & 0x70) != 0) throw new InvalidProtocolBufferException("message length too long");
             value |= (b & 0x7F) << shift;
             if ((b & 0x80) == 0) {
                 if (value < 0 || value > MAX_MESSAGE_BYTES) {

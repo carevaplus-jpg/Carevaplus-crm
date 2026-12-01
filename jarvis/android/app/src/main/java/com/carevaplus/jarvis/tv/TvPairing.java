@@ -41,6 +41,7 @@ public final class TvPairing implements Closeable {
     private InputStream in;
     private OutputStream out;
 
+    /** @param host the TV's IP address literal (e.g. from NSD); a name is resolved with no timeout */
     public TvPairing(SSLSocketFactory factory, String host) {
         this(factory, host, PORT);
     }

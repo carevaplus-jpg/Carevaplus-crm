@@ -152,6 +152,12 @@ final class FakeTv implements Closeable {
         Framing.write(out, msg);
     }
 
+    /** Sends bytes as they are, e.g. a frame whose body is not a valid message. */
+    synchronized void sendRaw(byte[] bytes) throws IOException {
+        out.write(bytes);
+        out.flush();
+    }
+
     OuterMessage readPolo() throws IOException {
         return Framing.read(in, OuterMessage.parser());
     }
@@ -196,6 +202,23 @@ final class FakeTv implements Closeable {
                 remoteError = e;
             }
         }, "fake-tv");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** In a background thread: accepts the client, completes TLS, then never says anything. */
+    void serveSilently() {
+        Thread t = new Thread(() -> {
+            try {
+                accept();
+                conn.setSoTimeout(0);
+                while (conn.getInputStream().read() >= 0) {
+                    // swallow anything until the client gives up
+                }
+            } catch (IOException e) {
+                // client gave up, or test over
+            }
+        }, "fake-tv-silent");
         t.setDaemon(true);
         t.start();
     }

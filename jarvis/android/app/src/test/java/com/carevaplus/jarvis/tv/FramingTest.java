@@ -7,6 +7,7 @@ import com.carevaplus.jarvis.tv.proto.RemoteProto.RemoteAppLinkLaunchRequest;
 import com.carevaplus.jarvis.tv.proto.RemoteProto.RemoteDirection;
 import com.carevaplus.jarvis.tv.proto.RemoteProto.RemoteKeyInject;
 import com.carevaplus.jarvis.tv.proto.RemoteProto.RemoteMessage;
+import com.google.protobuf.InvalidProtocolBufferException;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
@@ -61,6 +62,13 @@ public class FramingTest {
             assertEquals(code, Framing.read(in, RemoteMessage.parser()).getRemoteKeyInject().getKeyCodeValue());
         }
         assertThrows(EOFException.class, () -> Framing.read(in, RemoteMessage.parser()));
+    }
+
+    @Test public void lengthOverflowingIntIsRejected() {
+        // 5th varint byte 0x10 would be bit 32: too long for a 32-bit length.
+        byte[] bytes = {(byte) 0x80, (byte) 0x80, (byte) 0x80, (byte) 0x80, 0x10};
+        assertThrows(InvalidProtocolBufferException.class,
+                () -> Framing.read(new ByteArrayInputStream(bytes), RemoteMessage.parser()));
     }
 
     @Test public void truncatedMessageIsEof() {
