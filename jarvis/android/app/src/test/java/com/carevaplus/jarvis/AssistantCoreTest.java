@@ -144,6 +144,7 @@ public class AssistantCoreTest {
         assertEquals(1, actions.vision);
         assertEquals("back", actions.visionCamera);
         assertEquals(0, brains.brain.calls);
+        assertEquals("", log.dump());      // the Look screen records the Q&A, not the core
     }
 
     @Test public void cameraAndHandRoutesCallTheirActions() {
@@ -151,6 +152,7 @@ public class AssistantCoreTest {
         core.submit("hand mode", false);
         assertEquals(1, actions.live);
         assertEquals(1, actions.hand);
+        assertFalse(log.dump().contains("open the camera"));
     }
 
     @Test public void brainErrorShowsError() {

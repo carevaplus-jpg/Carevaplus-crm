@@ -12,35 +12,52 @@ import java.util.function.Consumer;
 
 /** Takes one still photo into memory. Nothing is ever written to storage. */
 final class PhotoTaker {
+    /** A captured JPEG exactly as the camera produced it, plus the rotation CameraX says it needs. */
+    static final class Shot {
+        final byte[] jpeg;
+        final int rotationDegrees;
+        Shot(byte[] jpeg, int rotationDegrees) { this.jpeg = jpeg; this.rotationDegrees = rotationDegrees; }
+
+        /** Decode, rotate and shrink for sending. Heavy: call off the main thread. */
+        byte[] shrunk() { return Jpeg.shrink(jpeg, Jpeg.MAX_EDGE, Jpeg.QUALITY, rotationDegrees); }
+    }
+
     private final Context context;
     private ImageCapture capture;
 
     PhotoTaker(Context context) { this.context = context; }
 
     /** The use case to bind next to the preview; call once per camera binding. */
-    ImageCapture newUseCase() {
+    ImageCapture newUseCase(int targetRotation) {
         capture = new ImageCapture.Builder()
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
+                .setTargetRotation(targetRotation)
                 .build();
         return capture;
     }
 
-    /** Both callbacks run on the main thread. The JPEG is already shrunk for sending. */
-    void take(Consumer<byte[]> ok, Consumer<String> err) {
+    /**
+     * Both callbacks run on the main thread. Only copies the raw bytes and closes the image here;
+     * call {@link Shot#shrunk()} on a worker thread.
+     */
+    void take(int targetRotation, Consumer<Shot> ok, Consumer<String> err) {
         final ImageCapture c = capture;
         if (c == null) { err.accept("The camera isn't ready yet."); return; }
+        c.setTargetRotation(targetRotation);
         c.takePicture(ContextCompat.getMainExecutor(context), new ImageCapture.OnImageCapturedCallback() {
             @Override public void onCaptureSuccess(ImageProxy image) {
+                Shot shot = null;
                 try {
                     ByteBuffer buf = image.getPlanes()[0].getBuffer();
                     byte[] raw = new byte[buf.remaining()];
                     buf.get(raw);
-                    ok.accept(Jpeg.shrink(raw));
+                    shot = new Shot(raw, image.getImageInfo().getRotationDegrees());
                 } catch (RuntimeException e) {
-                    err.accept("Couldn't read the photo.");
+                    // reported below
                 } finally {
                     image.close();
                 }
+                if (shot != null) ok.accept(shot); else err.accept("Couldn't read the photo.");
             }
 
             @Override public void onError(ImageCaptureException e) {

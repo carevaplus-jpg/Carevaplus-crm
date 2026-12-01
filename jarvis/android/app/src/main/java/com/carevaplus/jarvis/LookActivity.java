@@ -69,7 +69,9 @@ public class LookActivity extends ComponentActivity {
 
     private ProcessCameraProvider provider;
     private boolean front;
-    private boolean bound;
+    private boolean streaming;           // the preview is live on the current binding
+    private Runnable askRunnable;        // the delayed ask, so onStop removes only this
+    private AlertDialog consent;
     private boolean busy;
     private boolean closing;
     private String pendingQuestion;       // asked once the preview is streaming
@@ -126,11 +128,14 @@ public class LookActivity extends ComponentActivity {
         root.post(this::revealIn);
 
         previewView.getPreviewStreamState().observe(this, state -> {
-            if (state == PreviewView.StreamState.STREAMING && pendingQuestion != null) {
+            streaming = state == PreviewView.StreamState.STREAMING;
+            if (streaming && pendingQuestion != null) {
                 final String q = pendingQuestion;
                 final String l = pendingLang != null ? pendingLang : Lang.detect(q);
                 pendingQuestion = null;
-                handler.postDelayed(() -> ask(q, l), FIRST_PHOTO_DELAY_MS);
+                pendingLang = null;
+                askRunnable = () -> ask(q, l);
+                handler.postDelayed(askRunnable, FIRST_PHOTO_DELAY_MS);
             }
         });
         if (pendingQuestion != null) showAnswer("Looking…", false);
@@ -139,6 +144,7 @@ public class LookActivity extends ComponentActivity {
     @Override
     protected void onStart() {
         super.onStart();
+        setBusy(false);                      // a capture cut short by onStop never reports back
         if (hasCameraPermission()) bindCamera();
         else if (!permissionAsked) { permissionAsked = true; permissionLauncher.launch(Manifest.permission.CAMERA); }
     }
@@ -148,14 +154,15 @@ public class LookActivity extends ComponentActivity {
     @Override
     protected void onStop() {
         unbindCamera();
-        handler.removeCallbacksAndMessages(null);
+        if (askRunnable != null) { handler.removeCallbacks(askRunnable); askRunnable = null; }
+        if (consent != null) { consent.dismiss(); consent = null; }
         super.onStop();
     }
 
     @Override
     protected void onDestroy() {
+        if (consent != null) { consent.dismiss(); consent = null; }
         worker.shutdownNow();
-        Assistant.speaker(this).stop();
         super.onDestroy();
     }
 
@@ -180,20 +187,24 @@ public class LookActivity extends ComponentActivity {
     private void bindUseCases() {
         if (provider == null || isDestroyed()) return;
         provider.unbindAll();
+        streaming = false;
         Preview preview = new Preview.Builder().build();
         preview.setSurfaceProvider(previewView.getSurfaceProvider());
         CameraSelector sel = front ? CameraSelector.DEFAULT_FRONT_CAMERA : CameraSelector.DEFAULT_BACK_CAMERA;
         try {
-            provider.bindToLifecycle(this, sel, preview, photoTaker.newUseCase());
-            bound = true;
+            provider.bindToLifecycle(this, sel, preview, photoTaker.newUseCase(rotation()));
         } catch (Exception e) {
-            bound = false;
+            streaming = false;
             showAnswer(front ? "This phone has no front camera I can use." : "The camera couldn't start.", true);
         }
     }
 
+    private int rotation() {
+        return previewView.getDisplay() != null ? previewView.getDisplay().getRotation() : android.view.Surface.ROTATION_0;
+    }
+
     private void unbindCamera() {
-        bound = false;
+        streaming = false;
         if (provider != null) provider.unbindAll();
     }
 
@@ -215,14 +226,24 @@ public class LookActivity extends ComponentActivity {
 
     private void ask(String question, String lang) {
         if (busy || closing) return;
+        if (!streaming) {                     // camera still (re)starting: ask as soon as it streams
+            pendingQuestion = question;
+            pendingLang = lang;
+            showAnswer("Looking…", false);
+            return;
+        }
         final VisionBrain vision = BrainFactory.createVision(this);
         if (vision == null) {
-            showAnswer("Add a free Gemini, NVIDIA or OpenRouter key in Settings to use the camera.", true);
+            String msg = "Add a free Gemini, NVIDIA or OpenRouter key in Settings to use the camera.";
+            showAnswer(msg, true);
+            core.reload();
+            core.addNote("assistant", msg);
+            if (prefs.getBoolean(BrainFactory.K_SPEAK, true)) Assistant.speaker(this).say(msg, "en");
             return;
         }
         String brain = BrainFactory.chosen(prefs);
         if ("local".equals(brain) || "computer".equals(brain)) {
-            new AlertDialog.Builder(this)
+            consent = new AlertDialog.Builder(this)
                     .setMessage(Phrases.get("send_photo_q", lang))
                     .setPositiveButton(Lang.TA.equals(lang) ? "ஆம்" : "Yes", (d, w) -> capture(vision, question, lang))
                     .setNegativeButton(Lang.TA.equals(lang) ? "இல்லை" : "No", (d, w) -> showAnswer("OK, I didn't send the photo.", false))
@@ -236,9 +257,9 @@ public class LookActivity extends ComponentActivity {
         if (busy) return;
         setBusy(true);
         showAnswer("Looking…", false);
-        photoTaker.take(jpeg -> worker.execute(() -> {
+        photoTaker.take(rotation(), shot -> worker.execute(() -> {
             String answer = null, error = null;
-            try { answer = vision.see(question, jpeg, lang); }
+            try { answer = vision.see(question, shot.shrunk(), lang); }
             catch (JarvisClient.JarvisException e) { error = e.getMessage(); }
             catch (RuntimeException e) { error = "Something went wrong: " + e.getMessage(); }
             final String a = answer, err = error;

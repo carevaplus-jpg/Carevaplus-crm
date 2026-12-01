@@ -140,11 +140,10 @@ final class AssistantCore {
                 runSwitch(raw, route.brain);
                 break;
             case Route.Kind.VISION:
-                addNote("user", raw);
+                // the Look screen records the Q&A itself ("📷 question" + answer)
                 actions.vision(route.camera, said, lang);
                 break;
             case Route.Kind.LIVE_CAMERA:
-                addNote("user", raw);
                 actions.liveCamera();
                 break;
             case Route.Kind.HAND_MODE:

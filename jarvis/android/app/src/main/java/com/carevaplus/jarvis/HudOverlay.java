@@ -41,6 +41,13 @@ final class HudOverlay extends View {
         anim.start();
     }
 
+    @Override public void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        if (anim == null) return;
+        if (visibility == VISIBLE) { if (!anim.isStarted()) anim.start(); else anim.resume(); }
+        else anim.pause();
+    }
+
     @Override protected void onDetachedFromWindow() {
         if (anim != null) anim.cancel();
         super.onDetachedFromWindow();

@@ -24,8 +24,14 @@ final class Jpeg {
         return new int[]{Math.max(1, (int) Math.round(w * f)), Math.max(1, (int) Math.round(h * f))};
     }
 
+    /** EXIF rotation wins; when EXIF says normal, CameraX's own rotation is used. */
+    static int rotation(int exifDegrees, int cameraXDegrees) { return exifDegrees != 0 ? exifDegrees : cameraXDegrees; }
+
     /** Decodes, applies EXIF rotation, scales to maxEdge and re-encodes. Returns the input if it cannot be decoded. */
-    static byte[] shrink(byte[] jpeg, int maxEdge, int quality) {
+    static byte[] shrink(byte[] jpeg, int maxEdge, int quality) { return shrink(jpeg, maxEdge, quality, 0); }
+
+    /** As above; fallbackDegrees (from ImageInfo) is used when the EXIF orientation is normal. */
+    static byte[] shrink(byte[] jpeg, int maxEdge, int quality, int fallbackDegrees) {
         try {
             BitmapFactory.Options bounds = new BitmapFactory.Options();
             bounds.inJustDecodeBounds = true;
@@ -47,6 +53,7 @@ final class Jpeg {
                 else if (orient == ExifInterface.ORIENTATION_ROTATE_270) degrees = 270;
             } catch (IOException ignored) { }
 
+            degrees = rotation(degrees, fallbackDegrees);
             Matrix m = new Matrix();
             if (degrees != 0) m.postRotate(degrees);
             float scale = (float) t[0] / src.getWidth();   // sampling already shrank src; finish to the exact target
