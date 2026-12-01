@@ -9,11 +9,19 @@ export const useUi = create<{
   setRequestNew: (k: QuickAddKind | null) => void;
   mobileNavOpen: boolean;
   setMobileNavOpen: (v: boolean) => void;
+  commandOpen: boolean;
+  setCommandOpen: (v: boolean) => void;
+  personalizeOpen: boolean;
+  setPersonalizeOpen: (v: boolean) => void;
 }>((set) => ({
   requestNew: null,
   setRequestNew: (requestNew) => set({ requestNew }),
   mobileNavOpen: false,
   setMobileNavOpen: (mobileNavOpen) => set({ mobileNavOpen }),
+  commandOpen: false,
+  setCommandOpen: (commandOpen) => set({ commandOpen }),
+  personalizeOpen: false,
+  setPersonalizeOpen: (personalizeOpen) => set({ personalizeOpen }),
 }));
 
 /** Opens a page's "new" form when quick-add asked for it, then clears the request. */
