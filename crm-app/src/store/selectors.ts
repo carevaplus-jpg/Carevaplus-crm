@@ -1,6 +1,10 @@
 import { useMemo } from 'react';
 import { useStore } from './index';
-import type { Activity, Company, Contact, Deal, Invoice, MessageLogEntry, PipelineStage, Product, Profile, Quote, Task } from '@/types';
+import type { Activity, Company, Contact, Deal, Invoice, MessageLogEntry, PipelineStage, Product, Profile, Quote, RecordRef, Task } from '@/types';
+
+const REF_KEYS: (keyof RecordRef)[] = ['contactId', 'companyId', 'dealId', 'patientId', 'enquiryId', 'caregiverId'];
+const matchesRef = (rec: RecordRef, f: RecordRef) => REF_KEYS.every((k) => !f[k] || rec[k] === f[k]);
+const refKey = (f: RecordRef) => REF_KEYS.map((k) => f[k] ?? '').join('|');
 
 export const values = <T,>(r: Record<string, T>): T[] => Object.values(r);
 
@@ -79,43 +83,22 @@ export function useTasks(): Task[] {
   return useMemo(() => values(tasks).sort((a, b) => a.dueAt.localeCompare(b.dueAt)), [tasks]);
 }
 
-export function useTasksFor(filter: { contactId?: string; companyId?: string; dealId?: string }): Task[] {
+export function useTasksFor(filter: RecordRef): Task[] {
   const tasks = useStore((s) => s.data.tasks);
-  return useMemo(
-    () =>
-      values(tasks)
-        .filter((t) => (filter.contactId ? t.contactId === filter.contactId : true))
-        .filter((t) => (filter.companyId ? t.companyId === filter.companyId : true))
-        .filter((t) => (filter.dealId ? t.dealId === filter.dealId : true))
-        .sort((a, b) => a.dueAt.localeCompare(b.dueAt)),
-    [tasks, filter.contactId, filter.companyId, filter.dealId],
-  );
+  const key = refKey(filter);
+  return useMemo(() => values(tasks).filter((t) => matchesRef(t, filter)).sort((a, b) => a.dueAt.localeCompare(b.dueAt)), [tasks, key]);
 }
 
-export function useActivitiesFor(filter: { contactId?: string; companyId?: string; dealId?: string }): Activity[] {
+export function useActivitiesFor(filter: RecordRef): Activity[] {
   const activities = useStore((s) => s.data.activities);
-  return useMemo(
-    () =>
-      values(activities)
-        .filter((a) => (filter.contactId ? a.contactId === filter.contactId : true))
-        .filter((a) => (filter.companyId ? a.companyId === filter.companyId : true))
-        .filter((a) => (filter.dealId ? a.dealId === filter.dealId : true))
-        .sort((a, b) => b.at.localeCompare(a.at)),
-    [activities, filter.contactId, filter.companyId, filter.dealId],
-  );
+  const key = refKey(filter);
+  return useMemo(() => values(activities).filter((a) => matchesRef(a, filter)).sort((a, b) => b.at.localeCompare(a.at)), [activities, key]);
 }
 
-export function useMessagesFor(filter: { contactId?: string; companyId?: string; dealId?: string }): MessageLogEntry[] {
+export function useMessagesFor(filter: RecordRef): MessageLogEntry[] {
   const messages = useStore((s) => s.data.messageLog);
-  return useMemo(
-    () =>
-      values(messages)
-        .filter((m) => (filter.contactId ? m.contactId === filter.contactId : true))
-        .filter((m) => (filter.companyId ? m.companyId === filter.companyId : true))
-        .filter((m) => (filter.dealId ? m.dealId === filter.dealId : true))
-        .sort((a, b) => b.at.localeCompare(a.at)),
-    [messages, filter.contactId, filter.companyId, filter.dealId],
-  );
+  const key = refKey(filter);
+  return useMemo(() => values(messages).filter((m) => matchesRef(m, filter)).sort((a, b) => b.at.localeCompare(a.at)), [messages, key]);
 }
 
 export function useProducts(): Product[] {

@@ -5,10 +5,11 @@ import { useCurrentProfile, useOrgId, useTasksFor } from '@/store/selectors';
 import { fmtDateShort } from '@/lib/format';
 import { uid, nowIso } from '@/lib/id';
 import { Button, EmptyState, Input } from '@/ui';
+import type { RecordRef } from '@/types';
 import { cn } from '@/ui';
 
-export function RecordTasks({ contactId, companyId, dealId }: { contactId?: string; companyId?: string; dealId?: string }) {
-  const tasks = useTasksFor({ contactId, companyId, dealId });
+export function RecordTasks(ref: RecordRef) {
+  const tasks = useTasksFor(ref);
   const upsert = useStore((s) => s.upsert);
   const profile = useCurrentProfile();
   const orgId = useOrgId();
@@ -27,9 +28,7 @@ export function RecordTasks({ contactId, companyId, dealId }: { contactId?: stri
       dueAt: due.toISOString(),
       done: false,
       assigneeId: profile?.id,
-      contactId,
-      companyId,
-      dealId,
+      ...ref,
       createdAt: nowIso(),
     });
     setTitle('');

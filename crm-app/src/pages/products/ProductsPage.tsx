@@ -4,10 +4,12 @@ import { useStore } from '@/store';
 import { useProducts } from '@/store/selectors';
 import type { Product } from '@/types';
 import { money } from '@/lib/format';
+import { useTerms } from '@/store/homecare';
 import { Badge, Button, confirm, DataTable, EmptyState, IconButton, Menu, PageHeader, PageShell, type Column } from '@/ui';
 import { ProductFormDrawer } from './ProductFormDrawer';
 
 export function ProductsPage() {
+  const t = useTerms();
   const products = useProducts();
   const remove = useStore((s) => s.remove);
   const notify = useStore((s) => s.notify);
@@ -58,7 +60,7 @@ export function ProductsPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Products" subtitle="Your price list for quotes and invoices" action={<Button variant="primary" icon={<Plus className="size-4" />} onClick={create}>New product</Button>} />
+      <PageHeader title={t.products} subtitle="Your price list for quotes and invoices" action={<Button variant="primary" icon={<Plus className="size-4" />} onClick={create}>New {t.product.toLowerCase()}</Button>} />
       <div className="bg-surface-0 rounded-xl ring-1 ring-surface-200 shadow-card">
         {products.length === 0 ? (
           <EmptyState icon={Package} title="No products yet" action={<Button variant="primary" icon={<Plus className="size-4" />} onClick={create}>Add a product</Button>} />

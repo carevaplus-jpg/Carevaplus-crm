@@ -1,28 +1,54 @@
 # Careva+ CRM
 
-An executive-grade CRM for Careva+ — contacts, companies, a drag-and-drop sales pipeline, tasks & calendar, products/quotes/invoicing, and reporting. Built with React 19, TypeScript, Tailwind CSS and Supabase; installable as a full offline-capable **PWA**, and packaged as a native Android app with Capacitor. The interface uses an Apple-style "liquid glass" look — frosted, translucent panels with soft motion throughout.
+A home health care CRM for Careva+ that adapts to any company you add — patients, enquiries, caregivers, visits, care plans, billing and payroll, plus contacts, a sales pipeline, quotes and reporting. Built with React 19, TypeScript, Tailwind CSS and Supabase; installable as a full offline-capable **PWA**, and packaged as a native Android app with Capacitor. The interface uses an Apple-style "liquid glass" look — frosted, translucent panels with soft motion throughout.
+
+## Built for home health care, and for any company you add
+
+Careva+ CRM is a home health care CRM first: patients, enquiries, caregivers, shifts, visits, care plans, billing and payroll in one place. Each **company** on the device has its own industry, colour, logo, words and modules, so the whole interface changes when you switch company. Pick **Home health care**, **Cosmetics & retail** or **General sales CRM** when you add a company, and change anything later in Settings.
 
 ## What's inside
 
+### Home health care
+
 | Module | Highlights |
 |---|---|
-| **Dashboard** | KPI cards, revenue trend, pipeline-by-stage funnel, team leaderboard, org-wide activity feed |
-| **Contacts** | Searchable/sortable directory, status (Lead → Prospect → Customer → Churned), full record page with activity timeline, tasks and deals |
-| **Companies** | Directory with open-pipeline value per account, contacts roster, deals, activity |
-| **Deals** | Drag-and-drop Kanban pipeline across configurable stages, per-rep filters, deal detail with stage stepper and Won/Lost actions |
-| **Tasks & Calendar** | Calls/emails/meetings/follow-ups/to-dos with priorities, My Tasks/Overdue/Today filters, a month calendar view |
-| **Products, Quotes & Invoices** | Price catalog, a quote builder with line items/discounts/tax, quote → invoice conversion, payment status tracking |
-| **Email, WhatsApp & SMS** | Every message is logged on the contact or company timeline; sending opens a pre-filled draft in the user's own mail app, WhatsApp (via `wa.me`) or texting app — no account connection, API key or business approval required |
-| **Reports** | Won/lost revenue trend, contacts by status, rep performance table |
-| **Notifications** | Opt-in local reminders (Settings → Notifications) that ping this device when one of your tasks comes due |
-| **Settings & Team** | Pipeline stage editor, team roster with roles (Admin / Executive / Sales Rep), role-gated controls, company name |
-| **Backup & Restore** | One-tap backup of the whole workspace to a JSON file (Android share sheet → Drive, WhatsApp, email), restore on any device, and Erase all data |
-| **Command palette** | <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> instant search across contacts, companies and deals |
-| **Install anywhere** | A fully offline-capable PWA — "Install app" from the browser, or install the Android APK below |
+| **Home** | Today's visits, patients under care, money to collect, billing per day, enquiries to follow up, staff on duty, tasks, documents about to expire |
+| **Patients** | Full patient record (age, blood group, conditions, allergies, mobility, family contact, referring doctor), with tabs for care plan, assignments, visits with vitals, billing, documents and notes. Call and WhatsApp in one tap |
+| **Enquiries** | Lead IDs from L-1001, board and list views, follow-up dates with overdue badges, quoted rate, source and referral partner, and **Start care** to turn an enquiry into a patient |
+| **Schedule** | Week strip and day agenda of nursing, physio, doctor and lab visits; check in, check out with vitals (BP, pulse, temperature, SpO₂, sugar, weight), mark missed; live-in shifts on duty |
+| **Assignments** | A caregiver (or a pair for 24-hour care) placed with a patient: shift type, dates, daily rate, and the margin against the caregiver's pay |
+| **Care plans** | Diagnosis, goals, medicines with dose and timing, daily care activities, diet, precautions and a review date |
+| **Caregivers** | Nurses, caretakers and therapists with role, qualification, languages, pay per day, availability and ID / police / certificate verification |
+| **Billing** | Bill days straight from an assignment, issue, record part or full payments (UPI, cash, bank, card, cheque), overdue tracking, print, and a WhatsApp summary to the family |
+| **Payroll** | Works out each caregiver's days for the month from their assignments, with advances and deductions, then mark paid |
+| **Hiring** | Applicants from WorkIndia, referrals and walk-ins on a stage board; **Hire** adds them to caregivers |
+| **Referral partners** | Doctors, hospitals, pharmacies and networks, with how many enquiries each sends and how many start care |
+| **Documents** | Prescriptions, discharge summaries, Aadhaar, police verification and certificates tracked with expiry dates and a link to the file in Google Drive |
+
+### Sales and everything else
+
+| Module | Highlights |
+|---|---|
+| **Contacts, Companies, Deals** | Directory, record pages with activity timeline and tasks, drag-and-drop pipeline |
+| **Tasks & Calendar** | Calls, visits and follow-ups with priorities and a month view |
+| **Products, Quotes & Invoices** | Price catalog, quote builder, quote → invoice |
+| **Email, WhatsApp & SMS** | Messages open in the phone's own apps and are logged on the record |
+| **Reports** | Revenue trend and team performance |
+| **Settings** | Company and branding (name, tagline, logo, colour), industry, modules on or off, the words used on screen, pick-lists (services, areas, sources, roles), business details and GSTIN for invoices, team roles, and the list of companies on this device |
+| **Backup & Restore** | One-tap backup of the open company to a JSON file, restore on any device |
+| **Search** | <kbd>⌘K</kbd> / <kbd>Ctrl K</kbd> Spotlight-style search across patients, caregivers, enquiries and more |
 
 ## Design system
 
-A navy-and-gold "executive" identity rendered in an Apple-inspired **liquid glass** style: frosted, translucent panels (`.glass-panel`, `.glass-navy`, `.glass-bar` in `src/index.css`) over a soft ambient color wash, specular highlight edges, and light spring-eased motion on drawers, modals, menus, KPI cards and page transitions. Dense data tables stay crisp and opaque for legibility. Built with Tailwind v4 tokens in `src/index.css` and a small reusable UI kit in `src/ui/`. Respects `prefers-reduced-motion`.
+An Apple iOS 26 style **Liquid Glass** interface: a floating glass sidebar on desktop, a floating capsule tab bar on phones, bottom sheets with a grabber, large titles, segmented controls, inset grouped lists and the system San Francisco font where available. The whole palette is derived from the company's accent colour at runtime (`src/lib/theme.ts`), so every company looks like its own app. Tokens and glass materials live in `src/index.css` (`.glass-chrome`, `.glass-dock`, `.glass-lens`, `.ios-list`, `.large-title`); the UI kit is in `src/ui/`. Respects `prefers-reduced-motion`.
+
+### How companies and industries work
+
+- `src/types/workspace.ts` — the settings each company carries.
+- `src/industry/packs.ts` — the three industry packs (words, modules, services, areas, sources, roles, default colour and tax).
+- `src/store/index.ts` — the open company plus the others on the device; switching swaps them whole. Stored data from earlier versions is moved into a home health company automatically.
+- `src/components/nav.ts` — the sidebar, tab bar, search and "New" menu are built from the open company's modules and words.
+- `supabase/migrations/20261201000000_home_health.sql` — the matching cloud tables for when sync is switched on (not applied anywhere yet).
 
 ## Install as a PWA
 

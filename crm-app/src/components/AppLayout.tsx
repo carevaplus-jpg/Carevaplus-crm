@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
-import { MobileNav } from './MobileNav';
+import { BottomDock, MobileNav } from './MobileNav';
 import { CommandPalette } from './CommandPalette';
 import { InstallPrompt } from './InstallPrompt';
 import { useUi } from '@/store/ui';
@@ -14,6 +14,7 @@ export function AppLayout() {
   const mobileNavOpen = useUi((s) => s.mobileNavOpen);
   const setMobileNavOpen = useUi((s) => s.setMobileNavOpen);
   const taskReminders = usePrefs((s) => s.taskReminders);
+  const { pathname } = useLocation();
   useTaskReminders(taskReminders);
 
   useEffect(() => {
@@ -27,17 +28,25 @@ export function AppLayout() {
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
+  // Each screen opens at the top, like a native app.
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [pathname]);
+
   return (
     <div className="relative flex min-h-screen">
-      <div className="aurora-bg" aria-hidden="true" />
+      <div className="aurora-bg" aria-hidden="true">
+        <i />
+      </div>
       <Sidebar />
       <MobileNav open={mobileNavOpen} onClose={() => setMobileNavOpen(false)} />
       <div className="relative z-10 flex-1 min-w-0 flex flex-col">
-        <Topbar onOpenCommand={() => setCommandOpen(true)} onOpenMobileNav={() => setMobileNavOpen(true)} />
-        <main className="flex-1 min-w-0">
+        <Topbar onOpenCommand={() => setCommandOpen(true)} />
+        <main className="flex-1 min-w-0 pb-28 lg:pb-6">
           <Outlet />
         </main>
       </div>
+      <BottomDock onMore={() => setMobileNavOpen(true)} />
       <CommandPalette open={commandOpen} onClose={() => setCommandOpen(false)} />
       <InstallPrompt />
     </div>

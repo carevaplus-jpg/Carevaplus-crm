@@ -1,73 +1,107 @@
+import { useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { NavLink } from 'react-router-dom';
-import { X, Crown } from 'lucide-react';
-import {
-  LayoutDashboard,
-  Users,
-  Building2,
-  KanbanSquare,
-  CheckSquare,
-  CalendarDays,
-  Package,
-  FileText,
-  Receipt,
-  BarChart3,
-  Settings,
-} from 'lucide-react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { LayoutGrid, Settings } from 'lucide-react';
 import { cn } from '@/ui';
 import { haptic } from '@/lib/native';
+import { useModules, useTerms } from '@/store/homecare';
+import { buildNav, dockItems } from './nav';
+import { useNavBadges } from './navBadges';
+import { WorkspaceSwitcher } from './workspace/WorkspaceSwitcher';
 
-const NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/contacts', label: 'Contacts', icon: Users },
-  { to: '/companies', label: 'Companies', icon: Building2 },
-  { to: '/deals', label: 'Deals', icon: KanbanSquare },
-  { to: '/tasks', label: 'Tasks', icon: CheckSquare },
-  { to: '/calendar', label: 'Calendar', icon: CalendarDays },
-  { to: '/products', label: 'Products', icon: Package },
-  { to: '/quotes', label: 'Quotes', icon: FileText },
-  { to: '/invoices', label: 'Invoices', icon: Receipt },
-  { to: '/reports', label: 'Reports', icon: BarChart3 },
-  { to: '/settings', label: 'Settings & Team', icon: Settings },
-];
+/** iOS 26 floating tab bar for phones: four tabs and "More". */
+export function BottomDock({ onMore }: { onMore: () => void }) {
+  const modules = useModules();
+  const terms = useTerms();
+  const groups = useMemo(() => buildNav(modules, terms), [modules, terms]);
+  const tabs = dockItems(groups);
+  const badges = useNavBadges();
+  const { pathname } = useLocation();
+  const inTabs = tabs.some((t) => (t.end ? pathname === t.to : pathname.startsWith(t.to)));
 
+  return (
+    <nav aria-label="Tabs" className="lg:hidden fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(10px,env(safe-area-inset-bottom))] pointer-events-none">
+      <div className="glass-dock pointer-events-auto mx-auto max-w-md rounded-full flex items-stretch p-1.5 gap-0.5">
+        {tabs.map((t) => (
+          <NavLink
+            key={t.to}
+            to={t.to}
+            end={t.end}
+            onClick={() => haptic()}
+            className={({ isActive }) => cn('relative flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full h-[54px] text-[10px] font-semibold transition-all', isActive ? 'glass-lens text-brand-600' : 'text-ink-500')}
+          >
+            <t.icon className="size-[21px]" strokeWidth={2} />
+            <span className="truncate max-w-[72px]">{t.label}</span>
+            {badges[t.to] > 0 && <span className="absolute top-1.5 right-[calc(50%-20px)] h-2 w-2 rounded-full bg-danger-500 ring-2 ring-white" />}
+          </NavLink>
+        ))}
+        <button
+          onClick={() => {
+            haptic();
+            onMore();
+          }}
+          className={cn('flex-1 flex flex-col items-center justify-center gap-0.5 rounded-full h-[54px] text-[10px] font-semibold transition-all', !inTabs ? 'glass-lens text-brand-600' : 'text-ink-500')}
+        >
+          <LayoutGrid className="size-[21px]" strokeWidth={2} />
+          More
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+/** The "More" sheet on phones: every section as an iOS app grid, plus the company switcher. */
 export function MobileNav({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const modules = useModules();
+  const terms = useTerms();
+  const groups = useMemo(() => buildNav(modules, terms), [modules, terms]);
   if (!open) return null;
   return createPortal(
-    <div className="fixed inset-0 z-[65] lg:hidden">
-      <div className="absolute inset-0 bg-navy-950/50 backdrop-blur-[2px]" onClick={onClose} />
-      <div className="glass-navy safe-top safe-bottom relative h-full w-[260px] text-white/90 flex flex-col animate-[slideIn_.26s_var(--ease-spring)]">
-        <div className="flex items-center justify-between px-4 h-16 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center">
-              <Crown className="size-4 text-navy-900" fill="currentColor" />
-            </div>
-            <span className="font-display font-bold">Careva+</span>
-          </div>
-          <button onClick={() => { haptic(); onClose(); }} className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-white/10">
-            <X className="size-4" />
-          </button>
+    <div className="fixed inset-0 z-[65] lg:hidden flex items-end">
+      <div className="absolute inset-0 bg-navy-950/30 backdrop-blur-[4px] animate-[fadeIn_.18s_ease-out]" onClick={onClose} />
+      <div className="glass-chrome relative w-full max-h-[86vh] overflow-y-auto rounded-t-[var(--radius-3xl)] px-4 pt-2 pb-[max(20px,env(safe-area-inset-bottom))] animate-[sheetUp_.32s_var(--ease-spring)]">
+        <div className="mx-auto h-1.5 w-10 rounded-full bg-ink-300/60 mb-3" aria-hidden />
+        <div className="glass-lens rounded-3xl p-1 mb-4">
+          <WorkspaceSwitcher />
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-0.5">
-          {NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={() => {
-                haptic();
-                onClose();
-              }}
-              className={({ isActive }) => cn('flex items-center gap-2.5 px-3 rounded-xl text-sm font-medium transition-colors', isActive ? 'bg-white/12 text-white' : 'text-white/60 hover:bg-white/5 hover:text-white/90')}
-              style={{ height: 42 }}
-            >
-              <item.icon className="size-4" />
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
+        {groups.map((g) => (
+          <div key={g.label || 'top'} className="mb-4">
+            {g.label && <p className="px-1 pb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-400">{g.label}</p>}
+            <div className="grid grid-cols-4 gap-3">
+              {g.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  onClick={() => {
+                    haptic();
+                    onClose();
+                  }}
+                  className="flex flex-col items-center gap-1.5 text-center"
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span className={cn('h-14 w-14 rounded-[18px] flex items-center justify-center transition-transform active:scale-95', isActive ? 'bg-brand-600 text-white shadow-float' : 'glass-lens text-brand-600')}>
+                        <item.icon className="size-6" strokeWidth={1.9} />
+                      </span>
+                      <span className="text-[11px] font-medium text-ink-700 leading-tight line-clamp-2">{item.label}</span>
+                    </>
+                  )}
+                </NavLink>
+              ))}
+              {g === groups[groups.length - 1] && (
+                <NavLink to="/settings" onClick={onClose} className="flex flex-col items-center gap-1.5 text-center">
+                  <span className="h-14 w-14 rounded-[18px] flex items-center justify-center glass-lens text-ink-600">
+                    <Settings className="size-6" strokeWidth={1.9} />
+                  </span>
+                  <span className="text-[11px] font-medium text-ink-700">Settings</span>
+                </NavLink>
+              )}
+            </div>
+          </div>
+        ))}
       </div>
-      <style>{`@keyframes slideIn { from { transform: translateX(-100%) } to { transform: translateX(0) } }`}</style>
+      <style>{`@keyframes sheetUp { from { transform: translateY(60px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }`}</style>
     </div>,
     document.body,
   );

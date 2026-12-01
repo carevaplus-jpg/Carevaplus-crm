@@ -8,6 +8,8 @@ import { uid, nowIso } from '@/lib/id';
 import type { Role } from '@/types';
 import { BackupButton, RestoreBackupButton } from '@/components/BackupButtons';
 import { Avatar, Badge, Button, Card, CardHeader, Input, PageHeader, PageShell, Select, Switch, confirm } from '@/ui';
+import { useModule } from '@/store/homecare';
+import { CompanySettings } from './CompanySettings';
 
 const PRIVACY_URL = 'https://github.com/carevaplus-jpg/Carevaplus-crm/blob/main/crm-app/PRIVACY.md';
 
@@ -25,7 +27,7 @@ export function SettingsPage() {
   const notify = useStore((s) => s.notify);
   const eraseAllData = useStore((s) => s.eraseAllData);
   const orgName = useStore((s) => s.orgName);
-  const renameWorkspace = useStore((s) => s.renameWorkspace);
+  const dealsOn = useModule('deals');
   const taskReminders = usePrefs((s) => s.taskReminders);
   const setTaskReminders = usePrefs((s) => s.setTaskReminders);
 
@@ -90,7 +92,7 @@ export function SettingsPage() {
   };
 
   const doErase = async () => {
-    const ok = await confirm({ title: 'Erase all data?', body: 'Every contact, company, deal, task, quote, invoice and message log on this device will be permanently deleted, and you will start setup again. This cannot be undone.', danger: true, confirmLabel: 'Erase everything' });
+    const ok = await confirm({ title: `Erase ${orgName}?`, body: `Every record in ${orgName} on this device will be permanently deleted. Other companies you've added stay. This cannot be undone.`, danger: true, confirmLabel: 'Erase everything' });
     if (ok) eraseAllData();
   };
 
@@ -111,7 +113,9 @@ export function SettingsPage() {
 
   return (
     <PageShell>
-      <PageHeader title="Settings & Team" subtitle="Manage your pipeline, team and workspace" />
+      <PageHeader title="Settings" subtitle="Your company, team and data" />
+
+      <CompanySettings isAdmin={isAdmin} />
 
       <div className="grid lg:grid-cols-2 gap-4">
         <Card>
@@ -163,6 +167,7 @@ export function SettingsPage() {
           </div>
         </Card>
 
+        {dealsOn && (
         <Card>
           <CardHeader title="Sales pipeline" subtitle="Stages your deals move through" />
           <div className="space-y-1.5 mb-3">
@@ -194,13 +199,13 @@ export function SettingsPage() {
             <Button size="sm" icon={<Plus className="size-3.5" />} onClick={addStage} disabled={!newStage.trim()}>Add</Button>
           </div>
         </Card>
+        )}
       </div>
 
       <div className="mt-4 grid lg:grid-cols-2 gap-4">
         <Card>
-          <CardHeader title="Workspace & data" />
-          <Input label="Company name" defaultValue={orgName} onBlur={(e) => e.target.value.trim() && renameWorkspace(e.target.value.trim())} disabled={!isAdmin} />
-          <div className="flex items-start gap-3 p-3 bg-surface-50 rounded-lg my-4">
+          <CardHeader title="Backup and data" />
+          <div className="flex items-start gap-3 p-3 bg-surface-50 rounded-lg mb-4">
             <HardDrive className="size-4 text-ink-400 mt-0.5 shrink-0" />
             <p className="text-sm text-ink-600">
               Everything is saved privately on this device and works fully offline. Tap <strong>Back up now</strong> regularly to save a copy to Google Drive, WhatsApp or email — and use <strong>Restore</strong> to bring it back on a new phone. Uninstalling the app without a backup deletes your data.
@@ -210,7 +215,7 @@ export function SettingsPage() {
             <BackupButton />
             <RestoreBackupButton />
             {isAdmin && (
-              <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={doErase}>Erase all data</Button>
+              <Button variant="danger" icon={<Trash2 className="size-4" />} onClick={doErase}>Erase this company</Button>
             )}
           </div>
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer" className="inline-block text-xs text-brand-600 hover:underline mt-4">

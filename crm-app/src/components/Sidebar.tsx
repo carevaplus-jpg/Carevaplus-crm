@@ -1,84 +1,69 @@
+import { useMemo } from 'react';
 import { NavLink } from 'react-router-dom';
-import {
-  LayoutDashboard,
-  Users,
-  Building2,
-  KanbanSquare,
-  CheckSquare,
-  CalendarDays,
-  Package,
-  FileText,
-  Receipt,
-  BarChart3,
-  Settings,
-  Crown,
-} from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { cn } from '@/ui';
-import { useTasks } from '@/store/selectors';
+import { useModules, useTerms } from '@/store/homecare';
+import { buildNav } from './nav';
+import { WorkspaceSwitcher } from './workspace/WorkspaceSwitcher';
+import { useNavBadges } from './navBadges';
 
-const NAV = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/contacts', label: 'Contacts', icon: Users },
-  { to: '/companies', label: 'Companies', icon: Building2 },
-  { to: '/deals', label: 'Deals', icon: KanbanSquare },
-  { to: '/tasks', label: 'Tasks', icon: CheckSquare },
-  { to: '/calendar', label: 'Calendar', icon: CalendarDays },
-  { to: '/products', label: 'Products', icon: Package },
-  { to: '/quotes', label: 'Quotes', icon: FileText },
-  { to: '/invoices', label: 'Invoices', icon: Receipt },
-  { to: '/reports', label: 'Reports', icon: BarChart3 },
-];
 
+/** iPadOS 26-style sidebar: a floating Liquid Glass panel with grouped sections. */
 export function Sidebar() {
-  const tasks = useTasks();
-  const dueToday = tasks.filter((t) => !t.done && new Date(t.dueAt) <= new Date()).length;
+  const modules = useModules();
+  const terms = useTerms();
+  const groups = useMemo(() => buildNav(modules, terms), [modules, terms]);
+  const badges = useNavBadges();
 
   return (
-    <aside className="relative z-10 hidden lg:flex w-[248px] shrink-0 flex-col h-screen sticky top-0 p-3 safe-top safe-bottom safe-x">
-      <div className="glass-navy glass-sheen flex flex-col h-full rounded-[var(--radius-2xl)] text-white/90 overflow-hidden">
-        <div className="flex items-center gap-2.5 px-5 h-16 shrink-0">
-          <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-gold animate-[floatY_6s_ease-in-out_infinite]">
-            <Crown className="size-4 text-navy-900" strokeWidth={2.4} fill="currentColor" />
-          </div>
-          <div className="leading-tight">
-            <p className="font-display font-bold text-white text-[15px] tracking-tight">Careva+</p>
-            <p className="text-[10px] text-gold-400 font-medium tracking-wide uppercase">CRM</p>
-          </div>
+    <aside className="relative z-20 hidden lg:flex w-[264px] shrink-0 flex-col h-screen sticky top-0 p-3 safe-top safe-bottom safe-x">
+      <div className="glass-chrome flex flex-col h-full rounded-[var(--radius-3xl)] overflow-hidden">
+        <div className="p-2.5 shrink-0">
+          <WorkspaceSwitcher />
         </div>
 
-        <nav className="flex-1 overflow-y-auto no-scrollbar px-3 py-2 space-y-0.5">
-          {NAV.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center gap-2.5 px-3 rounded-xl text-[13.5px] font-medium transition-all duration-200 relative',
-                  isActive ? 'bg-white/12 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]' : 'text-white/55 hover:text-white/90 hover:bg-white/5 hover:translate-x-0.5',
-                )
-              }
-              style={{ height: 38 }}
-            >
-              <item.icon className="size-[17px]" strokeWidth={2} />
-              <span className="flex-1">{item.label}</span>
-              {item.to === '/tasks' && dueToday > 0 && (
-                <span className="text-[10px] font-bold bg-gold-500 text-navy-900 rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">{dueToday}</span>
-              )}
-            </NavLink>
+        <nav className="flex-1 overflow-y-auto no-scrollbar px-2.5 pb-2" aria-label="Main">
+          {groups.map((g) => (
+            <div key={g.label || 'top'} className="mb-2">
+              {g.label && <p className="px-3 pt-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.06em] text-ink-400">{g.label}</p>}
+              <div className="space-y-0.5">
+                {g.items.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      cn(
+                        'group flex items-center gap-3 px-3 rounded-[14px] text-[14px] font-medium transition-all duration-200',
+                        isActive ? 'glass-lens text-brand-700' : 'text-ink-700 hover:bg-white/55',
+                      )
+                    }
+                    style={{ height: 38 }}
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <item.icon className={cn('size-[18px] shrink-0', isActive ? 'text-brand-600' : 'text-ink-500 group-hover:text-ink-700')} strokeWidth={isActive ? 2.3 : 1.9} />
+                        <span className="flex-1 truncate">{item.label}</span>
+                        {badges[item.to] > 0 && (
+                          <span className="text-[11px] font-semibold bg-brand-600 text-white rounded-full min-w-[20px] h-[20px] flex items-center justify-center px-1.5">{badges[item.to]}</span>
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            </div>
           ))}
         </nav>
 
-        <div className="p-3 border-t border-white/10">
+        <div className="p-2.5 border-t border-black/5">
           <NavLink
             to="/settings"
-            className={({ isActive }) =>
-              cn('flex items-center gap-2.5 px-3 rounded-xl text-[13.5px] font-medium transition-all duration-200', isActive ? 'bg-white/12 text-white' : 'text-white/55 hover:text-white/90 hover:bg-white/5 hover:translate-x-0.5')
-            }
+            className={({ isActive }) => cn('flex items-center gap-3 px-3 rounded-[14px] text-[14px] font-medium transition-all', isActive ? 'glass-lens text-brand-700' : 'text-ink-700 hover:bg-white/55')}
             style={{ height: 38 }}
           >
-            <Settings className="size-[17px]" strokeWidth={2} />
-            Settings &amp; Team
+            <Settings className="size-[18px] text-ink-500" strokeWidth={1.9} />
+            Settings
           </NavLink>
         </div>
       </div>

@@ -16,6 +16,17 @@ import { InvoicesPage } from '@/pages/invoices/InvoicesPage';
 import { InvoiceDetailPage } from '@/pages/invoices/InvoiceDetailPage';
 import { ReportsPage } from '@/pages/reports/ReportsPage';
 import { SettingsPage } from '@/pages/settings/SettingsPage';
+import { PatientsPage } from '@/pages/patients/PatientsPage';
+import { PatientDetailPage } from '@/pages/patients/PatientDetailPage';
+import { EnquiriesPage } from '@/pages/enquiries/EnquiriesPage';
+import { CaregiversPage } from '@/pages/caregivers/CaregiversPage';
+import { CaregiverDetailPage } from '@/pages/caregivers/CaregiverDetailPage';
+import { AssignmentsPage } from '@/pages/assignments/AssignmentsPage';
+import { SchedulePage } from '@/pages/schedule/SchedulePage';
+import { PayrollPage } from '@/pages/payroll/PayrollPage';
+import { HiringPage } from '@/pages/hiring/HiringPage';
+import { PartnersPage } from '@/pages/partners/PartnersPage';
+import { DocumentsPage } from '@/pages/documents/DocumentsPage';
 import { useEffect } from 'react';
 import { useStore } from '@/store';
 import { Toasts, ConfirmHost } from '@/ui';
@@ -24,8 +35,8 @@ import { OnboardingPage } from '@/pages/OnboardingPage';
 
 function LoadingScreen() {
   return (
-    <div className="h-screen flex items-center justify-center bg-navy-900">
-      <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 animate-pulse" />
+    <div className="h-screen flex items-center justify-center bg-surface-50">
+      <div className="h-12 w-12 rounded-[14px] bg-gradient-to-br from-brand-400 to-brand-700 shadow-float animate-pulse" />
     </div>
   );
 }
@@ -53,6 +64,17 @@ export default function App() {
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<DashboardPage />} />
+          <Route path="/patients" element={<PatientsPage />} />
+          <Route path="/patients/:id" element={<PatientDetailPage />} />
+          <Route path="/enquiries" element={<EnquiriesPage />} />
+          <Route path="/caregivers" element={<CaregiversPage />} />
+          <Route path="/caregivers/:id" element={<CaregiverDetailPage />} />
+          <Route path="/assignments" element={<AssignmentsPage />} />
+          <Route path="/schedule" element={<SchedulePage />} />
+          <Route path="/payroll" element={<PayrollPage />} />
+          <Route path="/hiring" element={<HiringPage />} />
+          <Route path="/partners" element={<PartnersPage />} />
+          <Route path="/documents" element={<DocumentsPage />} />
           <Route path="/contacts" element={<ContactsPage />} />
           <Route path="/contacts/:id" element={<ContactDetailPage />} />
           <Route path="/companies" element={<CompaniesPage />} />

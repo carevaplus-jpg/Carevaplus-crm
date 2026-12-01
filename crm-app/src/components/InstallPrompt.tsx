@@ -35,7 +35,7 @@ export function InstallPrompt() {
 
   if (updateReady) {
     return (
-      <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 animate-[riseIn_.3s_cubic-bezier(.16,1,.3,1)]">
+      <div className="fixed bottom-24 lg:bottom-4 left-1/2 -translate-x-1/2 z-40 animate-[riseIn_.3s_cubic-bezier(.16,1,.3,1)]">
         <div className="glass-panel flex items-center gap-3 rounded-2xl px-4 py-3 shadow-float">
           <RefreshCw className="size-4 text-brand-600 shrink-0" />
           <p className="text-sm text-ink-800">A new version of Careva+ CRM is ready.</p>
@@ -59,7 +59,7 @@ export function InstallPrompt() {
   };
 
   return (
-    <div className="fixed bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 animate-[riseIn_.3s_cubic-bezier(.16,1,.3,1)]">
+    <div className="fixed bottom-24 lg:bottom-4 inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 z-40 animate-[riseIn_.3s_cubic-bezier(.16,1,.3,1)]">
       <div className="glass-panel flex items-center gap-3 rounded-2xl px-4 py-3 shadow-float max-w-md sm:w-[420px]">
         <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shrink-0 shadow-gold">
           <Download className="size-4 text-navy-900" strokeWidth={2.4} />

@@ -9,6 +9,8 @@ import { money, moneyCompact, pct } from '@/lib/format';
 import { isDueToday, isOverdue, pipelineByStage, revenueTrend, winRate } from '@/lib/stats';
 import { Avatar, Badge, Card, CardHeader, KpiCard, PageShell } from '@/ui';
 import type { Deal } from '@/types';
+import { useIsHomeCare } from '@/store/homecare';
+import { HomeCareDashboard } from './homecare/HomeCareDashboard';
 
 function greetingWord() {
   const h = new Date().getHours();
@@ -17,7 +19,13 @@ function greetingWord() {
   return 'Good evening';
 }
 
+/** Picks the home screen that fits the company: home care or sales. */
 export function DashboardPage() {
+  const homeCare = useIsHomeCare();
+  return homeCare ? <HomeCareDashboard /> : <SalesDashboard />;
+}
+
+function SalesDashboard() {
   const navigate = useNavigate();
   const profile = useCurrentProfile();
   const deals = useDeals();
