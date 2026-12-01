@@ -182,8 +182,11 @@ function PatientSheet({
                     <span className={cn('text-[14px] font-semibold truncate', c ? 'text-ink-900' : 'text-ink-400')}>{c?.name ?? 'No one set'}</span>
                     {i === 0 && <span className="md:hidden text-[11px] font-semibold text-brand-700 shrink-0">Day {sum.dayNumber[date]}</span>}
                   </div>
-                  <p className="text-[13px] text-ink-600 mt-0.5 md:mt-0 truncate md:whitespace-normal">
-                    <span className="font-medium text-ink-800">{DUTY_HOURS[e.hours].label}</span> · {fmtTiming(e)}
+                  {/* On a phone the hours and the timing take a line each and may wrap, so the end time and "next day" always show. */}
+                  <p className="text-[13px] leading-snug text-ink-600 mt-0.5 md:mt-0 break-words">
+                    <span className="font-medium text-ink-800">{DUTY_HOURS[e.hours].label}</span>
+                    <span className="hidden md:inline"> · </span>
+                    <span className="block md:inline">{fmtTiming(e)}</span>
                   </p>
                   <div className="mt-1 md:mt-0">
                     <Badge tone={e.shift === 'day' ? 'gold' : 'brand'}>{DUTY_SHIFT[e.shift].label}</Badge>

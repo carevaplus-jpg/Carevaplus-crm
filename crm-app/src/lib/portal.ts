@@ -32,7 +32,7 @@ export function fmtClock(hhmm: string): string {
   if (Number.isNaN(h)) return hhmm;
   const ampm = h >= 12 ? 'PM' : 'AM';
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}:${String(m || 0).padStart(2, '0')} ${ampm}`;
+  return `${h12}:${String(m || 0).padStart(2, '0')}\u00a0${ampm}`; // non-breaking, so a time never splits across lines
 }
 
 /** "8:00 AM – 8:00 PM", or "8:00 PM – 8:00 AM next day" for a night duty. */
