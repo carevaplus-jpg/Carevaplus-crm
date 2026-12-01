@@ -17,6 +17,7 @@ final class ModelDownloads {
     interface Watcher { void onChange(); }
 
     private static final ExecutorService EXEC = Executors.newSingleThreadExecutor();
+    private static final ExecutorService VOICE_EXEC = Executors.newSingleThreadExecutor();   // not behind the 1.3 GB model
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final Set<Watcher> WATCHERS = new CopyOnWriteArraySet<>();
     private static ModelDownloader current;
@@ -82,7 +83,7 @@ final class ModelDownloads {
         final ModelDownloader d = new ModelDownloader();
         currentVoice = d;
         changed();
-        EXEC.execute(() -> {
+        VOICE_EXEC.execute(() -> {
             try {
                 long before = 0;
                 for (int i = 0; i < VoiceFiles.PATHS.length; i++) {

@@ -11,6 +11,7 @@ import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig;
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig;
 
 import java.io.File;
+import java.util.function.BooleanSupplier;
 
 /**
  * The voice that needs no internet or credits. English uses the downloaded Piper "alan" voice through
@@ -21,11 +22,12 @@ public final class OfflineVoice {
 
     private final Context app;
     private final File dir;
-    private AndroidSpeaker system;
+    private final Object systemLock = new Object();
+    private final Object engineLock = new Object();     // held while the model loads; stop() never takes it
+    private volatile AndroidSpeaker system;
     private OfflineTts engine;
     private boolean engineFailed;
     private volatile PcmPlayer playing;
-    private volatile boolean stopRequested;
 
     public OfflineVoice(Context c) {
         app = c.getApplicationContext();
@@ -36,33 +38,42 @@ public final class OfflineVoice {
 
     /**
      * Speaks and returns when finished or stopped. With the sherpa voice it blocks while generating and
-     * playing, so call it from a worker thread.
+     * playing, so call it from a worker thread. {@code cancelled} is the caller's own token (checked
+     * before each step), so an interrupt can never be lost between the caller's check and this call.
      */
-    public void say(String text, String lang) {
+    public void say(String text, String lang, BooleanSupplier cancelled) {
         String t = VoicePolicy.speakable(text);
-        if (t.isEmpty()) return;
-        stopRequested = false;
+        if (t.isEmpty() || cancelled.getAsBoolean()) return;
         if (!Lang.TA.equals(lang)) {
             OfflineTts tts = engine();
-            if (tts != null && speakWithSherpa(tts, t)) return;
+            if (cancelled.getAsBoolean()) return;
+            if (tts != null && speakWithSherpa(tts, t, cancelled)) return;
         }
+        if (cancelled.getAsBoolean()) return;
         systemSpeaker().say(t, lang);
     }
 
+    /** Never waits for model loading. */
     public void stop() {
-        stopRequested = true;
         PcmPlayer p = playing;
         if (p != null) p.stop();
-        synchronized (this) { if (system != null) system.stop(); }
+        AndroidSpeaker s = system;
+        if (s != null) s.stop();
     }
 
-    private synchronized AndroidSpeaker systemSpeaker() {
-        if (system == null) system = new AndroidSpeaker(app);
-        return system;
+    private AndroidSpeaker systemSpeaker() {
+        synchronized (systemLock) {
+            if (system == null) system = new AndroidSpeaker(app);
+            return system;
+        }
     }
 
     /** Loads the sherpa-onnx voice once. Any failure (files missing, native library missing) means "use the phone voice". */
-    private synchronized OfflineTts engine() {
+    private OfflineTts engine() {
+        synchronized (engineLock) { return loadEngine(); }
+    }
+
+    private OfflineTts loadEngine() {
         if (engine != null) return engine;
         if (engineFailed || !VoiceFiles.isReady(dir)) return null;
         try {
@@ -85,16 +96,16 @@ public final class OfflineVoice {
         return engine;
     }
 
-    private boolean speakWithSherpa(OfflineTts tts, String text) {
+    private boolean speakWithSherpa(OfflineTts tts, String text, BooleanSupplier cancelled) {
         PcmPlayer player = new PcmPlayer(tts.sampleRate());
         playing = player;
         try {
             tts.generateWithCallback(text, 0, 1.0f, samples -> {
-                if (stopRequested) return 0;
+                if (cancelled.getAsBoolean()) return 0;
                 player.write(samples);
-                return stopRequested ? 0 : 1;
+                return cancelled.getAsBoolean() ? 0 : 1;
             });
-            if (!stopRequested) player.finish();
+            if (!cancelled.getAsBoolean()) player.finish();
             return true;
         } catch (Throwable t) {
             Log.w(TAG, "sherpa speech failed", t);

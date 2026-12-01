@@ -74,6 +74,7 @@ public final class PcmPlayer {
         AudioTrack t;
         synchronized (lock) { t = track; }
         if (t != null) {
+            try { t.stop(); } catch (IllegalStateException released) { /* stopped meanwhile */ }   // plays out what is buffered
             long deadline = System.currentTimeMillis() + 30_000;
             try {
                 while (!stopped && t.getPlaybackHeadPosition() < framesWritten && System.currentTimeMillis() < deadline) {

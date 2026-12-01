@@ -43,4 +43,56 @@ public class VoicePolicyTest {
         assertEquals("Hello there", VoicePolicy.speakable("  **Hello** • there ☐ "));
         assertEquals(3900, VoicePolicy.speakable(new String(new char[5000]).replace('\0', 'a')).length());
     }
+
+    // ---- per-reply plan (announcement cycle)
+    private static VoicePolicy.Plan plan(long now, long used, long reset, boolean announced, long forReset, boolean exhausted) {
+        return VoicePolicy.plan(true, now, used, 10_000, reset, 100, announced, forReset, exhausted);
+    }
+
+    @Test public void offlineAnnouncedOncePerCycle() {
+        VoicePolicy.Plan first = plan(NOW, 9_950, LATER, false, 0, false);
+        assertEquals("offline", first.choice);
+        assertTrue(first.announceOffline);
+        assertEquals(LATER, first.forReset);
+        assertFalse(plan(NOW + 5, 9_950, LATER, true, first.forReset, false).announceOffline);
+        assertFalse(plan(NOW, 9_950, LATER, true, first.forReset, false).announceBack);
+    }
+
+    @Test public void noKeyNeverAnnounces() {
+        VoicePolicy.Plan p = VoicePolicy.plan(false, NOW, 0, 10_000, LATER, 100, false, 0, false);
+        assertEquals("offline", p.choice);
+        assertFalse(p.announceOffline);
+    }
+
+    @Test public void backStaysDueUntilTheFlagIsCleared() {
+        long after = LATER + 10;
+        long newReset = LATER + 86_400L * 30;     // the refresh has moved the reset a month ahead; must not matter
+        VoicePolicy.Plan a = plan(after, 0, newReset, true, LATER, false);
+        assertEquals("eleven", a.choice);
+        assertTrue(a.announceBack);
+        assertTrue(plan(after + 60, 100, newReset, true, LATER, false).announceBack);   // first reply interrupted: still due
+        assertFalse(plan(after + 120, 200, newReset, false, LATER, false).announceBack); // cleared: never again
+    }
+
+    @Test public void nextCycleAnnouncesOfflineAgain() {
+        long newReset = LATER + 86_400L * 30;
+        assertTrue(plan(LATER + 100, 9_990, newReset, false, LATER, false).announceOffline);
+    }
+
+    @Test public void networkFailureTouchesNothing() {
+        VoicePolicy.Plan p = plan(NOW, 1_000, LATER, false, 0, false);   // the eleven reply that then fails
+        assertEquals("eleven", p.choice);
+        assertFalse(p.announceOffline);
+        assertFalse(p.announceBack);
+    }
+
+    @Test public void testVoiceWritingTheResetDoesNotBreakTheCycle() {
+        long overwritten = LATER + 86_400L * 30;
+        assertTrue(plan(LATER + 1, 500, overwritten, true, LATER, false).announceBack);
+        assertFalse(plan(NOW, 500, overwritten, true, LATER, false).announceBack);
+    }
+
+    @Test public void exhaustedWindowForcesOffline() {
+        assertEquals("offline", plan(NOW, 100, LATER, false, 0, true).choice);
+    }
 }

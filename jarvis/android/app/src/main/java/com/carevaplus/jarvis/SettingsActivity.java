@@ -140,6 +140,15 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
     private LinearLayout tvBox;
     private TextView voiceStatus;
     private Button voiceButton;
+    private volatile boolean voiceReady;       // cached: isReady() stats hundreds of files
+    private boolean voiceWasRunning;
+
+    private void refreshVoiceReady() {
+        bg.execute(() -> {
+            voiceReady = VoiceFiles.isReady(OfflineVoice.voiceDir(this));
+            ui.post(this::updateVoiceStatus);
+        });
+    }
 
     /** ElevenLabs key and voice id, a test button, and the on-demand offline voice download. */
     private View voiceCard() {
@@ -178,11 +187,12 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
             File dir = OfflineVoice.voiceDir(this);
             if (ModelDownloads.voiceRunning) {
                 ModelDownloads.cancelVoice();
-            } else if (VoiceFiles.isReady(dir)) {
+            } else if (voiceReady) {
                 new AlertDialog.Builder(this)
                         .setMessage("Delete the offline voice (about 80 MB)? You can download it again later.")
                         .setPositiveButton("Delete", (d, w) -> bg.execute(() -> {
                             deleteTree(dir);
+                            voiceReady = false;
                             ui.post(this::onChange);
                         }))
                         .setNegativeButton("Cancel", null)
@@ -192,16 +202,19 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
             }
         });
         updateVoiceStatus();
+        refreshVoiceReady();
         return card;
     }
 
     private void updateVoiceStatus() {
         if (voiceStatus == null) return;
+        if (voiceWasRunning && !ModelDownloads.voiceRunning) refreshVoiceReady();
+        voiceWasRunning = ModelDownloads.voiceRunning;
         if (ModelDownloads.voiceRunning) {
             voiceStatus.setText(ModelDownloads.voiceStatus + "\nKeep the app open and use Wi-Fi. If it stops, tap Download again — it continues.");
             voiceStatus.setTextColor(Ui.ACCENT);
             voiceButton.setText("Pause download");
-        } else if (VoiceFiles.isReady(OfflineVoice.voiceDir(this))) {
+        } else if (voiceReady) {
             voiceStatus.setText("Offline voice ready.");
             voiceStatus.setTextColor(Ui.OK);
             voiceButton.setText("Delete offline voice");

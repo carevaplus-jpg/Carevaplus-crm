@@ -31,4 +31,34 @@ public final class VoicePolicy {
                 .replace("*", "").replace("#", "").replaceAll("\\s+", " ").trim();
         return t.length() > MAX_CHARS ? t.substring(0, MAX_CHARS) : t;
     }
+
+    /** The decision for one reply. The caller applies the flag changes (see VoiceChain). */
+    public static final class Plan {
+        public final String choice;
+        public final boolean announceOffline;
+        public final boolean announceBack;
+        /** The reset time the offline announcement belongs to; store it with the announced flag. */
+        public final long forReset;
+        Plan(String choice, boolean announceOffline, boolean announceBack, long forReset) {
+            this.choice = choice; this.announceOffline = announceOffline;
+            this.announceBack = announceBack; this.forReset = forReset;
+        }
+    }
+
+    /**
+     * @param announced        dev_voice_offline_announced
+     * @param announcedForReset the reset time stored when the offline line was announced
+     * @param exhausted        a quota error was seen and its window has not passed
+     * Offline is announced once per cycle (only when a key exists). "Back" is announced once the stored
+     * reset time has passed and ElevenLabs is chosen again; it stays due until the caller clears the flag
+     * after it has actually started playing, so an interrupted or failed reply cannot lose it.
+     * The current (mutable) reset value never decides "back".
+     */
+    public static Plan plan(boolean hasKey, long nowSec, long used, long limit, long resetSec, int textLen,
+                            boolean announced, long announcedForReset, boolean exhausted) {
+        String choice = exhausted && hasKey ? OFFLINE : choose(hasKey, nowSec, used, limit, resetSec, textLen);
+        boolean off = hasKey && OFFLINE.equals(choice) && shouldAnnounceOffline(announced);
+        boolean back = ELEVEN.equals(choice) && shouldAnnounceBack(announced, nowSec, announcedForReset);
+        return new Plan(choice, off, back, Math.max(resetSec, nowSec + 3600));
+    }
 }

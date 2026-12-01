@@ -22,6 +22,7 @@ public final class VoiceChain implements Speaker {
     public static final String K_LIMIT = "dev_eleven_limit";
     public static final String K_RESET = "dev_eleven_reset";
     public static final String K_ANNOUNCED = "dev_voice_offline_announced";
+    public static final String K_ANNOUNCED_FOR = "dev_voice_offline_for_reset";
 
     private static final String TAG = "VoiceChain";
     private static final long REFRESH_EVERY_SEC = 600;
@@ -44,6 +45,7 @@ public final class VoiceChain implements Speaker {
     private long lastRefreshSec;
     private long lastRefreshDay = -1;
     private long exhaustedUntilSec;
+    private String lastCredentials = "";
 
     public VoiceChain(Context c) {
         Context app = c.getApplicationContext();
@@ -92,55 +94,65 @@ public final class VoiceChain implements Speaker {
         boolean hasKey = !key.isEmpty() && !voice.isEmpty();
         long now = System.currentTimeMillis() / 1000;
 
-        boolean announced = prefs.getBoolean(K_ANNOUNCED, false);
-        long resetBeforeRefresh = prefs.getLong(K_RESET, 0);
+        String credentials = key + "|" + voice;
+        if (!credentials.equals(lastCredentials)) {      // a different key or voice: forget the old exhaustion window
+            lastCredentials = credentials;
+            exhaustedUntilSec = 0;
+            lastRefreshSec = 0;
+        }
         if (hasKey) refreshUsage(key, voice, now, false);
         if (!current(g)) return;
 
         long limit = prefs.getLong(K_LIMIT, 0);
-        long used = prefs.getLong(K_USED, 0);
-        long reset = prefs.getLong(K_RESET, 0);
-        boolean known = limit > 0;                       // unknown credits: try ElevenLabs and learn from its answer
-        String choice = VoicePolicy.choose(hasKey, now, used, known ? limit : Long.MAX_VALUE, reset, text.length());
-        if (hasKey && now < exhaustedUntilSec) choice = VoicePolicy.OFFLINE;
+        VoicePolicy.Plan plan = VoicePolicy.plan(hasKey, now, prefs.getLong(K_USED, 0),
+                limit > 0 ? limit : Long.MAX_VALUE,    // unknown credits: try ElevenLabs and learn from its answer
+                prefs.getLong(K_RESET, 0), text.length(),
+                prefs.getBoolean(K_ANNOUNCED, false), prefs.getLong(K_ANNOUNCED_FOR, 0),
+                now < exhaustedUntilSec);
 
-        if (VoicePolicy.ELEVEN.equals(choice)) {
-            String spoken = text;
-            boolean back = VoicePolicy.shouldAnnounceBack(announced, now, resetBeforeRefresh);
-            if (back) spoken = Phrases.get("voice_back", lang) + " " + text;
-            switch (tryEleven(key, voice, spoken, g)) {
+        if (VoicePolicy.ELEVEN.equals(plan.choice)) {
+            String spoken = plan.announceBack ? Phrases.get("voice_back", lang) + " " + text : text;
+            boolean[] played = new boolean[1];
+            Outcome o = tryEleven(key, voice, spoken, g, played);
+            if (plan.announceBack && played[0]) prefs.edit().putBoolean(K_ANNOUNCED, false).apply();
+            switch (o) {
                 case DONE:
-                    if (back) prefs.edit().putBoolean(K_ANNOUNCED, false).apply();
-                    prefs.edit().putLong(K_USED, used + spoken.length()).apply();
+                    prefs.edit().putLong(K_USED, prefs.getLong(K_USED, 0) + spoken.length()).apply();
                     return;
                 case INTERRUPTED:
                     return;
                 case QUOTA:
                     markExhausted(now);
-                    speakOffline(text, lang, g, true);
+                    speakOffline(text, lang, g, hasKey, now);
                     return;
                 case FAILED:
-                    speakOffline(text, lang, g, false);   // this reply only
+                    speakOffline(text, lang, g, false, now);   // this reply only: no announcement, no flag change
                     return;
             }
         } else {
-            speakOffline(text, lang, g, hasKey);          // without a key there is nothing to announce
+            speakOffline(text, lang, g, hasKey, now);          // without a key there is nothing to announce
         }
     }
 
-    private void speakOffline(String text, String lang, int g, boolean announceIfNeeded) {
+    private void speakOffline(String text, String lang, int g, boolean announceIfNeeded, long now) {
         if (!current(g)) return;
         String spoken = text;
-        if (announceIfNeeded && VoicePolicy.shouldAnnounceOffline(prefs.getBoolean(K_ANNOUNCED, false))) {
-            prefs.edit().putBoolean(K_ANNOUNCED, true).apply();
-            spoken = Phrases.get("voice_offline", lang) + " " + text;
+        if (announceIfNeeded) {
+            long limit = prefs.getLong(K_LIMIT, 0);
+            VoicePolicy.Plan p = VoicePolicy.plan(true, now, prefs.getLong(K_USED, 0), limit > 0 ? limit : Long.MAX_VALUE,
+                    prefs.getLong(K_RESET, 0), text.length(), prefs.getBoolean(K_ANNOUNCED, false),
+                    prefs.getLong(K_ANNOUNCED_FOR, 0), true);
+            if (p.announceOffline) {
+                prefs.edit().putBoolean(K_ANNOUNCED, true).putLong(K_ANNOUNCED_FOR, Math.max(p.forReset, exhaustedUntilSec)).apply();
+                spoken = Phrases.get("voice_offline", lang) + " " + text;
+            }
         }
-        offline.say(spoken, lang);
+        offline.say(spoken, lang, () -> !current(g));
     }
 
     private enum Outcome { DONE, INTERRUPTED, QUOTA, FAILED }
 
-    private Outcome tryEleven(String key, String voice, String text, int g) {
+    private Outcome tryEleven(String key, String voice, String text, int g, boolean[] played) {
         ElevenLabsTts tts = new ElevenLabsTts(key, voice);
         PcmPlayer player = new PcmPlayer(ElevenLabsTts.SAMPLE_RATE);
         synchronized (gate) {
@@ -159,6 +171,7 @@ public final class VoiceChain implements Speaker {
             if (player.hasAudio()) { player.finish(); return Outcome.DONE; }   // spoke part of it; do not repeat
             return VoicePolicy.isExhaustion(e) ? Outcome.QUOTA : Outcome.FAILED;
         } finally {
+            played[0] = player.hasAudio();
             player.stop();
             synchronized (gate) {
                 if (activeEleven == tts) { activeEleven = null; activePlayer = null; }
