@@ -1,7 +1,7 @@
 package com.carevaplus.jarvis;
 
 /** Fixed spoken replies in English and Tamil. Pure Java. */
-final class Phrases {
+public final class Phrases {
     private Phrases() {}
 
     /** {key, English, Tamil} */
@@ -23,7 +23,7 @@ final class Phrases {
     };
 
     /** The phrase for a key in the given language (Lang.EN or Lang.TA); unknown keys return the key itself. */
-    static String get(String key, String lang) {
+    public static String get(String key, String lang) {
         for (String[] row : TABLE) {
             if (row[0].equals(key)) return Lang.TA.equals(lang) ? row[2] : row[1];
         }

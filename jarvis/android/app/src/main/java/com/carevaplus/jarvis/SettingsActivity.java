@@ -118,6 +118,11 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         speak.setOnCheckedChangeListener((b, on) -> prefs.edit().putBoolean(BrainFactory.K_SPEAK, on).apply());
         box.addView(speak);
 
+        box.addView(section("TV"));
+        tvBox = new LinearLayout(this);
+        tvBox.setOrientation(LinearLayout.VERTICAL);
+        box.addView(tvBox);
+
         box.addView(section("PRIVACY"));
         box.addView(hint("Online brains send your messages to that company. Avoid typing sensitive patient medical "
                 + "details unless you use “On this phone” or “My computer”. Your keys and chats are stored only on this phone."));
@@ -126,8 +131,44 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         refreshSelection();
     }
 
+    private LinearLayout tvBox;
+
+    /** The paired TV's name with "Pair a TV" and "Forget TV". The pairing is stored on this phone only. */
+    private void buildTv() {
+        tvBox.removeAllViews();
+        String name = prefs.getString(com.carevaplus.jarvis.tv.TvIdentity.PREF_NAME, "");
+        boolean paired = !prefs.getString(com.carevaplus.jarvis.tv.TvIdentity.PREF_HOST, "").isEmpty();
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14), dp(12), dp(14), dp(12));
+        card.setBackground(Ui.card(this, Ui.CARD, Ui.CARD_STROKE, 16));
+        TextView status = small(paired ? "Paired TV: " + (name.isEmpty() ? "your TV" : name) : "No TV paired yet.");
+        card.addView(status);
+        LinearLayout row = new LinearLayout(this);
+        Button pair = actionButton(paired ? "Pair another TV" : "Pair a TV");
+        pair.setOnClickListener(v -> startActivity(new Intent(this, TvActivity.class)
+                .putExtra(TvActivity.EXTRA_PAIR, true)));
+        row.addView(pair);
+        if (paired) {
+            Button forget = actionButton("Forget TV");
+            forget.setOnClickListener(v -> {
+                prefs.edit()
+                        .remove(com.carevaplus.jarvis.tv.TvIdentity.PREF_NAME)
+                        .remove(com.carevaplus.jarvis.tv.TvIdentity.PREF_HOST)
+                        .remove(com.carevaplus.jarvis.tv.TvIdentity.PREF_CERT)
+                        .apply();
+                com.carevaplus.jarvis.tv.TvController.get(this).disconnect();
+                buildTv();
+            });
+            row.addView(forget);
+        }
+        card.addView(row);
+        tvBox.addView(card);
+    }
+
     @Override protected void onResume() {
         super.onResume();
+        buildTv();
         ModelDownloads.watch(this);
         SyncManager.watch(this);
         onChange();

@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /** Builds the brain the user chose in Settings (shared by the chat and settings screens). */
-final class BrainFactory {
+public final class BrainFactory {
     private BrainFactory() {}
 
     static final String PREFS = "jarvis";
@@ -20,7 +20,7 @@ final class BrainFactory {
     static final String K_URL = "url";
     static final String K_PC_KEY = "key";
 
-    static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
+    public static SharedPreferences prefs(Context c) { return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     static String keyPref(String id) { return id + "_key"; }
     static String modelPref(String id) { return id + "_model_choice"; }

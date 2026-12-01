@@ -23,11 +23,11 @@ public final class TvCommand {
         private Action() {}
     }
 
-    final String action;
+    public final String action;
     /** Step count ("1".."20") for volume and channel, the app id for OPEN_APP, otherwise null. */
-    final String arg;
+    public final String arg;
 
-    TvCommand(String action, String arg) {
+    public TvCommand(String action, String arg) {
         this.action = action;
         this.arg = arg;
     }

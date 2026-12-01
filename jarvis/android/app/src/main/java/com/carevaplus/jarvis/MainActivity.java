@@ -229,6 +229,17 @@ public class MainActivity extends Activity
             });
             chips.addView(c, lp);
         }
+        TextView tvChip = new TextView(this);
+        tvChip.setText("\uD83D\uDCFA  TV");
+        tvChip.setTextColor(Ui.ACCENT);
+        tvChip.setTextSize(13);
+        tvChip.setPadding(dp(14), dp(7), dp(14), dp(7));
+        tvChip.setBackground(Ui.pill(this, Ui.CARD, Ui.ACCENT));
+        tvChip.setContentDescription("TV remote");
+        tvChip.setOnClickListener(v -> startActivity(new Intent(this, TvActivity.class)));
+        LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tvLp.setMargins(dp(3), 0, dp(3), 0);
+        chips.addView(tvChip, 0, tvLp);
         chipsScroll.addView(chips);
         chipsScroll.setBackgroundColor(Ui.PANEL);
         root.addView(chipsScroll);
@@ -678,7 +689,7 @@ public class MainActivity extends Activity
 
     @Override
     public void tv(TvCommand c, String lang, java.util.function.Consumer<String> spokenResult) {
-        spokenResult.accept("TV control is coming soon.");
+        com.carevaplus.jarvis.tv.TvController.get(this).run(c, lang, spokenResult); // delivered on the main thread
     }
 
     @Override
