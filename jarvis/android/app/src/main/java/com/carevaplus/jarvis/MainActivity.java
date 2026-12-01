@@ -293,6 +293,17 @@ public class MainActivity extends Activity
         LinearLayout.LayoutParams tvLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tvLp.setMargins(dp(3), 0, dp(3), 0);
         chips.addView(tvChip, 0, tvLp);
+        TextView handChip = new TextView(this);
+        handChip.setText("\u270B  Hand");
+        handChip.setTextColor(Ui.ACCENT);
+        handChip.setTextSize(13);
+        handChip.setPadding(dp(14), dp(7), dp(14), dp(7));
+        handChip.setBackground(Ui.pill(this, Ui.CARD, Ui.ACCENT));
+        handChip.setContentDescription("Hand mode");
+        handChip.setOnClickListener(v -> handMode());
+        LinearLayout.LayoutParams handLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        handLp.setMargins(dp(3), 0, dp(3), 0);
+        chips.addView(handChip, 1, handLp);
         chipsScroll.addView(chips);
         chipsScroll.setBackgroundColor(Ui.PANEL);
         root.addView(chipsScroll);
@@ -755,7 +766,7 @@ public class MainActivity extends Activity
     public void liveCamera() { startActivity(new Intent(this, LookActivity.class).putExtra("camera", "back")); }
 
     @Override
-    public void handMode() { core.addNote("note", "Hand mode is coming soon."); }
+    public void handMode() { startActivity(new Intent(this, HandModeActivity.class)); }
 
     private void finishLive() {
         removeTyping();

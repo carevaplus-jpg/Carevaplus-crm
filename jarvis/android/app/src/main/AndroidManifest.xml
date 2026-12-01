@@ -58,6 +58,12 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode"
             android:windowSoftInputMode="adjustResize" />
         <activity
+            android:name=".HandModeActivity"
+            android:exported="false"
+            android:label="Jarvis hand mode"
+            android:screenOrientation="portrait"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|uiMode" />
+        <activity
             android:name=".TvActivity"
             android:exported="false"
             android:label="Jarvis TV"
