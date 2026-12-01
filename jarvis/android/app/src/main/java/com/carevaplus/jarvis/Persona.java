@@ -27,10 +27,25 @@ public final class Persona {
         + "- Keep patient information private.\n"
         + "- Write plain text suitable for a phone chat; short lists are fine.";
 
+    private static final String LANGUAGE =
+        "LANGUAGE\n"
+        + "Reply in the language of the user's last message: Tamil in Tamil script, English in English. "
+        + "If the message mixes Tamil and English, reply in Tamil. Keep spoken replies short.";
+
+    private static final String VISION_RULES =
+        "VISION\n"
+        + "Describe what the photo shows that answers the question. Read visible text exactly. If unsure, say so. "
+        + "Medical questions: general information only, advise a nurse or doctor.";
+
+    /** Prompt for photo questions: persona and vision rules, deliberately without the user's profile. */
+    public static String visionPrompt() {
+        return SOUL + "\n\n" + LANGUAGE + "\n\n" + VISION_RULES;
+    }
+
     /** Full system prompt: persona plus the user's own profile, if they filled one in. */
     public static String systemPrompt(String profile) {
         String p = profile == null ? "" : profile.trim();
-        if (p.isEmpty()) return SOUL;
-        return SOUL + "\n\nABOUT THE USER (from their profile)\n" + p;
+        if (p.isEmpty()) return SOUL + "\n\n" + LANGUAGE;
+        return SOUL + "\n\n" + LANGUAGE + "\n\nABOUT THE USER (from their profile)\n" + p;
     }
 }
