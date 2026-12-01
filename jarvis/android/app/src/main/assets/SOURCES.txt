@@ -4,6 +4,8 @@ hand_landmarker.task
   MediaPipe Hand Landmarker (float16), Google. Licence: Apache-2.0.
   URL:     https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
   SHA-256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1  (7,819,105 bytes)
+  Must be stored uncompressed in the APK (app/build.gradle.kts noCompress "task"), as MediaPipe
+  memory-maps the asset; the kws/*.onnx files are likewise kept uncompressed (noCompress "onnx").
 
 kws/
   Wake-word model and keywords; sources, licence and SHA-256 of each file in kws/SOURCE.txt.

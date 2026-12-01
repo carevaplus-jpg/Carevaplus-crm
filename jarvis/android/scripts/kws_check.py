@@ -7,6 +7,8 @@ Runs the bundled keyword-spotting model (PyPI sherpa-onnx, same files as the app
     "hey there, what time is it" and a news-style paragraph) from the same voices,
 and prints how many positives were detected and how many false triggers fired.
 Passes (exit code 0) only with every positive detected and no false trigger.
+Runtime note: the app uses the sherpa-onnx 1.12.21 Android runtime; this check was run with PyPI
+sherpa-onnx 1.12.26, the closest version with a Python 3.13 wheel (same model files and keywords).
 
 Needs: pip install sherpa-onnx numpy scipy ; git and curl (to fetch the voices).
 Usage: python3 -I scripts/kws_check.py app/src/main/assets/kws [--voices-dir DIR]

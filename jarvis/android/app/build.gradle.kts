@@ -39,8 +39,9 @@ android {
     }
 
     androidResources {
-        // The keyword-spotting models are read straight from the APK, so keep them uncompressed.
-        noCompress += "onnx"
+        // The keyword-spotting models and the MediaPipe hand model are read straight from the APK
+        // (MediaPipe memory-maps its .task asset), so keep them uncompressed.
+        noCompress += listOf("onnx", "task")
     }
 
     compileOptions {

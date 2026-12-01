@@ -77,6 +77,13 @@ else
     extract="$(mktemp -d "$WORK/x.XXXXXX")"
     members=()
     for entry in "${NATIVE_LIBS[@]}"; do read -r lib sha <<<"$entry"; members+=("./jniLibs/$lib"); done
+    listing="$(tar -tjf "$tarball")"
+    for member in "${members[@]}"; do
+        if ! grep -qxF "$member" <<<"$listing"; then
+            echo "The sherpa-onnx tarball has no $member (expected that path in $SHERPA_TARBALL_URL)" >&2
+            exit 1
+        fi
+    done
     # Extract only the named members, into an empty directory, without restoring ownership.
     tar -xjf "$tarball" -C "$extract" --no-same-owner --no-same-permissions "${members[@]}"
     for entry in "${NATIVE_LIBS[@]}"; do
