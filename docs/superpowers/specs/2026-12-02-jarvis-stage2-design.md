@@ -190,6 +190,20 @@ The memory folder, the task list ("Runs") and simple phone actions come later.
 - Faces are recognised only at app open or at an unlocked "Hey Jarvis", never continuously.
 - Unknown faces are treated as guests.
 
+- **Gmail sign-in lasts 7 days:** a Google app in "Testing" mode (the only free option for a personal, unverified app with Gmail access) gets sign-ins that expire after 7 days. Jarvis tries a silent refresh. If that fails, he says once "Your Google sign-in has expired; tap to sign in again" and shows a one-tap re-sign-in. Gmail never fails silently.
+- **Stopping Jarvis mid-sentence:** while Jarvis speaks, the wake word pauses, so it doesn't hear his own voice. You stop him by tapping the orb or the mic button. A spoken "Jarvis, stop" works only after he finishes.
+- **Orb movement:** the orb moves with the real loudness of the ElevenLabs and offline voices, because both produce raw audio. With the phone's built-in voice it uses a speech-like rhythm.
+- **Family profiles:** each person has a name, how they're addressed, an "About me" and a mood switch. Profiles sync (encrypted) with the existing cloud backup. Face data never leaves the phone. The existing single profile becomes the owner's profile. There is one shared chat; each message is tagged with who spoke.
+- **App control brain:** the free online brains, reading the screen as text, with the usual backup brains. If every free brain is rate-limited mid-job, the job pauses and Jarvis says so. A screen with nothing readable (some games, Flutter apps) ends the job with "I can't read this screen".
+- **Turning on app control:** done through an in-app step-by-step guide, like the Oppo guide. It covers Android's "Allow restricted settings" step for sideloaded apps and the Accessibility switch. The Stop bubble is drawn by the accessibility service itself, so no extra overlay permission is needed.
+- **Locked means** the keyguard is locked or the screen is off (the existing TurnPolicy).
+  - No background email checking in this update. Interruptions apply only to things happening while Jarvis is in use: a running app-control job, a failed job, or a sign-in that has expired.
+- **When faces are checked:** only while a Jarvis screen is in front. "Hey Jarvis" from inside another app uses the person recognised in the last 10 minutes, or else guest.
+- **Face matching:** a clear match means Jarvis uses that person. A borderline match makes him ask "Is that you, <name>?" (yes / no / say your name). No match means guest. You can always say "It's <name>" to switch.
+- **Face model:** the build starts with an early check for a face-recognition model whose licence allows business use. If none fits, faces are replaced by a "Who's speaking?" picker plus "It's <name>". Everything else is unaffected.
+- **Tamil replies:** respectful formal Tamil (-ங்க forms) in the same butler manner. The ElevenLabs voice uses its multilingual model for Tamil.
+- **Safety switches and testing:** each new feature (orb, faces, mood, Gmail, app control) has its own on/off switch, and a failure falls back to the 5.1 behaviour. A "Diagnostics" page extends Voice check to the new features. You get an on-phone checklist.
+
 ## 10. Left to the builder
 
 - Face-embedding model choice (it must allow commercial use) and the match threshold.
