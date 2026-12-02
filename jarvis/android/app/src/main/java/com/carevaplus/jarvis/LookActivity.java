@@ -130,8 +130,8 @@ public class LookActivity extends ComponentActivity {
             boolean has = r.getResultCode() == RESULT_OK && res != null && !res.isEmpty();
             String next = SttFallback.decide(voiceUsedExtras, r.getResultCode(), has, System.currentTimeMillis() - voiceStartedAt);
             if (SttFallback.RETRY_PLAIN.equals(next)) {
-                        firstResultCode = r.getResultCode();
-                        firstElapsed = System.currentTimeMillis() - voiceStartedAt;
+                firstResultCode = r.getResultCode();
+                firstElapsed = System.currentTimeMillis() - voiceStartedAt;
                 startVoice(true);
             } else if (has) {
                 if (SttFallback.shouldRememberPlain(firstUsedExtras, firstResultCode, firstElapsed, voiceRetried, true)) prefs.edit().putBoolean(SttFallback.K_PLAIN, true).apply();   // the plain request works on this phone

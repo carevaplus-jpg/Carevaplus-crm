@@ -381,26 +381,55 @@ public class VoiceCheckActivity extends Activity {
         testResult.setText("Starting the phone's speech engine...");
         testResult.setTextColor(Ui.MUTED);
         final Speaker sp = Assistant.speaker(this);
+        if (!(sp instanceof VoiceChain)) return;
+        final VoiceChain chain = (VoiceChain) sp;
         new Thread(() -> {
-            if (!(sp instanceof VoiceChain)) return;
-            AndroidSpeaker phone = ((VoiceChain) sp).phoneSpeaker();     // rebuilt if it had failed
+            // Pre-check: the phone speaker (rebuilt if it had failed) must start, or the fallback voice is dead.
+            AndroidSpeaker phone = chain.phoneSpeaker();
             boolean ok = phone.awaitReady(TTS_TIMEOUT_MS);
-            if (ok) phone.say("Good evening. This is Jarvis, and I can speak.", Lang.EN);
             final String reason = phone.failReason();
+            if (!ok) {
+                ui.post(() -> {
+                    if (isFinishing()) return;
+                    if (reason != null) {
+                        testResult.setText("I can't speak: " + VoiceStatus.plain(reason) + ". Use the fix above, then test again.");
+                        testResult.setTextColor(Ui.ERROR);
+                    } else {
+                        testResult.setText("The phone's speech engine is still starting. Try again in a moment.");
+                        testResult.setTextColor(Ui.WARN);
+                    }
+                });
+                return;
+            }
+            final int before = chain.spokeCount();
+            chain.say("Good evening. Jarvis voice check.", Lang.EN);     // the shared speaker, as every reply uses it
+            long until = System.currentTimeMillis() + 8000;
+            while (chain.spokeCount() == before && System.currentTimeMillis() < until) {
+                try { Thread.sleep(150); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
+            }
+            final boolean started = chain.spokeCount() != before;
+            final String used = chain.lastVoice();
+            final String note = chain.elevenNote();
             ui.post(() -> {
                 if (isFinishing()) return;
-                if (ok) {
-                    testResult.setText("Speaking now. If you hear nothing, check the volume and anything marked Needs fixing above.");
+                if (started) {
+                    testResult.setText("Spoke with: " + voiceName(used)
+                            + (note != null && !"elevenlabs".equals(used) ? "\nNot ElevenLabs because " + note + "." : "")
+                            + "\nIf you heard nothing, check the volume.");
                     testResult.setTextColor(Ui.OK);
-                } else if (reason != null) {
-                    testResult.setText("I can't speak: " + VoiceStatus.plain(reason) + ". Use the fix above, then test again.");
-                    testResult.setTextColor(Ui.ERROR);
                 } else {
-                    testResult.setText("The phone's speech engine is still starting. Try again in a moment.");
+                    testResult.setText("No voice started within 8 seconds."
+                            + (note != null ? "\nElevenLabs: " + note + "." : "") + "\nCheck the rows above, then test again.");
                     testResult.setTextColor(Ui.WARN);
                 }
             });
         }, "voice-check-speak").start();
+    }
+
+    private static String voiceName(String kind) {
+        if ("elevenlabs".equals(kind)) return "ElevenLabs Jarvis voice";
+        if ("offline".equals(kind)) return "offline English voice";
+        return "the phone's own voice";
     }
 
     private void testListening(boolean plain) {

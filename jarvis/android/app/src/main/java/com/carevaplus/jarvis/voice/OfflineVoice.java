@@ -12,6 +12,7 @@ import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig;
 
 import java.io.File;
 import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
 
 /**
  * The voice that needs no internet or credits. English uses the downloaded Piper "alan" voice through
@@ -28,6 +29,10 @@ public final class OfflineVoice {
     private OfflineTts engine;
     private boolean engineFailed;
     private volatile PcmPlayer playing;
+    private volatile Consumer<String> onSpoke = k -> { };
+
+    /** Told "offline" when the downloaded voice starts playing, or "phone" when the phone's own voice is asked to speak. */
+    public void setOnSpoke(Consumer<String> c) { onSpoke = c == null ? k -> { } : c; }
 
     public OfflineVoice(Context c) {
         app = c.getApplicationContext();
@@ -51,6 +56,7 @@ public final class OfflineVoice {
         }
         if (cancelled.getAsBoolean()) return;
         systemSpeaker().say(t, lang);
+        onSpoke.accept("phone");
     }
 
     /** Never waits for model loading. */
@@ -114,9 +120,11 @@ public final class OfflineVoice {
     private boolean speakWithSherpa(OfflineTts tts, String text, BooleanSupplier cancelled) {
         PcmPlayer player = new PcmPlayer(tts.sampleRate());
         playing = player;
+        final boolean[] marked = {false};
         try {
             tts.generateWithCallback(text, 0, 1.0f, samples -> {
                 if (cancelled.getAsBoolean()) return 0;
+                if (!marked[0]) { marked[0] = true; onSpoke.accept("offline"); }
                 player.write(samples);
                 return cancelled.getAsBoolean() ? 0 : 1;
             });

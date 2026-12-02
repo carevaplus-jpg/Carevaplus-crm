@@ -60,7 +60,26 @@ public final class VoiceChain implements Speaker {
         app = c.getApplicationContext();
         prefs = BrainFactory.prefs(app);
         offline = new OfflineVoice(app);
+        offline.setOnSpoke(this::spoke);
     }
+
+    private final Object voiceLock = new Object();
+    private String lastVoice;
+    private int spokeCount;
+    private volatile String elevenNote;
+
+    private void spoke(String kind) {
+        synchronized (voiceLock) { lastVoice = kind; spokeCount++; }
+    }
+
+    /** How many replies have started playing (any voice). Compare before and after say() to see that one did. */
+    public int spokeCount() { synchronized (voiceLock) { return spokeCount; } }
+
+    /** "elevenlabs", "offline" or "phone": the voice that last actually played, or null. */
+    public String lastVoice() { synchronized (voiceLock) { return lastVoice; } }
+
+    /** Why the last reply did not use ElevenLabs (plain words), or null when it did or was not asked to. */
+    public String elevenNote() { return elevenNote; }
 
     @Override
     public void say(String text, String lang) {
@@ -70,6 +89,7 @@ public final class VoiceChain implements Speaker {
         worker.execute(() -> {
             try {
                 speak(t, lang, mine);
+                VoiceStatus.get().clear(VoiceStatus.VOICE_ERROR);
             } catch (Throwable e) {          // a voice problem must never take the app down
                 Log.w(TAG, "speech failed", e);
                 VoiceStatus.get().report(VoiceStatus.VOICE_ERROR);
@@ -109,6 +129,8 @@ public final class VoiceChain implements Speaker {
         String voice = prefs.getString(K_VOICE, DEFAULT_VOICE).trim();
         boolean hasKey = !key.isEmpty() && !voice.isEmpty();
         long now = System.currentTimeMillis() / 1000;
+        elevenNote = null;
+        if (!hasKey) elevenNote = "no ElevenLabs key or voice ID is set";
 
         String credentials = key + "|" + voice;
         if (!credentials.equals(lastCredentials)) {      // a different key or voice: forget the old exhaustion window
@@ -118,6 +140,7 @@ public final class VoiceChain implements Speaker {
         }
         // Private brain, offline, or a recent network failure: the reply is spoken by the offline voice and never sent out.
         if (!VoicePolicy.mayUseEleven(BrainFactory.chosen(prefs), hasKey, isOnline(), now, networkFailedAtSec)) {
+            if (hasKey) elevenNote = "ElevenLabs was skipped (private brain, or no internet)";
             speakOffline(text, lang, g, false, now);
             return;
         }
@@ -135,6 +158,7 @@ public final class VoiceChain implements Speaker {
             String spoken = plan.announceBack ? Phrases.get("voice_back", lang) + " " + text : text;
             boolean[] played = new boolean[1];
             Outcome o = tryEleven(key, voice, spoken, g, played);
+            if (played[0]) spoke("elevenlabs");
             if (plan.announceBack && played[0]) prefs.edit().putBoolean(K_ANNOUNCED, false).apply();
             switch (o) {
                 case DONE:
@@ -143,15 +167,18 @@ public final class VoiceChain implements Speaker {
                 case INTERRUPTED:
                     return;
                 case QUOTA:
+                    elevenNote = "ElevenLabs credits are used up";
                     markExhausted(now);
                     speakOffline(text, lang, g, hasKey, now);
                     return;
                 case FAILED:
+                    elevenNote = "ElevenLabs could not be reached or refused the voice (check the key and voice ID)";
                     networkFailedAtSec = now;
                     speakOffline(text, lang, g, false, now);   // this reply only: no announcement, no flag change
                     return;
             }
         } else {
+            if (hasKey) elevenNote = "ElevenLabs credits are used up until they reset";
             speakOffline(text, lang, g, hasKey, now);          // without a key there is nothing to announce
         }
     }
