@@ -10,6 +10,7 @@ import android.util.Log;
 import com.carevaplus.jarvis.BrainFactory;
 import com.carevaplus.jarvis.Phrases;
 import com.carevaplus.jarvis.Speaker;
+import com.carevaplus.jarvis.AndroidSpeaker;
 import com.carevaplus.jarvis.VoiceStatus;
 
 import java.util.concurrent.ExecutorService;
@@ -78,6 +79,12 @@ public final class VoiceChain implements Speaker {
 
     @Override
     public void stop() { interruptCurrent(); }
+
+    /** The phone's own speaker (rebuilt if it had failed), for the Voice check test. */
+    public AndroidSpeaker phoneSpeaker() { return offline.phoneSpeaker(); }
+
+    /** Drops the phone speaker so the next use starts a fresh engine. */
+    public void resetPhoneSpeaker() { offline.resetPhoneSpeaker(); }
 
     /** Silences whatever is playing and returns the new generation number. */
     private int interruptCurrent() {

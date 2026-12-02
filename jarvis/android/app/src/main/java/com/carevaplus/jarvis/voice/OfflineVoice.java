@@ -63,8 +63,23 @@ public final class OfflineVoice {
 
     private AndroidSpeaker systemSpeaker() {
         synchronized (systemLock) {
+            if (system != null && system.isFailed()) {      // e.g. the owner has installed an engine since: start afresh
+                system.shutdown();
+                system = null;
+            }
             if (system == null) system = AndroidSpeaker.create(app);
             return system;
+        }
+    }
+
+    /** The phone-voice speaker (re-created if it had failed). Do not call from the main thread if you will wait on it. */
+    public AndroidSpeaker phoneSpeaker() { return systemSpeaker(); }
+
+    /** Throws the phone-voice speaker away so the next use starts a new engine. */
+    public void resetPhoneSpeaker() {
+        synchronized (systemLock) {
+            if (system != null) system.shutdown();
+            system = null;
         }
     }
 

@@ -16,6 +16,7 @@ public final class VoiceCheck {
     public static final String FIX_OPPO_GUIDE = "oppo_guide";
     public static final String FIX_DOWNLOAD_VOICE = "download_voice";
     public static final String FIX_OPEN_VOICE_CARD = "open_voice_card";
+    public static final String FIX_RESET_STT_EXTRAS = "reset_stt_extras";
 
     /** One line of the screen. {@code fixAction} is one of the FIX_ ids, or null when there is nothing to tap. */
     public static final class Item {
@@ -24,8 +25,15 @@ public final class VoiceCheck {
         public final boolean ok;
         public final String detail;
         public final String fixAction;
+        /** Informational: never counted as "needs fixing" and never shown in red. */
+        public final boolean optional;
 
         Item(String id, String title, boolean ok, String detail, String fixAction) {
+            this(id, title, ok, detail, fixAction, false);
+        }
+
+        Item(String id, String title, boolean ok, String detail, String fixAction, boolean optional) {
+            this.optional = optional;
             this.id = id;
             this.title = title;
             this.ok = ok;
@@ -41,6 +49,7 @@ public final class VoiceCheck {
         public boolean ukAvailable;
         public boolean taAvailable;
         public boolean sttAvailable;
+        public boolean sttExtrasOff;      // the phone's speech screen did not accept the language extras
         public boolean micGranted;
         public boolean notifGranted;      // true below Android 13
         public boolean wakeEnabled;
@@ -110,7 +119,12 @@ public final class VoiceCheck {
         boolean eleven = !blank(f.elevenKey) && !blank(f.elevenVoice);
         out.add(eleven
                 ? new Item("eleven", "ElevenLabs voice", true, "Key and voice ID are set.", null)
-                : new Item("eleven", "ElevenLabs voice", false, "Optional. No key or voice ID is set.", FIX_OPEN_VOICE_CARD));
+                : new Item("eleven", "ElevenLabs voice", false, "Optional. No key or voice ID is set.", FIX_OPEN_VOICE_CARD, true));
+        if (f.sttExtrasOff) {
+            out.add(new Item("stt_extras", "Voice language extras", false,
+                    "off (phone didn't accept them), so the Tamil/English setting is not sent to the speech screen.",
+                    FIX_RESET_STT_EXTRAS, true));
+        }
         return out;
     }
 
@@ -121,8 +135,8 @@ public final class VoiceCheck {
         StringBuilder b = new StringBuilder("Jarvis voice check\n");
         int bad = 0;
         for (Item i : items) {
-            if (!i.ok) bad++;
-            b.append(i.ok ? "OK: " : "Needs fixing: ").append(i.title).append(" - ").append(i.detail).append('\n');
+            if (!i.ok && !i.optional) bad++;
+            b.append(i.ok ? "OK: " : i.optional ? "Optional: " : "Needs fixing: ").append(i.title).append(" - ").append(i.detail).append('\n');
         }
         b.append(bad == 0 ? "Everything checked is fine." : bad + " item(s) need fixing.");
         return b.toString();

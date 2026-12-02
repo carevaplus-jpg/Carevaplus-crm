@@ -186,7 +186,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
             t.setTextSize(14);
             t.setPadding(dp(16), dp(7), dp(16), dp(7));
             t.setOnClickListener(v -> {
-                prefs.edit().putString(VoiceLang.K_SETTING, l[0]).apply();
+                prefs.edit().putString(VoiceLang.K_SETTING, l[0]).remove(SttFallback.K_PLAIN).apply();   // a new choice deserves a fresh try with the language extras
                 refreshLangChoice();
             });
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);

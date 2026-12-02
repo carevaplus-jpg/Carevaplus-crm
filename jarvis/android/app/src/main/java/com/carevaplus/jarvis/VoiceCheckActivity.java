@@ -60,6 +60,10 @@ public class VoiceCheckActivity extends Activity {
     private long listenStartedAt;
     private boolean listenUsedExtras;
     private boolean listenRetried;
+    private boolean fixLaunched;
+    private long listenFirstElapsed;
+    private int listenFirstCode;
+    private boolean listenFirstExtras;
 
     private int dp(float v) { return Ui.dp(this, v); }
 
@@ -135,6 +139,11 @@ public class VoiceCheckActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        if (fixLaunched) {                      // back from a Fix: an engine may have been installed or enabled
+            fixLaunched = false;
+            Speaker sp = Assistant.speaker(this);
+            if (sp instanceof VoiceChain) ((VoiceChain) sp).resetPhoneSpeaker();
+        }
         runProbe();
     }
 
@@ -153,6 +162,7 @@ public class VoiceCheckActivity extends Activity {
         final VoiceCheck.Facts f = new VoiceCheck.Facts();
         SharedPreferences prefs = BrainFactory.prefs(this);
         f.sttAvailable = SpeechRecognizer.isRecognitionAvailable(this);
+        f.sttExtrasOff = HeadlessTurn.plainSpeech(this);
         f.micGranted = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED;
         f.notifGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
                 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
@@ -239,7 +249,8 @@ public class VoiceCheckActivity extends Activity {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(14), dp(10), dp(14), dp(10));
-        card.setBackground(Ui.card(this, Ui.CARD, item.ok ? Ui.CARD_STROKE : 0x66FF8A80, 16));
+        boolean flag = !item.ok && !item.optional;       // optional rows are information, never red
+        card.setBackground(Ui.card(this, Ui.CARD, flag ? 0x66FF8A80 : Ui.CARD_STROKE, 16));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
         lp.setMargins(0, dp(6), 0, dp(2));
         card.setLayoutParams(lp);
@@ -247,13 +258,13 @@ public class VoiceCheckActivity extends Activity {
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         View dot = new View(this);
-        dot.setBackground(Ui.rounded(this, item.ok ? Ui.OK : Ui.ERROR, 6));
+        dot.setBackground(Ui.rounded(this, item.ok ? Ui.OK : flag ? Ui.ERROR : Ui.MUTED, 6));
         head.addView(dot, new LinearLayout.LayoutParams(dp(12), dp(12)));
         TextView t = text(item.title, Ui.TEXT, 16);
         t.setTypeface(Typeface.DEFAULT_BOLD);
         t.setPadding(dp(10), 0, 0, 0);
         head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView mark = text(item.ok ? "OK" : "Needs fixing", item.ok ? Ui.OK : Ui.ERROR, 13);
+        TextView mark = text(item.ok ? "OK" : flag ? "Needs fixing" : "Optional", item.ok ? Ui.OK : flag ? Ui.ERROR : Ui.MUTED, 13);
         mark.setTypeface(Typeface.DEFAULT_BOLD);
         head.addView(mark);
         card.addView(head);
@@ -276,6 +287,7 @@ public class VoiceCheckActivity extends Activity {
             case VoiceCheck.FIX_ENABLE_WAKE: return "Turn on Hey Jarvis";
             case VoiceCheck.FIX_OPPO_GUIDE: return "Keep Jarvis listening";
             case VoiceCheck.FIX_DOWNLOAD_VOICE: return "Open voice download";
+            case VoiceCheck.FIX_RESET_STT_EXTRAS: return "Reset";
             default: return "Open voice settings";
         }
     }
@@ -283,6 +295,7 @@ public class VoiceCheckActivity extends Activity {
     // ------------------------------------------------------------------ fixes
 
     private void fix(String action) {
+        if (!VoiceCheck.FIX_RESET_STT_EXTRAS.equals(action)) fixLaunched = true;
         switch (action) {
             case VoiceCheck.FIX_TTS_SETTINGS:
                 open(new Intent("com.android.settings.TTS_SETTINGS"), new Intent(Settings.ACTION_SETTINGS));
@@ -306,6 +319,10 @@ public class VoiceCheckActivity extends Activity {
                 break;
             case VoiceCheck.FIX_OPPO_GUIDE:
                 startActivity(new Intent(this, OppoGuideActivity.class));
+                break;
+            case VoiceCheck.FIX_RESET_STT_EXTRAS:
+                BrainFactory.prefs(this).edit().remove(SttFallback.K_PLAIN).apply();
+                runProbe();
                 break;
             default:                            // download_voice, open_voice_card
                 startActivity(new Intent(this, SettingsActivity.class));
@@ -361,9 +378,29 @@ public class VoiceCheckActivity extends Activity {
     // ------------------------------------------------------------------ tests
 
     private void testSpeaking() {
-        testResult.setText("Speaking now. If you hear nothing, check the volume and anything marked Needs fixing above.");
+        testResult.setText("Starting the phone's speech engine...");
         testResult.setTextColor(Ui.MUTED);
-        Assistant.speaker(this).say("Good evening. This is Jarvis, and I can speak.", Lang.EN);
+        final Speaker sp = Assistant.speaker(this);
+        new Thread(() -> {
+            if (!(sp instanceof VoiceChain)) return;
+            AndroidSpeaker phone = ((VoiceChain) sp).phoneSpeaker();     // rebuilt if it had failed
+            boolean ok = phone.awaitReady(TTS_TIMEOUT_MS);
+            if (ok) phone.say("Good evening. This is Jarvis, and I can speak.", Lang.EN);
+            final String reason = phone.failReason();
+            ui.post(() -> {
+                if (isFinishing()) return;
+                if (ok) {
+                    testResult.setText("Speaking now. If you hear nothing, check the volume and anything marked Needs fixing above.");
+                    testResult.setTextColor(Ui.OK);
+                } else if (reason != null) {
+                    testResult.setText("I can't speak: " + VoiceStatus.plain(reason) + ". Use the fix above, then test again.");
+                    testResult.setTextColor(Ui.ERROR);
+                } else {
+                    testResult.setText("The phone's speech engine is still starting. Try again in a moment.");
+                    testResult.setTextColor(Ui.WARN);
+                }
+            });
+        }, "voice-check-speak").start();
     }
 
     private void testListening(boolean plain) {
@@ -371,6 +408,7 @@ public class VoiceCheckActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Say anything");
         listenUsedExtras = !(plain || HeadlessTurn.plainSpeech(this));
         listenRetried = plain;
+        if (!plain) { listenFirstExtras = listenUsedExtras; listenFirstCode = 0; listenFirstElapsed = 0; }
         listenStartedAt = System.currentTimeMillis();
         ListenService.pauseForVoice();
         try {
@@ -391,13 +429,16 @@ public class VoiceCheckActivity extends Activity {
         boolean has = resultCode == RESULT_OK && res != null && !res.isEmpty();
         String next = SttFallback.decide(listenUsedExtras, resultCode, has, System.currentTimeMillis() - listenStartedAt);
         if (SttFallback.RETRY_PLAIN.equals(next)) {
+            listenFirstCode = resultCode;
+            listenFirstElapsed = System.currentTimeMillis() - listenStartedAt;
             testListening(true);
             return;
         }
         if (has) {
-            if (listenRetried) BrainFactory.prefs(this).edit().putBoolean(SttFallback.K_PLAIN, true).apply();
+            boolean remember = SttFallback.shouldRememberPlain(listenFirstExtras, listenFirstCode, listenFirstElapsed, listenRetried, true);
+            if (remember) BrainFactory.prefs(this).edit().putBoolean(SttFallback.K_PLAIN, true).apply();
             testResult.setText("Heard: " + res.get(0)
-                    + (listenRetried ? "\nThis phone needed the simple request, so Jarvis will use it from now on." : ""));
+                    + (remember ? "\nThis phone needed the simple request, so Jarvis will use it from now on." : ""));
             testResult.setTextColor(Ui.OK);
         } else if (SttFallback.GIVE_UP.equals(next)) {
             testResult.setText("The phone's speech screen closed straight away. Check Speech recognition and Microphone above.");
@@ -499,7 +540,12 @@ public class VoiceCheckActivity extends Activity {
         /** The bar, to add near the top of the screen (hidden until there is something to say). */
         View view() { return bar; }
 
-        void attach() { VoiceStatus.get().listen(this); }
+        void attach() {
+            VoiceStatus.get().listen(this);
+            String c = VoiceStatus.get().current();          // a reason another screen already consumed
+            if (c != null) accept(c);
+            else main.post(() -> bar.setVisibility(View.GONE));
+        }
 
         void detach() { VoiceStatus.get().unlisten(this); }
 

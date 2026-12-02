@@ -88,4 +88,25 @@ public class VoiceCheckTest {
         assertTrue(r, r.contains("2 item(s) need fixing."));
         assertFalse(r.contains("sk_x"));
     }
+
+    @Test public void elevenRowIsOptionalAndNotCountedAsFailure() {
+        VoiceCheck.Facts f = good();
+        f.elevenKey = "";
+        VoiceCheck.Item e = item(VoiceCheck.evaluate(f), "eleven");
+        assertFalse(e.ok);
+        assertTrue(e.optional);
+        String r = VoiceCheck.report(VoiceCheck.evaluate(f));
+        assertTrue(r, r.contains("Everything checked is fine."));
+        assertFalse(r, r.contains("Needs fixing: ElevenLabs"));
+    }
+
+    @Test public void languageExtrasOffShowsResetLineThatIsInformational() {
+        VoiceCheck.Facts f = good();
+        f.sttExtrasOff = true;
+        VoiceCheck.Item i = item(VoiceCheck.evaluate(f), "stt_extras");
+        assertTrue(i.optional);
+        assertEquals("reset_stt_extras", i.fixAction);
+        assertTrue(i.detail, i.detail.contains("off (phone didn't accept them)"));
+        assertTrue(VoiceCheck.report(VoiceCheck.evaluate(f)).contains("Everything checked is fine."));
+    }
 }

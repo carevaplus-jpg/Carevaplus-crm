@@ -20,6 +20,7 @@ public final class VoiceStatus {
     public static VoiceStatus get() { return INSTANCE; }
 
     private final Set<String> seen = new HashSet<>();
+    private final Set<String> unresolved = new LinkedHashSet<>();
     private final Set<String> held = new LinkedHashSet<>();
     private final Set<Consumer<String>> listeners = new LinkedHashSet<>();
 
@@ -30,11 +31,28 @@ public final class VoiceStatus {
         if (reason == null || reason.isEmpty()) return;
         Set<Consumer<String>> now;
         synchronized (this) {
+            unresolved.remove(reason);
+            unresolved.add(reason);            // newest last
             if (!seen.add(reason)) return;
             if (listeners.isEmpty()) { held.add(reason); return; }
             now = new LinkedHashSet<>(listeners);
         }
         for (Consumer<String> l : now) l.accept(reason);
+    }
+
+    /** The latest reason not yet cleared, or null. Any screen can show it on resume. */
+    public synchronized String current() {
+        String last = null;
+        for (String r : unresolved) last = r;
+        return last;
+    }
+
+    /** The problem is gone (for example the speaker started fine): forget it so a later failure reports again. */
+    public synchronized void clear(String reason) {
+        if (reason == null) return;
+        seen.remove(reason);
+        held.remove(reason);
+        unresolved.remove(reason);
     }
 
     /** Registers a listener (called on the reporting thread) and hands it anything reported while nobody listened. */

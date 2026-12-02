@@ -60,6 +60,9 @@ public class LookActivity extends ComponentActivity {
     private long voiceStartedAt;
     private boolean voiceUsedExtras;
     private boolean voiceRetried;
+    private boolean firstUsedExtras;
+    private int firstResultCode;
+    private long firstElapsed;
     private AssistantCore core;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
@@ -127,9 +130,11 @@ public class LookActivity extends ComponentActivity {
             boolean has = r.getResultCode() == RESULT_OK && res != null && !res.isEmpty();
             String next = SttFallback.decide(voiceUsedExtras, r.getResultCode(), has, System.currentTimeMillis() - voiceStartedAt);
             if (SttFallback.RETRY_PLAIN.equals(next)) {
+                        firstResultCode = r.getResultCode();
+                        firstElapsed = System.currentTimeMillis() - voiceStartedAt;
                 startVoice(true);
             } else if (has) {
-                if (voiceRetried) prefs.edit().putBoolean(SttFallback.K_PLAIN, true).apply();   // the plain request works on this phone
+                if (SttFallback.shouldRememberPlain(firstUsedExtras, firstResultCode, firstElapsed, voiceRetried, true)) prefs.edit().putBoolean(SttFallback.K_PLAIN, true).apply();   // the plain request works on this phone
                 input.setText(res.get(0));
                 onSendTapped();
             } else if (SttFallback.GIVE_UP.equals(next)) {
@@ -331,6 +336,7 @@ public class LookActivity extends ComponentActivity {
         i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Ask about what you see");
         voiceUsedExtras = !(plain || HeadlessTurn.plainSpeech(this));
         voiceRetried = plain;
+        if (!plain) { firstUsedExtras = voiceUsedExtras; firstResultCode = 0; firstElapsed = 0; }
         voiceStartedAt = System.currentTimeMillis();
         ListenService.pauseForVoice();                            // the wake word lets go of the mic meanwhile
         try { voiceLauncher.launch(i); }

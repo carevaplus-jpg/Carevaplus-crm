@@ -46,4 +46,31 @@ public class VoiceStatusTest {
         s.report("x");
         assertEquals(0, got.size());
     }
+
+    @Test public void reasonCanReportAgainAfterClear() {
+        VoiceStatus s = new VoiceStatus();
+        List<String> got = new ArrayList<>();
+        s.listen(got::add);
+        s.report("no_tts_engine");
+        s.report("no_tts_engine");
+        assertEquals(1, got.size());
+        s.clear("no_tts_engine");
+        s.report("no_tts_engine");
+        assertEquals(2, got.size());
+    }
+
+    @Test public void currentStaysReadableUntilCleared() {
+        VoiceStatus s = new VoiceStatus();
+        assertEquals(null, s.current());
+        List<String> got = new ArrayList<>();
+        s.listen(got::add);                      // consumed by this listener, still readable by another screen
+        s.report("tts_init_failed");
+        assertEquals("tts_init_failed", s.current());
+        s.report("voice_error");
+        assertEquals("voice_error", s.current());
+        s.clear("voice_error");
+        assertEquals("tts_init_failed", s.current());
+        s.clear("tts_init_failed");
+        assertEquals(null, s.current());
+    }
 }

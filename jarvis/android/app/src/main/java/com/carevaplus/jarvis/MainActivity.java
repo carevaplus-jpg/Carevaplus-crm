@@ -69,6 +69,9 @@ public class MainActivity extends Activity
     private long voiceStartedAt;
     private boolean voiceUsedExtras;
     private boolean voiceRetried;
+    private boolean firstUsedExtras;
+    private int firstResultCode;
+    private long firstElapsed;
     private LinearLayout chat;
     private ScrollView scroll;
     private EditText input;
@@ -813,6 +816,7 @@ public class MainActivity extends Activity
         i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Speak to Jarvis");
         voiceUsedExtras = !(plain || HeadlessTurn.plainSpeech(this));
         voiceRetried = plain;
+        if (!plain) { firstUsedExtras = voiceUsedExtras; firstResultCode = 0; firstElapsed = 0; }
         voiceStartedAt = System.currentTimeMillis();
         ListenService.pauseForVoice();                            // the wake word lets go of the mic meanwhile
         try {
@@ -832,11 +836,13 @@ public class MainActivity extends Activity
         boolean has = resultCode == RESULT_OK && results != null && !results.isEmpty();
         String next = SttFallback.decide(voiceUsedExtras, resultCode, has, System.currentTimeMillis() - voiceStartedAt);
         if (SttFallback.RETRY_PLAIN.equals(next)) {
+            firstResultCode = resultCode;
+            firstElapsed = System.currentTimeMillis() - voiceStartedAt;
             startVoice(true);
             return;
         }
         if (has) {
-            if (voiceRetried) prefs.edit().putBoolean(SttFallback.K_PLAIN, true).apply();   // the plain request works on this phone
+            if (SttFallback.shouldRememberPlain(firstUsedExtras, firstResultCode, firstElapsed, voiceRetried, true)) prefs.edit().putBoolean(SttFallback.K_PLAIN, true).apply();   // the plain request works on this phone
             HeadlessTurn.rememberLanguage(this, results.get(0));
             input.setText(results.get(0));
             onSendTapped();
