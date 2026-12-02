@@ -45,7 +45,7 @@ public final class VoicePolicy {
     /** Text with list bullets and markdown marks removed, spaces collapsed, and capped for speech. */
     public static String speakable(String text) {
         if (text == null) return "";
-        String t = text.replace("•", " ").replace("☐", " ").replace("☑", " ")
+        String t = text.replace("•", " ")
                 .replace("*", "").replace("#", "").replaceAll("\\s+", " ").trim();
         return t.length() > MAX_CHARS ? t.substring(0, MAX_CHARS) : t;
     }

@@ -159,7 +159,7 @@ public final class AndroidSpeaker implements Speaker, TextToSpeech.OnInitListene
 
     private void speakNow(String text, String lang) {
         applyLanguage(lang);
-        String t = text.replace("•", "").replace("☐", "").replace("☑", "");
+        String t = text.replace("•", "");
         int r = tts.speak(t.length() > MAX_CHARS ? t.substring(0, MAX_CHARS) : t, TextToSpeech.QUEUE_FLUSH, null, "jarvis");
         if (r != TextToSpeech.SUCCESS) VoiceStatus.get().report(VoiceStatus.TTS_SPEAK_FAILED);
         else VoiceStatus.get().clear(VoiceStatus.TTS_SPEAK_FAILED);

@@ -43,7 +43,7 @@ public class ClaudeBrain implements Brain {
 
     @Override
     public String reply(List<String[]> history) throws JarvisClient.JarvisException {
-        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your Claude API key in Settings (⚙).");
+        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your Claude API key in Settings.");
         try {
             JSONArray messages = new JSONArray();
             for (String[] m : Http.trimToUserStart(history)) {
@@ -97,7 +97,7 @@ public class ClaudeBrain implements Brain {
         try { detail = new JSONObject(r.body).getJSONObject("error").optString("message", ""); }
         catch (JSONException ignored) { }
         switch (r.code) {
-            case 401: return "Your Claude API key was not accepted. Check it in Settings (⚙).";
+            case 401: return "Your Claude API key was not accepted. Check it in Settings.";
             case 403: return "This Claude API key is not allowed to do that. " + detail;
             case 429: return "Too many requests or your Claude credit has run out. Wait a minute, or check your account at console.anthropic.com.";
             case 529: case 500: case 502: case 503: return "Claude is busy right now. Please try again in a moment.";

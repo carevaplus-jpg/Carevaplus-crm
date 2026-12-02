@@ -20,7 +20,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.Button;
+import android.widget.ImageButton;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -74,7 +74,7 @@ public class LookActivity extends ComponentActivity {
     private PreviewView previewView;
     private TextView answerView;
     private EditText input;
-    private Button sendBtn;
+    private ImageButton sendBtn;
 
     private ProcessCameraProvider provider;
     private androidx.camera.core.UseCase[] bound;   // only these are unbound; the provider is process-wide
@@ -304,7 +304,7 @@ public class LookActivity extends ComponentActivity {
         if (isDestroyed()) return;
         setBusy(false);
         core.reload();                                   // the chat may have changed elsewhere (e.g. synced)
-        core.addNote("user", "📷 " + question);
+        core.addNote("user", ChatIcons.photoNote(question));
         if (answer != null && !answer.trim().isEmpty()) {
             showAnswer(answer.trim(), false);
             core.addNote("assistant", answer.trim());
@@ -387,13 +387,13 @@ public class LookActivity extends ComponentActivity {
         root.addView(previewView, new FrameLayout.LayoutParams(-1, -1));
         root.addView(new HudOverlay(this), new FrameLayout.LayoutParams(-1, -1));
 
-        Button back = roundButton("←", "Back");
+        ImageButton back = roundButton(R.drawable.ic_arrow_back, "Back");
         back.setOnClickListener(v -> closeScreen());
         FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.TOP | Gravity.START);
         bp.setMargins(Ui.dp(this, 12), Ui.dp(this, 36), 0, 0);
         root.addView(back, bp);
 
-        Button flip = roundButton("⟲", "Flip camera");
+        ImageButton flip = roundButton(R.drawable.ic_cameraswitch, "Flip camera");
         flip.setOnClickListener(v -> flip());
         FrameLayout.LayoutParams fp = new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.TOP | Gravity.END);
         fp.setMargins(0, Ui.dp(this, 36), Ui.dp(this, 12), 0);
@@ -430,7 +430,7 @@ public class LookActivity extends ComponentActivity {
         LinearLayout.LayoutParams barP = new LinearLayout.LayoutParams(-1, -2);
         barP.topMargin = Ui.dp(this, 8);
 
-        Button mic = roundButton("🎤", "Speak");
+        ImageButton mic = roundButton(R.drawable.ic_mic, "Speak");
         mic.setOnClickListener(v -> startVoice());
         bar.addView(mic, new LinearLayout.LayoutParams(Ui.dp(this, 46), Ui.dp(this, 46)));
 
@@ -448,7 +448,7 @@ public class LookActivity extends ComponentActivity {
         ip.setMargins(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
         bar.addView(input, ip);
 
-        sendBtn = roundButton("➤", "Send");
+        sendBtn = roundButton(R.drawable.ic_send, "Send");
         sendBtn.setOnClickListener(v -> onSendTapped());
         bar.addView(sendBtn, new LinearLayout.LayoutParams(Ui.dp(this, 46), Ui.dp(this, 46)));
         bottom.addView(bar, barP);
@@ -456,17 +456,8 @@ public class LookActivity extends ComponentActivity {
         root.addView(bottom, new FrameLayout.LayoutParams(-1, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));
     }
 
-    private Button roundButton(String label, String description) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(18);
-        b.setTextColor(Ui.ACCENT);
-        b.setAllCaps(false);
-        b.setPadding(0, 0, 0, 0);
-        b.setMinWidth(0);
-        b.setMinHeight(0);
-        b.setContentDescription(description);
-        b.setBackground(Ui.rounded(this, 0xCC0E1823, 23));
+    private ImageButton roundButton(int iconRes, String description) {
+        ImageButton b = Ui.roundIconButton(this, iconRes, Ui.ACCENT, 0xCC0E1823, 46, 22, description);
         return b;
     }
 }

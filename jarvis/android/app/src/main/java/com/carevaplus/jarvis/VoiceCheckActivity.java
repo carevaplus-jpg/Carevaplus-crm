@@ -377,6 +377,9 @@ public class VoiceCheckActivity extends Activity {
 
     // ------------------------------------------------------------------ tests
 
+    private static final long VOICE_START_SLOW_MS = 8_000;
+    private static final long VOICE_START_GIVE_UP_MS = 20_000;
+
     private void testSpeaking() {
         testResult.setText("Starting the phone's speech engine...");
         testResult.setTextColor(Ui.MUTED);
@@ -403,8 +406,18 @@ public class VoiceCheckActivity extends Activity {
             }
             final int before = chain.spokeCount();
             chain.say("Good evening. Jarvis voice check.", Lang.EN);     // the shared speaker, as every reply uses it
-            long until = System.currentTimeMillis() + 8000;
-            while (chain.spokeCount() == before && System.currentTimeMillis() < until) {
+            // A slow network can take a while before the first audio: say so after 8 s and give up only after 20 s.
+            long startedAt = System.currentTimeMillis();
+            boolean slowShown = false;
+            while (chain.spokeCount() == before && System.currentTimeMillis() - startedAt < VOICE_START_GIVE_UP_MS) {
+                if (!slowShown && System.currentTimeMillis() - startedAt >= VOICE_START_SLOW_MS) {
+                    slowShown = true;
+                    ui.post(() -> {
+                        if (isFinishing()) return;
+                        testResult.setText("Still waiting for the voice to start…");
+                        testResult.setTextColor(Ui.MUTED);
+                    });
+                }
                 try { Thread.sleep(150); } catch (InterruptedException e) { Thread.currentThread().interrupt(); break; }
             }
             final boolean started = chain.spokeCount() != before;
@@ -418,7 +431,7 @@ public class VoiceCheckActivity extends Activity {
                             + "\nIf you heard nothing, check the volume.");
                     testResult.setTextColor(Ui.OK);
                 } else {
-                    testResult.setText("No voice started within 8 seconds."
+                    testResult.setText("No voice started within 20 seconds."
                             + (note != null ? "\nElevenLabs: " + note + "." : "") + "\nCheck the rows above, then test again.");
                     testResult.setTextColor(Ui.WARN);
                 }

@@ -69,7 +69,7 @@ public class OpenAICompatBrain implements Brain, VisionBrain {
 
     @Override
     public String reply(List<String[]> history) throws JarvisClient.JarvisException {
-        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your " + provider.name + " key in Settings (⚙).");
+        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your " + provider.name + " key in Settings.");
         stopped = false;
         try {
             resolved = chosenModel.isEmpty() ? pickModel() : chosenModel;
@@ -167,7 +167,7 @@ public class OpenAICompatBrain implements Brain, VisionBrain {
     /** One photo plus a question, answered in one go (no streaming). The "About you" profile is never sent. */
     @Override
     public String see(String question, byte[] jpeg, String lang) throws JarvisClient.JarvisException {
-        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your " + provider.name + " key in Settings (⚙).");
+        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your " + provider.name + " key in Settings.");
         try {
             String model = visionModel();
             String b64 = java.util.Base64.getEncoder().encodeToString(jpeg);
@@ -255,11 +255,11 @@ public class OpenAICompatBrain implements Brain, VisionBrain {
         if (detail.length() > 200) detail = detail.substring(0, 200) + "…";
         switch (code) {
             case 401: case 403:
-                return new JarvisClient.JarvisException("Your " + provider.name + " key was not accepted. Check it in Settings (⚙).");
+                return new JarvisClient.JarvisException("Your " + provider.name + " key was not accepted. Check it in Settings.");
             case 402:
-                return new JarvisClient.JarvisException(provider.name + " says this needs credit. Pick a free model in Settings (⚙).", true);
+                return new JarvisClient.JarvisException(provider.name + " says this needs credit. Pick a free model in Settings.", true);
             case 404:
-                return new JarvisClient.JarvisException(provider.name + " no longer offers " + shortName(model) + ". Choose another model in Settings (⚙).", true);
+                return new JarvisClient.JarvisException(provider.name + " no longer offers " + shortName(model) + ". Choose another model in Settings.", true);
             case 429:
                 return new JarvisClient.JarvisException(provider.name + "'s free limit was reached for now. Try again in a minute.", true);
             default:

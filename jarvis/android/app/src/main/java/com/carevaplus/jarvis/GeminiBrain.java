@@ -84,7 +84,7 @@ public class GeminiBrain implements Brain, VisionBrain {
     }
 
     private String generate(JSONObject body) throws JarvisClient.JarvisException, JSONException {
-        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your Gemini API key in Settings (⚙).");
+        if (apiKey.isEmpty()) throw new JarvisClient.JarvisException("Add your Gemini API key in Settings.");
         try {
             if (model.isEmpty()) model = autoModel;
             if (model.isEmpty()) { model = pickModel(); autoModel = model; }
@@ -201,9 +201,9 @@ public class GeminiBrain implements Brain, VisionBrain {
         catch (JSONException ignored) { }
         switch (r.code) {
             case 400:
-                if (detail.toLowerCase().contains("api key")) return "Your Gemini API key was not accepted. Check it in Settings (⚙).";
+                if (detail.toLowerCase().contains("api key")) return "Your Gemini API key was not accepted. Check it in Settings.";
                 return "Gemini could not handle that request." + (detail.isEmpty() ? "" : "\n" + detail);
-            case 401: case 403: return "Your Gemini API key was not accepted. Check it in Settings (⚙).";
+            case 401: case 403: return "Your Gemini API key was not accepted. Check it in Settings.";
             case 429: return "Gemini's free limit was reached. Wait a minute and try again.";
             case 500: case 503: return "Gemini is busy right now. Please try again in a moment.";
             default: return "Gemini had a problem (error " + r.code + ")." + (detail.isEmpty() ? "" : "\n" + detail);

@@ -158,7 +158,7 @@ public class CloudSync {
         return Base64.getEncoder().encodeToString(b);
     }
 
-    /** PBKDF2-SHA256 → 256-bit AES key (base64), slow on purpose to resist password guessing. */
+    /** PBKDF2-SHA256 to a 256-bit AES key (base64), slow on purpose to resist password guessing. */
     public static String deriveKey(String password, String salt) {
         try {
             PBEKeySpec spec = new PBEKeySpec(password.toCharArray(), Base64.getDecoder().decode(salt), PBKDF2_ITERATIONS, 256);

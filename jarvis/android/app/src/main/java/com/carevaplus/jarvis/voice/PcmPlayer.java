@@ -15,7 +15,12 @@ public final class PcmPlayer {
     private volatile boolean stopped;
     private long framesWritten;
 
+    private volatile Runnable onFirstAudio;
+
     public PcmPlayer(int sampleRate) { this.sampleRate = sampleRate; }
+
+    /** Called once, on the writing thread, right after the first audio is handed to the speaker. */
+    public void setOnFirstAudio(Runnable r) { onFirstAudio = r; }
 
     public boolean hasAudio() { return framesWritten > 0; }
 
@@ -50,7 +55,10 @@ public final class PcmPlayer {
                 int n = t.write(pcm, off, len - off);
                 if (n <= 0) return;
                 off += n;
+                boolean first = framesWritten == 0;
                 framesWritten += n / 2;
+                Runnable cb = onFirstAudio;
+                if (first && cb != null) { onFirstAudio = null; cb.run(); }
             }
         } catch (IllegalStateException released) {
             // stop() released the track while we were writing

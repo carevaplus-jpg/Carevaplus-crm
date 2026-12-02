@@ -2,8 +2,14 @@ package com.carevaplus.jarvis;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.util.TypedValue;
+import android.view.Gravity;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 /** Shared colours and drawable helpers for the Jarvis look. */
 final class Ui {
@@ -67,5 +73,67 @@ final class Ui {
             case "BEST": return ACCENT;
             default: return MUTED;
         }
+    }
+
+    // ------------------------------------------------------------------ icons (Material Symbols Outlined, tinted)
+
+    /** A thin-line vector icon tinted {@code colour}, {@code sizeDp} square. */
+    static Drawable icon(Context c, int drawableRes, int colour, int sizeDp) {
+        Drawable d = c.getDrawable(drawableRes).mutate();
+        d.setTint(colour);
+        int px = dp(c, sizeDp);
+        d.setBounds(0, 0, px, px);
+        return d;
+    }
+
+    /** Puts an icon before the text of {@code tv}, in the colour and roughly the size of its text. */
+    static void iconText(TextView tv, int drawableRes) {
+        iconText(tv, drawableRes, tv.getCurrentTextColor(), Math.round(tv.getTextSize() / tv.getResources().getDisplayMetrics().density * 1.25f));
+    }
+
+    static void iconText(TextView tv, int drawableRes, int colour, int sizeDp) {
+        Context c = tv.getContext();
+        tv.setCompoundDrawablesRelative(icon(c, drawableRes, colour, sizeDp), null, null, null);
+        tv.setCompoundDrawablePadding(dp(c, 8));
+        tv.setGravity(tv.getGravity() | Gravity.CENTER_VERTICAL);
+    }
+
+    /** Puts an icon after the text of {@code tv} (a drop-down arrow, an external-link mark). */
+    static void iconTextEnd(TextView tv, int drawableRes, int colour, int sizeDp) {
+        Context c = tv.getContext();
+        tv.setCompoundDrawablesRelative(null, null, icon(c, drawableRes, colour, sizeDp), null);
+        tv.setCompoundDrawablePadding(dp(c, 6));
+        tv.setGravity(tv.getGravity() | Gravity.CENTER_VERTICAL);
+    }
+
+    /** A flat icon-only button. The description is what TalkBack reads. */
+    static ImageButton iconButton(Context c, int drawableRes, int colour, int sizeDp, String description) {
+        ImageButton b = new ImageButton(c);
+        b.setImageDrawable(icon(c, drawableRes, colour, sizeDp));
+        b.setBackground(null);
+        b.setScaleType(ImageView.ScaleType.CENTER);
+        b.setMinimumWidth(dp(c, 46));
+        b.setMinimumHeight(dp(c, 46));
+        b.setContentDescription(description);
+        return b;
+    }
+
+    /** A filled circular icon-only button of {@code diameterDp}. */
+    static ImageButton roundIconButton(Context c, int drawableRes, int iconColour, int fill, int diameterDp, int iconDp, String description) {
+        ImageButton b = new ImageButton(c);
+        b.setImageDrawable(icon(c, drawableRes, iconColour, iconDp));
+        GradientDrawable bg = new GradientDrawable();
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setColor(fill);
+        b.setBackground(bg);
+        b.setScaleType(ImageView.ScaleType.CENTER);
+        b.setContentDescription(description);
+        b.setLayoutParams(new LinearLayout.LayoutParams(dp(c, diameterDp), dp(c, diameterDp)));
+        return b;
+    }
+
+    /** Swaps the picture of an icon button while keeping its colour and size. */
+    static void setIcon(ImageButton b, int drawableRes, int colour, int sizeDp) {
+        b.setImageDrawable(icon(b.getContext(), drawableRes, colour, sizeDp));
     }
 }

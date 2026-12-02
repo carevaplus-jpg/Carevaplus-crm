@@ -8,6 +8,7 @@ import android.text.InputFilter;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -27,7 +28,7 @@ public class TvActivity extends Activity {
     /** Intent extra: true to pair a TV even if one is already paired. */
     public static final String EXTRA_PAIR = "pair";
     private static final int SEARCH_MS = 5000;
-    static final String HELP = "On your Sony TV: Settings → Network & Internet → Remote start → On, "
+    static final String HELP = "On your Sony TV: Settings > Network & Internet > Remote start > On, "
             + "so Jarvis can turn it on from standby.";
 
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
@@ -63,12 +64,7 @@ public class TvActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(4), dp(6), dp(16), dp(6));
-        Button back = new Button(this);
-        back.setText("←");
-        back.setTextSize(22);
-        back.setTextColor(Ui.ACCENT);
-        back.setBackground(null);
-        back.setContentDescription("Back");
+        ImageButton back = Ui.iconButton(this, R.drawable.ic_arrow_back, Ui.ACCENT, 24, "Back");
         back.setOnClickListener(v -> finish());
         bar.addView(back);
         TextView title = new TextView(this);

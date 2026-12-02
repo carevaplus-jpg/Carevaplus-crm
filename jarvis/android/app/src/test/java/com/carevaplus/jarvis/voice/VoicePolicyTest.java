@@ -40,7 +40,7 @@ public class VoicePolicyTest {
     }
 
     @Test public void speakableStripsMarkupAndCaps() {
-        assertEquals("Hello there", VoicePolicy.speakable("  **Hello** • there ☐ "));
+        assertEquals("Hello there", VoicePolicy.speakable("  **Hello** • there "));
         assertEquals(3900, VoicePolicy.speakable(new String(new char[5000]).replace('\0', 'a')).length());
     }
 

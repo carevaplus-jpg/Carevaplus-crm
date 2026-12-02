@@ -45,7 +45,7 @@ public final class Assistant {
                 String model = prefs.getString(BrainFactory.modelPref(id), "");
                 return "I'm using " + Providers.byId(id).name
                         + (model.isEmpty() ? " (Auto model)" : " · " + OpenAICompatBrain.shortName(model))
-                        + (BrainFactory.isReady(app, id) ? "." : " — it still needs setting up in ⚙ Settings.");
+                        + (BrainFactory.isReady(app, id) ? "." : " — it still needs setting up in Settings.");
             }
 
             @Override public String switchTo(BrainCommands.Command cmd) {

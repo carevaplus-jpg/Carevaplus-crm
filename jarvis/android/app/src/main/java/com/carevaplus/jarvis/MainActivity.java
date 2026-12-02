@@ -21,8 +21,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
-import android.widget.Button;
 import android.widget.HorizontalScrollView;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.EditText;
 import android.widget.ScrollView;
@@ -53,13 +53,18 @@ public class MainActivity extends Activity
 
     /** Quick actions for everyday Careva+ work: {chip label, text put in the message box}. */
     private static final String[][] QUICK = {
-            {"✉  Reply to enquiry", "Draft a warm WhatsApp reply to this new enquiry and list the details I should collect: "},
-            {"🔔  Follow-up", "Write a short, polite follow-up message to a family who enquired 2 days ago about "},
-            {"📅  Shift plan", "Make a clear shift plan for these nurses/caretakers and patients: "},
-            {"💰  Quotation", "Prepare a simple quotation for: "},
-            {"🧾  Invoice", "Write an invoice message for: "},
-            {"📣  Social post", "Write an Instagram post (with hashtags) about our "},
-            {"📋  Staff notice", "Write a short notice to all nurses and caretakers about "},
+            {"Reply to enquiry", "Draft a warm WhatsApp reply to this new enquiry and list the details I should collect: "},
+            {"Follow-up", "Write a short, polite follow-up message to a family who enquired 2 days ago about "},
+            {"Shift plan", "Make a clear shift plan for these nurses/caretakers and patients: "},
+            {"Quotation", "Prepare a simple quotation for: "},
+            {"Invoice", "Write an invoice message for: "},
+            {"Social post", "Write an Instagram post (with hashtags) about our "},
+            {"Staff notice", "Write a short notice to all nurses and caretakers about "},
+    };
+    /** One icon per QUICK entry, same order. */
+    private static final int[] QUICK_ICONS = {
+            R.drawable.ic_mail, R.drawable.ic_notifications, R.drawable.ic_calendar_month, R.drawable.ic_payments,
+            R.drawable.ic_receipt_long, R.drawable.ic_campaign, R.drawable.ic_assignment,
     };
 
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -75,7 +80,7 @@ public class MainActivity extends Activity
     private LinearLayout chat;
     private ScrollView scroll;
     private EditText input;
-    private Button sendBtn;
+    private ImageButton sendBtn;
     private TextView chip;
     private ArcView arc;
     private View welcome;
@@ -247,10 +252,10 @@ public class MainActivity extends Activity
         titles.addView(chip, clp);
         header.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
 
-        Button newChat = iconButton("＋", "New conversation");
+        ImageButton newChat = Ui.iconButton(this, R.drawable.ic_add, Ui.ACCENT, 24, "New conversation");
         newChat.setOnClickListener(v -> newConversation());
         header.addView(newChat);
-        Button settings = iconButton("⚙", "Settings");
+        ImageButton settings = Ui.iconButton(this, R.drawable.ic_settings, Ui.ACCENT, 24, "Settings");
         settings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
         header.addView(settings);
         root.addView(header);
@@ -278,9 +283,11 @@ public class MainActivity extends Activity
         chipsScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout chips = new LinearLayout(this);
         chips.setPadding(dp(10), dp(6), dp(10), dp(4));
-        for (String[] q : QUICK) {
+        for (int qi = 0; qi < QUICK.length; qi++) {
+            String[] q = QUICK[qi];
             TextView c = new TextView(this);
             c.setText(q[0]);
+            Ui.iconText(c, QUICK_ICONS[qi], Ui.MUTED, 16);
             c.setTextColor(Ui.TEXT);
             c.setTextSize(13);
             c.setPadding(dp(14), dp(7), dp(14), dp(7));
@@ -297,10 +304,10 @@ public class MainActivity extends Activity
             chips.addView(c, lp);
         }
         // Jarvis's own screens come first: Look · TV · Hand · Voice.
-        chips.addView(actionChip("\uD83D\uDC41  Look", "Look through the camera", v -> liveCamera()), 0, chipLp());
-        chips.addView(actionChip("\uD83D\uDCFA  TV", "TV remote", v -> startActivity(new Intent(this, TvActivity.class))), 1, chipLp());
-        chips.addView(actionChip("\u270B  Hand", "Hand mode", v -> handMode()), 2, chipLp());
-        chips.addView(actionChip("\uD83C\uDF99  Voice", "Speak to Jarvis", v -> startVoice()), 3, chipLp());
+        chips.addView(actionChip("Look", R.drawable.ic_visibility, "Look through the camera", v -> liveCamera()), 0, chipLp());
+        chips.addView(actionChip("TV", R.drawable.ic_tv, "TV remote", v -> startActivity(new Intent(this, TvActivity.class))), 1, chipLp());
+        chips.addView(actionChip("Hand", R.drawable.ic_back_hand, "Hand mode", v -> handMode()), 2, chipLp());
+        chips.addView(actionChip("Voice", R.drawable.ic_mic, "Speak to Jarvis", v -> startVoice()), 3, chipLp());
         chipsScroll.addView(chips);
         chipsScroll.setBackgroundColor(Ui.PANEL);
         root.addView(chipsScroll);
@@ -310,8 +317,7 @@ public class MainActivity extends Activity
         bar.setGravity(Gravity.BOTTOM);
         bar.setPadding(dp(10), dp(6), dp(10), dp(10));
         bar.setBackgroundColor(Ui.PANEL);
-        Button mic = roundButton("🎤", Ui.CARD);
-        mic.setContentDescription("Speak to Jarvis");
+        ImageButton mic = Ui.roundIconButton(this, R.drawable.ic_mic, Ui.TEXT, Ui.CARD, 46, 22, "Speak to Jarvis");
         mic.setOnClickListener(v -> startVoice());
         bar.addView(mic);
         input = new EditText(this);
@@ -326,44 +332,11 @@ public class MainActivity extends Activity
         LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         ip.setMargins(dp(8), 0, dp(8), 0);
         bar.addView(input, ip);
-        sendBtn = roundButton("➤", Ui.ACCENT);
-        sendBtn.setTextColor(Ui.BG_TOP);
-        sendBtn.setContentDescription("Send");
+        sendBtn = Ui.roundIconButton(this, R.drawable.ic_send, Ui.BG_TOP, Ui.ACCENT, 46, 22, "Send");
         sendBtn.setOnClickListener(v -> onSendTapped());
         bar.addView(sendBtn);
         root.addView(bar);
         return root;
-    }
-
-    private Button iconButton(String label, String description) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextColor(Ui.ACCENT);
-        b.setTextSize(21);
-        b.setBackground(null);
-        b.setMinWidth(dp(46));
-        b.setMinimumWidth(dp(46));
-        b.setContentDescription(description);
-        return b;
-    }
-
-    private Button roundButton(String label, int color) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(18);
-        b.setTextColor(Ui.TEXT);
-        b.setAllCaps(false);
-        b.setPadding(0, 0, 0, 0);
-        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
-        d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        d.setColor(color);
-        b.setBackground(d);
-        b.setMinWidth(0);
-        b.setMinimumWidth(0);
-        b.setMinHeight(0);
-        b.setMinimumHeight(0);
-        b.setLayoutParams(new LinearLayout.LayoutParams(dp(46), dp(46)));
-        return b;
     }
 
     // ------------------------------------------------------------------ status chip & brain switcher
@@ -372,40 +345,46 @@ public class MainActivity extends Activity
         String id = BrainFactory.chosen(prefs);
         Providers.Provider p = Providers.byId(id);
         if (ModelDownloads.running) {
-            setChip("⬇ " + ModelDownloads.status, Ui.ACCENT);
+            setChip(ModelDownloads.status, Ui.ACCENT, R.drawable.ic_download, false);
         } else if (override != null) {
-            setChip(cloudMark() + "● " + override + "  ▾", Ui.OK);
+            setChip(override, Ui.OK, statusIcon(), true);
         } else if (!BrainFactory.isReady(this, id)) {
-            setChip(cloudMark() + "● " + p.name + " · tap to set up  ▾", Ui.WARN);
+            setChip(p.name + " · tap to set up", Ui.WARN, statusIcon(), true);
         } else {
             String model = prefs.getString(BrainFactory.modelPref(id), "");
             String label = p.name + (model.isEmpty() ? "" : " · " + OpenAICompatBrain.shortName(model));
-            setChip(cloudMark() + "● " + label + "  ▾", Ui.MUTED);
+            setChip(label, Ui.MUTED, statusIcon(), true);
         }
     }
 
-    private String cloudMark() { return SyncManager.signedIn(prefs) ? "☁ " : ""; }
+    /** A cloud when signed in to the Jarvis cloud, otherwise a plain status dot. */
+    private int statusIcon() { return SyncManager.signedIn(prefs) ? R.drawable.ic_cloud : R.drawable.ic_circle; }
 
-    private void setChip(String text, int color) {
+    private void setChip(String text, int color, int startIcon, boolean caret) {
         chip.setText(text);
         chip.setTextColor(color);
+        chip.setCompoundDrawablesRelative(Ui.icon(this, startIcon, color, 14),
+                null, caret ? Ui.icon(this, R.drawable.ic_expand_more, color, 16) : null, null);
+        chip.setCompoundDrawablePadding(dp(6));
+        chip.setGravity(Gravity.CENTER_VERTICAL);
     }
 
     private void showBrainSwitcher() {
         List<Providers.Provider> list = Providers.ALL;
         String chosen = BrainFactory.chosen(prefs);
-        String[] items = new String[list.size() + 1];
+        String[] items = new String[list.size()];
+        int checked = -1;
         for (int i = 0; i < list.size(); i++) {
             Providers.Provider p = list.get(i);
             boolean ready = BrainFactory.isReady(this, p.id);
-            items[i] = (p.id.equals(chosen) ? "◉  " : "○  ") + p.name + "  ·  " + String.join(" ", p.badges)
-                    + (ready ? "" : "   (set up)");
+            if (p.id.equals(chosen)) checked = i;
+            items[i] = p.name + "  ·  " + String.join(" ", p.badges) + (ready ? "" : "   (set up)");
         }
-        items[list.size()] = "⚙  Open settings";
         new AlertDialog.Builder(this)
                 .setTitle("Jarvis's brain")
-                .setItems(items, (d, which) -> {
-                    if (which == list.size()) { startActivity(new Intent(this, SettingsActivity.class)); return; }
+                .setNeutralButton("Open settings", (d, w) -> startActivity(new Intent(this, SettingsActivity.class)))
+                .setSingleChoiceItems(items, checked, (d, which) -> {
+                    d.dismiss();
                     Providers.Provider p = list.get(which);
                     prefs.edit().putString(BrainFactory.K_BRAIN, p.id).apply();
                     if (!BrainFactory.isReady(this, p.id)) startActivity(new Intent(this, SettingsActivity.class));
@@ -421,16 +400,28 @@ public class MainActivity extends Activity
     }
 
     /** A cyan-outlined chip that opens one of Jarvis's own screens. */
-    private TextView actionChip(String label, String description, View.OnClickListener onClick) {
+    private TextView actionChip(String label, int iconRes, String description, View.OnClickListener onClick) {
         TextView c = new TextView(this);
         c.setText(label);
         c.setTextColor(Ui.ACCENT);
         c.setTextSize(13);
+        Ui.iconText(c, iconRes, Ui.ACCENT, 16);
         c.setPadding(dp(14), dp(7), dp(14), dp(7));
         c.setBackground(Ui.pill(this, Ui.CARD, Ui.ACCENT));
         c.setContentDescription(description);
         c.setOnClickListener(onClick);
         return c;
+    }
+
+    private TextView welcomeLine(String text, int iconRes) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextColor(Ui.MUTED);
+        t.setTextSize(14);
+        t.setGravity(Gravity.CENTER);
+        t.setLineSpacing(0, 1.2f);
+        if (iconRes != 0) Ui.iconText(t, iconRes, Ui.ACCENT, 18);
+        return t;
     }
 
     // ------------------------------------------------------------------ messages
@@ -450,20 +441,18 @@ public class MainActivity extends Activity
         hello.setGravity(Gravity.CENTER);
         hello.setPadding(0, dp(18), 0, dp(6));
         card.addView(hello);
-        TextView sub = new TextView(this);
-        sub.setText("I'm Jarvis, the Careva+ assistant. I can reply to enquiries, plan shifts and write quotations, "
-                + "follow-ups and posts. I can also:\n"
-                + "\uD83D\uDC41  Look through the camera: \"what's in front of me?\"\n"
-                + "\uD83C\uDF99  Listen for \"Hey Jarvis\" (switch it on in Settings)\n"
-                + "\uD83D\uDCFA  Control your Sony TV\n"
-                + "\u270B  Be controlled by your hand in the air\n"
-                + "Type, tap a chip below, or just speak.\n"
-                + "தமிழிலும் பேசலாம் - Jarvis தமிழில் பதில் சொல்லும்.");
-        sub.setTextColor(Ui.MUTED);
-        sub.setTextSize(14);
-        sub.setGravity(Gravity.CENTER);
-        sub.setLineSpacing(0, 1.2f);
+        TextView sub = welcomeLine("I'm Jarvis, the Careva+ assistant. I can reply to enquiries, plan shifts and write quotations, "
+                + "follow-ups and posts. I can also:", 0);
+        sub.setPadding(0, 0, 0, dp(6));
         card.addView(sub);
+        card.addView(welcomeLine("Look through the camera: \"what's in front of me?\"", R.drawable.ic_visibility));
+        card.addView(welcomeLine("Listen for \"Hey Jarvis\" (switch it on in Settings)", R.drawable.ic_mic));
+        card.addView(welcomeLine("Control your Sony TV", R.drawable.ic_tv));
+        card.addView(welcomeLine("Be controlled by your hand in the air", R.drawable.ic_back_hand));
+        TextView tail = welcomeLine("Type, tap a chip below, or just speak.\n"
+                + "தமிழிலும் பேசலாம் - Jarvis தமிழில் பதில் சொல்லும்.", 0);
+        tail.setPadding(0, dp(6), 0, 0);
+        card.addView(tail);
         welcome = card;
         chat.addView(card);
     }
@@ -494,17 +483,22 @@ public class MainActivity extends Activity
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.END);
         TextView tv = new TextView(this);
-        tv.setText(m.text);
+        ChatIcons.Parsed parsed = ChatIcons.parse(m.text);
+        tv.setText(parsed.text);
         tv.setTextColor(0xFFFFFFFF);
         tv.setTextSize(16);
         tv.setLineSpacing(0, 1.15f);
         tv.setPadding(dp(14), dp(10), dp(14), dp(10));
+        if (ChatIcons.KIND_PHOTO.equals(parsed.kind)) {
+            Ui.iconText(tv, R.drawable.ic_photo_camera, 0xFFFFFFFF, 20);
+            tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        }
         android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[]{Ui.ACCENT_2, 0xFF1479A3});
         float r = dp(18), s = dp(5);
         g.setCornerRadii(new float[]{r, r, r, r, s, s, r, r});
         tv.setBackground(g);
-        tv.setOnLongClickListener(v -> { showActions(m.text); return true; });
+        tv.setOnLongClickListener(v -> { showActions(parsed.text); return true; });
         col.addView(tv);
         col.addView(meta(time(m.time), Gravity.END));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -600,9 +594,10 @@ public class MainActivity extends Activity
         box.setPadding(dp(14), dp(10), dp(14), dp(8));
         box.setBackground(Ui.card(this, 0x22FF8A80, 0x66FF8A80, 14));
         TextView t = new TextView(this);
-        t.setText("⚠  " + text);
+        t.setText(text);
         t.setTextColor(Ui.ERROR);
         t.setTextSize(14);
+        Ui.iconText(t, R.drawable.ic_warning, Ui.ERROR, 18);
         box.addView(t);
         LinearLayout acts = new LinearLayout(this);
         acts.addView(action("Retry", v -> retry()));
@@ -747,7 +742,7 @@ public class MainActivity extends Activity
     public void onBusy(boolean b) {
         if (!b) finishLive();
         arc.setBusy(b);
-        sendBtn.setText(b ? "■" : "➤");
+        Ui.setIcon(sendBtn, b ? R.drawable.ic_stop : R.drawable.ic_send, Ui.BG_TOP, 22);
         sendBtn.setContentDescription(b ? "Stop" : "Send");
         if (b) {
             typing = typingView();

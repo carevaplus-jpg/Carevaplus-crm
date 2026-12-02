@@ -10,6 +10,7 @@ import android.os.PowerManager;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.ViewGroup;
+import android.widget.ImageButton;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -37,14 +38,7 @@ public class OppoGuideActivity extends Activity {
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(4), dp(6), dp(16), dp(6));
-        Button back = new Button(this);
-        back.setText("←");
-        back.setTextColor(Ui.ACCENT);
-        back.setTextSize(22);
-        back.setBackground(null);
-        back.setMinWidth(dp(48));
-        back.setMinimumWidth(dp(48));
-        back.setContentDescription("Back");
+        ImageButton back = Ui.iconButton(this, R.drawable.ic_arrow_back, Ui.ACCENT, 24, "Back");
         back.setOnClickListener(v -> finish());
         bar.addView(back);
         TextView title = new TextView(this);
@@ -99,8 +93,10 @@ public class OppoGuideActivity extends Activity {
         super.onResume();
         PowerManager pm = getSystemService(PowerManager.class);
         boolean allowed = pm != null && pm.isIgnoringBatteryOptimizations(getPackageName());
-        batteryState.setText(allowed ? "✓ Allowed" : "Not allowed yet");
+        batteryState.setText(allowed ? "Allowed" : "Not allowed yet");
         batteryState.setTextColor(allowed ? Ui.OK : Ui.WARN);
+        if (allowed) Ui.iconText(batteryState, R.drawable.ic_check_circle, Ui.OK, 16);
+        else batteryState.setCompoundDrawablesRelative(null, null, null, null);
     }
 
     private LinearLayout step(LinearLayout parent, String number, String heading, String body) {

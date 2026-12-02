@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageButton;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
@@ -324,10 +325,10 @@ public class HandModeActivity extends ComponentActivity {
         glView.setRenderMode(GLSurfaceView.RENDERMODE_CONTINUOUSLY);
         root.addView(glView, new FrameLayout.LayoutParams(-1, -1));
 
-        addButton("◉", "Camera", this::onCamera);
-        tvButton = addButton("📺", "TV", this::toggleTv);
-        addButton("🧠", "Memory", this::onMemory);
-        addButton("⚙", "Settings", this::onSettings);
+        addButton(R.drawable.ic_videocam, "Camera", this::onCamera);
+        tvButton = addButton(R.drawable.ic_tv, "TV", this::toggleTv);
+        addButton(R.drawable.ic_psychology, "Memory", this::onMemory);
+        addButton(R.drawable.ic_settings, "Settings", this::onSettings);
 
         message = new TextView(this);
         message.setTextSize(15);
@@ -338,20 +339,16 @@ public class HandModeActivity extends ComponentActivity {
         ((FrameLayout.LayoutParams) message.getLayoutParams()).bottomMargin = Ui.dp(this, 36);
 
         indicator = new TextView(this);
-        indicator.setText("● CAMERA ON");
+        indicator.setText("CAMERA ON");
         indicator.setTextColor(Ui.OK);
         indicator.setTextSize(12);
+        Ui.iconText(indicator, R.drawable.ic_circle, Ui.OK, 10);
         indicator.setVisibility(View.INVISIBLE);
         FrameLayout.LayoutParams ip = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START);
         ip.setMargins(Ui.dp(this, 16), Ui.dp(this, 36), 0, 0);
         root.addView(indicator, ip);
 
-        TextView close = new TextView(this);
-        close.setText("✕");
-        close.setTextColor(Ui.TEXT);
-        close.setTextSize(20);
-        close.setGravity(Gravity.CENTER);
-        close.setContentDescription("Close hand mode");
+        ImageButton close = Ui.iconButton(this, R.drawable.ic_close, Ui.TEXT, 24, "Close hand mode");
         close.setOnClickListener(v -> closeScreen());
         FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44), Gravity.TOP | Gravity.END);
         cp.setMargins(0, Ui.dp(this, 28), Ui.dp(this, 12), 0);
@@ -367,8 +364,8 @@ public class HandModeActivity extends ComponentActivity {
         });
     }
 
-    private HoloButton addButton(String glyph, String label, Runnable action) {
-        HoloButton hb = new HoloButton(this, glyph, label);
+    private HoloButton addButton(int iconRes, String label, Runnable action) {
+        HoloButton hb = new HoloButton(this, iconRes, label);
         hb.setOnClickListener(v -> action.run());
         int s = Ui.dp(this, 72);
         root.addView(hb, new FrameLayout.LayoutParams(s, s, Gravity.TOP | Gravity.START));
@@ -396,7 +393,8 @@ public class HandModeActivity extends ComponentActivity {
         sv.addView(col);
         panelHost.addView(sv, new FrameLayout.LayoutParams(-1, -1));
         panelClose = new TextView(this);
-        panelClose.setText("✕  Close");
+        panelClose.setText("Close");
+        Ui.iconText(panelClose, R.drawable.ic_close, Ui.ACCENT, 20);
         panelClose.setTextColor(Ui.ACCENT);
         panelClose.setTextSize(16);
         panelClose.setGravity(Gravity.CENTER);

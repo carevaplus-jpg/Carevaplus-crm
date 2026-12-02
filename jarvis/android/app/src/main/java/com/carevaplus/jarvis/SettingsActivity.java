@@ -20,6 +20,8 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Spinner;
@@ -75,8 +77,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         LinearLayout bar = new LinearLayout(this);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(4), dp(6), dp(16), dp(6));
-        Button back = flatButton("←", 22);
-        back.setContentDescription("Back");
+        ImageButton back = Ui.iconButton(this, R.drawable.ic_arrow_back, Ui.ACCENT, 24, "Back");
         back.setOnClickListener(v -> finish());
         bar.addView(back);
         TextView title = new TextView(this);
@@ -281,7 +282,8 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         voice.addTextChangedListener(new Watcher(sv -> prefs.edit().putString(VoiceChain.K_VOICE, sv.trim()).apply()));
         card.addView(voice);
         LinearLayout row = new LinearLayout(this);
-        Button get = actionButton("Get free key ↗");
+        Button get = actionButton("Get free key");
+        Ui.iconTextEnd(get, R.drawable.ic_open_in_new, Ui.ACCENT, 16);
         get.setOnClickListener(v -> open("https://elevenlabs.io/app/settings/api-keys"));
         row.addView(get);
         Button test = actionButton("Test voice");
@@ -352,25 +354,22 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         String voice = prefs.getString(VoiceChain.K_VOICE, VoiceChain.DEFAULT_VOICE).trim();
         final String line = "Good evening. The television is on, and I've taken the liberty of lowering the volume.";
         if (key.isEmpty() || voice.isEmpty()) {
-            result.setText("No ElevenLabs key and voice ID: using the offline voice.");
-            result.setTextColor(Ui.MUTED);
+            showNote(result, "No ElevenLabs key and voice ID: using the offline voice.", Ui.MUTED);
             Assistant.speaker(this).say(line, "en");
             return;
         }
-        result.setText("Testing…");
-        result.setTextColor(Ui.MUTED);
+        showNote(result, "Testing…", Ui.MUTED);
         bg.execute(() -> {
             try {
                 ElevenLabsTts.Usage u = new ElevenLabsTts(key, voice).usage();
                 prefs.edit().putLong(VoiceChain.K_USED, u.used).putLong(VoiceChain.K_LIMIT, u.limit)
                         .putLong(VoiceChain.K_RESET, u.resetSec).apply();
                 ui.post(() -> {
-                    result.setText(String.format(Locale.US, "✓ Key works · %,d of %,d characters used this month.", u.used, u.limit));
-                    result.setTextColor(Ui.OK);
+                    showResult(result, true, String.format(Locale.US, "Key works · %,d of %,d characters used this month.", u.used, u.limit));
                     Assistant.speaker(this).say(line, "en");
                 });
             } catch (ElevenLabsTts.ElevenException e) {
-                ui.post(() -> { result.setText("✗ " + e.getMessage()); result.setTextColor(Ui.ERROR); });
+                ui.post(() -> showResult(result, false, e.getMessage()));
             }
         });
     }
@@ -442,16 +441,18 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
 
         if (SyncManager.signedIn(prefs)) {
             CloudSync.Session s = SyncManager.session(prefs);
-            TextView who = small("☁  Signed in as " + s.email);
+            TextView who = small("Signed in as " + s.email);
+            Ui.iconText(who, R.drawable.ic_cloud, Ui.ACCENT, 18);
             who.setTypeface(Typeface.DEFAULT_BOLD);
             card.addView(who);
             long last = prefs.getLong(SyncManager.K_LAST_SYNC, 0);
             String err = SyncManager.status(prefs);
-            TextView st = small(!err.isEmpty() ? "⚠ " + err
+            TextView st = small(!err.isEmpty() ? err
                     : last == 0 ? "Not synced yet."
                     : "Synced " + android.text.format.DateUtils.getRelativeTimeSpanString(last) + ". Brains, keys, "
                       + "“About you” and chats are backed up, encrypted with your password.");
             st.setTextColor(err.isEmpty() ? Ui.MUTED : Ui.WARN);
+            if (!err.isEmpty()) Ui.iconText(st, R.drawable.ic_warning, Ui.WARN, 16);
             card.addView(st);
             LinearLayout row = new LinearLayout(this);
             Button sync = actionButton("Sync now");
@@ -462,10 +463,9 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
             TextView result = small("");
             card.addView(result);
             sync.setOnClickListener(v -> {
-                result.setText("Syncing…");
-                result.setTextColor(Ui.MUTED);
+                showNote(result, "Syncing…", Ui.MUTED);
                 SyncManager.markDirty(prefs);
-                SyncManager.syncNow(prefs, (ok, msg) -> { result.setText((ok ? "✓ " : "✗ ") + msg); result.setTextColor(ok ? Ui.OK : Ui.ERROR); });
+                SyncManager.syncNow(prefs, (ok, msg) -> showResult(result, ok, msg));
             });
             out.setOnClickListener(v -> new AlertDialog.Builder(this)
                     .setMessage("Sign out of the Jarvis cloud? Your settings and chats stay on this phone; the encrypted cloud copy stays in your account.")
@@ -502,14 +502,12 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
             cloudBusy = true;
             in.setEnabled(false);
             create.setEnabled(false);
-            result.setText(isCreate ? "Creating your account…" : "Signing in…");
-            result.setTextColor(Ui.MUTED);
+            showNote(result, isCreate ? "Creating your account…" : "Signing in…", Ui.MUTED);
             SyncManager.signIn(prefs, e, pw, isCreate, (ok, msg) -> {
                 cloudBusy = false;
                 in.setEnabled(true);
                 create.setEnabled(true);
-                result.setText((ok ? "✓ " : "✗ ") + msg);
-                result.setTextColor(ok ? Ui.OK : Ui.ERROR);
+                showResult(result, ok, msg);
                 if (ok && SyncManager.signedIn(prefs)) {
                     toast(msg);
                     recreate();    // show restored settings
@@ -518,8 +516,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
                             .setTitle("Cloud copy is locked")
                             .setMessage(msg + "\n\nReplace the cloud copy with this phone's settings and chats?")
                             .setPositiveButton("Replace cloud copy", (d, w) -> SyncManager.replaceCloudCopy(prefs, e, pw, (ok2, m2) -> {
-                                result.setText((ok2 ? "✓ " : "✗ ") + m2);
-                                result.setTextColor(ok2 ? Ui.OK : Ui.ERROR);
+                                showResult(result, ok2, m2);
                                 if (ok2) recreate();
                             }))
                             .setNegativeButton("Cancel", null)
@@ -531,8 +528,8 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         create.setOnClickListener(go);
         forgot.setOnClickListener(v -> {
             String e = email.getText().toString().trim();
-            result.setText("Sending…");
-            SyncManager.resetPassword(e, (ok, msg) -> { result.setText((ok ? "✓ " : "✗ ") + msg); result.setTextColor(ok ? Ui.OK : Ui.ERROR); });
+            showNote(result, "Sending…", Ui.MUTED);
+            SyncManager.resetPassword(e, (ok, msg) -> showResult(result, ok, msg));
         });
     }
     @Override protected void onDestroy() {
@@ -555,7 +552,6 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
         TextView radio = new TextView(this);
-        radio.setTextSize(22);
         radio.setPadding(0, 0, dp(12), 0);
         radio.setContentDescription("Use " + p.name);
         radios.put(p.id, radio);
@@ -578,10 +574,8 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         states.put(p.id, st);
         titles.addView(st);
         head.addView(titles, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        TextView chevron = new TextView(this);
-        chevron.setText("⌄");
-        chevron.setTextColor(Ui.MUTED);
-        chevron.setTextSize(20);
+        ImageView chevron = new ImageView(this);
+        chevron.setImageDrawable(Ui.icon(this, R.drawable.ic_expand_more, Ui.MUTED, 24));
         head.addView(chevron);
         card.addView(head);
 
@@ -624,8 +618,8 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
             boolean sel = p.id.equals(chosen);
             boolean ready = BrainFactory.isReady(this, p.id);
             TextView r = radios.get(p.id);
-            r.setText(sel ? "◉" : "○");
-            r.setTextColor(sel ? Ui.ACCENT : Ui.MUTED);
+            r.setCompoundDrawablesRelative(Ui.icon(this, sel ? R.drawable.ic_radio_button_checked : R.drawable.ic_radio_button_unchecked,
+                    sel ? Ui.ACCENT : Ui.MUTED, 24), null, null, null);
             cards.get(p.id).setBackground(Ui.card(this, Ui.CARD, sel ? Ui.ACCENT : Ui.CARD_STROKE, 16));
             TextView st = states.get(p.id);
             if (sel && ready) { st.setText("In use · ready"); st.setTextColor(Ui.OK); }
@@ -643,8 +637,8 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         det.addView(key);
 
         LinearLayout row = new LinearLayout(this);
-        Button get = actionButton("Get free key ↗");
-        if (!p.isFreeCloud()) get.setText("Get key ↗");
+        Button get = actionButton(p.isFreeCloud() ? "Get free key" : "Get key");
+        Ui.iconTextEnd(get, R.drawable.ic_open_in_new, Ui.ACCENT, 16);
         get.setOnClickListener(v -> open(p.keyUrl));
         row.addView(get);
         Button test = actionButton("Test");
@@ -656,7 +650,9 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         mrow.setGravity(Gravity.CENTER_VERTICAL);
         Spinner spinner = new Spinner(this);
         mrow.addView(spinner, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        Button reload = actionButton("↻");
+        Button reload = actionButton("");
+        Ui.iconText(reload, R.drawable.ic_refresh, Ui.ACCENT, 20);
+        reload.setCompoundDrawablePadding(0);
         reload.setContentDescription("Load the latest model list");
         mrow.addView(reload);
         det.addView(mrow);
@@ -671,9 +667,8 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
 
         reload.setOnClickListener(v -> {
             String k = prefs.getString(BrainFactory.keyPref(p.id), "");
-            if (k.isEmpty()) { result.setText("Add the key first."); result.setTextColor(Ui.WARN); return; }
-            result.setText("Loading models…");
-            result.setTextColor(Ui.MUTED);
+            if (k.isEmpty()) { showNote(result, "Add the key first.", Ui.WARN); return; }
+            showNote(result, "Loading models…", Ui.MUTED);
             bg.execute(() -> {
                 try {
                     List<String> ids;
@@ -683,11 +678,10 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
                     final List<String> f = ids;
                     ui.post(() -> {
                         setModels(spinner, p, f);
-                        result.setText(f.size() + " models available. “Auto” uses the best one.");
-                        result.setTextColor(Ui.OK);
+                        showNote(result, f.size() + " models available. “Auto” uses the best one.", Ui.OK);
                     });
                 } catch (JarvisClient.JarvisException e) {
-                    ui.post(() -> { result.setText("✗ " + e.getMessage()); result.setTextColor(Ui.ERROR); });
+                    ui.post(() -> showResult(result, false, e.getMessage()));
                 }
             });
         });
@@ -708,7 +702,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
             if ("claude".equals(p.id)) {
                 note = id.contains("opus") ? "  (smartest)" : id.contains("sonnet") ? "  (faster, cheaper)" : id.contains("haiku") ? "  (fastest, cheapest)" : "";
             } else if (p.preferred.indexOf(id) == 0) {
-                note = "  ★";
+                note = "  (recommended)";
             }
             labels.add(id + note);
         }
@@ -794,12 +788,10 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
 
     private void runTest(String id, TextView result) {
         if (!BrainFactory.isReady(this, id)) {
-            result.setText("Set this brain up first.");
-            result.setTextColor(Ui.WARN);
+            showNote(result, "Set this brain up first.", Ui.WARN);
             return;
         }
-        result.setText("Testing…");
-        result.setTextColor(Ui.MUTED);
+        showNote(result, "Testing…", Ui.MUTED);
         Brain b = BrainFactory.create(this, id);
         bg.execute(() -> {
             long t = System.currentTimeMillis();
@@ -809,14 +801,13 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
                 double secs = (System.currentTimeMillis() - t) / 1000.0;
                 String shown = r.length() > 80 ? r.substring(0, 80) + "…" : r;
                 ui.post(() -> {
-                    result.setText(String.format(Locale.US, "✓ Works · %s · %.1f s\n“%s”", b.label(), secs, shown));
-                    result.setTextColor(Ui.OK);
+                    showResult(result, true, String.format(Locale.US, "Works · %s · %.1f s\n“%s”", b.label(), secs, shown));
                     refreshSelection();
                 });
             } catch (JarvisClient.JarvisException e) {
-                ui.post(() -> { result.setText("✗ " + e.getMessage()); result.setTextColor(Ui.ERROR); });
+                ui.post(() -> showResult(result, false, e.getMessage()));
             } catch (RuntimeException e) {
-                ui.post(() -> { result.setText("✗ " + e); result.setTextColor(Ui.ERROR); });
+                ui.post(() -> showResult(result, false, String.valueOf(e)));
             }
         });
     }
@@ -894,7 +885,7 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         b.setPadding(dp(16), 0, dp(16), 0);
         b.setMinHeight(dp(40));
         b.setMinimumHeight(dp(40));
-        b.setMinWidth(dp(48));        // Android's default minimum (88dp) made the ↻ button far too wide
+        b.setMinWidth(dp(48));        // Android's default minimum (88dp) made the refresh button far too wide
         b.setMinimumWidth(dp(48));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40));
         lp.setMargins(0, dp(6), dp(8), dp(2));
@@ -902,15 +893,17 @@ public class SettingsActivity extends Activity implements ModelDownloads.Watcher
         return b;
     }
 
-    private Button flatButton(String text, int size) {
-        Button b = new Button(this);
-        b.setText(text);
-        b.setTextColor(Ui.ACCENT);
-        b.setTextSize(size);
-        b.setBackground(null);
-        b.setMinWidth(dp(48));
-        b.setMinimumWidth(dp(48));
-        return b;
+    /** A test or sync outcome: a green tick or red cross icon before the message. */
+    private void showNote(TextView result, String msg, int colour) {
+        result.setText(msg);
+        result.setTextColor(colour);
+        result.setCompoundDrawablesRelative(null, null, null, null);
+    }
+
+    private void showResult(TextView result, boolean ok, String msg) {
+        result.setText(msg);
+        result.setTextColor(ok ? Ui.OK : Ui.ERROR);
+        Ui.iconText(result, ok ? R.drawable.ic_check_circle : R.drawable.ic_cancel, ok ? Ui.OK : Ui.ERROR, 16);
     }
 
     private CheckBox check(String text, boolean on) {

@@ -32,7 +32,7 @@ final class Markdown {
                 out.setSpan(new StyleSpan(Typeface.BOLD), lineStart, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 out.setSpan(new RelativeSizeSpan(1.08f), lineStart, out.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             } else if (t.matches("^[*-]\\s+\\[[ xX]\\]\\s+.*")) {
-                out.append(t.matches("^[*-]\\s+\\[[xX]\\].*") ? "☑ " : "☐ ");
+                out.append(t.matches("^[*-]\\s+\\[[xX]\\].*") ? "[x] " : "[ ] ");
                 inline(out, t.replaceFirst("^[*-]\\s+\\[[ xX]\\]\\s+", ""));
             } else if (t.matches("^[*•-]\\s+.*")) {
                 String indent = line.startsWith("  ") || line.startsWith("\t") ? "    " : "";

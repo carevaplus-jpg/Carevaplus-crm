@@ -16,5 +16,9 @@ MediaPipe Hand Landmarker model (Google) - Apache License 2.0
   https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker
   - app/src/main/assets/hand_landmarker.task (source and SHA-256 in assets/SOURCES.txt)
 
+Material Symbols Outlined icons (Google) - Apache License 2.0
+  https://github.com/google/material-design-icons
+  - app/src/main/res/drawable/ic_*.xml (vector drawables converted from the Material Symbols SVGs, 24dp, weight 400)
+
 Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
 MIT License: https://opensource.org/licenses/MIT

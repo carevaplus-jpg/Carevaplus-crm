@@ -158,7 +158,6 @@ public final class VoiceChain implements Speaker {
             String spoken = plan.announceBack ? Phrases.get("voice_back", lang) + " " + text : text;
             boolean[] played = new boolean[1];
             Outcome o = tryEleven(key, voice, spoken, g, played);
-            if (played[0]) spoke("elevenlabs");
             if (plan.announceBack && played[0]) prefs.edit().putBoolean(K_ANNOUNCED, false).apply();
             switch (o) {
                 case DONE:
@@ -219,6 +218,7 @@ public final class VoiceChain implements Speaker {
     private Outcome tryEleven(String key, String voice, String text, int g, boolean[] played) {
         ElevenLabsTts tts = new ElevenLabsTts(key, voice);
         PcmPlayer player = new PcmPlayer(ElevenLabsTts.SAMPLE_RATE);
+        player.setOnFirstAudio(() -> spoke("elevenlabs"));   // counted when the audio starts, not when it ends
         synchronized (gate) {
             if (g != generation) return Outcome.INTERRUPTED;
             activeEleven = tts;

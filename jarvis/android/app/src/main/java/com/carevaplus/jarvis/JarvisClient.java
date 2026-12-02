@@ -192,7 +192,7 @@ public class JarvisClient implements Brain {
             if (t.startsWith("```")) continue;
             if (t.matches("^-{3,}$|^\\*{3,}$|^_{3,}$")) { sb.append("\n"); continue; }
             l = l.replaceFirst("^\\s*#{1,6}\\s+", "");
-            l = l.replaceFirst("^(\\s*)[*-]\\s+\\[[ xX]\\]\\s+", "$1☐ ");
+            l = l.replaceFirst("^(\\s*)[*-]\\s+\\[[ xX]\\]\\s+", "$1• ");
             l = l.replaceFirst("^(\\s*)[*-]\\s+", "$1• ");
             l = l.replace("**", "").replace("__", "").replace("`", "");
             sb.append(l).append("\n");

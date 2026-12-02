@@ -5,35 +5,35 @@ import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.Typeface;
 import android.view.View;
 import android.view.animation.LinearInterpolator;
 
-/** A floating hologram-style button: icon glyph and label in a cyan rim, floating gently, tilting toward the cursor. */
+/** A floating hologram-style button: line icon and label in a cyan rim, floating gently, tilting toward the cursor. */
 public final class HoloButton extends View {
     private static final int CYAN = 0xFF2FE6FF;
     private final float dp;
     private final Paint rim = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint body = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint glyphPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint labelPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
-    private final String glyph, label;
+    private final Drawable icon;
+    private final String label;
     private final ValueAnimator floatAnim = ValueAnimator.ofFloat(0f, (float) (2 * Math.PI));
     private float baseScale = 1f;
     private boolean hovered;
 
-    public HoloButton(Context c, String glyph, String label) {
+    /** @param iconRes a vector drawable; it is tinted cyan here */
+    public HoloButton(Context c, int iconRes, String label) {
         super(c);
-        this.glyph = glyph;
+        this.icon = c.getDrawable(iconRes).mutate();
+        icon.setTint(CYAN);
         this.label = label;
         dp = c.getResources().getDisplayMetrics().density;
         rim.setStyle(Paint.Style.STROKE);
         rim.setStrokeWidth(2f * dp);
         body.setStyle(Paint.Style.FILL);
-        glyphPaint.setTextAlign(Paint.Align.CENTER);
-        glyphPaint.setTextSize(28 * dp);
-        glyphPaint.setColor(CYAN);
         labelPaint.setTextAlign(Paint.Align.CENTER);
         labelPaint.setTextSize(13 * dp);
         labelPaint.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
@@ -92,9 +92,11 @@ public final class HoloButton extends View {
         rim.setColor(CYAN);
         rim.setAlpha(hovered ? 255 : 170);
         c.drawRoundRect(rect, r, r, rim);
-        glyphPaint.setAlpha(hovered ? 255 : 210);
+        int half = Math.round(15 * dp), cx = Math.round(w / 2f), cy = Math.round(h * 0.38f);
+        icon.setBounds(cx - half, cy - half, cx + half, cy + half);
+        icon.setAlpha(hovered ? 255 : 210);
+        icon.draw(c);
         labelPaint.setColor(hovered ? 0xFFFFFFFF : 0xFFBFEFF8);
-        c.drawText(glyph, w / 2f, h * 0.48f, glyphPaint);
         c.drawText(label, w / 2f, h * 0.82f, labelPaint);
     }
 }

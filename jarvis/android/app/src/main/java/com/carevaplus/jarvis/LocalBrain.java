@@ -66,7 +66,7 @@ public class LocalBrain implements Brain {
     @Override
     public String reply(List<String[]> history) throws JarvisClient.JarvisException {
         if (!isModelReady(modelFile)) {
-            throw new JarvisClient.JarvisException("The on-phone AI model is not downloaded yet. Open Settings (⚙) and tap Download.");
+            throw new JarvisClient.JarvisException("The on-phone AI model is not downloaded yet. Open Settings and tap Download.");
         }
         long h = ensureLoaded(modelFile);
         String prompt = buildPrompt(h, Http.trimToUserStart(history));
