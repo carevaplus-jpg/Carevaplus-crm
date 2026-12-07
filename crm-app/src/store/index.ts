@@ -39,6 +39,8 @@ export interface StoreState {
   deleteWorkspace: (orgId: string) => void;
 
   upsert: <K extends CollectionName>(col: K, rec: Collections[K][string]) => void;
+  /** Adds or replaces many records in one save. */
+  upsertMany: <K extends CollectionName>(col: K, recs: Collections[K][string][]) => void;
   remove: (col: CollectionName, id: string) => void;
   notify: (t: Omit<Toast, 'id'>) => void;
   dismissToast: (id: string) => void;
@@ -124,6 +126,13 @@ export const useStore = create<StoreState>()(
         set((s) => ({
           data: { ...s.data, [col]: { ...s.data[col], [rec.id]: withTimestamps(rec as Base) as never } },
         })),
+
+      upsertMany: (col, recs) =>
+        set((s) => {
+          const next = { ...s.data[col] };
+          for (const rec of recs) next[(rec as Base).id] = withTimestamps(rec as Base) as never;
+          return { data: { ...s.data, [col]: next } };
+        }),
 
       remove: (col, id) =>
         set((s) => {
