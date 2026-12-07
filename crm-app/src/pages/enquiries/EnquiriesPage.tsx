@@ -12,6 +12,7 @@ import type { Enquiry, EnquiryStatus } from '@/types';
 import { Badge, Button, EmptyState, IconButton, Menu, PageHeader, PageShell, SearchField, Segmented, cn } from '@/ui';
 import { ContactButtons, GroupedList, ListRow } from '../homecare/shared';
 import { EnquiryFormDrawer } from './EnquiryFormDrawer';
+import { ImportEnquiriesButton } from './ImportEnquiriesButton';
 import { PatientFormDrawer } from '../patients/PatientFormDrawer';
 
 function FollowUp({ e, today }: { e: Enquiry; today: string }) {
@@ -79,7 +80,12 @@ export function EnquiriesPage() {
       <PageHeader
         title={t.enquiries}
         subtitle={`${enquiries.filter((e) => ENQUIRY_OPEN.includes(e.status)).length} open · ${due.length} to follow up${closed ? ` · ${Math.round((won / closed) * 100)}% started` : ''}`}
-        action={<Button variant="primary" icon={<Plus className="size-4" />} onClick={() => { setEditing(undefined); setFormOpen(true); }}>New {t.enquiry.toLowerCase()}</Button>}
+        action={
+          <div className="flex items-center gap-2">
+            <ImportEnquiriesButton />
+            <Button variant="primary" icon={<Plus className="size-4" />} onClick={() => { setEditing(undefined); setFormOpen(true); }}>New {t.enquiry.toLowerCase()}</Button>
+          </div>
+        }
       />
 
       <div className="flex flex-col md:flex-row md:items-center gap-3 mb-4">
