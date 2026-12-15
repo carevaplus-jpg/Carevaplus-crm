@@ -19,7 +19,7 @@ function BookCard({ b, index }: { b: NcertBook; index: number }) {
           <View style={styles.spine} />
           <Shimmer radius={14} every={5200 + index * 300} color="rgba(255,255,255,0.16)" />
           <Icon name={b.icon} size={30} color="rgba(255,255,255,0.95)" />
-          <T style={styles.coverTitle} numberOfLines={3}>{b.title}</T>
+          <T style={[styles.coverTitle, b.title.length > 16 && { fontSize: 15, lineHeight: 19 }]} numberOfLines={4}>{b.title}</T>
           {b.part && <T style={styles.coverPart}>{b.part}</T>}
         </View>
         <View style={{ paddingTop: space.sm, gap: 2 }}>
