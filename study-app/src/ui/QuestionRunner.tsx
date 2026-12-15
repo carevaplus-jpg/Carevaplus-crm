@@ -42,7 +42,7 @@ function Option({ text, state, index, onPress }: { text: string; state: 'idle' |
   const pop = useSharedValue(1);
   useEffect(() => {
     if (state === 'wrong') x.set(withSequence(withTiming(-9, { duration: 50 }), withTiming(9, { duration: 70 }), withTiming(-6, { duration: 60 }), withTiming(0, { duration: 60 })));
-    if (state === 'right') pop.set(withSequence(withSpring(1.04, motion.bouncy), withSpring(1, motion.snappy)));
+    if (state === 'right') pop.set(withSequence(withSpring(1.02, motion.bouncy), withSpring(1, motion.snappy)));
   }, [state, x, pop]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }, { scale: pop.value }] }));
   const border = state === 'right' ? colors.success : state === 'wrong' ? colors.danger : colors.border;

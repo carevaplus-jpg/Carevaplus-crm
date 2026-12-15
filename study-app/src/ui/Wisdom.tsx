@@ -54,7 +54,7 @@ export function RevealWords({ text, delay = 0, step = 85, size = 19, color = col
 
 export function KuralCard({ kural, compact = false, onPress, badge, footer }: { kural: Kural; compact?: boolean; onPress?: () => void; badge?: string; footer?: ReactNode }) {
   const ch = chapterName(kural.chapter);
-  const size = compact ? 17 : 20;
+  const size = compact ? 16 : 18;
   const words1 = kural.line1.split(' ').length;
   const body = (
     <GlowBorder>
@@ -62,7 +62,7 @@ export function KuralCard({ kural, compact = false, onPress, badge, footer }: { 
       <Shimmer radius={radius.xl} color="rgba(255,226,170,0.10)" />
       <View style={{ padding: compact ? space.lg : space.xl, gap: compact ? space.sm : space.md }}>
         <View style={styles.headRow}>
-          <T variant="micro" color="#FFD27A">{badge ?? 'திருக்குறள்'} · {kural.number}</T>
+          <T variant="micro" color="#FFD27A" style={styles.tamilMicro}>{badge ?? 'திருக்குறள்'} · {kural.number}</T>
           <Pill label={ch ? `${ch.ta} · ${ch.en}` : `${kural.paal.ta} · அதிகாரம் ${kural.chapter}`} color={colors.textDim} />
         </View>
         <View key={kural.number}>
@@ -100,7 +100,7 @@ export function SayingCard({ saying, compact = false }: { saying: Saying; compac
     <View style={[styles.saying, compact && { padding: space.md }]}>
       <T style={styles.quoteMark}>“</T>
       <View style={{ flex: 1, gap: 4 }}>
-        <T variant="micro" color={colors.mint}>{SAYING_SOURCE[saying.source]}</T>
+        <T variant="micro" color={colors.mint} style={styles.tamilMicro}>{SAYING_SOURCE[saying.source]}</T>
         <T style={{ fontFamily: fonts.tamilStrong, fontSize: compact ? 16 : 18, lineHeight: compact ? 26 : 30, color: colors.text }}>{saying.ta}</T>
         <T variant="small" color={colors.textDim}>{saying.en}</T>
       </View>
@@ -115,5 +115,7 @@ const styles = StyleSheet.create({
   words: { flexDirection: 'row', flexWrap: 'wrap' },
   verse: { borderLeftWidth: 2, borderLeftColor: 'rgba(255,210,122,0.4)', paddingLeft: space.md, marginTop: space.xs },
   saying: { flexDirection: 'row', gap: space.md, padding: space.lg, borderRadius: radius.lg, backgroundColor: 'rgba(63,224,184,0.07)', borderWidth: 1, borderColor: 'rgba(63,224,184,0.22)' },
+  // Tamil letters break apart with letter-spacing or forced case, so micro labels drop both.
+  tamilMicro: { letterSpacing: 0, textTransform: 'none', fontSize: 12 },
   quoteMark: { fontFamily: fonts.display, fontSize: 44, lineHeight: 48, color: colors.mint, marginTop: -6 },
 });
