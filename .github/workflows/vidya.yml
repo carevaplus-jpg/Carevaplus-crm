@@ -68,12 +68,12 @@ jobs:
       - name: Collect APK
         run: |
           mkdir -p out
-          cp android/app/build/outputs/apk/release/app-release.apk out/Vidya-2.0.0.apk
+          cp android/app/build/outputs/apk/release/app-release.apk out/Vidya-2.1.0.apk
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
-          name: Vidya-2.0.0-apk
-          path: study-app/out/Vidya-2.0.0.apk
+          name: Vidya-2.1.0-apk
+          path: study-app/out/Vidya-2.1.0.apk
 
   # Copies the APK and screen-test pictures to the claude/vidya-v2-build branch, so they can be
   # fetched with plain git as well as from this run's Artifacts.

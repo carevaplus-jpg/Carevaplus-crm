@@ -88,6 +88,7 @@ export default function RootLayout() {
               <Stack.Screen name="kural/[n]" options={{ presentation: 'modal' }} />
               <Stack.Screen name="challenge" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
               <Stack.Screen name="mistakes" />
+              <Stack.Screen name="library" />
             </Stack.Protected>
             <Stack.Screen name="auth" options={{ presentation: 'modal' }} />
           </Stack>

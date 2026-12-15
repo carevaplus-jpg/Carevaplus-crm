@@ -53,6 +53,8 @@ const shots = [
   ['04-challenge', '/challenge', 'Start the challenge'],
   ['05-mistakes', '/mistakes', 'Mistake book'],
   ['06-learn', '/learn', 'Social Science'],
+  ['09-library', '/library', 'NCERT Library'],
+  ['10-subject-science', '/subject/c9-science', 'NCERT book'],
 ];
 for (const [name, url, text] of shots) {
   await page.goto('http://localhost:4173' + url);

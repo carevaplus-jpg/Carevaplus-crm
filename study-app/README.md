@@ -4,7 +4,7 @@ An immersive study companion for **CBSE students in Classes 8 and 9**, built aro
 
 > विद्या (*vidya*): knowledge.
 
-## New in 2.0
+## New in 2.0 and 2.1
 
 - **Daily wisdom (திருக்குறள்):** a kural of the day on the Today screen, drawn from 14 chapters on learning, effort and courage (கல்வி, ஊக்கமுடைமை, ஆள்வினையுடைமை, இடுக்கண் அழியாமை…). Words rise into place one by one inside a living gold border. Full screen with transliteration, Pope's English verse and the Drew & Lazarus meaning; save, share, shuffle, and search all 1,330 kurals by Tamil, English or number. +5 XP the first time each day.
 - **Saying of the day:** an Aathichudi line (ஆத்திசூடி, Avvaiyar) or a Tamil proverb (பழமொழி) with its meaning.
@@ -12,6 +12,7 @@ An immersive study companion for **CBSE students in Classes 8 and 9**, built aro
 - **Mistake book:** every wrong quiz or challenge answer is kept; get it right twice in a row and it leaves the book.
 - **Syllabus 2026-27:** Class 9 Social Science (*Understanding Society: India and Beyond*, Part 1) and English (*Kaveri*) added as core subjects; Ganita Manjari Part 2 confirmed; 20 Social Science flashcards and 13 questions.
 - **Motion:** confetti bursts, light sweeps across hero cards, count-up numbers, a breathing streak flame, shaking wrong answers and popping right ones, a spinning challenge orb, flip-in kurals.
+- **NCERT Library:** every Class 8 and 9 NCERT textbook (23 books: Science, Maths, Social Science, English, Hindi, Sanskrit, Urdu, Arts, PE, Skill/Vocational) as animated covers that open the official free book on ncert.nic.in, plus an "NCERT book" button on each subject. The PDFs are NCERT's copyright, so they're linked, not bundled. Edit `src/data/books.ts` to change links.
 - 4 new achievements: Valluvar's Student, Kural Collector, Daily Champion, Flawless.
 
 ## What's inside
@@ -40,7 +41,7 @@ An immersive study companion for **CBSE students in Classes 8 and 9**, built aro
 
 ## Install the Android app (APK)
 
-Download `Vidya-2.0.0.apk` (built by the *Vidya app* GitHub workflow) and open it on an Android phone (Android 7.0+). Allow "Install unknown apps" for your browser or file manager when asked.
+Download `Vidya-2.1.0.apk` (built by the *Vidya app* GitHub workflow) and open it on an Android phone (Android 7.0+). Allow "Install unknown apps" for your browser or file manager when asked.
 
 To build it yourself:
 
