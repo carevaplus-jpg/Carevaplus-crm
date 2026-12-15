@@ -1,0 +1,44 @@
+name: Vidya build outputs
+
+# Copies the APK and screen-test pictures from the newest successful "Vidya app" run on this
+# branch into the claude/vidya-v2-build branch, so they can be fetched with plain git.
+on:
+  push:
+    branches: ['claude/vidya-v2']
+    paths: ['.github/workflows/vidya-publish.yml']
+  workflow_run:
+    workflows: ['Vidya app (study-app)']
+    types: [completed]
+    branches: ['claude/vidya-v2']
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find the newest successful build
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/${{ github.repository }}/actions/workflows/vidya.yml/runs?branch=claude/vidya-v2&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          sha=$(gh api "repos/${{ github.repository }}/actions/runs/$id" --jq '.head_sha')
+          echo "id=$id" >> "$GITHUB_OUTPUT"; echo "sha=$sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+          path: build
+      - name: Push to claude/vidya-v2-build
+        working-directory: build
+        run: |
+          ls -laR
+          git init -q -b claude/vidya-v2-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Vidya build outputs from ${{ steps.run.outputs.sha }} (run ${{ steps.run.outputs.id }})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:claude/vidya-v2-build
