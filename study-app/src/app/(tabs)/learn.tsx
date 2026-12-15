@@ -7,7 +7,7 @@ import { mastery } from '@/lib/progress';
 import { useStore } from '@/store';
 import { live, useDueCards, useMySubjects } from '@/store/selectors';
 import { colors, fonts, radius, space } from '@/theme/tokens';
-import { Glass, Icon, Pill, Ring, Screen, Tap, T } from '@/ui';
+import { Glass, Icon, Pill, Ring, Screen, Shimmer, Tap, T } from '@/ui';
 
 export default function Learn() {
   const profile = useStore((s) => s.profile)!;
@@ -56,6 +56,20 @@ export default function Learn() {
           </Animated.View>
         ))}
       </View>
+
+      <Animated.View entering={FadeInDown.delay(300).springify()}>
+        <Glass onPress={() => router.push('/library')} tint="rgba(255,184,77,0.16)" glow="rgba(255,184,77,0.25)" style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, overflow: 'hidden' }}>
+          <Shimmer radius={20} every={4800} />
+          <View style={[styles.qIcon, { width: 46, height: 46, borderRadius: 14, backgroundColor: colors.amber + '26' }]}>
+            <Icon name="library" size={22} color={colors.amber} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <T variant="bodyStrong">NCERT Library</T>
+            <T variant="small" color={colors.textDim}>Every Class 8 and 9 textbook, free from NCERT</T>
+          </View>
+          <Icon name="chevron-forward" size={18} color={colors.textFaint} />
+        </Glass>
+      </Animated.View>
 
       <T variant="h3">Your subjects</T>
       <View style={{ gap: space.md }}>

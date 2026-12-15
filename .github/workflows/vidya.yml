@@ -1,0 +1,100 @@
+name: Vidya app (study-app)
+
+on:
+  push:
+    branches: ['claude/vidya-v2']
+    paths: ['study-app/**', '.github/workflows/vidya.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: vidya-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: study-app
+
+jobs:
+  check-and-screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: study-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Typecheck and lint
+        run: npm run check
+      - name: Web build
+        run: npx expo export -p web --output-dir dist
+      - name: Screen test
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/screens.mjs dist screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vidya-screens
+          path: study-app/screens
+
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: study-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci --no-audit --no-fund
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the release APK
+        working-directory: study-app/android
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a 2>&1 | tee ../gradle.log
+      - name: Show build errors
+        if: failure()
+        run: |
+          grep -nE "error|Error|FAILURE|What went wrong|Exception" gradle.log | tail -40 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/Vidya-2.1.0.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vidya-2.1.0-apk
+          path: study-app/out/Vidya-2.1.0.apk
+
+  # Copies the APK and screen-test pictures to the claude/vidya-v2-build branch, so they can be
+  # fetched with plain git as well as from this run's Artifacts.
+  publish-outputs:
+    needs: [check-and-screens, android-apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: build
+      - name: Push to claude/vidya-v2-build
+        working-directory: build
+        run: |
+          git init -q -b claude/vidya-v2-build
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Vidya build outputs from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:claude/vidya-v2-build

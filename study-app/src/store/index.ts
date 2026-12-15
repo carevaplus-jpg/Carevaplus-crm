@@ -8,6 +8,7 @@ import { dayKey } from '@/lib/dates';
 import { uid } from '@/lib/id';
 import { ACHIEVEMENTS, levelInfo, streak, totalXp, XP } from '@/lib/progress';
 import { newSrs, schedule, type Grade } from '@/lib/srs';
+import type { QuizQuestion } from '@/data/content';
 
 import type {
   BaseRecord,
@@ -20,7 +21,7 @@ import type {
   Profile,
   Settings,
 } from './types';
-import { COLLECTIONS } from './types';
+import { COLLECTIONS, LOCAL_COLLECTIONS } from './types';
 
 export interface Celebration {
   id: string;
@@ -76,6 +77,12 @@ export interface StoreState {
   seedCards: (subjects: Subject[]) => void;
   award: (delta: DayDelta, label?: string) => void;
 
+  // wisdom, mistakes & daily challenge
+  readWisdom: (kural: number) => void;
+  toggleFavourite: (kural: number) => void;
+  trackAnswers: (results: { question: QuizQuestion; subjectId: string; correct: boolean }[]) => void;
+  finishChallenge: (r: { total: number; correct: number; seconds: number }) => void;
+
   // chat
   pushChat: (m: Omit<ChatMessage, 'id' | 'at'>) => void;
   clearChat: () => void;
@@ -87,7 +94,7 @@ export interface StoreState {
 }
 
 const emptyCollections = (): Collections =>
-  Object.fromEntries(COLLECTIONS.map((c) => [c, {}])) as unknown as Collections;
+  Object.fromEntries([...COLLECTIONS, ...LOCAL_COLLECTIONS].map((c) => [c, {}])) as unknown as Collections;
 
 export const DEFAULT_SETTINGS: Settings = {
   focusMin: 25,
@@ -130,7 +137,12 @@ export const useStore = create<StoreState>()(
         if (after.level > before) {
           st.celebrate({ kind: 'level', title: `Level ${after.level}`, subtitle: after.title, icon: 'sparkles' });
         }
-        const ctx = { streak: streak(st.data.days), xp };
+        checkAchievements();
+      };
+
+      const checkAchievements = () => {
+        const st = get();
+        const ctx = { streak: streak(st.data.days), xp: totalXp(st.data.days) };
         for (const a of ACHIEVEMENTS) {
           if (st.data.unlocks[a.id] && !st.data.unlocks[a.id].deleted) continue;
           if (a.test(st.data, ctx)) {
@@ -263,6 +275,58 @@ export const useStore = create<StoreState>()(
         },
 
         award: (delta, label) => bump(delta, label),
+
+        readWisdom: (kural) => {
+          const key = dayKey();
+          const cur = get().data.wisdom[key];
+          if (cur && !cur.deleted) return;
+          get().upsert('wisdom', { id: key, kural, at: Date.now(), deleted: false });
+          bump({ xp: XP.wisdom }, 'Daily wisdom');
+        },
+
+        toggleFavourite: (kural) => {
+          const id = `k${kural}`;
+          const cur = get().data.favourites[id];
+          if (cur && !cur.deleted) get().remove('favourites', id);
+          else {
+            get().upsert('favourites', { id, number: kural, at: Date.now(), deleted: false });
+            checkAchievements();
+          }
+        },
+
+        trackAnswers: (results) => {
+          for (const { question, subjectId, correct } of results) {
+            const cur = get().data.mistakes[question.id];
+            const open = cur && !cur.deleted;
+            if (!correct) {
+              get().upsert('mistakes', {
+                id: question.id,
+                chapterId: question.chapterId,
+                subjectId,
+                q: question.q,
+                options: question.options,
+                answer: question.answer,
+                explain: question.explain,
+                wrong: (open ? cur.wrong : 0) + 1,
+                rightStreak: 0,
+                lastAt: Date.now(),
+                deleted: false,
+              });
+            } else if (open) {
+              const rightStreak = cur.rightStreak + 1;
+              if (rightStreak >= 2) get().remove('mistakes', question.id);
+              else get().upsert('mistakes', { ...cur, rightStreak, lastAt: Date.now() });
+            }
+          }
+        },
+
+        finishChallenge: (r) => {
+          const key = dayKey();
+          const first = !get().data.challenges[key] || get().data.challenges[key].deleted;
+          if (first) get().upsert('challenges', { id: key, ...r, at: Date.now(), deleted: false });
+          const xp = r.correct * XP.quizCorrect + (first ? XP.challenge : 0);
+          bump({ questions: r.total, correct: r.correct, xp }, `Daily challenge · ${r.correct}/${r.total}`);
+        },
 
         pushChat: (m) => set((s) => ({ chat: [...s.chat, { ...m, id: uid('m_'), at: Date.now() }].slice(-200) })),
         clearChat: () => set({ chat: [] }),

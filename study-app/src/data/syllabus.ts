@@ -3,16 +3,19 @@
  *
  * Sources & editions
  * - Class 8: new NCERT books (NCF-SE 2023) — Science "Curiosity", Maths "Ganita Prakash" Parts 1 & 2.
- * - Class 9: new NCERT books for 2026-27 — Science "Exploration", Maths "Ganita Manjari".
- *   Part 1 (8 chapters) is confirmed by multiple sources; Part 2 chapters are listed by a
- *   single source and flagged `provisional` — verify against ncert.nic.in before release.
+ * - Class 9: new NCERT books for 2026-27 (checked 15 Dec 2026) —
+ *   Science "Exploration" (13 chapters), Maths "Ganita Manjari" Parts 1 & 2 (14 chapters),
+ *   Social Science "Understanding Society: India and Beyond" Part 1 (9 chapters),
+ *   English "Kaveri" (8 prose units, each paired with a poem).
+ *   Social Science Part 2 came out in late September 2026; its chapter list could not be
+ *   confirmed yet, so students add those chapters themselves. Items flagged `provisional`
+ *   had conflicting titles between sources — verify against ncert.nic.in.
  *
- * Students can add their own subjects/chapters in-app (English, SST, Hindi, Sanskrit, …),
- * so this file only needs to hold the core Science + Maths track.
+ * Students can add their own subjects/chapters in-app (Tamil, Hindi, Sanskrit, …).
  */
 
 export type ClassLevel = 8 | 9;
-export type SubjectKey = 'maths' | 'science' | 'custom';
+export type SubjectKey = 'maths' | 'science' | 'social' | 'english' | 'custom';
 
 export interface Chapter {
   id: string;
@@ -38,6 +41,8 @@ export interface Subject {
 export const SUBJECT_STYLE: Record<SubjectKey, { color: string; glow: string; icon: string }> = {
   maths: { color: '#A07CFF', glow: 'rgba(160,124,255,0.35)', icon: 'shapes-outline' },
   science: { color: '#3FE0B8', glow: 'rgba(63,224,184,0.32)', icon: 'flask-outline' },
+  social: { color: '#FFB84D', glow: 'rgba(255,184,77,0.32)', icon: 'earth-outline' },
+  english: { color: '#FF7BA6', glow: 'rgba(255,123,166,0.32)', icon: 'reader-outline' },
   custom: { color: '#8FA3C7', glow: 'rgba(143,163,199,0.3)', icon: 'book-outline' },
 };
 
@@ -121,12 +126,43 @@ const RAW: Record<ClassLevel, Raw[]> = {
         ['Measuring Space: Perimeter and Area', 'Part 1'],
         ['The Mathematics of Maybe: Introduction to Probability', 'Part 1'],
         ['Predicting What Comes Next: Exploring Sequences and Progressions', 'Part 1'],
-        ['Propositions and their Converses', 'Part 2', true],
-        ['How Quantities Combine: Understanding Data', 'Part 2', true],
-        ['The World of Algorithms', 'Part 2', true],
-        ['Quadrilaterals', 'Part 2', true],
-        ['Two Variables, One Line', 'Part 2', true],
-        ['Math of Space: Surface Area and Volume', 'Part 2', true],
+        ['Propositions and their Converses', 'Part 2'],
+        ['How Quantities Combine: Understanding Data', 'Part 2'],
+        ['The World of Algorithms', 'Part 2'],
+        ['Quadrilaterals', 'Part 2'],
+        ['Two Variables, One Line', 'Part 2'],
+        ['Math of Space: Surface Area and Volume', 'Part 2'],
+      ],
+    },
+    {
+      key: 'social',
+      name: 'Social Science',
+      book: 'Understanding Society: India and Beyond',
+      chapters: [
+        ['Understanding Social Science', 'Part 1'],
+        ["Shaping of the Earth's Surface", 'Part 1'],
+        ['Atmosphere and Climate', 'Part 1'],
+        ['Early Humans and Beginning of Civilisation', 'Part 1'],
+        ['State and Society up to 1000 CE', 'Part 1'],
+        ['Understanding Democracy', 'Part 1', true],
+        ['Elections', 'Part 1'],
+        ['Building Blocks in Economics: The Problem of Choice', 'Part 1'],
+        ['The Price Puzzle: What Drives the Market', 'Part 1'],
+      ],
+    },
+    {
+      key: 'english',
+      name: 'English',
+      book: 'Kaveri',
+      chapters: [
+        ['How I Taught My Grandmother to Read · Bharat Our Land', 'Unit 1'],
+        ['The Pot Maker · Gifts of Grace: Honouring Our Vocations', 'Unit 2'],
+        ['Winds of Change · Canvas of Soil', 'Unit 3'],
+        ['Vitamin-M · I Cannot Remember My Mother', 'Unit 4'],
+        ['The World of Limitless Possibilities · Nine Gold Medals', 'Unit 5'],
+        ['Twin Melodies · A Friend Found in Music', 'Unit 6'],
+        ['Carrier of Words · Words', 'Unit 7'],
+        ['Follow That Dream · Believe in Yourself', 'Unit 8'],
       ],
     },
   ],

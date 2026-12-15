@@ -3,6 +3,8 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { booksForSubject } from '@/data/books';
+import { openBook } from '@/lib/books';
 import { STATUS_COLOR, STATUS_LABEL } from '@/lib/progress';
 import { useStore } from '@/store';
 import { useDueCards, useSubject, useSubjectMastery } from '@/store/selectors';
@@ -62,6 +64,21 @@ export default function SubjectScreen() {
         </Glass>
       </Animated.View>
 
+      {booksForSubject(subject.id).length > 0 && (
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          {booksForSubject(subject.id).map((b) => (
+            <Tap key={b.id} onPress={() => openBook(b)} style={[styles.book, { borderColor: subject.color + '55' }]} accessibilityLabel={`Open the NCERT book ${b.title} ${b.part ?? ''}`}>
+              <Icon name="book-outline" size={18} color={subject.color} />
+              <View style={{ flex: 1 }}>
+                <T variant="small" color={colors.textFaint}>NCERT book</T>
+                <T variant="bodyStrong" numberOfLines={1}>{b.part ?? b.title}</T>
+              </View>
+              <Icon name="open-outline" size={16} color={colors.textFaint} />
+            </Tap>
+          ))}
+        </View>
+      )}
+
       <Segmented<Filter>
         value={filter}
         onChange={setFilter}
@@ -104,6 +121,7 @@ export default function SubjectScreen() {
 }
 
 const styles = StyleSheet.create({
+  book: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, padding: space.md, borderRadius: 14, backgroundColor: colors.surface, borderWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: 16, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   num: { width: 36, height: 36, borderRadius: 12, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
 });

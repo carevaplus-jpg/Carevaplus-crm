@@ -26,6 +26,7 @@ export default function Quiz() {
   const found = useChapter(chapterId);
   const cards = useStore((s) => s.data.cards);
   const recordQuiz = useStore((s) => s.recordQuiz);
+  const trackAnswers = useStore((s) => s.trackAnswers);
 
   const build = (): QuizQuestion[] => {
     if (!found) return [];
@@ -71,6 +72,7 @@ export default function Quiz() {
     if (i + 1 >= questions.length) {
       const score = nextAnswers.filter((a, k) => a === questions[k].answer).length;
       recordQuiz({ chapterId, subjectId: found!.subject.id, total: questions.length, correct: score, seconds: Math.round((Date.now() - started) / 1000) });
+      trackAnswers(questions.map((qq, k) => ({ question: qq, subjectId: found!.subject.id, correct: nextAnswers[k] === qq.answer })));
       setFinished(true);
     } else {
       setI(i + 1);

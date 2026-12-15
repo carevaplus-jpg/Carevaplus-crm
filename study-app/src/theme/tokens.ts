@@ -68,6 +68,8 @@ export const fonts = {
   bodyMedium: 'Inter_500Medium',
   bodySemi: 'Inter_600SemiBold',
   bodyBold: 'Inter_700Bold',
+  tamil: 'NotoSerifTamil_400Regular',
+  tamilStrong: 'NotoSerifTamil_600SemiBold',
 } as const;
 
 export const type = {

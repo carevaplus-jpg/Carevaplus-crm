@@ -11,6 +11,8 @@ export const XP = {
   chapterMastered: 50,
   noteCreated: 5,
   taskDone: 8,
+  wisdom: 5,
+  challenge: 25,
 } as const;
 
 const TITLES = [
@@ -134,4 +136,8 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'mastered-10', title: 'Chapter Champion', desc: 'Master 10 chapters', icon: 'medal', test: (c) => live(c.progress).filter((p) => p.status === 'mastered').length >= 10 },
   { id: 'notes-10', title: 'Scribe', desc: 'Write 10 notes', icon: 'create', test: (c) => live(c.notes).length >= 10 },
   { id: 'level-5', title: 'Rising Star', desc: 'Reach level 5', icon: 'star', test: (_, x) => levelInfo(x.xp).level >= 5 },
+  { id: 'wisdom-7', title: "Valluvar's Student", desc: 'Read the daily Thirukkural on 7 days', icon: 'book', test: (c) => live(c.wisdom ?? {}).length >= 7 },
+  { id: 'kural-10', title: 'Kural Collector', desc: 'Save 10 kurals to your favourites', icon: 'bookmark', test: (c) => live(c.favourites ?? {}).length >= 10 },
+  { id: 'challenge-7', title: 'Daily Champion', desc: 'Finish 7 daily challenges', icon: 'flash', test: (c) => live(c.challenges ?? {}).length >= 7 },
+  { id: 'challenge-perfect', title: 'Flawless', desc: 'Get every daily challenge question right', icon: 'diamond', test: (c) => live(c.challenges ?? {}).some((d) => d.total >= 5 && d.correct === d.total) },
 ];
