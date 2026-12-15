@@ -1,0 +1,21 @@
+name: NCERT link check
+
+on:
+  push:
+    branches: ['claude/vidya-v2']
+    paths: ['.github/scripts/ncert-probe.mjs', '.github/workflows/ncert-probe.yml']
+  workflow_dispatch:
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Probe official NCERT chapter PDFs
+        run: >
+          node .github/scripts/ncert-probe.mjs
+          iesc1 iemh1 iemh2 iest1 iest2 iebe1 ihga1 ihgn1 ihgg1 ihsh1 iemr1 iehp1 iekv1 iuju1
+          hecu1 hegp1 hegp2 hees1 hees2 hepr1 hhml1 hsde1 hekb1 heky1 huky1 hekr1 heak1
