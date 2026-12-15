@@ -58,7 +58,13 @@ jobs:
         run: npx expo prebuild --platform android --no-install
       - name: Build the release APK
         working-directory: study-app/android
-        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a 2>&1 | tee ../gradle.log
+      - name: Show build errors
+        if: failure()
+        run: |
+          grep -nE "error|Error|FAILURE|What went wrong|Exception" gradle.log | tail -40 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
       - name: Collect APK
         run: |
           mkdir -p out
