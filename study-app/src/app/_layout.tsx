@@ -2,6 +2,8 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { NotoSerifTamil_400Regular } from '@expo-google-fonts/noto-serif-tamil/400Regular';
+import { NotoSerifTamil_600SemiBold } from '@expo-google-fonts/noto-serif-tamil/600SemiBold';
 import { Sora_300Light } from '@expo-google-fonts/sora/300Light';
 import { Sora_600SemiBold } from '@expo-google-fonts/sora/600SemiBold';
 import { Sora_700Bold } from '@expo-google-fonts/sora/700Bold';
@@ -14,6 +16,7 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { coreSubjectsFor } from '@/data/syllabus';
 import { useAutoSync } from '@/lib/sync';
 import { useStore } from '@/store';
 import { colors } from '@/theme/tokens';
@@ -35,12 +38,20 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    NotoSerifTamil_400Regular,
+    NotoSerifTamil_600SemiBold,
   });
   const hydrated = useStore((s) => s.hydrated);
   const onboarded = useStore((s) => !!s.profile);
   const ready = fontsLoaded && hydrated;
 
   useAutoSync();
+
+  // New syllabus content (e.g. Social Science cards) reaches students who onboarded earlier.
+  const classLevel = useStore((s) => s.profile?.classLevel);
+  useEffect(() => {
+    if (hydrated && classLevel) useStore.getState().seedCards(coreSubjectsFor(classLevel));
+  }, [hydrated, classLevel]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});
@@ -73,6 +84,10 @@ export default function RootLayout() {
               <Stack.Screen name="stats" />
               <Stack.Screen name="achievements" />
               <Stack.Screen name="settings" />
+              <Stack.Screen name="wisdom" />
+              <Stack.Screen name="kural/[n]" options={{ presentation: 'modal' }} />
+              <Stack.Screen name="challenge" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="mistakes" />
             </Stack.Protected>
             <Stack.Screen name="auth" options={{ presentation: 'modal' }} />
           </Stack>

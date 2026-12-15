@@ -157,6 +157,27 @@ export const SEED_CARDS: SeedCard[] = [
   c('c9-maths-12', 'Mid-point theorem', 'The segment joining the mid-points of two sides of a triangle is parallel to the third side and half its length.'),
   c('c9-maths-13', 'Linear equation in two variables', 'ax + by + c = 0 has infinitely many solutions. Its graph is a straight line.'),
   c('c9-maths-14', 'Sphere, cylinder, cone', 'Sphere: SA 4πr², V (4/3)πr³\nCylinder: CSA 2πrh, V πr²h\nCone: CSA πrl, V (1/3)πr²h'),
+  // ══ Class 9 · Social Science (Understanding Society: India and Beyond, Part 1) ══
+  c('c9-social-1', 'The four main disciplines of Social Science', 'History, Geography, Political Science and Economics. Together they study how people live, organise and govern themselves, and use resources.'),
+  c('c9-social-1', 'Primary vs secondary sources', 'Primary sources come from the time studied (inscriptions, coins, letters). Secondary sources are later accounts written using them.'),
+  c('c9-social-2', 'Endogenic vs exogenic forces', 'Endogenic forces act from inside the Earth (earthquakes, volcanoes, folding). Exogenic forces act on the surface (rivers, wind, glaciers, waves).'),
+  c('c9-social-2', 'Weathering vs erosion', 'Weathering breaks rocks down where they are. Erosion wears them away and carries the pieces off.'),
+  c('c9-social-2', 'Three layers of the Earth', 'Crust (outermost, thinnest), mantle, and core (innermost).'),
+  c('c9-social-3', 'Weather vs climate', 'Weather is the state of the atmosphere at a place on a given day. Climate is the average weather of a place over a long period (about 30 years or more).'),
+  c('c9-social-3', 'Which layer of the atmosphere has our weather?', 'The troposphere, the lowest layer. Almost all clouds, rain and storms happen there.'),
+  c('c9-social-3', 'Where is the ozone layer?', 'In the stratosphere. Ozone absorbs most of the Sun’s harmful ultraviolet rays.'),
+  c('c9-social-4', 'Palaeolithic vs Neolithic', 'Palaeolithic (Old Stone Age): hunting and gathering with rough stone tools. Neolithic (New Stone Age): farming, polished tools, settled villages.'),
+  c('c9-social-4', 'Key features of Harappan cities', 'Planned streets in a grid, covered drains, baked-brick houses, granaries, and the Great Bath at Mohenjo-daro.'),
+  c('c9-social-5', 'Who founded the Mauryan Empire?', 'Chandragupta Maurya, around 321 BCE.'),
+  c('c9-social-5', 'How did Ashoka spread his message of dhamma?', 'Through edicts inscribed on rocks and pillars across his empire, after the Kalinga war.'),
+  c('c9-social-6', 'What is democracy?', 'A form of government in which rulers are elected by the people and are answerable to them.'),
+  c('c9-social-6', 'When did India’s Constitution come into force?', '26 January 1950, celebrated as Republic Day.'),
+  c('c9-social-7', 'Who conducts elections in India?', 'The Election Commission of India, an independent constitutional body (Article 324).'),
+  c('c9-social-7', 'Universal adult franchise in India', 'Every citizen aged 18 or above can vote, whatever their religion, caste, gender, wealth or education.'),
+  c('c9-social-8', 'Scarcity', 'Our wants are unlimited but resources are limited, so we must choose how to use them. This is the basic problem of choice.'),
+  c('c9-social-8', 'Opportunity cost', 'The value of the next best option you give up when you make a choice.'),
+  c('c9-social-9', 'Law of demand', 'Other things staying the same, when the price of a good rises, the quantity demanded falls, and when the price falls, demand rises.'),
+  c('c9-social-9', 'What sets the market price?', 'The meeting of demand and supply. The price where quantity demanded equals quantity supplied is the equilibrium price.'),
 ];
 
 type Q = [string, string[], number, string];
@@ -336,6 +357,35 @@ const bank: Record<string, Q[]> = {
   ],
   'c9-maths-14': [
     ['Volume of a cylinder with r = 7 cm, h = 10 cm (π = 22/7)', ['1540 cm³', '440 cm³', '154 cm³', '2200 cm³'], 0, '22/7 × 49 × 10 = 1540 cm³.'],
+  ],
+  'c9-social-2': [
+    ['Earthquakes and volcanoes are caused by', ['Exogenic forces', 'Endogenic forces', 'Wind', 'Rivers'], 1, 'They come from forces inside the Earth.'],
+    ['Breaking down of rocks where they lie is called', ['Erosion', 'Deposition', 'Weathering', 'Folding'], 2, 'Erosion carries material away; weathering breaks it in place.'],
+  ],
+  'c9-social-3': [
+    ['Most weather happens in the', ['Stratosphere', 'Troposphere', 'Mesosphere', 'Thermosphere'], 1, 'The troposphere is the lowest layer and holds most water vapour.'],
+    ['The ozone layer is found in the', ['Troposphere', 'Stratosphere', 'Exosphere', 'Ionosphere'], 1, 'Ozone in the stratosphere absorbs ultraviolet rays.'],
+    ['The average weather of a place over many years is its', ['Season', 'Climate', 'Humidity', 'Forecast'], 1, 'Climate is long-term; weather is day to day.'],
+  ],
+  'c9-social-4': [
+    ['Farming and settled villages began in the', ['Palaeolithic age', 'Neolithic age', 'Iron age', 'Modern age'], 1, 'The Neolithic age saw the start of agriculture.'],
+    ['The Great Bath was found at', ['Harappa', 'Lothal', 'Mohenjo-daro', 'Kalibangan'], 2, 'It is one of the best-known Harappan structures.'],
+  ],
+  'c9-social-5': [
+    ['The Mauryan Empire was founded by', ['Ashoka', 'Bindusara', 'Chandragupta Maurya', 'Samudragupta'], 2, 'Chandragupta Maurya founded it around 321 BCE.'],
+  ],
+  'c9-social-6': [
+    ['India’s Constitution came into force on', ['15 August 1947', '26 November 1949', '26 January 1950', '2 October 1950'], 2, 'It came into force on 26 January 1950; it was adopted on 26 November 1949.'],
+  ],
+  'c9-social-7': [
+    ['Elections in India are conducted by the', ['Supreme Court', 'Election Commission of India', 'Parliament', 'President'], 1, 'The Election Commission is an independent constitutional body.'],
+    ['The minimum voting age in India is', ['16', '18', '21', '25'], 1, 'Every citizen aged 18 or above can vote.'],
+  ],
+  'c9-social-8': [
+    ['The value of the next best option given up is called', ['Profit', 'Opportunity cost', 'Price', 'Scarcity'], 1, 'Every choice has an opportunity cost.'],
+  ],
+  'c9-social-9': [
+    ['According to the law of demand, when price rises, quantity demanded', ['Rises', 'Falls', 'Stays the same', 'Doubles'], 1, 'Other things equal, demand falls as price rises.'],
   ],
 };
 

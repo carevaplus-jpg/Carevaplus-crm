@@ -1,0 +1,70 @@
+name: Vidya app (study-app)
+
+on:
+  push:
+    branches: ['claude/vidya-v2']
+    paths: ['study-app/**', '.github/workflows/vidya.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: vidya-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: study-app
+
+jobs:
+  check-and-screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: study-app/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Typecheck and lint
+        run: npm run check
+      - name: Web build
+        run: npx expo export -p web --output-dir dist
+      - name: Screen test
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1
+          npx playwright install --with-deps chromium
+          node scripts/screens.mjs dist screens
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vidya-screens
+          path: study-app/screens
+
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: study-app/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci --no-audit --no-fund
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the release APK
+        working-directory: study-app/android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - name: Collect APK
+        run: |
+          mkdir -p out
+          cp android/app/build/outputs/apk/release/app-release.apk out/Vidya-2.0.0.apk
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Vidya-2.0.0-apk
+          path: study-app/out/Vidya-2.0.0.apk

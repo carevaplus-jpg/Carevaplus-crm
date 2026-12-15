@@ -2,8 +2,8 @@
   "expo": {
     "name": "Vidya",
     "slug": "vidya",
-    "version": "1.0.0",
-    "description": "Vidya: an immersive CBSE / NCERT study companion for Classes 8 and 9.",
+    "version": "2.0.0",
+    "description": "Vidya: an immersive CBSE / NCERT study companion for Classes 8 and 9, with a daily Thirukkural.",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "vidya",
@@ -34,7 +34,8 @@
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
-      ]
+      ],
+      "versionCode": 2
     },
     "web": {
       "output": "single",

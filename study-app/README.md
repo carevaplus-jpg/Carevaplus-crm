@@ -4,6 +4,16 @@ An immersive study companion for **CBSE students in Classes 8 and 9**, built aro
 
 > विद्या (*vidya*): knowledge.
 
+## New in 2.0
+
+- **Daily wisdom (திருக்குறள்):** a kural of the day on the Today screen, drawn from 14 chapters on learning, effort and courage (கல்வி, ஊக்கமுடைமை, ஆள்வினையுடைமை, இடுக்கண் அழியாமை…). Words rise into place one by one inside a living gold border. Full screen with transliteration, Pope's English verse and the Drew & Lazarus meaning; save, share, shuffle, and search all 1,330 kurals by Tamil, English or number. +5 XP the first time each day.
+- **Saying of the day:** an Aathichudi line (ஆத்திசூடி, Avvaiyar) or a Tamil proverb (பழமொழி) with its meaning.
+- **Daily challenge:** 5 questions a day from the student's own chapters (leaning on what they're learning now), 25-second timer, combo streaks, confetti, +25 XP bonus, then unlimited practice rounds.
+- **Mistake book:** every wrong quiz or challenge answer is kept; get it right twice in a row and it leaves the book.
+- **Syllabus 2026-27:** Class 9 Social Science (*Understanding Society: India and Beyond*, Part 1) and English (*Kaveri*) added as core subjects; Ganita Manjari Part 2 confirmed; 20 Social Science flashcards and 13 questions.
+- **Motion:** confetti bursts, light sweeps across hero cards, count-up numbers, a breathing streak flame, shaking wrong answers and popping right ones, a spinning challenge orb, flip-in kurals.
+- 4 new achievements: Valluvar's Student, Kural Collector, Daily Champion, Flawless.
+
 ## What's inside
 
 | Area | Highlights |
@@ -30,7 +40,7 @@ An immersive study companion for **CBSE students in Classes 8 and 9**, built aro
 
 ## Install the Android app (APK)
 
-Download `vidya.apk` and open it on an Android phone (Android 7.0+). Allow "Install unknown apps" for your browser or file manager when asked.
+Download `Vidya-2.0.0.apk` (built by the *Vidya app* GitHub workflow) and open it on an Android phone (Android 7.0+). Allow "Install unknown apps" for your browser or file manager when asked.
 
 To build it yourself:
 
@@ -70,7 +80,9 @@ The AI key never ships inside the app. The function verifies the student's Supab
 ## Syllabus notes
 
 - **Class 8:** new NCF-2023 books, *Curiosity* (Science) and *Ganita Prakash* Parts 1–2 (Maths).
-- **Class 9:** new 2026-27 books, *Exploration* (Science) and *Ganita Manjari* (Maths). Part 2 maths chapters are marked **"Verify syllabus"** because only one source listed them. Confirm them on ncert.nic.in.
+- **Class 9:** new 2026-27 books (checked 15 Dec 2026): *Exploration* (Science, 13 chapters), *Ganita Manjari* Parts 1–2 (Maths, 14 chapters), *Understanding Society: India and Beyond* Part 1 (Social Science, 9 chapters) and *Kaveri* (English, 8 units). Social Science Part 2 came out in late September 2026 but its chapter list couldn't be confirmed, so students add those chapters with **Add subject**. Chapter 6 of Social Science is marked **"Verify syllabus"** because sources name it differently.
+- **Thirukkural:** Tamil text from the open tk120404/thirukkural dataset, spot-checked against Project Madurai. English verse by G. U. Pope (1886) and meanings by Drew & Lazarus, both public domain. Regenerate with `python3 scripts/gen_kural.py thirukkural.json src/data/kural-rows.ts`.
+- New collections (wisdom, favourites, mistakes, challenges) stay on the device; cloud sync covers the original ones.
 - Exam dates are tentative defaults. Students can edit them anytime.
 
 Edit `src/data/syllabus.ts` to update chapters. Flashcards and quiz questions are in `src/data/content.ts`.

@@ -95,6 +95,9 @@ export default function Me() {
 
       <Glass padded={false}>
         {[
+          { icon: 'sparkles-outline', label: 'Daily wisdom · திருக்குறள்', to: '/wisdom' as const },
+          { icon: 'flash-outline', label: 'Daily challenge', to: '/challenge' as const },
+          { icon: 'construct-outline', label: 'Mistake book', to: '/mistakes' as const },
           { icon: 'document-text-outline', label: 'All notes', to: '/notes' as const },
           { icon: 'calendar-outline', label: 'Planner & exams', to: '/planner' as const },
           { icon: 'stats-chart-outline', label: 'Statistics', to: '/stats' as const },

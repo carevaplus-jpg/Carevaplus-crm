@@ -86,6 +86,40 @@ export interface Unlock extends BaseRecord {
   at: number;
 }
 
+/** One row per day the student read the daily kural (id = day key). */
+export interface WisdomLog extends BaseRecord {
+  kural: number;
+  at: number;
+}
+
+/** A saved kural (id = `k<number>`). */
+export interface FavouriteKural extends BaseRecord {
+  number: number;
+  at: number;
+}
+
+/** A question the student got wrong; leaves the book after 2 right answers in a row. */
+export interface Mistake extends BaseRecord {
+  // id = question id
+  chapterId: string;
+  subjectId: string;
+  q: string;
+  options: string[];
+  answer: number;
+  explain: string;
+  wrong: number;
+  rightStreak: number;
+  lastAt: number;
+}
+
+/** One row per day the daily challenge was finished (id = day key). */
+export interface ChallengeLog extends BaseRecord {
+  total: number;
+  correct: number;
+  seconds: number;
+  at: number;
+}
+
 export interface CustomSubject extends BaseRecord, Omit<Subject, 'id'> {}
 
 export interface Profile {
@@ -131,9 +165,18 @@ export interface Collections {
   days: Record<string, DayLog>;
   unlocks: Record<string, Unlock>;
   subjects: Record<string, CustomSubject>;
+  wisdom: Record<string, WisdomLog>;
+  favourites: Record<string, FavouriteKural>;
+  mistakes: Record<string, Mistake>;
+  challenges: Record<string, ChallengeLog>;
 }
 
 export type CollectionName = keyof Collections;
+
+/** Kept on the device only (the cloud schema doesn't list them yet). */
+export const LOCAL_COLLECTIONS: CollectionName[] = ['wisdom', 'favourites', 'mistakes', 'challenges'];
+
+/** Collections that sync to the cloud. */
 export const COLLECTIONS: CollectionName[] = [
   'progress',
   'notes',
