@@ -58,6 +58,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -119,7 +121,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
             if (subtitle.isNotBlank()) Text(subtitle, color = J.text2, style = MaterialTheme.typography.bodyMedium)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked, onChange, colors = SwitchDefaults.colors(checkedTrackColor = J.cyan, checkedThumbColor = Color.White, uncheckedTrackColor = Color.White.copy(alpha = 0.12f)))
+        Switch(checked, onChange, Modifier.semantics { contentDescription = title }, colors = SwitchDefaults.colors(checkedTrackColor = J.cyan, checkedThumbColor = Color.White, uncheckedTrackColor = Color.White.copy(alpha = 0.12f)))
     }
 }
 

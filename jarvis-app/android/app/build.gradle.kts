@@ -18,7 +18,10 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
-        ndk { abiFilters += listOf("arm64-v8a") }
+        // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
+        ndk {
+            abiFilters += if (project.hasProperty("jarvis.allAbis")) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a")
+        }
     }
 
     buildTypes {

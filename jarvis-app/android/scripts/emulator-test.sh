@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Installs JARVIS on an emulator, walks through the main screens and records screenshots,
+# the screen tree and any crash. Usage: emulator-test.sh <apk> <out-dir>
+set -u
+APK=$1; OUT=$2; PKG=com.jithish.jarvis
+HERE=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$OUT"
+fail=0
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/$1.xml" >/dev/null 2>&1; }
+tap() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  if pos=$(python3 "$HERE/ui.py" /tmp/ui.xml "$1"); then adb shell input tap $pos; echo "tapped '$1' at $pos"; else echo "NOT FOUND: '$1'" | tee -a "$OUT/problems.txt"; fail=1; fi
+}
+expect() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  if grep -qE -- "$1" /tmp/ui.xml; then echo "seen: $1"; else echo "MISSING: $1" | tee -a "$OUT/problems.txt"; fail=1; fi
+}
+
+adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
+for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p || true; done
+adb logcat -c
+adb shell am start -W -n $PKG/.ui.MainActivity
+sleep 8
+shot 01-home
+expect "J A R V I S"
+expect "android.widget.EditText"
+
+# A quick command that needs no cloud: the time.
+tap "class:android.widget.EditText"; sleep 1
+adb shell input text "what%stime%sis%sit"; sleep 1
+adb shell input keyevent 111   # hide the keyboard
+sleep 1
+tap "Send"; sleep 4
+shot 02-time-answer
+expect "It(&apos;|\x27)s [0-9]"
+
+# Without a key the cloud brain explains what to do.
+tap "class:android.widget.EditText"; sleep 1
+adb shell input text "tell%sme%sa%sjoke"; adb shell input keyevent 111; sleep 1
+tap "Send"; sleep 5
+shot 03-no-key
+expect "free key"
+
+# Settings
+tap "Settings"; sleep 3
+shot 04-settings-top
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 600 400; sleep 1; shot "05-settings-$i"; done
+
+# Turn on the wake word and check the service runs.
+adb shell input swipe 540 600 540 1700 300; sleep 1
+for i in 1 2 3 4 5 6 7 8; do
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  grep -q 'Listen for &quot;Hey Jarvis&quot;' /tmp/ui.xml && break
+  adb shell input swipe 540 1500 540 900 400; sleep 1
+done
+tap 'Listen for "Hey Jarvis"'; sleep 6
+shot 06-wake-on
+adb shell dumpsys activity services $PKG > "$OUT/services.txt"
+if grep -q "WakeService" "$OUT/services.txt"; then echo "wake service running"; else echo "MISSING: wake service not running" | tee -a "$OUT/problems.txt"; fail=1; fi
+adb shell dumpsys notification --noredact | grep -A3 "pkg=$PKG" > "$OUT/notification.txt" || true
+
+# Memory screen
+for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 600 300; done; sleep 1
+tap "What I remember about you"; sleep 2
+shot 07-memory
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
+
+# Conversation screen
+tap "Conversation"; sleep 2
+shot 08-conversation
+adb shell input keyevent 4; sleep 2
+
+# Orb: start listening (emulator may have no recognizer; we only check nothing crashes)
+tap "JARVIS orb"; sleep 4
+shot 09-orb-tap
+tap "JARVIS orb"; sleep 2
+
+# Open an app by voice command text
+tap "class:android.widget.EditText"; sleep 1
+adb shell input text "open%ssettings"; adb shell input keyevent 111; sleep 1
+tap "Send"; sleep 4
+shot 10-opened-settings
+adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity" > "$OUT/top-activity.txt" || true
+adb shell am start -n $PKG/.ui.MainActivity; sleep 3
+
+adb logcat -d > "$OUT/logcat.txt"
+if grep -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt"; then echo "CRASH found"; fail=1; else rm -f "$OUT/crashes.txt"; fi
+grep -iE "jarvis|onnx|AndroidRuntime" "$OUT/logcat.txt" | grep -iE " E |error|exception" | head -80 > "$OUT/errors.txt" || true
+echo "fail=$fail" > "$OUT/RESULT.txt"
+exit 0

@@ -64,6 +64,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -192,7 +194,7 @@ fun HomeScreen(engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> U
         Box(Modifier.fillMaxWidth().weight(1f, fill = true), contentAlignment = Alignment.Center) {
             Orb(
                 state.phase, state.level,
-                Modifier.plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() },
+                Modifier.semantics { contentDescription = "JARVIS orb" }.plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() },
                 size = 290.dp,
             )
         }
@@ -246,7 +248,8 @@ fun HomeScreen(engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> U
                     else -> talk()
                 }
             }, contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = Color(0xFF00131C), modifier = Modifier.size(22.dp))
+                val what = when { typed.isNotBlank() -> "Send"; busy -> "Stop"; else -> "Talk" }
+                Icon(icon, what, tint = Color(0xFF00131C), modifier = Modifier.size(22.dp))
             }
         }
     }
