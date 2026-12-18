@@ -16,6 +16,11 @@ expect() {
   if grep -qE -- "$1" /tmp/ui.xml; then echo "seen: $1"; else echo "MISSING: $1" | tee -a "$OUT/problems.txt"; fail=1; fi
 }
 
+read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
+echo "screen $W x $H" > "$OUT/screen.txt"
+X=$((W / 2)); LOW=$((H * 80 / 100)); HIGH=$((H * 30 / 100))
+up() { adb shell input swipe $X $LOW $X $HIGH 350; sleep 1; }
+down() { adb shell input swipe $X $HIGH $X $LOW 350; sleep 1; }
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
 for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p || true; done
 adb logcat -c
@@ -40,18 +45,21 @@ adb shell input text "tell%sme%sa%sjoke"; adb shell input keyevent 111; sleep 1
 tap "Send"; sleep 5
 shot 03-no-key
 expect "free key"
+sleep 10
+shot 03b-after-speaking
+expect 'content-desc="Talk"'
 
 # Settings
 tap "Settings"; sleep 3
 shot 04-settings-top
-for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 600 400; sleep 1; shot "05-settings-$i"; done
+for i in 1 2 3 4 5 6 7 8 9 10; do up; shot "05-settings-$(printf %02d $i)"; done
 
 # Turn on the wake word and check the service runs.
-adb shell input swipe 540 600 540 1700 300; sleep 1
-for i in 1 2 3 4 5 6 7 8; do
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do down; done
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
   adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
   grep -q 'Listen for &quot;Hey Jarvis&quot;' /tmp/ui.xml && break
-  adb shell input swipe 540 1500 540 900 400; sleep 1
+  adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
 done
 tap 'Listen for "Hey Jarvis"'; sleep 6
 shot 06-wake-on
@@ -60,7 +68,7 @@ if grep -q "WakeService" "$OUT/services.txt"; then echo "wake service running"; 
 adb shell dumpsys notification --noredact | grep -A3 "pkg=$PKG" > "$OUT/notification.txt" || true
 
 # Memory screen
-for i in 1 2 3 4 5 6; do adb shell input swipe 540 1700 540 600 300; done; sleep 1
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do up; done
 tap "What I remember about you"; sleep 2
 shot 07-memory
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
