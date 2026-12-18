@@ -1,0 +1,290 @@
+package com.jithish.jarvis.actions
+
+import android.Manifest
+import android.app.KeyguardManager
+import android.app.SearchManager
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraManager
+import android.net.Uri
+import android.os.BatteryManager
+import android.provider.AlarmClock
+import android.provider.ContactsContract
+import android.provider.MediaStore
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import com.jithish.jarvis.core.ToolCall
+import com.jithish.jarvis.core.ToolRunner
+import com.jithish.jarvis.core.Tools
+import com.jithish.jarvis.engine.Engine
+import com.jithish.jarvis.services.JarvisAccessibility
+import com.jithish.jarvis.services.NotificationReader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.URLEncoder
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+/** Carries out JARVIS's tools on the phone. Every result is a short sentence. */
+class PhoneActions(private val context: Context, private val engine: Engine) : ToolRunner {
+
+    /** Things that show or change private data wait until the phone is unlocked. */
+    private val needsUnlock = setOf(
+        Tools.CALL, Tools.MESSAGE, Tools.NOTIFICATIONS, Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN,
+        Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET,
+    )
+
+    override suspend fun run(call: ToolCall): String {
+        if (call.name in needsUnlock && isLocked()) return "Please unlock your phone first, then ask me again."
+        return when (call.name) {
+            Tools.OPEN_APP -> openApp(call.str("name").orEmpty())
+            Tools.CALL -> callContact(call.str("who").orEmpty())
+            Tools.MESSAGE -> message(call.str("to").orEmpty(), call.str("text").orEmpty(), call.str("app").orEmpty())
+            Tools.ALARM -> alarm(call.int("hour") ?: return "What time should the alarm be?", call.int("minute") ?: 0, call.str("label"))
+            Tools.TIMER -> timer(call.int("seconds") ?: return "How long should the timer be?", call.str("label"))
+            Tools.WEB -> webSearch(call.str("query").orEmpty())
+            Tools.NAVIGATE -> navigate(call.str("place").orEmpty())
+            Tools.MUSIC -> music(call.str("query").orEmpty())
+            Tools.TORCH -> torch(call.bool("on") ?: (call.str("on") == "true"))
+            Tools.NOTIFICATIONS -> notifications()
+            Tools.DEVICE -> deviceStatus()
+            Tools.REMEMBER -> if (engine.remember(call.str("fact").orEmpty())) "Saved to memory." else "That was already in memory."
+            Tools.FORGET -> engine.forget(call.str("fact").orEmpty()).let { if (it > 0) "Forgotten." else "I couldn't find that in memory." }
+            Tools.READ_SCREEN -> screenText() ?: SCREEN_OFF
+            Tools.TRANSLATE_SCREEN -> screenText()?.let { "Screen text to translate into ${call.str("language") ?: "English"}:\n$it" } ?: SCREEN_OFF
+            Tools.SCREEN_ACTION -> screenAction(call)
+            else -> "I can't do that yet."
+        }
+    }
+
+    // ---------- Apps ----------
+
+    private suspend fun openApp(name: String): String {
+        val wanted = name.trim()
+        if (wanted.isEmpty()) return "Which app should I open?"
+        val n = normalize(wanted)
+        val special = when (n) {
+            "camera" -> Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA)
+            "settings", "phone settings" -> Intent(Settings.ACTION_SETTINGS)
+            "dialer", "phone", "dial pad", "dialpad" -> Intent(Intent.ACTION_DIAL)
+            else -> null
+        }
+        if (special != null && launch(special)) return "Opening ${wanted.replaceFirstChar { it.uppercase() }}."
+        val pm = context.packageManager
+        val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }
+            .filter { it.second != context.packageName }
+        val best = apps.map { (label, pkg) -> Triple(label, pkg, score(n, normalize(label))) }
+            .filter { it.third > 0 }.maxByOrNull { it.third }
+            ?: return "I couldn't find an app called $wanted on your phone."
+        val intent = pm.getLaunchIntentForPackage(best.second) ?: return "${best.first} can't be opened directly."
+        return if (launch(intent)) "Opening ${best.first}." else "Android blocked opening ${best.first} from the background. Allow \"Display over other apps\" for JARVIS in Settings."
+    }
+
+    private fun score(wanted: String, label: String): Int = when {
+        label == wanted -> 100
+        label.startsWith(wanted) -> 80
+        label.split(" ").any { it == wanted } -> 75
+        label.contains(wanted) -> 60
+        wanted.contains(label) && label.length >= 4 -> 50
+        levenshtein(wanted, label) <= maxOf(1, wanted.length / 5) -> 45
+        else -> 0
+    }
+
+    // ---------- Calls and messages ----------
+
+    private data class Person(val name: String, val number: String)
+
+    private suspend fun callContact(who: String): String {
+        val person = resolve(who) ?: return contactProblem(who)
+        if (!engine.confirm("Should I call ${person.name}?", person.number, "Call")) return "Okay, I won't call ${person.name}."
+        val canCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
+        val intent = Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(person.number)))
+        return if (launch(intent)) (if (canCall) "Calling ${person.name}." else "I've opened the dialer for ${person.name}; tap call.") else "I couldn't start the call."
+    }
+
+    private suspend fun message(to: String, text: String, app: String): String {
+        if (text.isBlank()) return "What should the message say?"
+        val person = resolve(to) ?: return contactProblem(to)
+        val whatsapp = app.contains("whats", true)
+        val where = if (whatsapp) "on WhatsApp" else "by SMS"
+        if (!engine.confirm("Send this to ${person.name} $where?", text, "Open to send")) return "Okay, I won't send it."
+        val intent = if (whatsapp) {
+            val digits = person.number.filter { it.isDigit() }.let { if (it.length == 10) "91$it" else it.removePrefix("00") }
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits?text=" + URLEncoder.encode(text, "UTF-8")))
+        } else {
+            Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(person.number))).putExtra("sms_body", text)
+        }
+        return if (launch(intent)) "It's ready ${if (whatsapp) "in WhatsApp" else "in Messages"}; tap Send to send it." else "I couldn't open the messaging app."
+    }
+
+    private var lastContactProblem = ""
+
+    private fun contactProblem(who: String) = lastContactProblem.ifBlank { "I couldn't find $who in your contacts." }
+
+    private fun resolve(who: String): Person? {
+        lastContactProblem = ""
+        val raw = who.trim()
+        val digits = raw.filter { it.isDigit() || it == '+' }
+        if (digits.count { it.isDigit() } >= 6 && digits.length >= raw.replace(" ", "").length - 2) return Person(raw, digits)
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            lastContactProblem = "I need contacts permission to find $who. Allow it in JARVIS Settings, or tell me the number."
+            return null
+        }
+        val wanted = normalize(raw)
+        val found = mutableListOf<Pair<Person, Int>>()
+        context.contentResolver.query(
+            ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+            arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+            null, null, null,
+        )?.use { c ->
+            while (c.moveToNext()) {
+                val name = c.getString(0) ?: continue
+                val number = c.getString(1) ?: continue
+                val s = score(wanted, normalize(name))
+                if (s > 0) found += Person(name, number) to s
+            }
+        }
+        if (found.isEmpty()) return null
+        val top = found.maxOf { it.second }
+        val best = found.filter { it.second == top }.map { it.first }.distinctBy { it.name }
+        if (best.size > 1) {
+            lastContactProblem = "I found ${best.size} contacts: ${best.take(4).joinToString(", ") { it.name }}. Which one?"
+            return null
+        }
+        return found.filter { it.second == top }.first().first
+    }
+
+    // ---------- Clock, search, maps, music, torch ----------
+
+    private suspend fun alarm(hour: Int, minute: Int, label: String?): String {
+        if (hour !in 0..23 || minute !in 0..59) return "That time doesn't look right."
+        val intent = Intent(AlarmClock.ACTION_SET_ALARM)
+            .putExtra(AlarmClock.EXTRA_HOUR, hour).putExtra(AlarmClock.EXTRA_MINUTES, minute)
+            .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+            .apply { if (!label.isNullOrBlank()) putExtra(AlarmClock.EXTRA_MESSAGE, label) }
+        val shown = SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date(0, 0, 1, hour, minute))
+        return if (launch(intent)) "Alarm set for $shown." else "I couldn't reach your clock app."
+    }
+
+    private suspend fun timer(seconds: Int, label: String?): String {
+        val intent = Intent(AlarmClock.ACTION_SET_TIMER)
+            .putExtra(AlarmClock.EXTRA_LENGTH, seconds).putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+            .apply { if (!label.isNullOrBlank()) putExtra(AlarmClock.EXTRA_MESSAGE, label) }
+        val words = when {
+            seconds % 3600 == 0 -> "${seconds / 3600} hour" + if (seconds / 3600 == 1) "" else "s"
+            seconds % 60 == 0 -> "${seconds / 60} minute" + if (seconds / 60 == 1) "" else "s"
+            else -> "$seconds seconds"
+        }
+        return if (launch(intent)) "Timer started for $words." else "I couldn't reach your clock app."
+    }
+
+    private suspend fun webSearch(query: String): String {
+        if (query.isBlank()) return "What should I search for?"
+        val ok = launch(Intent(Intent.ACTION_WEB_SEARCH).putExtra(SearchManager.QUERY, query)) ||
+            launch(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + URLEncoder.encode(query, "UTF-8"))))
+        return if (ok) "I've opened a search for $query." else "I couldn't open a browser."
+    }
+
+    private suspend fun navigate(place: String): String {
+        if (place.isBlank()) return "Where to?"
+        val ok = launch(Intent(Intent.ACTION_VIEW, Uri.parse("google.navigation:q=" + Uri.encode(place)))) ||
+            launch(Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(place))))
+        return if (ok) "Starting directions to $place." else "I couldn't open maps."
+    }
+
+    private suspend fun music(query: String): String {
+        if (query.isBlank()) return "What should I play?"
+        val ok = launch(Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).putExtra(SearchManager.QUERY, query)) ||
+            launch(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + URLEncoder.encode(query, "UTF-8"))))
+        return if (ok) "Playing $query." else "I couldn't find a music app."
+    }
+
+    private fun torch(on: Boolean): String = runCatching {
+        val cm = context.getSystemService(CameraManager::class.java)
+        val id = cm.cameraIdList.firstOrNull { cm.getCameraCharacteristics(it).get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true }
+            ?: return "This phone has no flashlight I can use."
+        cm.setTorchMode(id, on)
+        if (on) "Flashlight on." else "Flashlight off."
+    }.getOrElse { "The flashlight is busy, maybe the camera is open." }
+
+    // ---------- Phone state ----------
+
+    private fun notifications(): String {
+        val reader = NotificationReader.instance
+            ?: return "I can't see notifications yet. Turn on Notification access for JARVIS in Settings."
+        val items = reader.recent(15)
+        if (items.isEmpty()) return "No notifications right now."
+        return "Recent notifications, newest first:\n" + items.joinToString("\n")
+    }
+
+    private fun deviceStatus(): String {
+        val bm = context.getSystemService(BatteryManager::class.java)
+        val level = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        val charging = bm.isCharging
+        val time = SimpleDateFormat("EEEE d MMMM, h:mm a", Locale.ENGLISH).format(Date())
+        return "Battery $level%${if (charging) ", charging" else ""}. It's $time."
+    }
+
+    // ---------- Screen ----------
+
+    private suspend fun screenText(): String? = withContext(Dispatchers.Main) { JarvisAccessibility.instance?.screenText() }
+
+    private suspend fun screenAction(call: ToolCall): String {
+        val service = JarvisAccessibility.instance ?: return SCREEN_OFF
+        val action = call.str("action").orEmpty().lowercase()
+        val text = call.str("text").orEmpty()
+        if (Tools.needsConfirm(call)) {
+            val question = if (action == "type") "Should I type this into the box on screen?" else "Should I tap \"$text\" on the screen?"
+            if (!engine.confirm(question, if (action == "type") text else "This may send or change something.", "Yes")) return "Okay, I didn't touch it."
+        }
+        return withContext(Dispatchers.Main) {
+            when (action) {
+                "back", "home", "recents", "notifications" -> if (service.global(action)) "Done." else "That didn't work."
+                "scroll_down", "scroll_up" -> if (service.scroll(action == "scroll_down")) "Scrolled." else "There's nothing to scroll here."
+                "tap" -> service.tap(text)
+                "type" -> service.type(text)
+                else -> "I don't know that screen action."
+            }
+        }
+    }
+
+    // ---------- Helpers ----------
+
+    private fun isLocked() = context.getSystemService(KeyguardManager::class.java)?.isKeyguardLocked == true
+
+    private suspend fun launch(intent: Intent): Boolean = withContext(Dispatchers.Main) {
+        try {
+            context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: ActivityNotFoundException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+    }
+
+    companion object {
+        private const val SCREEN_OFF = "I can't see the screen yet. Turn on Screen access for JARVIS in Settings (Accessibility)."
+
+        fun normalize(s: String) = s.lowercase(Locale.ROOT).replace(Regex("""[^\p{L}\p{M}\p{N} ]"""), " ").replace(Regex("""\s+"""), " ").trim()
+
+        fun levenshtein(a: String, b: String): Int {
+            if (a == b) return 0
+            val dp = IntArray(b.length + 1) { it }
+            for (i in 1..a.length) {
+                var prev = dp[0]; dp[0] = i
+                for (j in 1..b.length) {
+                    val tmp = dp[j]
+                    dp[j] = minOf(dp[j] + 1, dp[j - 1] + 1, prev + if (a[i - 1] == b[j - 1]) 0 else 1)
+                    prev = tmp
+                }
+            }
+            return dp[b.length]
+        }
+    }
+}

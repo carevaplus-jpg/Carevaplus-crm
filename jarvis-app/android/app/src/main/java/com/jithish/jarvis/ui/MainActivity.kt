@@ -1,0 +1,302 @@
+package com.jithish.jarvis.ui
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
+import com.jithish.jarvis.JarvisApp
+import com.jithish.jarvis.engine.Engine
+import com.jithish.jarvis.engine.Phase
+import com.jithish.jarvis.engine.UiState
+import com.jithish.jarvis.services.WakeService
+
+class MainActivity : ComponentActivity() {
+    private val engine: Engine get() = JarvisApp.engine
+    private val listenRequest = mutableStateOf(0)
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        handle(intent)
+        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value) } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handle(intent)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        engine.activityVisible = true
+        // A microphone service may only start while the app is open, so (re)start it here.
+        if (engine.settings.value.wakeEnabled && engine.hasMicPermission()) WakeService.start(this)
+    }
+
+    override fun onStop() {
+        engine.activityVisible = false
+        super.onStop()
+    }
+
+    private fun handle(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true || intent?.action == Intent.ACTION_ASSIST) {
+            listenRequest.value++
+        }
+    }
+
+    companion object { const val EXTRA_LISTEN = "listen" }
+}
+
+enum class Screen { Home, Chat, Settings, Memory }
+
+@Composable
+fun JarvisRoot(engine: Engine, listenRequest: Int) {
+    val state by engine.state.collectAsState()
+    var screen by rememberSaveable { mutableStateOf(Screen.Home) }
+    val context = LocalContext.current
+
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) engine.startListening() else engine.notice("JARVIS needs the microphone to hear you. You can allow it in Settings.")
+    }
+    val talk: () -> Unit = {
+        if (engine.hasMicPermission()) engine.startListening() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+    }
+    LaunchedEffect(listenRequest) { if (listenRequest > 0) { screen = Screen.Home; talk() } }
+
+    // Ask for notifications once on Android 13+, so the wake-word notice can show.
+    val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    BackHandler(enabled = screen != Screen.Home) { screen = if (screen == Screen.Memory) Screen.Settings else Screen.Home }
+
+    AuroraBackground(accent = if (state.phase == Phase.Thinking) J.violet else J.cyan) {
+        AnimatedContent(
+            targetState = screen,
+            transitionSpec = {
+                (fadeIn(tween(320)) + scaleIn(tween(380), initialScale = 0.97f)) togetherWith
+                    (fadeOut(tween(220)) + scaleOut(tween(260), targetScale = 1.02f))
+            },
+            label = "screen",
+        ) { s ->
+            when (s) {
+                Screen.Home -> HomeScreen(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings })
+                Screen.Chat -> ChatScreen(engine, state, onBack = { screen = Screen.Home })
+                Screen.Settings -> SettingsScreen(engine, onBack = { screen = Screen.Home }, onMemory = { screen = Screen.Memory })
+                Screen.Memory -> MemoryScreen(engine, onBack = { screen = Screen.Settings })
+            }
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> Unit, onSettings: () -> Unit) {
+    val settings by engine.settings.flow.collectAsState()
+    var typed by rememberSaveable { mutableStateOf("") }
+
+    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 20.dp)) {
+        // Top bar
+        Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("J A R V I S", color = J.text, fontWeight = FontWeight.Medium, fontSize = 15.sp, letterSpacing = 3.sp)
+            Spacer(Modifier.weight(1f))
+            Pill(if (settings.listenLanguage == "ta-IN") "தமிழ்" else "EN") { engine.toggleListenLanguage() }
+            Spacer(Modifier.width(8.dp))
+            RoundButton(JIcons.Chat, "Conversation", onChat)
+            Spacer(Modifier.width(8.dp))
+            RoundButton(Icons.Filled.Settings, "Settings", onSettings)
+        }
+
+        // Status line
+        val status = when {
+            state.status.isNotBlank() -> state.status
+            state.phase == Phase.Idle && settings.wakeEnabled -> "Say \"Hey Jarvis\" or tap the orb"
+            state.phase == Phase.Idle -> "Tap the orb to talk"
+            else -> ""
+        }
+        AnimatedContent(status, transitionSpec = { fadeIn(tween(250)) togetherWith fadeOut(tween(200)) }, label = "status") { st ->
+            Text(st.uppercase(), style = MaterialTheme.typography.labelSmall, color = J.text2,
+                modifier = Modifier.fillMaxWidth().padding(top = 18.dp), textAlign = TextAlign.Center)
+        }
+
+        // Orb
+        Box(Modifier.fillMaxWidth().weight(1f, fill = true), contentAlignment = Alignment.Center) {
+            Orb(
+                state.phase, state.level,
+                Modifier.plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() },
+                size = 290.dp,
+            )
+        }
+
+        // Captions
+        Column(Modifier.fillMaxWidth().height(170.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (state.heard.isNotBlank()) {
+                Text("\u201C${state.heard}\u201D", color = J.text2, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(10.dp))
+            }
+            AnimatedContent(state.reply.isNotBlank(), label = "reply") { has ->
+                if (has) Text(state.reply, color = J.text, textAlign = TextAlign.Center, style = MaterialTheme.typography.headlineSmall)
+                else if (!settings.hasCloudKey) Text("Add a free Groq key in Settings to give me my cloud brain.", color = J.text2, textAlign = TextAlign.Center)
+            }
+        }
+
+        // Notice
+        AnimatedVisibility(state.notice != null, enter = fadeIn() + slideInVertically { it / 2 }, exit = fadeOut()) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).glass(RoundedCornerShape(18.dp)).padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(state.notice.orEmpty(), color = J.text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Icon(Icons.Filled.Close, "Dismiss", tint = J.text2, modifier = Modifier.size(20.dp).plainClick { engine.dismissNotice() })
+            }
+        }
+
+        // Input
+        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp).glass(RoundedCornerShape(30.dp), strong = true).padding(start = 6.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            TextField(
+                typed, { typed = it }, Modifier.weight(1f),
+                placeholder = { Text("Ask JARVIS anything", color = J.text3) },
+                singleLine = false, maxLines = 4,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                keyboardActions = KeyboardActions(onSend = { if (typed.isNotBlank()) { engine.submit(typed); typed = "" } }),
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                    focusedTextColor = J.text, unfocusedTextColor = J.text, cursorColor = J.cyan,
+                ),
+            )
+            val busy = state.phase != Phase.Idle
+            val icon = when {
+                typed.isNotBlank() -> Icons.AutoMirrored.Filled.Send
+                busy -> JIcons.Stop
+                else -> JIcons.Mic
+            }
+            Box(Modifier.size(46.dp).clip(CircleShape).background(if (typed.isNotBlank() || !busy) J.cyan else J.pink).plainClick {
+                when {
+                    typed.isNotBlank() -> { engine.submit(typed); typed = "" }
+                    busy -> engine.stopAll()
+                    else -> talk()
+                }
+            }, contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = Color(0xFF00131C), modifier = Modifier.size(22.dp))
+            }
+        }
+    }
+
+    // Confirmation card for calls, messages and risky taps.
+    state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
+}
+
+@Composable
+fun ConfirmOverlay(title: String, detail: String, yes: String, onYes: () -> Unit, onNo: () -> Unit) {
+    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).plainClick {}, contentAlignment = Alignment.BottomCenter) {
+        Column(Modifier.fillMaxWidth().safeDrawingPadding().padding(16.dp).glass(RoundedCornerShape(28.dp), strong = true).padding(22.dp)) {
+            Text(title, color = J.text, style = MaterialTheme.typography.headlineSmall)
+            if (detail.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(detail, color = J.text2, style = MaterialTheme.typography.bodyLarge)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("You can also say yes or no.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(18.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                BigButton("No", Modifier.weight(1f), filled = false, onClick = onNo)
+                BigButton(yes, Modifier.weight(1f), filled = true, onClick = onYes)
+            }
+        }
+    }
+}
+
+@Composable
+fun BigButton(label: String, modifier: Modifier = Modifier, filled: Boolean = true, color: Color = J.cyan, onClick: () -> Unit) {
+    Box(
+        modifier.height(52.dp).clip(RoundedCornerShape(26.dp))
+            .then(if (filled) Modifier.background(color) else Modifier.glass(RoundedCornerShape(26.dp)))
+            .plainClick(onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(label, color = if (filled) Color(0xFF00131C) else J.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+    }
+}
+
+@Composable
+fun Pill(label: String, onClick: () -> Unit) {
+    Box(Modifier.glass(RoundedCornerShape(20.dp)).plainClick(onClick).padding(horizontal = 14.dp, vertical = 9.dp)) {
+        Text(label, color = J.text, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    }
+}
+
+@Composable
+fun RoundButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    Box(Modifier.size(40.dp).glass(CircleShape).plainClick(onClick), contentAlignment = Alignment.Center) {
+        Icon(icon, description, tint = J.text, modifier = Modifier.size(20.dp))
+    }
+}

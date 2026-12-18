@@ -1,0 +1,78 @@
+package com.jithish.jarvis.core
+
+/**
+ * Simple commands JARVIS can act on at once, without asking the cloud: open an app, call,
+ * flashlight, alarms, timers and the time. Saves a round trip and works offline.
+ */
+object QuickCommands {
+    sealed class Quick {
+        data class Tool(val call: ToolCall) : Quick()
+        data object Time : Quick()
+    }
+
+    private val open = Regex("""^(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)(?:\s+app)?$""", RegexOption.IGNORE_CASE)
+    private val call = Regex("""^(?:please\s+)?(?:call|ring|phone|dial)\s+(.+)$""", RegexOption.IGNORE_CASE)
+    private val torchWord = Regex("""\b(torch|flash ?light|flash)\b""", RegexOption.IGNORE_CASE)
+    private val alarm = Regex(
+        """^(?:please\s+)?(?:set\s+)?(?:an?\s+)?alarm\s+(?:for|at)\s+(\d{1,2})(?:[:.](\d{2}))?\s*(a\.?m\.?|p\.?m\.?)?(?:\s+(?:tomorrow|today))?$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val timer = Regex(
+        """^(?:please\s+)?(?:set\s+|start\s+)?(?:an?\s+)?timer\s+(?:for\s+)?(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val time = Regex("""^(?:what(?:'s| is)\s+the\s+time|what\s+time\s+is\s+it|time\s+(?:please|now))\??$""", RegexOption.IGNORE_CASE)
+
+    /** Words that mean the sentence is more than a simple command. */
+    private val notSimple = Regex("""\b(and|then|after|if|when|why|how|about|tell|say|ask|message|text)\b""", RegexOption.IGNORE_CASE)
+
+    fun parse(input: String): Quick? {
+        val text = input.trim().trimEnd('.', '!', '?').replace(Regex("""^(?:hey\s+)?jarvis[,\s]+""", RegexOption.IGNORE_CASE), "").trim()
+        if (text.isEmpty()) return null
+        if (time.matches(text)) return Quick.Time
+
+        torchWord.find(text)?.let {
+            val lower = text.lowercase()
+            val words = lower.split(Regex("""\s+"""))
+            if (words.size <= 6) {
+                val on = Regex("""\b(on|start)\b""").containsMatchIn(lower)
+                val off = Regex("""\b(off|stop)\b""").containsMatchIn(lower)
+                if (on != off) return tool(Tools.TORCH, """{"on":$on}""")
+            }
+        }
+        alarm.matchEntire(text)?.let { m ->
+            var hour = m.groupValues[1].toInt()
+            val minute = m.groupValues[2].ifEmpty { "0" }.toInt()
+            val ampm = m.groupValues[3].lowercase().replace(".", "")
+            if (hour > 23 || minute > 59) return null
+            if (ampm == "pm" && hour in 1..11) hour += 12
+            if (ampm == "am" && hour == 12) hour = 0
+            return tool(Tools.ALARM, """{"hour":$hour,"minute":$minute}""")
+        }
+        timer.matchEntire(text)?.let { m ->
+            val n = m.groupValues[1].toLong()
+            val unit = m.groupValues[2].lowercase()
+            val seconds = when {
+                unit.startsWith("h") -> n * 3600
+                unit.startsWith("m") -> n * 60
+                else -> n
+            }
+            if (seconds !in 1..86_400) return null
+            return tool(Tools.TIMER, """{"seconds":$seconds}""")
+        }
+        if (notSimple.containsMatchIn(text)) return null
+        call.matchEntire(text)?.let { m ->
+            val who = m.groupValues[1].trim()
+            if (who.split(" ").size <= 4) return tool(Tools.CALL, """{"who":${quote(who)}}""")
+        }
+        open.matchEntire(text)?.let { m ->
+            val name = m.groupValues[1].trim()
+            if (name.split(" ").size <= 3) return tool(Tools.OPEN_APP, """{"name":${quote(name)}}""")
+        }
+        return null
+    }
+
+    private fun tool(name: String, args: String) = Quick.Tool(ToolCall("quick_$name", name, args))
+
+    private fun quote(s: String) = kotlinx.serialization.json.JsonPrimitive(s).toString()
+}

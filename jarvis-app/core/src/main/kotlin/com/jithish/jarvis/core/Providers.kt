@@ -1,0 +1,83 @@
+package com.jithish.jarvis.core
+
+/**
+ * The free cloud services JARVIS can think with. All of them speak the same OpenAI-style
+ * chat API, so one client works for every one. Keys are made by the owner on each site.
+ */
+data class Provider(
+    val id: String,
+    val label: String,
+    val baseUrl: String,
+    /** Where the owner makes a free key. */
+    val keyPage: String,
+    /** Models tried in this order, best first. The owner can change them in Settings. */
+    val defaultModels: List<String>,
+)
+
+object Providers {
+    val GROQ = Provider(
+        "groq", "Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/keys",
+        listOf("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"),
+    )
+    val CEREBRAS = Provider(
+        "cerebras", "Cerebras", "https://api.cerebras.ai/v1", "https://cloud.cerebras.ai",
+        listOf("gpt-oss-120b", "llama-3.3-70b"),
+    )
+    val OPENROUTER = Provider(
+        "openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/keys",
+        listOf("openai/gpt-oss-120b:free", "meta-llama/llama-3.3-70b-instruct:free"),
+    )
+    val NVIDIA = Provider(
+        "nvidia", "NVIDIA", "https://integrate.api.nvidia.com/v1", "https://build.nvidia.com",
+        listOf("openai/gpt-oss-120b", "meta/llama-3.3-70b-instruct"),
+    )
+    /** The owner's own model, for example on Modal. Off until a web address is set. */
+    val CUSTOM = Provider("custom", "Your own model", "", "https://modal.com", emptyList())
+
+    val all = listOf(GROQ, CEREBRAS, OPENROUTER, NVIDIA, CUSTOM)
+
+    fun byId(id: String) = all.firstOrNull { it.id == id }
+}
+
+/** One place to send a question: a provider, a model and the key to use. */
+data class Route(
+    val providerId: String,
+    val label: String,
+    val baseUrl: String,
+    val model: String,
+    val apiKey: String,
+) {
+    val key: String get() = "$providerId/$model"
+
+    /** gpt-oss models answer faster with little hidden reasoning; only Groq takes this setting. */
+    val reasoningEffort: String? get() = if (providerId == "groq" && model.contains("gpt-oss")) "low" else null
+}
+
+/** What the owner has set up: keys, model lists and the optional own model. */
+data class BrainSettings(
+    val keys: Map<String, String> = emptyMap(),
+    val models: Map<String, List<String>> = emptyMap(),
+    val customBaseUrl: String = "",
+    val customModel: String = "",
+    val customFirst: Boolean = false,
+) {
+    fun routes(): List<Route> {
+        val list = mutableListOf<Route>()
+        for (p in Providers.all) {
+            if (p.id == Providers.CUSTOM.id) continue
+            val key = keys[p.id]?.trim().orEmpty()
+            if (key.isEmpty()) continue
+            val models = models[p.id]?.map { it.trim() }?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() } ?: p.defaultModels
+            models.forEach { m -> list += Route(p.id, "${p.label} · $m", p.baseUrl, m, key) }
+        }
+        val customUrl = customBaseUrl.trim().trimEnd('/')
+        if (customUrl.startsWith("https://") || customUrl.startsWith("http://")) {
+            val custom = Route(
+                Providers.CUSTOM.id, "Your model · ${customModel.ifBlank { "default" }}", customUrl,
+                customModel.trim(), keys[Providers.CUSTOM.id]?.trim().orEmpty(),
+            )
+            if (customFirst) list.add(0, custom) else list += custom
+        }
+        return list
+    }
+}
