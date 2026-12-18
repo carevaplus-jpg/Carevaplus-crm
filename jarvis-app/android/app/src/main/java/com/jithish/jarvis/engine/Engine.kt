@@ -108,7 +108,7 @@ class Engine(private val context: Context) {
         if (!listener.available) { notice("This phone has no speech recognizer. Install or update the Google app."); return }
         cancelTurn()
         speaker.stop()
-        _state.update { it.copy(phase = Phase.Listening, heard = "", status = "Listening", level = 0f, notice = null) }
+        _state.update { it.copy(phase = Phase.Listening, heard = "", reply = "", status = "Listening", level = 0f, notice = null) }
         val s = settings.value
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
             override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
