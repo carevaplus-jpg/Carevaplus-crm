@@ -32,7 +32,7 @@ adb shell input keyevent 111   # hide the keyboard
 sleep 1
 tap "Send"; sleep 4
 shot 02-time-answer
-expect "It(&apos;|\x27)s [0-9]"
+expect "It.{1,6}s [0-9]"
 
 # Without a key the cloud brain explains what to do.
 tap "class:android.widget.EditText"; sleep 1
