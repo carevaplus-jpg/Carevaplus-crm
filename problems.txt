@@ -1,0 +1,4 @@
+NOT FOUND: 'Pyramid view'
+NOT FOUND: 'Close'
+MISSING: Front camera for hand and eye control
+MISSING after 900 s: is ready

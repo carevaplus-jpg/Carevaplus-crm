@@ -1,0 +1,21 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{58d6b6d u0 com.jithish.jarvis/.services.WakeService}
+    intent={cmp=com.jithish.jarvis/.services.WakeService}
+    packageName=com.jithish.jarvis
+    processName=com.jithish.jarvis
+    baseDir=/data/app/~~xl-MhojzZ9g5i0NBZGrxkw==/com.jithish.jarvis-W5wxaij-yDdfAFJgoivRqg==/base.apk
+    dataDir=/data/user/0/com.jithish.jarvis
+    app=ProcessRecord{7f002f4 3217:com.jithish.jarvis/u0a192}
+    mAllowWhileInUsePermissionInFgsReason=PROC_STATE_TOP
+    allowUiJobScheduling=true
+    recentCallingPackage=com.jithish.jarvis
+    recentCallingUid=10192
+    allowStartForeground=PROC_STATE_TOP
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.jithish.jarvis; callingUid: 10192; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { cmp=com.jithish.jarvis/.services.WakeService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+    isForeground=true foregroundId=7 types=00000080 foregroundNoti=Notification(channel=jarvis_wake shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 actions=1 vis=PRIVATE)
+    createTime=-8s817ms startingBgTimeout=--
+    lastActivity=-8s816ms restartTime=-8s816ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
+ startCommandResult=1
