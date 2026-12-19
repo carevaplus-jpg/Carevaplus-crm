@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -116,6 +117,9 @@ fun VisionScreen(engine: Engine, question: String, autoCapture: Boolean, onBack:
             }, modifier = Modifier.fillMaxSize())
             DisposableEffect(Unit) { onDispose { runCatching { ProcessCameraProvider.getInstance(context).get().unbindAll() } } }
         }
+        // Dark edges so the words stay readable over a bright picture.
+        Box(Modifier.fillMaxWidth().height(140.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent))))
+        Box(Modifier.fillMaxWidth().height(380.dp).align(Alignment.BottomCenter).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))))
         // HUD frame corners.
         Box(Modifier.fillMaxSize().padding(42.dp).border(1.dp, J.cyan.copy(alpha = 0.35f), RoundedCornerShape(28.dp)))
 
@@ -132,7 +136,8 @@ fun VisionScreen(engine: Engine, question: String, autoCapture: Boolean, onBack:
                 state.reply.isNotBlank() && state.phase != Phase.Listening -> state.reply
                 else -> "Point at something and tap the shutter. Ask a question first if you like."
             }
-            Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).glass(RoundedCornerShape(22.dp), strong = true).padding(16.dp).verticalScroll(rememberScrollState())) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 220.dp).clip(RoundedCornerShape(22.dp)).background(Color.Black.copy(alpha = 0.55f))
+                .glass(RoundedCornerShape(22.dp), strong = true).padding(16.dp).verticalScroll(rememberScrollState())) {
                 if (asked.isNotBlank()) Text("\u201C$asked\u201D", color = J.text2, style = MaterialTheme.typography.bodyMedium)
                 Text(answer, color = J.text, style = MaterialTheme.typography.titleMedium)
             }
@@ -147,7 +152,7 @@ fun VisionScreen(engine: Engine, question: String, autoCapture: Boolean, onBack:
                         .border(4.dp, J.cyan, CircleShape).semantics { contentDescription = "Take photo and ask" }.plainClick(shoot),
                 )
                 Spacer(Modifier.weight(1f))
-                Text("Photos go to\nGroq to be read", color = J.text3, fontSize = 11.sp, textAlign = TextAlign.End)
+                Text("Photos go to\nGroq to be read", color = J.text2, fontSize = 11.sp, textAlign = TextAlign.End)
             }
         }
     }

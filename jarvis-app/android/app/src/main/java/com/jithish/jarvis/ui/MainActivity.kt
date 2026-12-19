@@ -217,10 +217,6 @@ fun HomeScreen(
             Spacer(Modifier.weight(1f))
             Pill(if (settings.listenLanguage == "ta-IN") "தமிழ்" else "EN") { engine.toggleListenLanguage() }
             Spacer(Modifier.width(8.dp))
-            RoundButton(JIcons.Eye, "Camera vision", onVision)
-            Spacer(Modifier.width(8.dp))
-            RoundButton(JIcons.Cube, "Hologram", onHologram)
-            Spacer(Modifier.width(8.dp))
             RoundButton(JIcons.Chat, "Conversation", onChat)
             Spacer(Modifier.width(8.dp))
             RoundButton(Icons.Filled.Settings, "Settings", onSettings)
@@ -264,6 +260,17 @@ fun HomeScreen(
                 Text(state.notice.orEmpty(), color = J.text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 Icon(Icons.Filled.Close, "Dismiss", tint = J.text2, modifier = Modifier.size(20.dp).plainClick { engine.dismissNotice() })
             }
+        }
+
+        // Camera and hologram, next to the input so the top bar fits narrow phones.
+        Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            RoundButton(JIcons.Eye, "Camera vision", onVision)
+            Spacer(Modifier.width(8.dp))
+            Text("Look", color = J.text3, fontSize = 12.sp)
+            Spacer(Modifier.weight(1f))
+            Text("Hologram", color = J.text3, fontSize = 12.sp)
+            Spacer(Modifier.width(8.dp))
+            RoundButton(JIcons.Cube, "Hologram", onHologram)
         }
 
         // Input

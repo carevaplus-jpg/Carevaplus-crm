@@ -75,20 +75,14 @@ for i in 1 2 3 4 5 6 7 8 9 10; do up; shot "05-settings-$(printf %02d $i)"; done
 
 # Turn on the wake word and check the service runs.
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do down; done
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-  grep -q 'Listen for &quot;Hey Jarvis&quot;' /tmp/ui.xml && break
-  adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
-done
-tap 'Listen for "Hey Jarvis"'; sleep 6
+find_tap 'Listen for "Hey Jarvis"'; sleep 6
 shot 06-wake-on
 adb shell dumpsys activity services $PKG > "$OUT/services.txt"
 if grep -q "WakeService" "$OUT/services.txt"; then echo "wake service running"; else echo "MISSING: wake service not running" | tee -a "$OUT/problems.txt"; fail=1; fi
 adb shell dumpsys notification --noredact | grep -A3 "pkg=$PKG" > "$OUT/notification.txt" || true
 
 # Memory screen
-for i in 1 2 3 4 5 6 7 8 9 10 11 12; do up; done
-tap "What I remember about you"; sleep 2
+find_tap "What I remember about you"; sleep 2
 shot 07-memory
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
 
