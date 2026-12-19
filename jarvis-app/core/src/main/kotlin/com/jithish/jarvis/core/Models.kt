@@ -25,10 +25,22 @@ data class Msg(
     val content: String? = null,
     val toolCalls: List<ToolCall> = emptyList(),
     val toolCallId: String? = null,
+    /** Pictures sent with a user message, as data: URIs (JPEG). Only vision models read them. */
+    val images: List<String> = emptyList(),
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         put("role", role)
-        if (content != null) put("content", content) else if (role == "assistant") put("content", "")
+        if (images.isNotEmpty()) {
+            put("content", buildJsonArray {
+                if (!content.isNullOrBlank()) add(buildJsonObject { put("type", "text"); put("text", content) })
+                images.forEach { uri ->
+                    add(buildJsonObject {
+                        put("type", "image_url")
+                        put("image_url", buildJsonObject { put("url", uri) })
+                    })
+                }
+            })
+        } else if (content != null) put("content", content) else if (role == "assistant") put("content", "")
         if (toolCalls.isNotEmpty()) put("tool_calls", buildJsonArray {
             toolCalls.forEach { c ->
                 add(buildJsonObject {

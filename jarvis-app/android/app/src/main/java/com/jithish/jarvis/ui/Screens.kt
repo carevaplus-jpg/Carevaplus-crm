@@ -226,6 +226,33 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 Field("Model name", s.customModel, { v -> engine.settings.update { it.copy(customModel = v.trim()) } }, placeholder = "e.g. Qwen/Qwen3-8B")
                 Field("Key (if it needs one)", s.keys[Providers.CUSTOM.id].orEmpty(), { v -> engine.settings.update { it.copy(keys = it.keys + (Providers.CUSTOM.id to v.trim())) } }, secret = true)
                 ToggleRow("Ask my model first", "Otherwise it's used after the free services.", s.customFirst) { v -> engine.settings.update { it.copy(customFirst = v) } }
+                ToggleRow("My model can see pictures", "Send camera photos to it too (it must be a vision model).", s.customVision) { v -> engine.settings.update { it.copy(customVision = v) } }
+            }
+        }
+
+        // ---------- Offline brain ----------
+        item { SectionTitle("Offline brain (optional)") }
+        item { OfflineCard(engine) }
+
+        // ---------- Look and senses ----------
+        item { SectionTitle("Look, hands and eyes") }
+        item {
+            GlassCard {
+                Text("Home screen", color = J.text2, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Segmented(listOf("3D hologram", "Classic orb"), if (s.homeLook == "orb") 1 else 0) { i -> engine.settings.update { it.copy(homeLook = if (i == 1) "orb" else "hologram") } }
+                ToggleRow("Hand gestures", "Thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory sign = camera. Uses the front camera while JARVIS is open; nothing leaves the phone.", s.gestures) { v ->
+                    engine.settings.update { it.copy(gestures = v) }
+                    if (v && !context.granted(Manifest.permission.CAMERA)) askPermission.launch(Manifest.permission.CAMERA)
+                }
+                ToggleRow("Eye control", "Look up or down and hold to scroll. Close both eyes for about a second to talk. Works best in good light.", s.eyeControl) { v ->
+                    engine.settings.update { it.copy(eyeControl = v) }
+                    if (v && !context.granted(Manifest.permission.CAMERA)) askPermission.launch(Manifest.permission.CAMERA)
+                }
+                ToggleRow("Show the camera mirror", "A small round preview in the corner while hands or eyes are on.", s.showCameraMirror) { v -> engine.settings.update { it.copy(showCameraMirror = v) } }
+                ToggleRow("Sounds and taps", "Soft chimes and vibrations when JARVIS wakes, answers or hears a gesture.", s.sounds) { v -> engine.settings.update { it.copy(sounds = v) } }
+                Spacer(Modifier.height(6.dp))
+                Text("Hands and eyes use extra battery, so they only run while the JARVIS screen is open.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
             }
         }
 
@@ -244,6 +271,9 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 Text("Speed  ${"%.1f".format(s.speechRate)}×", color = J.text2, fontSize = 12.sp)
                 Slider(s.speechRate, { v -> engine.settings.update { it.copy(speechRate = (v * 10).toInt() / 10f) } }, valueRange = 0.6f..1.6f,
+                    colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = J.cyan))
+                Text("Pitch  ${"%.2f".format(s.speechPitch)}", color = J.text2, fontSize = 12.sp)
+                Slider(s.speechPitch, { v -> engine.settings.update { it.copy(speechPitch = (v * 20).toInt() / 20f) } }, valueRange = 0.7f..1.3f,
                     colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = J.cyan))
                 VoicePicker(engine, "English voice", "en", s.voiceEn) { name -> engine.settings.update { it.copy(voiceEn = name) } }
                 VoicePicker(engine, "Tamil voice", "ta", s.voiceTa) { name -> engine.settings.update { it.copy(voiceTa = name) } }
@@ -439,5 +469,50 @@ fun ChatScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun OfflineCard(engine: Engine) {
+    val s by engine.settings.flow.collectAsState()
+    val st by engine.offline.state.collectAsState()
+    val ram = remember { engine.offline.phoneRamGb() }
+    GlassCard {
+        Text(
+            "A small open model that runs on this phone with no internet. JARVIS only uses it when the free cloud limits are used up, " +
+                "when there's no internet, or for questions that look private. It is much less clever than the cloud brain. Nothing is downloaded until you tap Download.",
+            color = J.text2, style = MaterialTheme.typography.bodyMedium,
+        )
+        if (!com.jithish.jarvis.offline.LlamaNative.available) {
+            Spacer(Modifier.height(8.dp)); Text("This phone can't run the offline brain.", color = J.danger)
+        }
+        for (m in com.jithish.jarvis.core.OfflineModels.all) {
+            Spacer(Modifier.height(14.dp))
+            val have = m.id in st.downloaded
+            val chosen = s.offlineModel == m.id
+            Text(m.label + if (chosen && have) "  · in use" else "", color = J.text, style = MaterialTheme.typography.titleMedium)
+            Text("${"%.1f".format(m.bytes / 1e9)} GB · ${m.note}" + if (m.id == "qwen2.5-1.5b" && ram < 5.5) " Your phone has ${"%.0f".format(ram)} GB RAM, so the small one is safer." else "",
+                color = J.text2, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                when {
+                    st.downloadingId == m.id -> {
+                        Text("Downloading ${(st.progress * 100).toInt()}%", color = J.cyan, modifier = Modifier.weight(1f))
+                        Text("Pause", color = J.text, modifier = Modifier.plainClick { engine.offline.cancelDownload() })
+                    }
+                    have -> {
+                        if (!chosen) Text("Use this", color = J.cyan, modifier = Modifier.plainClick { engine.settings.update { it.copy(offlineModel = m.id) } })
+                        Spacer(Modifier.weight(1f))
+                        Text("Delete", color = J.danger, modifier = Modifier.plainClick { engine.offline.delete(m) })
+                    }
+                    else -> Text("Download", color = J.cyan, modifier = Modifier.plainClick { engine.offline.download(m) }.semantics { contentDescription = "Download ${m.label}" })
+                }
+            }
+        }
+        if (st.message.isNotBlank()) { Spacer(Modifier.height(10.dp)); Text(st.message, color = J.text2, fontSize = 13.sp) }
+        Spacer(Modifier.height(6.dp))
+        ToggleRow("Use the offline brain", "When on, JARVIS answers from the phone model if the cloud can't.", s.offlineEnabled) { v -> engine.settings.update { it.copy(offlineEnabled = v) } }
+        Text("Downloads come from Qwen's own page on Hugging Face. Use Wi-Fi: the small model is about 0.5 GB.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
     }
 }

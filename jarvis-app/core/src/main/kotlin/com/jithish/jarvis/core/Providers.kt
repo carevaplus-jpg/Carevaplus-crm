@@ -12,12 +12,16 @@ data class Provider(
     val keyPage: String,
     /** Models tried in this order, best first. The owner can change them in Settings. */
     val defaultModels: List<String>,
+    /** Models here that can look at pictures, best first. */
+    val visionModels: List<String> = emptyList(),
 )
 
 object Providers {
     val GROQ = Provider(
         "groq", "Groq", "https://api.groq.com/openai/v1", "https://console.groq.com/keys",
         listOf("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"),
+        // Groq's vision page (Dec 2026): qwen/qwen3.8-27b takes up to 3 images per request.
+        visionModels = listOf("qwen/qwen3.8-27b"),
     )
     val CEREBRAS = Provider(
         "cerebras", "Cerebras", "https://api.cerebras.ai/v1", "https://cloud.cerebras.ai",
@@ -60,6 +64,8 @@ data class BrainSettings(
     val customBaseUrl: String = "",
     val customModel: String = "",
     val customFirst: Boolean = false,
+    /** True when the owner's own model can look at pictures too. */
+    val customVision: Boolean = false,
 ) {
     fun routes(): List<Route> {
         val list = mutableListOf<Route>()
@@ -78,6 +84,18 @@ data class BrainSettings(
             )
             if (customFirst) list.add(0, custom) else list += custom
         }
+        return list
+    }
+
+    /** Where questions about a photo go: only models that can see. */
+    fun visionRoutes(): List<Route> {
+        val list = mutableListOf<Route>()
+        for (p in Providers.all) {
+            val key = keys[p.id]?.trim().orEmpty()
+            if (key.isEmpty() || p.visionModels.isEmpty()) continue
+            p.visionModels.forEach { m -> list += Route(p.id, "${p.label} vision · $m", p.baseUrl, m, key) }
+        }
+        if (customVision) routes().firstOrNull { it.providerId == Providers.CUSTOM.id }?.let { if (customFirst) list.add(0, it) else list += it }
         return list
     }
 }

@@ -44,7 +44,48 @@ class Jarvis(
     private val keepPrivateOnPhone: () -> Boolean = { true },
     private val persona: () -> Persona = { Persona() },
     private val clock: () -> ZonedDateTime = { ZonedDateTime.now() },
+    private val visionRoutes: () -> List<Route> = { emptyList() },
 ) {
+    /**
+     * Answers a question about a photo from the camera. Pictures can't be checked for private
+     * words, so this only runs when the owner asked JARVIS to look.
+     */
+    suspend fun see(
+        question: String,
+        imageDataUri: String,
+        onText: (String) -> Unit,
+        onStatus: (String) -> Unit = {},
+    ): Turn {
+        val ask = question.trim().ifBlank { "What do you see?" }
+        val routes = visionRoutes()
+        val tamil = Lang.isTamil(ask)
+        if (routes.isEmpty()) {
+            val reply = if (tamil) "படங்களைப் பார்க்க Groq இலவச key தேவை. அமைப்புகளில் சேர்க்கவும்."
+                else "I need a free Groq key to see through the camera. Add one in Settings."
+            onText(reply)
+            return Turn(reply, listOf(Msg.user(ask), Msg.assistant(reply)), "phone", failed = true)
+        }
+        onStatus("Looking")
+        val system = systemPrompt() + "\n\nThe owner just showed you a photo from their phone camera. " +
+            "Describe or answer about what is actually in it, in one to three spoken sentences. " +
+            "If there is text, read the important part; translate it if they asked. If you are not sure what something is, say so."
+        val think = ThinkFilter()
+        val r = brain.complete(
+            listOf(Msg.system(system), Msg("user", ask, images = listOf(imageDataUri))), emptyList(),
+            { piece -> think.push(piece).takeIf { it.isNotEmpty() }?.let(onText) }, temperature = 0.4, only = routes,
+        )
+        val reply = when (r) {
+            is BrainResult.Ok -> ThinkFilter.strip(r.text).ifBlank { "I couldn't make that out. Try again with more light." }
+            is BrainResult.AllBusy -> if (tamil) "படம் பார்க்கும் இலவச வரம்பு இப்போது முடிந்தது. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்."
+                else "My free vision limit is used up for now. Try again in a little while."
+            BrainResult.NoKeys -> "I need a free Groq key to see through the camera."
+        }
+        if (r !is BrainResult.Ok || r.text.isBlank()) onText(reply)
+        // The photo itself isn't kept in the conversation, only what was said about it.
+        return Turn(reply, listOf(Msg.user("[showed a photo] $ask"), Msg.assistant(reply)),
+            (r as? BrainResult.Ok)?.route?.label ?: "phone", failed = r !is BrainResult.Ok)
+    }
+
     suspend fun handle(
         userText: String,
         history: List<Msg>,
@@ -67,6 +108,12 @@ class Jarvis(
                 val result = tools.run(q.call)
                 onText(result)
                 return Turn(result, listOf(user, Msg.assistant(result)), "phone", q.call.name)
+            }
+            is QuickCommands.Quick.Look -> {
+                // The app opens the camera for this; reaching here means it couldn't.
+                val reply = "Open the camera with the eye button and I'll take a look."
+                onText(reply)
+                return Turn(reply, listOf(user, Msg.assistant(reply)), "phone")
             }
             null -> Unit
         }

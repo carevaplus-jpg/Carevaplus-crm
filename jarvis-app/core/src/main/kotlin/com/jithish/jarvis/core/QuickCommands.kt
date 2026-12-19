@@ -8,7 +8,15 @@ object QuickCommands {
     sealed class Quick {
         data class Tool(val call: ToolCall) : Quick()
         data object Time : Quick()
+        /** The owner wants JARVIS to look through the camera. [question] is what to ask about the picture. */
+        data class Look(val question: String) : Quick()
     }
+
+    private val look = Regex(
+        """^(?:can you\s+)?(?:what\s+(?:do|can)\s+you\s+see|what\s+am\s+i\s+(?:looking\s+at|holding)|look(?:\s+at)?\s+(?:this|that)|what\s+is\s+(?:this|that)\s+in\s+front\s+of\s+me|(?:read|translate)\s+this\s+(?:paper|page|label|board|sign|text)|scan\s+this)\b.*$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val lookTamil = Regex("""(என்ன\s+தெரி|இதைப்\s*பார்|இது\s+என்ன)""")
 
     private val open = Regex("""^(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)(?:\s+app)?$""", RegexOption.IGNORE_CASE)
     private val call = Regex("""^(?:please\s+)?(?:call|ring|phone|dial)\s+(.+)$""", RegexOption.IGNORE_CASE)
@@ -30,6 +38,7 @@ object QuickCommands {
         val text = input.trim().trimEnd('.', '!', '?').replace(Regex("""^(?:hey\s+)?jarvis[,\s]+""", RegexOption.IGNORE_CASE), "").trim()
         if (text.isEmpty()) return null
         if (time.matches(text)) return Quick.Time
+        if (look.matches(text) || lookTamil.containsMatchIn(text)) return Quick.Look(text)
 
         torchWord.find(text)?.let {
             val lower = text.lowercase()

@@ -163,6 +163,44 @@ object JIcons {
     }
 }
 
+val JIcons.Eye: ImageVector get() = eyeIcon
+val JIcons.Cube: ImageVector get() = cubeIcon
+val JIcons.Hand: ImageVector get() = handIcon
+
+private val eyeIcon: ImageVector by lazy {
+    ImageVector.Builder("eye", 24.dp, 24.dp, 24f, 24f).apply {
+        path(stroke = SolidColor(Color.White), strokeLineWidth = 1.8f, strokeLineJoin = StrokeJoin.Round) {
+            moveTo(2.5f, 12f); curveTo(4.8f, 7.5f, 8.2f, 5.5f, 12f, 5.5f); curveTo(15.8f, 5.5f, 19.2f, 7.5f, 21.5f, 12f)
+            curveTo(19.2f, 16.5f, 15.8f, 18.5f, 12f, 18.5f); curveTo(8.2f, 18.5f, 4.8f, 16.5f, 2.5f, 12f); close()
+        }
+        path(fill = SolidColor(Color.White)) {
+            moveTo(12f, 8.8f); curveTo(13.8f, 8.8f, 15.2f, 10.2f, 15.2f, 12f); curveTo(15.2f, 13.8f, 13.8f, 15.2f, 12f, 15.2f)
+            curveTo(10.2f, 15.2f, 8.8f, 13.8f, 8.8f, 12f); curveTo(8.8f, 10.2f, 10.2f, 8.8f, 12f, 8.8f); close()
+        }
+    }.build()
+}
+
+private val cubeIcon: ImageVector by lazy {
+    ImageVector.Builder("hologram", 24.dp, 24.dp, 24f, 24f).apply {
+        path(stroke = SolidColor(Color.White), strokeLineWidth = 1.7f, strokeLineJoin = StrokeJoin.Round, strokeLineCap = StrokeCap.Round) {
+            moveTo(12f, 3f); lineTo(20f, 7.5f); lineTo(20f, 16.5f); lineTo(12f, 21f); lineTo(4f, 16.5f); lineTo(4f, 7.5f); close()
+            moveTo(4f, 7.5f); lineTo(12f, 12f); lineTo(20f, 7.5f); moveTo(12f, 12f); lineTo(12f, 21f)
+        }
+    }.build()
+}
+
+private val handIcon: ImageVector by lazy {
+    ImageVector.Builder("hand", 24.dp, 24.dp, 24f, 24f).apply {
+        path(stroke = SolidColor(Color.White), strokeLineWidth = 1.7f, strokeLineJoin = StrokeJoin.Round, strokeLineCap = StrokeCap.Round) {
+            moveTo(8f, 12f); verticalLineTo(5.5f); curveTo(8f, 4.7f, 8.7f, 4f, 9.5f, 4f); curveTo(10.3f, 4f, 11f, 4.7f, 11f, 5.5f); verticalLineTo(11f)
+            moveTo(11f, 4.5f); curveTo(11f, 3.7f, 11.7f, 3f, 12.5f, 3f); curveTo(13.3f, 3f, 14f, 3.7f, 14f, 4.5f); verticalLineTo(11f)
+            moveTo(14f, 5.5f); curveTo(14f, 4.7f, 14.7f, 4f, 15.5f, 4f); curveTo(16.3f, 4f, 17f, 4.7f, 17f, 5.5f); verticalLineTo(14f)
+            curveTo(17f, 18f, 14.8f, 21f, 11.5f, 21f); curveTo(9f, 21f, 7.6f, 19.6f, 6.3f, 17.5f); lineTo(4.4f, 14.2f)
+            curveTo(4f, 13.5f, 4.2f, 12.6f, 4.9f, 12.2f); curveTo(5.6f, 11.8f, 6.5f, 12f, 6.9f, 12.7f); lineTo(8f, 14.5f)
+        }
+    }.build()
+}
+
 /** Little ticks around a circle, for the HUD rings. */
 fun ringPoint(cx: Float, cy: Float, r: Float, angle: Float) = Offset(cx + r * cos(angle), cy + r * sin(angle))
 

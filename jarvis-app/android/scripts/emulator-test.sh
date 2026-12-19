@@ -20,9 +20,28 @@ read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 
 echo "screen $W x $H" > "$OUT/screen.txt"
 X=$((W / 2)); LOW=$((H * 80 / 100)); HIGH=$((H * 30 / 100))
 up() { adb shell input swipe $X $LOW $X $HIGH 350; sleep 1; }
+# Scroll down a page until the text is on screen (at most 25 tries), then tap it.
+find_tap() {
+  for i in $(seq 1 25); do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+    if python3 "$HERE/ui.py" /tmp/ui.xml "$1" >/dev/null; then tap "$1"; return; fi
+    adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
+  done
+  echo "NOT FOUND after scrolling: '$1'" | tee -a "$OUT/problems.txt"; fail=1
+}
+# Waits up to $2 seconds for a pattern in the screen tree.
+wait_for() {
+  for i in $(seq 1 $(( $2 / 5 ))); do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+    grep -qE -- "$1" /tmp/ui.xml && { echo "seen after $((i * 5))s: $1"; return 0; }
+    sleep 5
+  done
+  echo "MISSING after $2 s: $1" | tee -a "$OUT/problems.txt"; fail=1; return 1
+}
+ask() { tap "class:android.widget.EditText"; sleep 1; adb shell input text "$1"; adb shell input keyevent 111; sleep 1; tap "Send"; }
 down() { adb shell input swipe $X $HIGH $X $LOW 350; sleep 1; }
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
-for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p || true; done
+for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
 adb logcat -c
 adb shell am start -W -n $PKG/.ui.MainActivity
 sleep 8
@@ -91,8 +110,59 @@ shot 10-opened-settings
 adb shell dumpsys activity activities | grep -m1 -E "mResumedActivity|topResumedActivity" > "$OUT/top-activity.txt" || true
 adb shell am start -n $PKG/.ui.MainActivity; sleep 3
 
+# ---------- 0.2.0 ----------
+# 3D hologram, full screen and pyramid view.
+tap "Hologram"; sleep 4
+shot 11-hologram
+tap "Pyramid view"; sleep 3
+shot 12-pyramid
+tap "Close"; sleep 2
+
+# Camera vision with the emulator's virtual camera. With no key it explains what's needed.
+tap "Camera vision"; sleep 6
+shot 13-vision
+expect "JARVIS VISION"
+tap "Take photo and ask"; sleep 8
+shot 14-vision-answer
+expect "free Groq key"
+adb shell input keyevent 4; sleep 2
+# Saying (typing) "what do you see" opens the camera by itself.
+ask "what%sdo%syou%ssee"; sleep 5
+shot 15-look-command
+expect "JARVIS VISION"
+adb shell input keyevent 4; sleep 2
+
+# Hand gestures and eye control: switch on, then check the camera mirror runs on the home screen.
+tap "Settings"; sleep 3
+find_tap "Hand gestures"; sleep 1
+find_tap "Eye control"; sleep 1
+shot 16-senses-settings
+adb shell input keyevent 4; sleep 10
+shot 17-senses-home
+expect "Front camera for hand and eye control"
+adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+if grep -q "couldn't start" /tmp/ui.xml; then echo "MISSING: senses failed to start" | tee -a "$OUT/problems.txt"; fail=1; fi
+adb logcat -d | grep -iE "mediapipe|JarvisSenses" | tail -40 > "$OUT/senses-log.txt" || true
+# Switch them off again so the camera is free.
+tap "Settings"; sleep 3
+find_tap "Hand gestures"; sleep 1
+find_tap "Eye control"; sleep 1
+
+# Offline brain: download the small model, switch it on, and ask with no cloud key.
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do down; done
+find_tap "Download Small · Qwen2.5 0.5B"; sleep 5
+shot 18-offline-downloading
+wait_for "is ready" 900
+shot 19-offline-ready
+find_tap "Use the offline brain"; sleep 1
+adb shell input keyevent 4; sleep 2
+ask "What%sis%sthe%scapital%sof%sFrance?"
+wait_for "Paris" 240
+shot 20-offline-answer
+adb shell run-as $PKG ls -la files/models > "$OUT/models.txt" 2>&1 || true
+
 adb logcat -d > "$OUT/logcat.txt"
 if grep -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt"; then echo "CRASH found"; fail=1; else rm -f "$OUT/crashes.txt"; fi
-grep -iE "jarvis|onnx|AndroidRuntime" "$OUT/logcat.txt" | grep -iE " E |error|exception" | head -80 > "$OUT/errors.txt" || true
+grep -iE "jarvis|onnx|mediapipe|llama|AndroidRuntime" "$OUT/logcat.txt" | grep -iE " E |error|exception" | head -80 > "$OUT/errors.txt" || true
 echo "fail=$fail" > "$OUT/RESULT.txt"
 exit 0

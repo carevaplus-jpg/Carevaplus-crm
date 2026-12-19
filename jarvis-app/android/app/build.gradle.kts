@@ -15,13 +15,22 @@ android {
         applicationId = "com.jithish.jarvis"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
         // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
         // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
         ndk {
             abiFilters += if (project.hasProperty("jarvis.allAbis")) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a")
         }
+    }
+
+    // The offline brain (llama.cpp) is built from source; the workflow checks it out into third_party/.
+    ndkVersion = (project.findProperty("jarvis.ndk") as String?) ?: "27.2.12479018"
+    externalNativeBuild {
+        cmake { path = file("src/main/cpp/CMakeLists.txt") }
+    }
+    defaultConfig {
+        externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_shared") } }
     }
 
     buildTypes {
@@ -47,7 +56,7 @@ android {
         resources { excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/previous-compilation-data.bin") }
     }
 
-    androidResources { noCompress += "onnx" }
+    androidResources { noCompress += listOf("onnx", "task") }
 }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
@@ -66,4 +75,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // 0.2.0: camera, hand gestures and eye control.
+    val camerax = "1.4.2"
+    implementation("androidx.camera:camera-core:$camerax")
+    implementation("androidx.camera:camera-camera2:$camerax")
+    implementation("androidx.camera:camera-lifecycle:$camerax")
+    implementation("androidx.camera:camera-view:$camerax")
+    implementation("com.google.mediapipe:tasks-vision:${(project.findProperty("jarvis.mediapipe") as String?) ?: "latest.release"}")
 }

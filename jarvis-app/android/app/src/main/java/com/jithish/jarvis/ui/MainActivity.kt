@@ -76,7 +76,9 @@ import androidx.core.content.ContextCompat
 import com.jithish.jarvis.JarvisApp
 import com.jithish.jarvis.engine.Engine
 import com.jithish.jarvis.engine.Phase
+import com.jithish.jarvis.engine.UiEvent
 import com.jithish.jarvis.engine.UiState
+import androidx.compose.foundation.gestures.animateScrollBy
 import com.jithish.jarvis.services.WakeService
 
 class MainActivity : ComponentActivity() {
@@ -116,7 +118,7 @@ class MainActivity : ComponentActivity() {
     companion object { const val EXTRA_LISTEN = "listen" }
 }
 
-enum class Screen { Home, Chat, Settings, Memory }
+enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram }
 
 @Composable
 fun JarvisRoot(engine: Engine, listenRequest: Int) {
@@ -142,6 +144,21 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
 
     BackHandler(enabled = screen != Screen.Home) { screen = if (screen == Screen.Memory) Screen.Settings else Screen.Home }
 
+    var visionQuestion by rememberSaveable { mutableStateOf("") }
+    var visionAuto by remember { mutableStateOf(false) }
+    val chatScroll = rememberScrollState()
+    LaunchedEffect(Unit) {
+        engine.events.collect { e ->
+            when (e) {
+                is UiEvent.OpenVision -> { visionQuestion = e.question; visionAuto = e.auto; screen = Screen.Vision }
+                is UiEvent.Scroll -> chatScroll.animateScrollBy(if (e.down) 420f else -420f)
+            }
+        }
+    }
+    val settingsNow by engine.settings.flow.collectAsState()
+    // Hands and eyes run only on the main screens, never on top of the camera screen.
+    val sensesOn = (settingsNow.gestures || settingsNow.eyeControl) && screen in setOf(Screen.Home, Screen.Chat, Screen.Hologram)
+
     AuroraBackground(accent = if (state.phase == Phase.Thinking) J.violet else J.cyan) {
         AnimatedContent(
             targetState = screen,
@@ -152,17 +169,44 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
             label = "screen",
         ) { s ->
             when (s) {
-                Screen.Home -> HomeScreen(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings })
+                Screen.Home -> HomeScreen(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
+                    onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, scroll = chatScroll)
                 Screen.Chat -> ChatScreen(engine, state, onBack = { screen = Screen.Home })
+                Screen.Vision -> VisionScreen(engine, visionQuestion, visionAuto, onBack = { screen = Screen.Home })
+                Screen.Hologram -> HologramMode(engine, state, onExit = { screen = Screen.Home }, talk = talk)
                 Screen.Settings -> SettingsScreen(engine, onBack = { screen = Screen.Home }, onMemory = { screen = Screen.Memory })
                 Screen.Memory -> MemoryScreen(engine, onBack = { screen = Screen.Settings })
+            }
+        }
+        if (sensesOn) SensesMirror(engine, settingsNow.gestures, settingsNow.eyeControl, settingsNow.showCameraMirror)
+        if (state.sense.isNotBlank()) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding().padding(top = 64.dp), contentAlignment = Alignment.TopCenter) {
+                Pill(state.sense) {}
             }
         }
     }
 }
 
+/** The full-screen hologram, with a pyramid mode for a plastic hologram pyramid on the phone. */
 @Composable
-fun HomeScreen(engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> Unit, onSettings: () -> Unit) {
+fun HologramMode(engine: Engine, state: UiState, onExit: () -> Unit, talk: () -> Unit) {
+    var pyramid by rememberSaveable { mutableStateOf(false) }
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
+    Box(Modifier.fillMaxSize().plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() }) {
+        HologramScreen(state.phase, state.level, pyramid, if (pyramid) "" else state.reply.takeLast(160))
+        Row(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Pill(if (pyramid) "Single view" else "Pyramid view") { pyramid = !pyramid }
+            Pill("Close") { onExit() }
+        }
+    }
+}
+
+@Composable
+fun HomeScreen(
+    engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> Unit, onSettings: () -> Unit,
+    onVision: () -> Unit = {}, onHologram: () -> Unit = {}, scroll: androidx.compose.foundation.ScrollState = rememberScrollState(),
+) {
     val settings by engine.settings.flow.collectAsState()
     var typed by rememberSaveable { mutableStateOf("") }
 
@@ -172,6 +216,10 @@ fun HomeScreen(engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> U
             Text("J A R V I S", color = J.text, fontWeight = FontWeight.Medium, fontSize = 15.sp, letterSpacing = 3.sp)
             Spacer(Modifier.weight(1f))
             Pill(if (settings.listenLanguage == "ta-IN") "தமிழ்" else "EN") { engine.toggleListenLanguage() }
+            Spacer(Modifier.width(8.dp))
+            RoundButton(JIcons.Eye, "Camera vision", onVision)
+            Spacer(Modifier.width(8.dp))
+            RoundButton(JIcons.Cube, "Hologram", onHologram)
             Spacer(Modifier.width(8.dp))
             RoundButton(JIcons.Chat, "Conversation", onChat)
             Spacer(Modifier.width(8.dp))
@@ -192,15 +240,13 @@ fun HomeScreen(engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> U
 
         // Orb
         Box(Modifier.fillMaxWidth().weight(1f, fill = true), contentAlignment = Alignment.Center) {
-            Orb(
-                state.phase, state.level,
-                Modifier.semantics { contentDescription = "JARVIS orb" }.plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() },
-                size = 290.dp,
-            )
+            val orbClick = Modifier.semantics { contentDescription = "JARVIS orb" }.plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() }
+            if (settings.homeLook == "orb") Orb(state.phase, state.level, orbClick, size = 290.dp)
+            else HoloCore(state.phase, state.level, orbClick, size = 320.dp)
         }
 
         // Captions
-        Column(Modifier.fillMaxWidth().height(170.dp).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().height(170.dp).verticalScroll(scroll), horizontalAlignment = Alignment.CenterHorizontally) {
             if (state.heard.isNotBlank()) {
                 Text("\u201C${state.heard}\u201D", color = J.text2, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyLarge)

@@ -41,8 +41,9 @@ class Brain(
         tools: List<JsonObject>,
         onText: (String) -> Unit,
         temperature: Double = 0.6,
+        only: List<Route>? = null,
     ): BrainResult {
-        val all = routes()
+        val all = only ?: routes()
         if (all.isEmpty()) return BrainResult.NoKeys
         val reasons = mutableListOf<String>()
         for (route in all) {

@@ -106,6 +106,7 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
     private val pending = AtomicInteger(0)
     private val counter = AtomicInteger(0)
     private var rate = 1.0f
+    private var pitch = 1.0f
     private var voiceEn: String = ""
     private var voiceTa: String = ""
     private val progress = object : UtteranceProgressListener() {
@@ -126,8 +127,8 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
 
     val isSpeaking: Boolean get() = pending.get() > 0
 
-    fun configure(rate: Float, voiceEn: String, voiceTa: String) {
-        this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa
+    fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f) {
+        this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa; this.pitch = pitch
     }
 
     /** Voices installed on the phone for English (India/other) and Tamil. */
@@ -147,6 +148,7 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
             if (tts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) tts.language = locale else tts.language = Locale.US
         }
         tts.setSpeechRate(rate)
+        tts.setPitch(pitch)
         pending.incrementAndGet()
         val result = tts.speak(text, TextToSpeech.QUEUE_ADD, null, "u${counter.incrementAndGet()}")
         if (result != TextToSpeech.SUCCESS) { if (pending.decrementAndGet() <= 0) { pending.set(0); onIdle() }; return false }

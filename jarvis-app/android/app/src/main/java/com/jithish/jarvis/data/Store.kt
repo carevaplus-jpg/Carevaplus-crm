@@ -80,8 +80,20 @@ data class AppSettings(
     val privateWords: List<String> = emptyList(),
     val ownerName: String = "",
     val followUpListening: Boolean = true,
+    // 0.2.0
+    val customVision: Boolean = false,
+    val speechPitch: Float = 1.0f,
+    val sounds: Boolean = true,
+    /** "hologram" (3D) or "orb" (the 0.1 look). */
+    val homeLook: String = "hologram",
+    val gestures: Boolean = false,
+    val eyeControl: Boolean = false,
+    val showCameraMirror: Boolean = true,
+    /** Which phone model to use (see OfflineModels), and whether JARVIS may use it. Off by default. */
+    val offlineModel: String = "",
+    val offlineEnabled: Boolean = false,
 ) {
-    fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst)
+    fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 
     val wakeThreshold: Float get() = when (wakeSensitivity) { 0 -> 0.7f; 2 -> 0.35f; else -> 0.5f }
 

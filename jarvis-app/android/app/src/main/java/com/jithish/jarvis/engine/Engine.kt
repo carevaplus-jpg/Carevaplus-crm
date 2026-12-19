@@ -20,6 +20,13 @@ import com.jithish.jarvis.core.Msg
 import com.jithish.jarvis.core.OkHttpTransport
 import com.jithish.jarvis.core.Persona
 import com.jithish.jarvis.core.PrivacyFilter
+import com.jithish.jarvis.core.QuickCommands
+import com.jithish.jarvis.core.SenseEvent
+import com.jithish.jarvis.core.Turn
+import com.jithish.jarvis.offline.OfflineBrainManager
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import com.jithish.jarvis.core.SentenceChunker
 import com.jithish.jarvis.core.Speakable
 import com.jithish.jarvis.core.Tools
@@ -47,6 +54,12 @@ data class ChatLine(val id: Long, val fromUser: Boolean, val text: String, val n
 
 data class Confirm(val title: String, val detail: String, val yesLabel: String, val answer: CompletableDeferred<Boolean>)
 
+/** One-off things the screen should do: open the camera, scroll the conversation. */
+sealed class UiEvent {
+    data class OpenVision(val question: String, val auto: Boolean) : UiEvent()
+    data class Scroll(val down: Boolean) : UiEvent()
+}
+
 data class UiState(
     val phase: Phase = Phase.Idle,
     val heard: String = "",
@@ -56,6 +69,8 @@ data class UiState(
     val lines: List<ChatLine> = emptyList(),
     val confirm: Confirm? = null,
     val notice: String? = null,
+    /** The last hand or eye command, shown briefly on screen. */
+    val sense: String = "",
 )
 
 /**
@@ -76,15 +91,22 @@ class Engine(private val context: Context) {
 
     val brain = Brain(OkHttpTransport(), { settings.value.brain().routes() })
     private val actions = PhoneActions(context, this)
+    val offline = OfflineBrainManager(context, settings)
+    val sounds = Sounds(context)
+
+    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 8)
+    val events: SharedFlow<UiEvent> = _events.asSharedFlow()
+    private var textSink: ((String) -> Unit)? = null
     private val jarvis = Jarvis(
         brain = brain,
         tools = actions,
         memory = { memory },
         privacy = { PrivacyFilter(settings.value.privateWords) },
-        offline = { null },
+        offline = { offline },
         screenAccess = { JarvisAccessibility.instance != null },
         keepPrivateOnPhone = { settings.value.keepPrivateOnPhone },
         persona = { Persona(ownerName = settings.value.ownerName) },
+        visionRoutes = { settings.value.brain().visionRoutes() },
     )
 
     private val listener = Listener(context)
@@ -113,11 +135,49 @@ class Engine(private val context: Context) {
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
             override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
             override fun onPartial(text: String) { _state.update { it.copy(heard = text) } }
-            override fun onFinal(text: String) { submit(text) }
+            override fun onFinal(text: String) {
+                val sink = textSink
+                textSink = null
+                if (sink != null) { _state.update { it.copy(phase = Phase.Idle, status = "", level = 0f) }; sink(text) } else submit(text)
+            }
             override fun onError(message: String, code: Int) {
+                textSink = null
                 _state.update { it.copy(phase = Phase.Idle, status = message, level = 0f) }
             }
         })
+    }
+
+    /** Listens once and hands the words to [onText] instead of answering them (used by the camera screen). */
+    fun listenForText(onText: (String) -> Unit) {
+        startListening()
+        if (_state.value.phase == Phase.Listening) textSink = onText
+    }
+
+    // ---------- Hands and eyes ----------
+
+    fun onSense(event: SenseEvent) {
+        scope.launch {
+            sounds.play(Sounds.Cue.Gesture)
+            val label = when (event) {
+                SenseEvent.Yes -> "Thumbs up"; SenseEvent.No -> "Thumbs down"; SenseEvent.Stop -> "Stop"
+                SenseEvent.Talk -> "Listening"; SenseEvent.Look -> "Opening the camera"
+                SenseEvent.ScrollUp -> "Scrolling up"; SenseEvent.ScrollDown -> "Scrolling down"
+            }
+            _state.update { it.copy(sense = label) }
+            val confirm = _state.value.confirm
+            when (event) {
+                // A thumb only answers a question that's on screen right now.
+                SenseEvent.Yes -> if (confirm != null) answerConfirm(true)
+                SenseEvent.No -> if (confirm != null) answerConfirm(false)
+                SenseEvent.Stop -> if (confirm != null) answerConfirm(false) else stopAll()
+                SenseEvent.Talk -> if (_state.value.phase == Phase.Idle && confirm == null) startListening()
+                SenseEvent.Look -> if (confirm == null) _events.tryEmit(UiEvent.OpenVision("", false))
+                SenseEvent.ScrollUp -> _events.tryEmit(UiEvent.Scroll(false))
+                SenseEvent.ScrollDown -> _events.tryEmit(UiEvent.Scroll(true))
+            }
+            delay(1400)
+            _state.update { if (it.sense == label) it.copy(sense = "") else it }
+        }
     }
 
     /** Called by the wake-word service when it hears "Hey Jarvis". */
@@ -134,6 +194,8 @@ class Engine(private val context: Context) {
     }
 
     fun stopAll() {
+        textSink = null
+        offline.stop()
         listener.stop()
         speaker.stop()
         cancelTurn()
@@ -151,23 +213,39 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
+        if (QuickCommands.parse(clean) is QuickCommands.Quick.Look) {
+            _state.update { it.copy(phase = Phase.Idle, heard = clean, reply = "", status = "", level = 0f) }
+            _events.tryEmit(UiEvent.OpenVision(clean, true))
+            return
+        }
+        runTurn(clean) { onText, onStatus -> jarvis.handle(clean, history.toList(), onText, onStatus) }
+    }
+
+    /** Answers a question about a camera photo (a data: URI). */
+    fun see(question: String, imageDataUri: String) {
+        listener.stop(); cancelTurn(); speaker.stop()
+        val q = question.ifBlank { "What do you see?" }
+        runTurn(q) { onText, onStatus -> jarvis.see(q, imageDataUri, onText, onStatus) }
+    }
+
+    private fun runTurn(clean: String, work: suspend (onText: (String) -> Unit, onStatus: (String) -> Unit) -> Turn) {
         addLine(true, clean)
         _state.update { it.copy(phase = Phase.Thinking, heard = clean, reply = "", status = "Thinking", level = 0f, notice = null) }
         val s = settings.value
-        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa)
+        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch)
+        sounds.enabled = s.sounds
         turnJob = scope.launch {
             val chunker = SentenceChunker()
             val live = StringBuilder()
             var spokeAny = false
             val turn = withContext(Dispatchers.Default) {
-                jarvis.handle(
-                    clean, history.toList(),
-                    onText = { piece ->
+                work(
+                    { piece ->
                         synchronized(live) { live.append(piece) }
                         _state.update { st -> st.copy(reply = synchronized(live) { live.toString() }, phase = if (st.phase == Phase.Thinking) Phase.Speaking else st.phase) }
                         if (s.speakReplies) chunker.push(piece).forEach { if (speaker.speak(Speakable.of(it))) spokeAny = true }
                     },
-                    onStatus = { status -> _state.update { it.copy(status = status) } },
+                    { status -> _state.update { it.copy(status = status) } },
                 )
             }
             if (s.speakReplies) chunker.flush()?.let { if (speaker.speak(Speakable.of(it))) spokeAny = true }
@@ -176,6 +254,7 @@ class Engine(private val context: Context) {
             addLine(false, turn.reply, if (turn.source == "phone") "on your phone" else turn.source)
             _state.update { it.copy(reply = turn.reply, status = "") }
             if (turn.lastTool == Tools.TRANSLATE_SCREEN) JarvisAccessibility.instance?.showBubble(turn.reply)
+            if (turn.failed) sounds.play(Sounds.Cue.Error)
             followUp = s.followUpListening && turn.reply.trimEnd().endsWith("?") && !turn.failed
             turnJob = null
             if (!spokeAny || !speaker.isSpeaking) onSpeakingDone()
@@ -228,15 +307,18 @@ class Engine(private val context: Context) {
         result
     }
 
-    fun answerConfirm(yes: Boolean) { _state.value.confirm?.answer?.complete(yes) }
+    fun answerConfirm(yes: Boolean) {
+        val c = _state.value.confirm ?: return
+        if (c.answer.complete(yes)) sounds.play(if (yes) Sounds.Cue.Yes else Sounds.Cue.No)
+    }
 
     private fun listenForYesNo(answer: CompletableDeferred<Boolean>) {
         val s = settings.value
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
             override fun onFinal(text: String) {
                 when (YesNo.parse(text)) {
-                    true -> answer.complete(true)
-                    false -> answer.complete(false)
+                    true -> answerConfirm(true)
+                    false -> answerConfirm(false)
                     null -> if (!answer.isCompleted) _state.update { it.copy(status = "Tap Yes or No") }
                 }
             }
@@ -271,6 +353,8 @@ class Engine(private val context: Context) {
         _state.update { it.copy(lines = emptyList(), reply = "", heard = "") }
     }
 
+    fun clearReply() = _state.update { it.copy(reply = "", heard = "") }
+
     fun dismissNotice() = _state.update { it.copy(notice = null) }
 
     fun notice(text: String) = _state.update { it.copy(notice = text) }
@@ -279,7 +363,7 @@ class Engine(private val context: Context) {
 
     fun previewVoice(text: String) {
         val s = settings.value
-        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa)
+        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch)
         speaker.stop(); speaker.speak(text)
     }
 
@@ -288,12 +372,8 @@ class Engine(private val context: Context) {
     }
 
     private fun chime() {
-        runCatching { ToneGenerator(AudioManager.STREAM_NOTIFICATION, 60).startTone(ToneGenerator.TONE_PROP_ACK, 120) }
-        runCatching {
-            val v = if (Build.VERSION.SDK_INT >= 31) context.getSystemService(android.os.VibratorManager::class.java).defaultVibrator
-            else @Suppress("DEPRECATION") context.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            v.vibrate(VibrationEffect.createOneShot(40, 120))
-        }
+        sounds.enabled = settings.value.sounds
+        sounds.play(Sounds.Cue.Wake)
     }
 
     companion object { private const val MEMORY_KEY = "memory_v1" }
