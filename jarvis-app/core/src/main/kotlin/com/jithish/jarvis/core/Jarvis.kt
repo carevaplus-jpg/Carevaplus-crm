@@ -190,7 +190,7 @@ class Jarvis(
     ): Turn {
         val local = offline()
         if (local != null && local.ready) {
-            onStatus("Free limits are used up, thinking on your phone")
+            onStatus(if (noKeys) "Thinking on your phone" else "Free limits are used up, thinking on your phone")
             val reply = ThinkFilter.strip(local.reply(system, history.filter { it.role != "tool" && it.toolCalls.isEmpty() }.takeLast(8), text, onText))
             return Turn(reply, listOf(user, Msg.assistant(reply)), "phone")
         }
