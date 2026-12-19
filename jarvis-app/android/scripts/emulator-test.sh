@@ -161,7 +161,7 @@ adb shell run-as $PKG ls -la files/models > "$OUT/models.txt" 2>&1 || true
 scroll_to() {
   for i in $(seq 1 25); do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
-    grep -q -- "$1" /tmp/ui.xml && return 0
+    grep -qi -- "$1" /tmp/ui.xml && return 0
     adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
   done
   echo "NOT FOUND after scrolling: '$1'" | tee -a "$OUT/problems.txt"; fail=1
@@ -207,7 +207,9 @@ tap "Settings"; sleep 3
 for i in $(seq 1 30); do down; done
 scroll_to "Personality and briefings"; sleep 1
 shot 27-settings-personality
+scroll_to "Butler"
 expect "Butler"
+shot 27b-settings-personality
 scroll_to "Hear a briefing now"; sleep 1
 shot 28-settings-briefing
 adb shell input keyevent 4; sleep 2

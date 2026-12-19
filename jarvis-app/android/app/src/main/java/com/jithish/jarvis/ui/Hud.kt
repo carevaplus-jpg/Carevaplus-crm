@@ -198,33 +198,28 @@ fun HudHome(phase: Phase, level: Float, telemetry: Telemetry, coreModifier: Modi
     val now by produceState(ZonedDateTime.now()) { while (true) { value = ZonedDateTime.now(); delay(1000) } }
     val time = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH).format(now)
     val date = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH).format(now).uppercase()
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.Top) {
-            Readout("TIME", time, date)
-            Spacer(Modifier.weight(1f))
+    // Readouts sit in the corners; the core is sized so only its outer ring passes behind them.
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val fit = minOf(maxHeight, maxWidth * 0.74f, coreSize)
+        if (fit > 40.dp) Box(Modifier.align(Alignment.Center)) { HudCore(phase, level, coreModifier, fit, telemetry.batteryPct) }
+        Box(Modifier.align(Alignment.TopStart)) { Readout("TIME", time, date) }
+        Box(Modifier.align(Alignment.TopEnd)) {
             val b = telemetry.batteryPct
             Readout("POWER", if (b == null) "--" else "$b%", if (telemetry.charging) "CHARGING" else "BATTERY", Alignment.End, warn = b != null && b <= 20 && !telemetry.charging)
         }
-        // The core takes whatever room is left, so it never runs into the readouts on small phones.
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            val fit = minOf(maxWidth, maxHeight, coreSize)
-            if (fit > 40.dp) HudCore(phase, level, coreModifier, fit, telemetry.batteryPct)
-        }
-        Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Top) {
+        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth(0.5f)) {
             val w = telemetry.weather
-            Box(Modifier.weight(1f)) {
-                Readout("ATMOS", if (w == null) "--" else "${Math.round(w.tempC)}°C", w?.let { (it.describe() + if (it.place.isNotBlank()) " · " + it.place else "").uppercase() } ?: "WEATHER")
-            }
-            val e = telemetry.nextEvent
-            val sub = when {
-                e != null && e.allDay -> e.title.uppercase()
-                e != null -> DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH).format(java.time.Instant.ofEpochMilli(e.startMillis).atZone(now.zone)) + " " + e.title.uppercase()
-                !telemetry.calendarAllowed -> "CALENDAR OFF"
-                else -> "CLEAR"
-            }
-            Box(Modifier.weight(1f), contentAlignment = Alignment.TopEnd) {
-                Readout("AGENDA", "${telemetry.eventsToday}", sub, Alignment.End)
-            }
+            Readout("ATMOS", if (w == null) "--" else "${Math.round(w.tempC)}°C", w?.let { (it.describe() + if (it.place.isNotBlank()) " · " + it.place else "").uppercase() } ?: "WEATHER")
+        }
+        val e = telemetry.nextEvent
+        val sub = when {
+            e != null && e.allDay -> e.title.uppercase()
+            e != null -> DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH).format(java.time.Instant.ofEpochMilli(e.startMillis).atZone(now.zone)) + " " + e.title.uppercase()
+            !telemetry.calendarAllowed -> "CALENDAR OFF"
+            else -> "CLEAR"
+        }
+        Box(Modifier.align(Alignment.BottomEnd).fillMaxWidth(0.5f), contentAlignment = Alignment.TopEnd) {
+            Readout("AGENDA", "${telemetry.eventsToday}", sub, Alignment.End)
         }
     }
 }
