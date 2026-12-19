@@ -1,0 +1,57 @@
+# JARVIS 0.2.0
+
+A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
+thinks with big open models on free cloud services, acts on the phone, and remembers you
+privately. Personal use only.
+
+## What's inside
+
+| Part | How it works |
+| --- | --- |
+| Wake word | openWakeWord's "hey jarvis" model, running on the phone in a foreground service. Audio never leaves the phone until it hears its name. |
+| Listening | Android's speech recognizer, on-device when the phone supports it. English (India) or Tamil. |
+| Brain | OpenAI-style chat with tools. Groq (gpt-oss-120b, Qwen, gpt-oss-20b) first, then Cerebras, OpenRouter and NVIDIA free tiers; your own model (e.g. on Modal) optional. When one free limit runs out, the next one takes over. |
+| Speaking | The phone's own voices, Tamil or English per sentence, starting on the first sentence while the rest streams. |
+| Actions | Open apps, call and message (always after your yes), alarms, timers, search, maps, music, flashlight, notifications, battery, and with Screen access: read, translate, tap, scroll and type. |
+| Memory | Facts you tell it, encrypted with the Android Keystore. See and delete them in Settings › Memory. |
+| 3D hologram | A real 3D point-cloud core with orbit rings, drawn in Compose. Full-screen view, plus a pyramid view (four copies) for a clear plastic phone hologram pyramid. |
+| Camera vision | Back camera photo (max 1024 px JPEG) sent to Groq's free vision model `qwen/qwen3.8-27b`, or your own model. Say "what do you see" or tap the eye button. |
+| Hand gestures | Google MediaPipe Gesture Recognizer on the front camera, on the phone: thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory = camera. A thumb only answers a question that is on screen. |
+| Eye control | MediaPipe Face Landmarker blendshapes: look up or down and hold to scroll, close both eyes about a second to talk. |
+| Offline brain | Optional, off by default. llama.cpp built into the app; downloads Qwen2.5 0.5B (0.49 GB) or 1.5B (1.12 GB) from Qwen's Hugging Face page only when you tap Download. Used when the cloud can't answer, and for private questions. |
+| Sounds | Chimes and haptic taps made in code; voice speed and pitch in Settings. |
+| Privacy | Passwords, codes, bank, card and Aadhaar numbers and your own health or money are never sent to the cloud. While the phone is locked it won't read notifications or make calls. |
+
+## Set up on the phone
+
+1. Install the APK (allow installs from your file manager or browser when Android asks).
+2. Open JARVIS › Settings › Brain › Groq › **Get free key**, make a key, paste it, tap **Test my brain**.
+   Backups (Cerebras, OpenRouter, NVIDIA) are optional but give more free questions a day.
+3. Tap the orb and allow the microphone.
+4. Settings › Hey Jarvis › turn it on. Then under "What I can reach", allow Contacts, Phone calls,
+   Notification access, Screen access, Display over other apps and Keep running as you like.
+   For Notification and Screen access, Android may first ask you to open App info › ⋮ › Allow restricted settings.
+5. Optional: Quick Settings › edit › add the "Talk to JARVIS" tile.
+
+## Build
+
+- `core/` is plain Kotlin and runs its tests anywhere: `cd core && gradle test`.
+- `android/` is the app. GitHub Actions (`.github/workflows/jarvis.yml`) builds it and puts the
+  unsigned APK on the `claude/jarvis-app-build` branch. It is signed with the owner's JARVIS key
+  outside the build, so every update installs over the last one.
+
+- llama.cpp is fetched by the workflow at a fixed commit into `android/third_party/` and built with the NDK.
+  `native-test/` runs the same C++ on a computer with the real small model.
+
+## Limits
+
+- Hands and eyes run only while the JARVIS screen is open (Android doesn't let apps use the camera in the background), and use extra battery.
+- The offline models are small: fine for short answers, much weaker than the cloud brain, and weak at Tamil.
+- Photos you ask about go to Groq (or your own model) to be read.
+
+## Credits
+
+Hands and eyes: [MediaPipe](https://ai.google.dev/edge/mediapipe) models by Google (Apache 2.0).
+Offline brain: [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) and Qwen2.5 models (Apache 2.0).
+Wake word: [openWakeWord](https://github.com/dscripka/openWakeWord) by David Scripka. Code Apache 2.0;
+pre-trained models CC BY-NC-SA 4.0 (non-commercial).

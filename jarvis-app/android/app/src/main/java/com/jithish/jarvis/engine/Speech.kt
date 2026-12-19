@@ -1,0 +1,164 @@
+package com.jithish.jarvis.engine
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import com.jithish.jarvis.core.Lang
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * Listening: Android's speech recognizer, on the phone when the phone supports it,
+ * otherwise the phone's normal recognizer. Must be used on the main thread.
+ */
+class Listener(private val context: Context) {
+    interface Callback {
+        fun onReady() {}
+        fun onLevel(level: Float) {}
+        fun onPartial(text: String) {}
+        fun onFinal(text: String)
+        fun onError(message: String, code: Int)
+    }
+
+    private var recognizer: SpeechRecognizer? = null
+    private var usingOnDevice = false
+
+    val available: Boolean get() = SpeechRecognizer.isRecognitionAvailable(context)
+
+    fun start(language: String, preferOnDevice: Boolean, callback: Callback, shortAnswer: Boolean = false) {
+        stop()
+        val onDevice = preferOnDevice && Build.VERSION.SDK_INT >= 31 &&
+            runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
+        val r = if (onDevice) SpeechRecognizer.createOnDeviceSpeechRecognizer(context) else SpeechRecognizer.createSpeechRecognizer(context)
+        usingOnDevice = onDevice
+        recognizer = r
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) = callback.onReady()
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) = callback.onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) {
+                // The phone's own recognizer may not have this language: try the normal one once.
+                if (usingOnDevice && (error == ERROR_LANGUAGE_NOT_SUPPORTED || error == ERROR_LANGUAGE_UNAVAILABLE || error == SpeechRecognizer.ERROR_CLIENT)) {
+                    start(language, false, callback, shortAnswer)
+                    return
+                }
+                callback.onError(describe(error), error)
+            }
+            override fun onResults(results: Bundle?) {
+                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                if (text.isBlank()) callback.onError("I didn't catch that.", SpeechRecognizer.ERROR_NO_MATCH) else callback.onFinal(text)
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
+                    if (it.isNotBlank()) callback.onPartial(it)
+                }
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (shortAnswer) 900L else 1400L)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, if (shortAnswer) 700L else 1100L)
+        }
+        runCatching { r.startListening(intent) }.onFailure { callback.onError("Listening couldn't start.", -1) }
+    }
+
+    fun stop() {
+        recognizer?.let { r ->
+            runCatching { r.cancel() }
+            runCatching { r.destroy() }
+        }
+        recognizer = null
+    }
+
+    private fun describe(code: Int) = when (code) {
+        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "I didn't catch that."
+        SpeechRecognizer.ERROR_AUDIO -> "The microphone isn't available right now."
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "I need microphone permission."
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> "Listening needs a connection right now."
+        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "The phone's listener is busy. Try again."
+        else -> "Listening stopped (code $code)."
+    }
+
+    companion object {
+        private const val ERROR_LANGUAGE_NOT_SUPPORTED = 12
+        private const val ERROR_LANGUAGE_UNAVAILABLE = 13
+    }
+}
+
+/** Speaking: the phone's own voices, Tamil or English chosen per sentence. */
+class Speaker(context: Context, private val onIdle: () -> Unit) {
+    private var ready = false
+    private val pending = AtomicInteger(0)
+    private val counter = AtomicInteger(0)
+    private var rate = 1.0f
+    private var pitch = 1.0f
+    private var voiceEn: String = ""
+    private var voiceTa: String = ""
+    private val progress = object : UtteranceProgressListener() {
+        override fun onStart(utteranceId: String?) {}
+        override fun onDone(utteranceId: String?) { if (pending.decrementAndGet() <= 0) { pending.set(0); onIdle() } }
+        @Deprecated("Deprecated in Java")
+        override fun onError(utteranceId: String?) { onDone(utteranceId) }
+        override fun onError(utteranceId: String?, errorCode: Int) { onDone(utteranceId) }
+        override fun onStop(utteranceId: String?, interrupted: Boolean) { pending.set(0); onIdle() }
+    }
+
+    private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status -> onInit(status) }
+
+    private fun onInit(status: Int) {
+        ready = status == TextToSpeech.SUCCESS
+        if (ready) tts.setOnUtteranceProgressListener(progress)
+    }
+
+    val isSpeaking: Boolean get() = pending.get() > 0
+
+    fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f) {
+        this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa; this.pitch = pitch
+    }
+
+    /** Voices installed on the phone for English (India/other) and Tamil. */
+    fun voices(): List<Voice> = if (!ready) emptyList() else runCatching {
+        tts.voices.orEmpty().filter { v ->
+            (v.locale.language == "en" || v.locale.language == "ta") && !v.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+        }.sortedWith(compareBy({ it.locale.language }, { it.isNetworkConnectionRequired }, { it.name }))
+    }.getOrDefault(emptyList())
+
+    fun speak(text: String): Boolean {
+        if (!ready || text.isBlank()) return false
+        val tamil = Lang.isTamil(text)
+        val wanted = if (tamil) voiceTa else voiceEn
+        val voice = wanted.takeIf { it.isNotBlank() }?.let { name -> runCatching { tts.voices?.firstOrNull { it.name == name } }.getOrNull() }
+        if (voice != null) tts.voice = voice else {
+            val locale = if (tamil) Locale("ta", "IN") else Locale("en", "IN")
+            if (tts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) tts.language = locale else tts.language = Locale.US
+        }
+        tts.setSpeechRate(rate)
+        tts.setPitch(pitch)
+        pending.incrementAndGet()
+        val result = tts.speak(text, TextToSpeech.QUEUE_ADD, null, "u${counter.incrementAndGet()}")
+        if (result != TextToSpeech.SUCCESS) { if (pending.decrementAndGet() <= 0) { pending.set(0); onIdle() }; return false }
+        return true
+    }
+
+    fun stop() {
+        pending.set(0)
+        if (ready) runCatching { tts.stop() }
+    }
+
+    fun shutdown() = runCatching { tts.shutdown() }
+}

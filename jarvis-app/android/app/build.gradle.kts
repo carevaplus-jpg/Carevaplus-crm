@@ -1,0 +1,85 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+android {
+    namespace = "com.jithish.jarvis"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.jithish.jarvis"
+        minSdk = 28 // Android 9+: MediaPipe 1.5 needs it
+        targetSdk = 35
+        versionCode = 2
+        versionName = "0.2.0"
+        // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
+        // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
+        ndk {
+            abiFilters += if (project.hasProperty("jarvis.allAbis")) listOf("arm64-v8a", "x86_64") else listOf("arm64-v8a")
+        }
+    }
+
+    // The offline brain (llama.cpp) is built from source; the workflow checks it out into third_party/.
+    ndkVersion = (project.findProperty("jarvis.ndk") as String?) ?: "27.2.12479018"
+    externalNativeBuild {
+        cmake { path = file("src/main/cpp/CMakeLists.txt") }
+    }
+    defaultConfig {
+        externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_shared") } }
+    }
+
+    buildTypes {
+        release {
+            // Signed outside the build with the owner's JARVIS key, so updates install over each other.
+            isMinifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures { compose = true }
+
+    // The core logic lives in ../../core so it can be tested on any computer.
+    sourceSets["main"].java.srcDir("../../core/src/main/kotlin")
+
+    packaging {
+        // Native libraries stay compressed, so the APK can be signed outside Android's tools.
+        jniLibs { useLegacyPackaging = true }
+        resources { excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "META-INF/versions/9/previous-compilation-data.bin") }
+    }
+
+    androidResources { noCompress += listOf("onnx", "task") }
+}
+
+kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2025.05.00")
+    implementation(composeBom)
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("androidx.core:core-ktx:1.16.0")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // 0.2.0: camera, hand gestures and eye control.
+    val camerax = "1.4.2"
+    implementation("androidx.camera:camera-core:$camerax")
+    implementation("androidx.camera:camera-camera2:$camerax")
+    implementation("androidx.camera:camera-lifecycle:$camerax")
+    implementation("androidx.camera:camera-view:$camerax")
+    implementation("com.google.mediapipe:tasks-vision:${(project.findProperty("jarvis.mediapipe") as String?) ?: "1.5.0"}")
+}

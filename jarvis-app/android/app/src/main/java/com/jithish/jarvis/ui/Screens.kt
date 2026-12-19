@@ -1,0 +1,518 @@
+package com.jithish.jarvis.ui
+
+import android.Manifest
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.PowerManager
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.jithish.jarvis.core.Providers
+import com.jithish.jarvis.engine.Engine
+import com.jithish.jarvis.engine.UiState
+import com.jithish.jarvis.services.JarvisAccessibility
+import com.jithish.jarvis.services.WakeService
+import kotlinx.coroutines.launch
+
+@Composable
+private fun Header(title: String, onBack: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        RoundButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack)
+        Spacer(Modifier.width(14.dp))
+        Text(title, color = J.text, style = MaterialTheme.typography.displaySmall.copy(fontSize = 28.sp))
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = J.text2, modifier = Modifier.padding(start = 6.dp, top = 22.dp, bottom = 8.dp))
+}
+
+@Composable
+private fun Field(label: String, value: String, onChange: (String) -> Unit, secret: Boolean = false, placeholder: String = "") {
+    var shown by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Text(label, color = J.text2, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
+        Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(14.dp)), verticalAlignment = Alignment.CenterVertically) {
+            TextField(
+                value, onChange, Modifier.weight(1f), singleLine = true,
+                placeholder = { Text(placeholder, color = J.text3, fontSize = 14.sp) },
+                visualTransformation = if (secret && !shown) PasswordVisualTransformation() else VisualTransformation.None,
+                colors = TextFieldDefaults.colors(
+                    focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
+                    focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
+                    focusedTextColor = J.text, unfocusedTextColor = J.text, cursorColor = J.cyan,
+                ),
+            )
+            if (secret && value.isNotEmpty()) {
+                Text(if (shown) "Hide" else "Show", color = J.cyan, fontSize = 13.sp, modifier = Modifier.padding(end = 14.dp).plainClick { shown = !shown })
+            }
+        }
+    }
+}
+
+@Composable
+private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth().plainClick { onChange(!checked) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(title, color = J.text, style = MaterialTheme.typography.titleMedium)
+            if (subtitle.isNotBlank()) Text(subtitle, color = J.text2, style = MaterialTheme.typography.bodyMedium)
+        }
+        Spacer(Modifier.width(12.dp))
+        Switch(checked, onChange, Modifier.semantics { contentDescription = title }, colors = SwitchDefaults.colors(checkedTrackColor = J.cyan, checkedThumbColor = Color.White, uncheckedTrackColor = Color.White.copy(alpha = 0.12f)))
+    }
+}
+
+@Composable
+private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(4.dp)) {
+        options.forEachIndexed { i, o ->
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                    .then(if (i == selected) Modifier.background(J.cyan.copy(alpha = 0.22f)) else Modifier)
+                    .plainClick { onSelect(i) }.padding(vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) { Text(o, color = if (i == selected) J.text else J.text2, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+        }
+    }
+}
+
+@Composable
+private fun PermissionRow(title: String, why: String, granted: Boolean, onFix: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(10.dp).clip(CircleShape).background(if (granted) J.ok else J.amber))
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, color = J.text, style = MaterialTheme.typography.titleMedium)
+            Text(why, color = J.text2, style = MaterialTheme.typography.bodyMedium)
+        }
+        if (!granted) Text("Allow", color = J.cyan, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 10.dp).plainClick(onFix))
+    }
+}
+
+private fun Context.granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+
+private fun Context.accessibilityOn(): Boolean {
+    val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
+    return enabled.contains(ComponentName(this, JarvisAccessibility::class.java).flattenToString(), ignoreCase = true) || JarvisAccessibility.instance != null
+}
+
+private fun Context.open(intent: Intent) = runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+
+@Composable
+fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
+    val context = LocalContext.current
+    val s by engine.settings.flow.collectAsState()
+    val scope = rememberCoroutineScope()
+    var tick by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
+    var testResult by remember { mutableStateOf("") }
+    var testing by remember { mutableStateOf(false) }
+    val askPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tick++ }
+    val askMic = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        tick++
+        if (ok && engine.settings.value.wakeEnabled) WakeService.start(context)
+    }
+
+    LazyColumn(
+        Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 18.dp),
+        contentPadding = PaddingValues(bottom = 40.dp),
+    ) {
+        item { Header("Settings", onBack) }
+
+        // ---------- Brain ----------
+        item { SectionTitle("Brain · free cloud models") }
+        item {
+            GlassCard {
+                Text(
+                    "JARVIS thinks with open models on fast free services. Make a free key on each site (no card needed) and paste it here. " +
+                        "Keys stay encrypted on this phone. When one service's free limit runs out, JARVIS moves to the next.",
+                    color = J.text2, style = MaterialTheme.typography.bodyMedium,
+                )
+                for (p in Providers.all.filter { it.id != Providers.CUSTOM.id }) {
+                    Spacer(Modifier.height(14.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(p.label + if (p.id == "groq") "  · main" else "  · backup", color = J.text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                        Text("Get free key", color = J.cyan, fontSize = 13.sp, modifier = Modifier.plainClick { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(p.keyPage))) })
+                    }
+                    Field("API key", s.keys[p.id].orEmpty(), { v -> engine.settings.update { it.copy(keys = it.keys + (p.id to v.trim())) } }, secret = true, placeholder = "Paste key")
+                    Field(
+                        "Models, best first", (s.models[p.id] ?: p.defaultModels).joinToString(", "),
+                        { v -> engine.settings.update { it.copy(models = it.models + (p.id to v.split(",").map { m -> m.trim() }.filter { m -> m.isNotEmpty() })) } },
+                    )
+                }
+                Spacer(Modifier.height(16.dp))
+                BigButton(if (testing) "Testing…" else "Test my brain", Modifier.fillMaxWidth(), filled = true) {
+                    if (!testing) scope.launch { testing = true; testResult = engine.testBrain(); testing = false }
+                }
+                if (testResult.isNotBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(testResult, color = J.text2, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+
+        item { SectionTitle("Your own model (optional)") }
+        item {
+            GlassCard {
+                Text(
+                    "Run your own open model, for example on Modal's free monthly credit, and point JARVIS at it. " +
+                        "It must offer an OpenAI-style address ending in /v1. Leave empty to skip.",
+                    color = J.text2, style = MaterialTheme.typography.bodyMedium,
+                )
+                Field("Address", s.customBaseUrl, { v -> engine.settings.update { it.copy(customBaseUrl = v.trim()) } }, placeholder = "https://you--llm.modal.run/v1")
+                Field("Model name", s.customModel, { v -> engine.settings.update { it.copy(customModel = v.trim()) } }, placeholder = "e.g. Qwen/Qwen3-8B")
+                Field("Key (if it needs one)", s.keys[Providers.CUSTOM.id].orEmpty(), { v -> engine.settings.update { it.copy(keys = it.keys + (Providers.CUSTOM.id to v.trim())) } }, secret = true)
+                ToggleRow("Ask my model first", "Otherwise it's used after the free services.", s.customFirst) { v -> engine.settings.update { it.copy(customFirst = v) } }
+                ToggleRow("My model can see pictures", "Send camera photos to it too (it must be a vision model).", s.customVision) { v -> engine.settings.update { it.copy(customVision = v) } }
+            }
+        }
+
+        // ---------- Offline brain ----------
+        item { SectionTitle("Offline brain (optional)") }
+        item { OfflineCard(engine) }
+
+        // ---------- Look and senses ----------
+        item { SectionTitle("Look, hands and eyes") }
+        item {
+            GlassCard {
+                Text("Home screen", color = J.text2, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Segmented(listOf("3D hologram", "Classic orb"), if (s.homeLook == "orb") 1 else 0) { i -> engine.settings.update { it.copy(homeLook = if (i == 1) "orb" else "hologram") } }
+                ToggleRow("Hand gestures", "Thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory sign = camera. Uses the front camera while JARVIS is open; nothing leaves the phone.", s.gestures) { v ->
+                    engine.settings.update { it.copy(gestures = v) }
+                    if (v && !context.granted(Manifest.permission.CAMERA)) askPermission.launch(Manifest.permission.CAMERA)
+                }
+                ToggleRow("Eye control", "Look up or down and hold to scroll. Close both eyes for about a second to talk. Works best in good light.", s.eyeControl) { v ->
+                    engine.settings.update { it.copy(eyeControl = v) }
+                    if (v && !context.granted(Manifest.permission.CAMERA)) askPermission.launch(Manifest.permission.CAMERA)
+                }
+                ToggleRow("Show the camera mirror", "A small round preview in the corner while hands or eyes are on.", s.showCameraMirror) { v -> engine.settings.update { it.copy(showCameraMirror = v) } }
+                ToggleRow("Sounds and taps", "Soft chimes and vibrations when JARVIS wakes, answers or hears a gesture.", s.sounds) { v -> engine.settings.update { it.copy(sounds = v) } }
+                Spacer(Modifier.height(6.dp))
+                Text("Hands and eyes use extra battery, so they only run while the JARVIS screen is open.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        // ---------- Voice ----------
+        item { SectionTitle("Voice") }
+        item {
+            GlassCard {
+                Text("I listen in", color = J.text2, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Segmented(listOf("English (India)", "தமிழ்"), if (s.listenLanguage == "ta-IN") 1 else 0) { i ->
+                    engine.settings.update { it.copy(listenLanguage = if (i == 1) "ta-IN" else "en-IN") }
+                }
+                ToggleRow("Speak my replies", "Turn off to read replies only.", s.speakReplies) { v -> engine.settings.update { it.copy(speakReplies = v) } }
+                ToggleRow("Keep listening after a question", "When I ask you something, I listen for your answer.", s.followUpListening) { v -> engine.settings.update { it.copy(followUpListening = v) } }
+                ToggleRow("Listen on the phone when possible", "More private; falls back to Google's listener for languages your phone lacks.", s.preferOnDeviceListening) { v -> engine.settings.update { it.copy(preferOnDeviceListening = v) } }
+                Spacer(Modifier.height(6.dp))
+                Text("Speed  ${"%.1f".format(s.speechRate)}×", color = J.text2, fontSize = 12.sp)
+                Slider(s.speechRate, { v -> engine.settings.update { it.copy(speechRate = (v * 10).toInt() / 10f) } }, valueRange = 0.6f..1.6f,
+                    colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = J.cyan))
+                Text("Pitch  ${"%.2f".format(s.speechPitch)}", color = J.text2, fontSize = 12.sp)
+                Slider(s.speechPitch, { v -> engine.settings.update { it.copy(speechPitch = (v * 20).toInt() / 20f) } }, valueRange = 0.7f..1.3f,
+                    colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = J.cyan))
+                VoicePicker(engine, "English voice", "en", s.voiceEn) { name -> engine.settings.update { it.copy(voiceEn = name) } }
+                VoicePicker(engine, "Tamil voice", "ta", s.voiceTa) { name -> engine.settings.update { it.copy(voiceTa = name) } }
+            }
+        }
+
+        // ---------- Wake word ----------
+        item { SectionTitle("Hey Jarvis") }
+        item {
+            GlassCard {
+                ToggleRow("Listen for \"Hey Jarvis\"", "Works with the screen off. Android shows a notification and a green mic dot while it listens. Sound stays on the phone until you say my name.", s.wakeEnabled) { on ->
+                    engine.settings.update { it.copy(wakeEnabled = on) }
+                    if (on) {
+                        if (context.granted(Manifest.permission.RECORD_AUDIO)) WakeService.start(context) else askMic.launch(Manifest.permission.RECORD_AUDIO)
+                    } else WakeService.stop(context)
+                }
+                Text("Sensitivity", color = J.text2, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Segmented(listOf("Low", "Medium", "High"), s.wakeSensitivity) { i -> engine.settings.update { it.copy(wakeSensitivity = i) } }
+                Spacer(Modifier.height(8.dp))
+                Text("Higher hears you from further away but may wake by mistake. After the phone restarts, open JARVIS once to start listening again.",
+                    color = J.text3, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        // ---------- Privacy ----------
+        item { SectionTitle("Privacy") }
+        item {
+            GlassCard {
+                ToggleRow("Keep private things on my phone", "Questions with passwords, codes, bank, card or Aadhaar numbers, or your own health or money are never sent to the cloud.", s.keepPrivateOnPhone) { v ->
+                    engine.settings.update { it.copy(keepPrivateOnPhone = v) }
+                }
+                Field("More private words (comma-separated)", s.privateWords.joinToString(", "), { v ->
+                    engine.settings.update { it.copy(privateWords = v.split(",").map { w -> w.trim() }.filter { w -> w.isNotEmpty() }) }
+                }, placeholder = "e.g. client names, project code")
+                Spacer(Modifier.height(8.dp))
+                Text("Calls, messages and any tap that sends, pays or deletes always wait for your yes. While the phone is locked, I won't read notifications or make calls.",
+                    color = J.text3, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+
+        // ---------- Permissions ----------
+        item { SectionTitle("What I can reach") }
+        item {
+            val refreshedAt = tick // re-read permission states after returning from Android settings
+            if (refreshedAt < 0) return@item
+            val pkgUri = Uri.parse("package:" + context.packageName)
+            GlassCard {
+                PermissionRow("Microphone", "To hear you.", context.granted(Manifest.permission.RECORD_AUDIO)) { askPermission.launch(Manifest.permission.RECORD_AUDIO) }
+                PermissionRow("Contacts", "To call or message people by name.", context.granted(Manifest.permission.READ_CONTACTS)) { askPermission.launch(Manifest.permission.READ_CONTACTS) }
+                PermissionRow("Phone calls", "To place a call after you say yes.", context.granted(Manifest.permission.CALL_PHONE)) { askPermission.launch(Manifest.permission.CALL_PHONE) }
+                PermissionRow("Notification access", "To tell you what you missed.",
+                    NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
+                    context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                }
+                PermissionRow("Screen access", "To read, translate and act on your screen.", context.accessibilityOn()) {
+                    context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                }
+                PermissionRow("Display over other apps", "To pop up when you say \"Hey Jarvis\" and open apps for you.", Settings.canDrawOverlays(context)) {
+                    context.open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri))
+                }
+                PermissionRow("Keep running", "So Android doesn't stop the wake word to save battery.",
+                    context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)) {
+                    context.open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkgUri))
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "If Android says Notification access or Screen access is a \"restricted setting\": open App info for JARVIS, tap ⋮ at the top right, choose \"Allow restricted settings\", then try again. Android asks this for apps installed from a file.",
+                    color = J.text3, style = MaterialTheme.typography.bodyMedium,
+                )
+                Text("Open App info", color = J.cyan, fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp).plainClick {
+                    context.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkgUri))
+                })
+            }
+        }
+
+        // ---------- You ----------
+        item { SectionTitle("You") }
+        item {
+            GlassCard {
+                Field("What should I call you?", s.ownerName, { v -> engine.settings.update { it.copy(ownerName = v) } }, placeholder = "Your name")
+                Spacer(Modifier.height(10.dp))
+                Row(Modifier.fillMaxWidth().plainClick(onMemory).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(JIcons.Brain, null, tint = J.cyan, modifier = Modifier.size(22.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("What I remember about you", color = J.text, style = MaterialTheme.typography.titleMedium)
+                        Text("See, edit or forget it. Stored encrypted on this phone.", color = J.text2, style = MaterialTheme.typography.bodyMedium)
+                    }
+                    Text("›", color = J.text2, fontSize = 22.sp)
+                }
+            }
+        }
+
+        item {
+            Text(
+                "JARVIS 0.1.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Cloud answers come from the services you add keys for.",
+                color = J.text3, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 24.dp, start = 6.dp, end = 6.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun VoicePicker(engine: Engine, label: String, lang: String, selected: String, onPick: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val voices = remember(open) { engine.voices().filter { it.locale.language == lang } }
+    Row(Modifier.fillMaxWidth().plainClick { open = !open }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(label, color = J.text, style = MaterialTheme.typography.titleMedium)
+            Text(selected.ifBlank { "Phone default" }, color = J.text2, style = MaterialTheme.typography.bodyMedium)
+        }
+        Text(if (open) "Close" else "Change", color = J.cyan, fontSize = 13.sp)
+    }
+    if (open) {
+        if (voices.isEmpty()) Text("No ${if (lang == "ta") "Tamil" else "English"} voices installed. Install them in Android Settings › Text-to-speech.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
+        (listOf<android.speech.tts.Voice?>(null) + voices).forEach { v ->
+            val name = v?.name.orEmpty()
+            Row(Modifier.fillMaxWidth().plainClick {
+                onPick(name)
+                engine.previewVoice(if (lang == "ta") "வணக்கம், நான் ஜார்விஸ்." else "Hello, I'm JARVIS.")
+            }.padding(vertical = 8.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(if (name == selected) J.cyan else Color.Transparent))
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    if (v == null) "Phone default" else "${v.locale.displayName} · ${v.name}${if (v.isNetworkConnectionRequired) " (needs internet)" else ""}",
+                    color = J.text, fontSize = 13.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun MemoryScreen(engine: Engine, onBack: () -> Unit) {
+    val version by engine.memoryVersion.collectAsState()
+    val facts = remember(version) { engine.memory.all.reversed() }
+    var confirmWipe by remember { mutableStateOf(false) }
+    LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 18.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
+        item { Header("Memory", onBack) }
+        item {
+            Text(
+                "Things you told me to keep. I use them to help you better. They're encrypted on this phone, and only the ones a question needs are sent with it.",
+                color = J.text2, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(6.dp, 4.dp, 6.dp, 14.dp),
+            )
+        }
+        if (facts.isEmpty()) item {
+            GlassCard { Text("Nothing yet. Tell me things like \"Remember I prefer Tamil in the mornings\".", color = J.text2) }
+        }
+        items(facts, key = { it.id }) { f ->
+            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp).glass(RoundedCornerShape(18.dp)).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(f.text, color = J.text, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+                Icon(Icons.Filled.Delete, "Forget", tint = J.text2, modifier = Modifier.size(22.dp).plainClick { engine.forgetFact(f.id) })
+            }
+        }
+        if (facts.isNotEmpty()) item {
+            Text("Forget everything", color = J.danger, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp, start = 6.dp).plainClick { confirmWipe = true })
+        }
+    }
+    if (confirmWipe) {
+        AlertDialog(
+            onDismissRequest = { confirmWipe = false },
+            title = { Text("Forget everything?") },
+            text = { Text("This deletes every fact I remember about you and this conversation. It can't be undone.") },
+            confirmButton = { TextButton({ engine.forgetEverything(); confirmWipe = false }) { Text("Forget all", color = J.danger) } },
+            dismissButton = { TextButton({ confirmWipe = false }) { Text("Keep") } },
+            containerColor = Color(0xFF111827),
+        )
+    }
+}
+
+@Composable
+fun ChatScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
+    val list = rememberLazyListState()
+    LaunchedEffect(state.lines.size) { if (state.lines.isNotEmpty()) list.animateScrollToItem(state.lines.size) }
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 18.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { Header("Conversation", onBack) }
+            if (state.lines.isNotEmpty()) Text("Clear", color = J.cyan, modifier = Modifier.plainClick { engine.clearConversation() })
+        }
+        LazyColumn(Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
+            if (state.lines.isEmpty()) item { Text("Nothing yet. This conversation stays on the phone and clears when JARVIS restarts.", color = J.text2) }
+            items(state.lines, key = { it.id }) { line ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = if (line.fromUser) Arrangement.End else Arrangement.Start) {
+                    Column(
+                        Modifier.widthIn(max = 300.dp)
+                            .then(if (line.fromUser) Modifier.clip(RoundedCornerShape(20.dp)).background(J.cyan.copy(alpha = 0.18f)) else Modifier.glass(RoundedCornerShape(20.dp)))
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                    ) {
+                        Text(line.text, color = J.text, style = MaterialTheme.typography.bodyLarge)
+                        line.note?.let { Text(it, color = J.text3, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp)) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun OfflineCard(engine: Engine) {
+    val s by engine.settings.flow.collectAsState()
+    val st by engine.offline.state.collectAsState()
+    val ram = remember { engine.offline.phoneRamGb() }
+    GlassCard {
+        Text(
+            "A small open model that runs on this phone with no internet. JARVIS only uses it when the free cloud limits are used up, " +
+                "when there's no internet, or for questions that look private. It is much less clever than the cloud brain. Nothing is downloaded until you tap Download.",
+            color = J.text2, style = MaterialTheme.typography.bodyMedium,
+        )
+        if (!com.jithish.jarvis.offline.LlamaNative.available) {
+            Spacer(Modifier.height(8.dp)); Text("This phone can't run the offline brain.", color = J.danger)
+        }
+        for (m in com.jithish.jarvis.core.OfflineModels.all) {
+            Spacer(Modifier.height(14.dp))
+            val have = m.id in st.downloaded
+            val chosen = s.offlineModel == m.id
+            Text(m.label + if (chosen && have) "  · in use" else "", color = J.text, style = MaterialTheme.typography.titleMedium)
+            Text("${"%.1f".format(m.bytes / 1e9)} GB · ${m.note}" + if (m.id == "qwen2.5-1.5b" && ram < 5.5) " Your phone has ${"%.0f".format(ram)} GB RAM, so the small one is safer." else "",
+                color = J.text2, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                when {
+                    st.downloadingId == m.id -> {
+                        Text("Downloading ${(st.progress * 100).toInt()}%", color = J.cyan, modifier = Modifier.weight(1f))
+                        Text("Pause", color = J.text, modifier = Modifier.plainClick { engine.offline.cancelDownload() })
+                    }
+                    have -> {
+                        if (!chosen) Text("Use this", color = J.cyan, modifier = Modifier.plainClick { engine.settings.update { it.copy(offlineModel = m.id) } })
+                        Spacer(Modifier.weight(1f))
+                        Text("Delete", color = J.danger, modifier = Modifier.plainClick { engine.offline.delete(m) })
+                    }
+                    else -> Text("Download", color = J.cyan, modifier = Modifier.plainClick { engine.offline.download(m) }.semantics { contentDescription = "Download ${m.label}" })
+                }
+            }
+        }
+        if (st.message.isNotBlank()) { Spacer(Modifier.height(10.dp)); Text(st.message, color = J.text2, fontSize = 13.sp) }
+        Spacer(Modifier.height(6.dp))
+        ToggleRow("Use the offline brain", "When on, JARVIS answers from the phone model if the cloud can't.", s.offlineEnabled) { v -> engine.settings.update { it.copy(offlineEnabled = v) } }
+        Text("Downloads come from Qwen's own page on Hugging Face. Use Wi-Fi: the small model is about 0.5 GB.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
+    }
+}
