@@ -24,8 +24,10 @@ jobs:
           gradle-version: '8.14.3'
       - name: Get llama.cpp (offline brain engine, fixed commit)
         run: |
-          git clone -q --filter=blob:none https://github.com/ggml-org/llama.cpp jarvis-app/android/third_party/llama.cpp
-          git -C jarvis-app/android/third_party/llama.cpp checkout -q e922afc6eaafefa3aafe1ef5a806643171b46841
+          D=jarvis-app/android/third_party/llama.cpp
+          mkdir -p $D && git -C $D init -q && git -C $D remote add origin https://github.com/ggml-org/llama.cpp
+          for i in 1 2 3 4; do git -C $D fetch -q --depth 1 origin e922afc6eaafefa3aafe1ef5a806643171b46841 && break; echo "retry $i"; sleep 20; done
+          git -C $D checkout -q FETCH_HEAD
           echo "NDK=$(ls $ANDROID_HOME/ndk | sort -V | tail -1)" >> $GITHUB_ENV
       - name: Core logic tests
         working-directory: jarvis-app/core
@@ -73,8 +75,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Get llama.cpp (offline brain engine, fixed commit)
         run: |
-          git clone -q --filter=blob:none https://github.com/ggml-org/llama.cpp jarvis-app/android/third_party/llama.cpp
-          git -C jarvis-app/android/third_party/llama.cpp checkout -q e922afc6eaafefa3aafe1ef5a806643171b46841
+          D=jarvis-app/android/third_party/llama.cpp
+          mkdir -p $D && git -C $D init -q && git -C $D remote add origin https://github.com/ggml-org/llama.cpp
+          for i in 1 2 3 4; do git -C $D fetch -q --depth 1 origin e922afc6eaafefa3aafe1ef5a806643171b46841 && break; echo "retry $i"; sleep 20; done
+          git -C $D checkout -q FETCH_HEAD
       - name: Build and run
         run: |
           set -o pipefail
@@ -101,8 +105,10 @@ jobs:
           gradle-version: '8.14.3'
       - name: Get llama.cpp (offline brain engine, fixed commit)
         run: |
-          git clone -q --filter=blob:none https://github.com/ggml-org/llama.cpp jarvis-app/android/third_party/llama.cpp
-          git -C jarvis-app/android/third_party/llama.cpp checkout -q e922afc6eaafefa3aafe1ef5a806643171b46841
+          D=jarvis-app/android/third_party/llama.cpp
+          mkdir -p $D && git -C $D init -q && git -C $D remote add origin https://github.com/ggml-org/llama.cpp
+          for i in 1 2 3 4; do git -C $D fetch -q --depth 1 origin e922afc6eaafefa3aafe1ef5a806643171b46841 && break; echo "retry $i"; sleep 20; done
+          git -C $D checkout -q FETCH_HEAD
           echo "NDK=$(ls $ANDROID_HOME/ndk | sort -V | tail -1)" >> $GITHUB_ENV
       - name: Build a test APK that also runs on the x86_64 emulator
         working-directory: jarvis-app/android
