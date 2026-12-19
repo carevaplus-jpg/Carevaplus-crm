@@ -13,7 +13,7 @@ android {
 
     defaultConfig {
         applicationId = "com.jithish.jarvis"
-        minSdk = 26
+        minSdk = 28 // Android 9+: MediaPipe 1.5 needs it
         targetSdk = 35
         versionCode = 2
         versionName = "0.2.0"
@@ -81,5 +81,5 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
-    implementation("com.google.mediapipe:tasks-vision:${(project.findProperty("jarvis.mediapipe") as String?) ?: "latest.release"}")
+    implementation("com.google.mediapipe:tasks-vision:${(project.findProperty("jarvis.mediapipe") as String?) ?: "1.5.0"}")
 }

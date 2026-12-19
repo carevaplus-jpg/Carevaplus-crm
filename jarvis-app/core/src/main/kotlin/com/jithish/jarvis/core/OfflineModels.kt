@@ -15,12 +15,12 @@ object OfflineModels {
     val SMALL = LocalModel(
         "qwen2.5-0.5b", "Small · Qwen2.5 0.5B", "qwen2.5-0.5b-instruct-q4_k_m.gguf",
         "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf",
-        491_400_032L, "Fast on most phones. Simple answers, basic Tamil.",
+        491_400_032L, "Fast on most phones. Simple answers in English; weak at Tamil.",
     )
     val BETTER = LocalModel(
         "qwen2.5-1.5b", "Better · Qwen2.5 1.5B", "qwen2.5-1.5b-instruct-q4_k_m.gguf",
         "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf",
-        1_117_320_736L, "Smarter, needs a phone with 6 GB RAM or more.",
+        1_117_320_736L, "Smarter and a little better at Tamil. Needs a phone with 6 GB RAM or more.",
     )
     val all = listOf(SMALL, BETTER)
     fun byId(id: String) = all.firstOrNull { it.id == id }
