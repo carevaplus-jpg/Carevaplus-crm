@@ -13,8 +13,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -198,18 +198,23 @@ fun HudHome(phase: Phase, level: Float, telemetry: Telemetry, coreModifier: Modi
     val now by produceState(ZonedDateTime.now()) { while (true) { value = ZonedDateTime.now(); delay(1000) } }
     val time = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH).format(now)
     val date = DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH).format(now).uppercase()
-    Box(Modifier.fillMaxSize()) {
-        Box(Modifier.align(Alignment.Center)) { HudCore(phase, level, coreModifier, coreSize, telemetry.batteryPct) }
-        Box(Modifier.align(Alignment.TopStart).padding(top = 4.dp)) { Readout("TIME", time, date) }
-        Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp)) {
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(top = 2.dp), verticalAlignment = Alignment.Top) {
+            Readout("TIME", time, date)
+            Spacer(Modifier.weight(1f))
             val b = telemetry.batteryPct
             Readout("POWER", if (b == null) "--" else "$b%", if (telemetry.charging) "CHARGING" else "BATTERY", Alignment.End, warn = b != null && b <= 20 && !telemetry.charging)
         }
-        Box(Modifier.align(Alignment.BottomStart).padding(bottom = 2.dp)) {
-            val w = telemetry.weather
-            Readout("ATMOS", if (w == null) "--" else "${Math.round(w.tempC)}°C", w?.let { (it.describe() + if (it.place.isNotBlank()) " · " + it.place else "").uppercase() } ?: "WEATHER")
+        // The core takes whatever room is left, so it never runs into the readouts on small phones.
+        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            val fit = minOf(maxWidth, maxHeight, coreSize)
+            if (fit > 40.dp) HudCore(phase, level, coreModifier, fit, telemetry.batteryPct)
         }
-        Box(Modifier.align(Alignment.BottomEnd).padding(bottom = 2.dp)) {
+        Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.Top) {
+            val w = telemetry.weather
+            Box(Modifier.weight(1f)) {
+                Readout("ATMOS", if (w == null) "--" else "${Math.round(w.tempC)}°C", w?.let { (it.describe() + if (it.place.isNotBlank()) " · " + it.place else "").uppercase() } ?: "WEATHER")
+            }
             val e = telemetry.nextEvent
             val sub = when {
                 e != null && e.allDay -> e.title.uppercase()
@@ -217,7 +222,9 @@ fun HudHome(phase: Phase, level: Float, telemetry: Telemetry, coreModifier: Modi
                 !telemetry.calendarAllowed -> "CALENDAR OFF"
                 else -> "CLEAR"
             }
-            Readout("AGENDA", if (telemetry.eventsToday == 0) "0" else "${telemetry.eventsToday}", sub.take(18), Alignment.End)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.TopEnd) {
+                Readout("AGENDA", "${telemetry.eventsToday}", sub, Alignment.End)
+            }
         }
     }
 }
@@ -250,5 +257,3 @@ fun BootSequence(lines: List<Pair<String, String>>, onDone: () -> Unit) {
 /** Remembers that the boot readout already played in this run of the app. */
 object BootState { var played = false }
 
-@Suppress("unused")
-private val hudSpacing = Arrangement.spacedBy(8.dp)

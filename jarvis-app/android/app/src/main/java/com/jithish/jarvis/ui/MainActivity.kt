@@ -258,7 +258,7 @@ fun HomeScreen(
                 "hologram" -> HoloCore(state.phase, state.level, orbClick, size = 320.dp)
                 else -> {
                     val tel by engine.telemetry.collectAsState()
-                    HudHome(state.phase, state.level, tel, orbClick, coreSize = 270.dp)
+                    HudHome(state.phase, state.level, tel, orbClick, coreSize = 300.dp)
                 }
             }
         }

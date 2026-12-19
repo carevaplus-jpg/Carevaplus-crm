@@ -206,6 +206,8 @@ class Watchman(private val address: () -> String = { "sir" }) {
     private val said = mutableSetOf<String>()
     private var lastBattery: Int? = null
     private var wasCharging = false
+    /** Only say "fully charged" after seeing it charge, not when JARVIS opens on a full, plugged-in phone. */
+    private var sawChargingBelowFull = false
 
     fun battery(pct: Int, charging: Boolean): HeadsUp? {
         val a = address().ifBlank { "sir" }
@@ -215,10 +217,12 @@ class Watchman(private val address: () -> String = { "sir" }) {
         wasCharging = charging
         if (charging || pct >= 30) said.removeAll { it.startsWith("battery-low-") }
         if (charging) {
-            if (pct >= 100 && "battery-full" !in said) { said += "battery-full"; return HeadsUp("battery-full", "Fully charged, $a.") }
+            if (pct < 100) sawChargingBelowFull = true
+            if (pct >= 100 && sawChargingBelowFull && "battery-full" !in said) { said += "battery-full"; return HeadsUp("battery-full", "Fully charged, $a.") }
             if (pluggedIn && prev != null) said.remove("battery-full")
             return null
         }
+        sawChargingBelowFull = false
         said.remove("battery-full")
         for (level in listOf(5, 10, 20)) {
             if (pct <= level) {

@@ -6,7 +6,11 @@ def main(dump, wanted):
     best = None
     for n in root.iter("node"):
         text = n.get("text", ""); desc = n.get("content-desc", "")
-        if wanted.startswith("class:"):
+        if wanted.startswith("content-desc:"):
+            if desc != wanted[13:]:
+                continue
+            text = desc = wanted
+        elif wanted.startswith("class:"):
             text = n.get("class", ""); wanted_cls = wanted[6:]
             if text != wanted_cls:
                 continue

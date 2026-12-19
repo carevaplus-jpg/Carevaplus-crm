@@ -106,7 +106,8 @@ adb shell am start -n $PKG/.ui.MainActivity; sleep 3
 
 # ---------- 0.2.0 ----------
 # 3D hologram, full screen and pyramid view.
-tap "Hologram"; sleep 4
+adb shell input keyevent 111; sleep 1
+tap "content-desc:Hologram"; sleep 4
 shot 11-hologram
 tap "Pyramid view"; sleep 3
 shot 12-pyramid
@@ -146,7 +147,7 @@ find_tap "Eye control"; sleep 1
 for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18; do down; done
 find_tap "Download Small · Qwen2.5 0.5B"; sleep 5
 shot 18-offline-downloading
-wait_for "is ready" 900
+wait_for "is ready|in use" 900
 shot 19-offline-ready
 find_tap "Use the offline brain"; sleep 1
 adb shell input keyevent 4; sleep 2
@@ -203,7 +204,8 @@ shot 26-heads-up
 adb shell dumpsys battery reset
 # The new settings section.
 tap "Settings"; sleep 3
-scroll_to "Personality and briefings"; up; sleep 1
+for i in $(seq 1 30); do down; done
+scroll_to "Personality and briefings"; sleep 1
 shot 27-settings-personality
 expect "Butler"
 scroll_to "Hear a briefing now"; sleep 1

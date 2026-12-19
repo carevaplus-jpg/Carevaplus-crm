@@ -409,7 +409,10 @@ class Engine(private val context: Context) {
             if (turn.lastTool == Tools.TRANSLATE_SCREEN) JarvisAccessibility.instance?.showBubble(turn.reply)
             if (turn.failed) sounds.play(Sounds.Cue.Error)
             // Conversation mode keeps listening after every answer, like talking to a person.
-            followUp = s.followUpListening && !turn.failed && (listenAfter || s.conversationMode || turn.reply.trimEnd().endsWith("?"))
+            // After a command that opens or changes something (an app, a call, the volume), it doesn't.
+            val conversational = turn.lastTool == null || turn.lastTool in TALK_TOOLS
+            followUp = s.followUpListening && !turn.failed &&
+                (listenAfter || turn.reply.trimEnd().endsWith("?") || (s.conversationMode && conversational))
             turnJob = null
             if (!spokeAny || !speaker.isSpeaking) onSpeakingDone()
         }
@@ -539,6 +542,11 @@ class Engine(private val context: Context) {
     companion object {
         private const val MEMORY_KEY = "memory_v1"
         private const val BRIEF_KEY = "last_briefing_day"
+        /** Tools after which a conversation naturally carries on. */
+        private val TALK_TOOLS = setOf(
+            Tools.BRIEFING, Tools.WEATHER, Tools.CALENDAR, Tools.DEVICE, Tools.NOTIFICATIONS,
+            Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN, Tools.REMEMBER, Tools.FORGET,
+        )
     }
 }
 

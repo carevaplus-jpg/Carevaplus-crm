@@ -57,6 +57,16 @@ class Sensors(private val context: Context) {
     var lastWeatherProblem = ""; private set
 
     fun battery(): Pair<Int, Boolean> {
+        // The sticky battery broadcast is what the status bar uses, so it always matches what you see.
+        val i = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        if (i != null) {
+            val level = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scale = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+            val status = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1)
+            val plugged = i.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0)
+            if (level >= 0) return Math.round(level * 100f / scale) to
+                (plugged != 0 && (status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL))
+        }
         val bm = context.getSystemService(BatteryManager::class.java)
         return bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) to bm.isCharging
     }
@@ -135,7 +145,8 @@ class Sensors(private val context: Context) {
     suspend fun briefingData(place: String, greet: Boolean): BriefingData {
         val (pct, charging) = battery()
         val hide = locked()
-        val w = runCatching { weather(place) }.getOrNull()
+        // Don't keep a spoken briefing waiting on the weather: use what's fresh, or skip it this time.
+        val w = withTimeoutOrNull(3500) { runCatching { weather(place) }.getOrNull() } ?: cachedWeather
         return BriefingData(
             now = ZonedDateTime.now(),
             batteryPct = pct, charging = charging, weather = w,
@@ -174,9 +185,10 @@ class Sensors(private val context: Context) {
         val known = runCatching { lm.getProviders(true).mapNotNull { lm.getLastKnownLocation(it) }.maxByOrNull { it.time } }.getOrNull()
         if (known != null && System.currentTimeMillis() - known.time < 6 * 3600_000) return known
         if (Build.VERSION.SDK_INT >= 30) {
-            val provider = listOf(LocationManager.NETWORK_PROVIDER, "fused", LocationManager.GPS_PROVIDER).firstOrNull { runCatching { lm.isProviderEnabled(it) }.getOrDefault(false) }
+            val providers = runCatching { lm.getProviders(true) }.getOrDefault(emptyList())
+            val provider = listOf("fused", LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER).firstOrNull { it in providers }
             if (provider != null) {
-                val fresh = withTimeoutOrNull(8_000) {
+                val fresh = withTimeoutOrNull(if (provider == LocationManager.GPS_PROVIDER) 10_000 else 6_000) {
                     suspendCancellableCoroutine<Location?> { cont ->
                         val signal = android.os.CancellationSignal()
                         cont.invokeOnCancellation { signal.cancel() }

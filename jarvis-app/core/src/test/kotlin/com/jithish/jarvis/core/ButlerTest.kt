@@ -81,6 +81,8 @@ class ButlerTest {
         assertEquals("battery-low-5", w.battery(4, false)!!.key)
         assertNull(w.battery(3, false))
         assertNull(w.battery(4, true)) // plugged in
+        // Opening JARVIS on a full, plugged-in phone says nothing.
+        assertNull(Watchman().battery(100, true))
         assertEquals("Fully charged, sir.", w.battery(100, true)!!.text)
         assertNull(w.battery(100, true))
         assertNull(w.battery(80, false))
