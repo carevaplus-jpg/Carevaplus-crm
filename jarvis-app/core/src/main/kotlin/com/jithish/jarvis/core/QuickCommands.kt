@@ -31,6 +31,22 @@ object QuickCommands {
     )
     private val time = Regex("""^(?:what(?:'s| is)\s+the\s+time|what\s+time\s+is\s+it|time\s+(?:please|now))\??$""", RegexOption.IGNORE_CASE)
 
+    private val briefing = Regex(
+        """^(?:(?:give me\s+)?(?:a\s+|the\s+|my\s+)?status(?:\s+report|\s+update)?|brief\s+me|(?:morning\s+)?briefing|how(?:'s| is)\s+my\s+day(?:\s+looking)?|what(?:'s| is)\s+(?:on\s+)?(?:my\s+day|today)|good\s+morning(?:\s+jarvis)?|daily\s+briefing)$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val briefingTamil = Regex("""(இன்றைய\s+நிலை|நிலவரம்|இன்று\s+என்ன)""")
+    private val weather = Regex(
+        """^(?:what(?:'s| is)\s+the\s+)?(?:weather|temperature)(?:\s+(?:like|outside|now|today|please))*|(?:will|is)\s+it\s+(?:going\s+to\s+)?rain(?:ing)?(?:\s+today)?|how\s+(?:hot|cold)\s+is\s+it(?:\s+outside)?$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val weatherTamil = Regex("""(வானிலை|மழை\s+வருமா)""")
+    private val media = Regex("""^(?:(play|resume)(?:\s+(?:the\s+)?music)?|(pause|stop)(?:\s+(?:the\s+)?(?:music|song|video))?|(next|skip)(?:\s+(?:song|track))?|(previous|last|go\s+back)\s+(?:song|track))$""", RegexOption.IGNORE_CASE)
+    private val volume = Regex("""^(?:turn\s+(?:the\s+)?)?(?:volume\s+(up|down)|(?:set\s+(?:the\s+)?)?volume\s+(?:to\s+)?(\d{1,3})\s*(?:%|percent)?|(mute|unmute)(?:\s+(?:the\s+)?(?:phone|volume|sound))?|(louder|quieter|softer))$""", RegexOption.IGNORE_CASE)
+    private val lock = Regex("""^lock\s+(?:the\s+|my\s+)?(?:phone|screen)$""", RegexOption.IGNORE_CASE)
+    private val screenshot = Regex("""^(?:take\s+)?(?:a\s+)?screen\s?shot$""", RegexOption.IGNORE_CASE)
+    private val dnd = Regex("""^(?:turn\s+)?(?:do\s+not\s+disturb|dnd|silent\s+mode)\s+(on|off)$|^(?:turn\s+)(on|off)\s+(?:do\s+not\s+disturb|dnd|silent\s+mode)$""", RegexOption.IGNORE_CASE)
+
     /** Words that mean the sentence is more than a simple command. */
     private val notSimple = Regex("""\b(and|then|after|if|when|why|how|about|tell|say|ask|message|text)\b""", RegexOption.IGNORE_CASE)
 
@@ -40,6 +56,33 @@ object QuickCommands {
         if (time.matches(text)) return Quick.Time
         if (look.matches(text) || lookTamil.containsMatchIn(text)) return Quick.Look(text)
 
+        if (briefing.matches(text) || briefingTamil.containsMatchIn(text)) return tool(Tools.BRIEFING, "{}")
+        if (weather.matches(text) || weatherTamil.containsMatchIn(text)) return tool(Tools.WEATHER, "{}")
+        if (lock.matches(text)) return tool(Tools.PHONE_CONTROL, """{"action":"lock"}""")
+        if (screenshot.matches(text)) return tool(Tools.PHONE_CONTROL, """{"action":"screenshot"}""")
+        media.matchEntire(text)?.let { m ->
+            val action = when {
+                m.groupValues[1].isNotEmpty() -> "play"
+                m.groupValues[2].isNotEmpty() -> "pause"
+                m.groupValues[3].isNotEmpty() -> "next"
+                else -> "previous"
+            }
+            return tool(Tools.MEDIA, """{"action":"$action"}""")
+        }
+        volume.matchEntire(text)?.let { m ->
+            val level = when {
+                m.groupValues[1].isNotEmpty() -> m.groupValues[1].lowercase()
+                m.groupValues[2].isNotEmpty() -> m.groupValues[2].toInt().coerceIn(0, 100).toString()
+                m.groupValues[3].isNotEmpty() -> m.groupValues[3].lowercase()
+                m.groupValues[4].lowercase() == "louder" -> "up"
+                else -> "down"
+            }
+            return tool(Tools.VOLUME, """{"level":"$level"}""")
+        }
+        dnd.matchEntire(text)?.let { m ->
+            val on = (m.groupValues[1] + m.groupValues[2]).lowercase() == "on"
+            return tool(Tools.DND, """{"on":$on}""")
+        }
         torchWord.find(text)?.let {
             val lower = text.lowercase()
             val words = lower.split(Regex("""\s+"""))

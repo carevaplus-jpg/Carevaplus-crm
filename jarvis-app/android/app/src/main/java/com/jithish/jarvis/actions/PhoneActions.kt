@@ -11,6 +11,8 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.net.Uri
 import android.os.BatteryManager
+import android.media.AudioManager
+import android.view.KeyEvent
 import android.provider.AlarmClock
 import android.provider.ContactsContract
 import android.provider.MediaStore
@@ -35,7 +37,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
     /** Things that show or change private data wait until the phone is unlocked. */
     private val needsUnlock = setOf(
         Tools.CALL, Tools.MESSAGE, Tools.NOTIFICATIONS, Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN,
-        Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET,
+        Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET, Tools.CALENDAR,
     )
 
     override suspend fun run(call: ToolCall): String {
@@ -57,6 +59,13 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.READ_SCREEN -> screenText() ?: SCREEN_OFF
             Tools.TRANSLATE_SCREEN -> screenText()?.let { "Screen text to translate into ${call.str("language") ?: "English"}:\n$it" } ?: SCREEN_OFF
             Tools.SCREEN_ACTION -> screenAction(call)
+            Tools.BRIEFING -> engine.briefingText(greet = false)
+            Tools.WEATHER -> weather(call.str("place").orEmpty())
+            Tools.CALENDAR -> calendar(call.str("day").orEmpty())
+            Tools.MEDIA -> media(call.str("action").orEmpty())
+            Tools.VOLUME -> volume(call.str("level").orEmpty())
+            Tools.DND -> dnd(call.bool("on") ?: (call.str("on") == "true"))
+            Tools.PHONE_CONTROL -> phoneControl(call.str("action").orEmpty())
             else -> "I can't do that yet."
         }
     }
@@ -228,6 +237,91 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         val charging = bm.isCharging
         val time = SimpleDateFormat("EEEE d MMMM, h:mm a", Locale.ENGLISH).format(Date())
         return "Battery $level%${if (charging) ", charging" else ""}. It's $time."
+    }
+
+    // ---------- 0.3.0: briefings, weather, calendar, media and phone controls ----------
+
+    private suspend fun weather(place: String): String {
+        val s = engine.settings.value
+        val w = engine.sensors.weather(place.ifBlank { s.weatherPlace }) ?: return engine.sensors.lastWeatherProblem.ifBlank { "The weather isn't available right now." }
+        engine.refreshTelemetry()
+        return com.jithish.jarvis.core.Weather.sentence(w, tamil = s.listenLanguage == "ta-IN")
+    }
+
+    private fun calendar(day: String): String {
+        val tomorrow = day.lowercase().contains("tomorrow")
+        val events = engine.sensors.events(if (tomorrow) 1 else 0)
+            ?: return "I can't see your calendar yet. Allow Calendar in JARVIS Settings, under Personality."
+        val whenWord = if (tomorrow) "tomorrow" else "today"
+        if (events.isEmpty()) return "Nothing on your calendar $whenWord."
+        val fmt = SimpleDateFormat("h:mm a", Locale.ENGLISH)
+        return "Calendar $whenWord:\n" + events.take(12).joinToString("\n") { e ->
+            (if (e.allDay) "All day" else fmt.format(Date(e.startMillis))) + " – " + e.title + (if (e.location.isNotBlank()) " (${e.location})" else "")
+        }
+    }
+
+    private fun media(action: String): String {
+        val audio = context.getSystemService(AudioManager::class.java)
+        val key = when (action.lowercase()) {
+            "play", "resume" -> KeyEvent.KEYCODE_MEDIA_PLAY
+            "pause", "stop" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+            "next", "skip" -> KeyEvent.KEYCODE_MEDIA_NEXT
+            "previous", "back" -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            else -> return "I can play, pause, skip or go back."
+        }
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
+        return when (key) {
+            KeyEvent.KEYCODE_MEDIA_PLAY -> "Playing."
+            KeyEvent.KEYCODE_MEDIA_PAUSE -> "Paused."
+            KeyEvent.KEYCODE_MEDIA_NEXT -> "Next track."
+            else -> "Previous track."
+        }
+    }
+
+    private fun volume(level: String): String = runCatching {
+        val audio = context.getSystemService(AudioManager::class.java)
+        val stream = AudioManager.STREAM_MUSIC
+        val max = audio.getStreamMaxVolume(stream)
+        when (level.lowercase().trim()) {
+            "up", "louder" -> audio.adjustStreamVolume(stream, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
+            "down", "quieter", "softer" -> audio.adjustStreamVolume(stream, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
+            "mute" -> audio.adjustStreamVolume(stream, AudioManager.ADJUST_MUTE, AudioManager.FLAG_SHOW_UI)
+            "unmute" -> audio.adjustStreamVolume(stream, AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI)
+            else -> {
+                val pct = level.filter { it.isDigit() }.toIntOrNull()?.coerceIn(0, 100) ?: return "Say a level from 0 to 100, or up or down."
+                audio.setStreamVolume(stream, Math.round(pct / 100f * max), AudioManager.FLAG_SHOW_UI)
+            }
+        }
+        val now = Math.round(audio.getStreamVolume(stream) * 100f / max.coerceAtLeast(1))
+        if (level.lowercase() == "mute") "Muted." else "Volume at $now percent."
+    }.getOrElse { "The phone wouldn't let me change the volume." }
+
+    private suspend fun dnd(on: Boolean): String {
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+        if (!nm.isNotificationPolicyAccessGranted) {
+            launch(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+            return "I need Do Not Disturb access first. I've opened the page: turn it on for JARVIS, then ask me again."
+        }
+        nm.setInterruptionFilter(if (on) android.app.NotificationManager.INTERRUPTION_FILTER_PRIORITY else android.app.NotificationManager.INTERRUPTION_FILTER_ALL)
+        return if (on) "Do Not Disturb is on. Only priority calls and messages will come through." else "Do Not Disturb is off."
+    }
+
+    private suspend fun phoneControl(action: String): String {
+        val a = action.lowercase()
+        return when (a) {
+            "lock", "screenshot" -> {
+                val service = JarvisAccessibility.instance ?: return SCREEN_OFF
+                withContext(Dispatchers.Main) {
+                    if (a == "lock") { if (service.lockScreen()) "Locked." else "The phone wouldn't lock." }
+                    else { if (service.screenshot()) "Screenshot taken." else "The screenshot didn't work." }
+                }
+            }
+            "wifi" -> if (launch(Intent(if (android.os.Build.VERSION.SDK_INT >= 29) Settings.Panel.ACTION_WIFI else Settings.ACTION_WIFI_SETTINGS))) "Here's Wi-Fi." else "I couldn't open Wi-Fi settings."
+            "internet" -> if (launch(Intent(if (android.os.Build.VERSION.SDK_INT >= 29) Settings.Panel.ACTION_INTERNET_CONNECTIVITY else Settings.ACTION_WIRELESS_SETTINGS))) "Here's your connection panel." else "I couldn't open that."
+            "bluetooth" -> if (launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))) "Here's Bluetooth." else "I couldn't open Bluetooth settings."
+            else -> "I can lock the phone, take a screenshot, or open Wi-Fi, Bluetooth or internet settings."
+        }
     }
 
     // ---------- Screen ----------

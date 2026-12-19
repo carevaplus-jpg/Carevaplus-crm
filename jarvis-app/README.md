@@ -1,8 +1,21 @@
-# JARVIS 0.2.0
+# JARVIS 0.3.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 0.3.0: closer to the film JARVIS
+
+- **Butler manner.** Calm, precise and dryly witty, in British English, calling you "sir" now and then (change it in Settings, or switch back to the friendly manner). All lines are original.
+- **"Yes, sir?"** JARVIS answers out loud when woken, then listens (or just chimes, if you prefer).
+- **Status briefings.** "Status report", "brief me" or "good morning" gives the time, weather, battery, today's calendar, waiting notifications and your next alarm, made on the phone. The first talk of the morning gets one automatically.
+- **Heads-ups.** JARVIS speaks up when the battery reaches 20, 10 and 5 percent, when it's fully charged, and 10 minutes before a calendar event. It stays quiet when the phone is on silent, and hides event names while the phone is locked.
+- **Arc HUD.** A new home screen: a reactor-style core with rings that follow your voice, sweep while thinking and ripple while talking, a battery arc, and live readouts for time, power, weather and agenda. A short start-up readout plays when JARVIS opens.
+- **Talk like a conversation.** After each answer JARVIS listens for a few seconds, so you can carry on without saying its name. Say "Hey Jarvis" while it's talking to interrupt it.
+- **More phone control.** Play, pause and skip music, set the volume, lock the phone, take a screenshot, Do Not Disturb, and the Wi-Fi, Bluetooth and internet panels.
+- **Weather** from Open-Meteo, free with no key, for your rough location or a city you type.
+
+What a phone can't do: there are no suits, house systems or real projected holograms to run (the pyramid view needs a plastic prism), the voice is a phone voice rather than any actor's, and calls, messages and anything that sends, pays or deletes still wait for your yes.
 
 ## What's inside
 

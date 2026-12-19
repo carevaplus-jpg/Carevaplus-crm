@@ -24,6 +24,14 @@ object Tools {
     const val REMEMBER = "remember"
     const val FORGET = "forget"
     const val DEVICE = "device_status"
+    // 0.3.0
+    const val BRIEFING = "status_briefing"
+    const val WEATHER = "weather"
+    const val CALENDAR = "calendar_today"
+    const val MEDIA = "media_control"
+    const val VOLUME = "set_volume"
+    const val DND = "do_not_disturb"
+    const val PHONE_CONTROL = "phone_control"
 
     /** Words on a button that mean the tap sends, pays or deletes something. */
     private val riskyWords = listOf(
@@ -68,6 +76,15 @@ object Tools {
             booleans = setOf("on")))
         add(fn(NOTIFICATIONS, "Read the owner's recent notifications (missed calls, messages, apps)."))
         add(fn(DEVICE, "Battery level, charging state and the time."))
+        add(fn(BRIEFING, "Give the owner a spoken status briefing: time, weather, battery, today's calendar and waiting notifications. Use for 'status report', 'brief me', 'how's my day'. Reply with the briefing text as given."))
+        add(fn(WEATHER, "Current weather and today's forecast where the owner is, or for a named place.",
+            "place" to "Optional city or place; leave empty for where the owner is", required = emptyList()))
+        add(fn(CALENDAR, "The owner's calendar events for today (or tomorrow).", "day" to "today or tomorrow", required = emptyList()))
+        add(fn(MEDIA, "Control whatever music or video is playing.", "action" to "play, pause, next or previous"))
+        add(fn(VOLUME, "Change the media volume.", "level" to "A percentage 0-100, or up, down, mute or unmute"))
+        add(fn(DND, "Turn Do Not Disturb on or off.", "on" to "true for on, false for off", booleans = setOf("on")))
+        add(fn(PHONE_CONTROL, "Phone controls: lock the screen, take a screenshot, or open the Wi-Fi, Bluetooth or internet panel.",
+            "action" to "One of lock, screenshot, wifi, bluetooth, internet"))
         add(fn(REMEMBER, "Save a lasting fact about the owner that they told you, such as a preference, a person or a routine.",
             "fact" to "Short fact in the owner's words"))
         add(fn(FORGET, "Forget a saved fact when the owner asks.", "fact" to "The fact, or words from it"))

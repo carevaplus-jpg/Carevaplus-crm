@@ -84,14 +84,35 @@ data class AppSettings(
     val customVision: Boolean = false,
     val speechPitch: Float = 1.0f,
     val sounds: Boolean = true,
-    /** "hologram" (3D) or "orb" (the 0.1 look). */
-    val homeLook: String = "hologram",
+    /** "hud" (0.3 arc HUD), "hologram" (3D) or "orb" (the 0.1 look). */
+    val homeLook: String = "hud",
     val gestures: Boolean = false,
     val eyeControl: Boolean = false,
     val showCameraMirror: Boolean = true,
     /** Which phone model to use (see OfflineModels), and whether JARVIS may use it. Off by default. */
     val offlineModel: String = "",
     val offlineEnabled: Boolean = false,
+    // 0.3.0
+    /** "butler" (film-style, default) or "friend" (the 0.1 manner). */
+    val persona: String = "butler",
+    /** How JARVIS addresses the owner. */
+    val addressAs: String = "sir",
+    /** Prefer a British English voice when no English voice is chosen. */
+    val britishVoice: Boolean = true,
+    /** What JARVIS does when woken: "voice" ("Yes, sir?") or "chime". */
+    val wakeReply: String = "voice",
+    /** Speak a status briefing on the first talk of the morning. */
+    val morningBriefing: Boolean = true,
+    /** Speak up on its own about low battery and events coming up. */
+    val headsUps: Boolean = true,
+    /** Keep listening after every answer, not only after questions. */
+    val conversationMode: Boolean = true,
+    /** Say "Hey Jarvis" while it's talking to interrupt. */
+    val bargeIn: Boolean = true,
+    /** City for weather; empty means use the phone's location. */
+    val weatherPlace: String = "",
+    /** Set once so 0.2 users see the new HUD look after updating. */
+    val lookUpgraded03: Boolean = false,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

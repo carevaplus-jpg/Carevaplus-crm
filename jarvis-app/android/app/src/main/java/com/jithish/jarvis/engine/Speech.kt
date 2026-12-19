@@ -109,6 +109,8 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
     private var pitch = 1.0f
     private var voiceEn: String = ""
     private var voiceTa: String = ""
+    private var british = false
+    private var britishVoice: Voice? = null
     private val progress = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String?) {}
         override fun onDone(utteranceId: String?) { if (pending.decrementAndGet() <= 0) { pending.set(0); onIdle() } }
@@ -127,8 +129,24 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
 
     val isSpeaking: Boolean get() = pending.get() > 0
 
-    fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f) {
-        this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa; this.pitch = pitch
+    fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f, british: Boolean = false) {
+        this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa; this.pitch = pitch; this.british = british
+    }
+
+    /**
+     * A British English voice that works offline, preferring the deeper male voices that Google's
+     * speech engine ships (any phone voice; never a copy of a real person's voice).
+     */
+    private fun pickBritish(): Voice? {
+        britishVoice?.let { return it }
+        val all = runCatching { tts.voices.orEmpty().toList() }.getOrDefault(emptyList()).filter { v ->
+            v.locale.language == "en" && v.locale.country == "GB" && !v.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+        }
+        val preferred = listOf("en-gb-x-rjs", "en-gb-x-gbd", "en-gb-x-gbb")
+        val pick = preferred.firstNotNullOfOrNull { p -> all.firstOrNull { it.name.startsWith(p) && !it.isNetworkConnectionRequired } }
+            ?: all.firstOrNull { !it.isNetworkConnectionRequired } ?: all.firstOrNull()
+        britishVoice = pick
+        return pick
     }
 
     /** Voices installed on the phone for English (India/other) and Tamil. */
@@ -143,6 +161,7 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
         val tamil = Lang.isTamil(text)
         val wanted = if (tamil) voiceTa else voiceEn
         val voice = wanted.takeIf { it.isNotBlank() }?.let { name -> runCatching { tts.voices?.firstOrNull { it.name == name } }.getOrNull() }
+            ?: if (!tamil && british) pickBritish() else null
         if (voice != null) tts.voice = voice else {
             val locale = if (tamil) Locale("ta", "IN") else Locale("en", "IN")
             if (tts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) tts.language = locale else tts.language = Locale.US

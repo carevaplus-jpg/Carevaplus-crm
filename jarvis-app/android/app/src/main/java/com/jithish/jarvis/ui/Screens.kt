@@ -48,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -234,13 +235,45 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         item { SectionTitle("Offline brain (optional)") }
         item { OfflineCard(engine) }
 
+        // ---------- Personality ----------
+        item { SectionTitle("Personality and briefings") }
+        item {
+            val calendarLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tick++; scope.launch { engine.refreshTelemetry() } }
+            val locationLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tick++; scope.launch { engine.refreshTelemetry(forceWeather = true) } }
+            GlassCard {
+                Text("Manner", color = J.text2, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Segmented(listOf("Butler (film style)", "Friend"), if (s.persona == "friend") 1 else 0) { i -> engine.settings.update { it.copy(persona = if (i == 1) "friend" else "butler") } }
+                Field("Call me", s.addressAs, { v -> engine.settings.update { it.copy(addressAs = v.take(30)) } }, placeholder = "sir")
+                Text("When I hear \"Hey Jarvis\"", color = J.text2, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Segmented(listOf("Say \"Yes, ${s.addressAs.ifBlank { "sir" }}?\"", "Just a chime"), if (s.wakeReply == "chime") 1 else 0) { i -> engine.settings.update { it.copy(wakeReply = if (i == 1) "chime" else "voice") } }
+                ToggleRow("Interrupt me by name", "Say \"Hey Jarvis\" while I'm talking to stop me and ask something new.", s.bargeIn) { v -> engine.settings.update { it.copy(bargeIn = v) } }
+                ToggleRow("Morning briefing", "The first time you talk to me each morning, I give the time, weather, battery and your day.", s.morningBriefing) { v -> engine.settings.update { it.copy(morningBriefing = v) } }
+                ToggleRow("Heads-ups", "I speak up when the battery runs low or something on your calendar starts in 10 minutes. Quiet when the phone is on silent.", s.headsUps) { v -> engine.settings.update { it.copy(headsUps = v) } }
+                Field("Weather place", s.weatherPlace, { v -> engine.settings.update { it.copy(weatherPlace = v) } }, placeholder = "Leave empty to use your location, or type a city")
+                key(tick) {
+                    PermissionRow("Calendar", "For briefings, the HUD agenda and event heads-ups. Read only.", context.granted(Manifest.permission.READ_CALENDAR)) {
+                        calendarLauncher.launch(Manifest.permission.READ_CALENDAR)
+                    }
+                    if (s.weatherPlace.isBlank()) PermissionRow("Rough location", "For the weather where you are. Only the area is used, never sent anywhere but the free weather service.", context.granted(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                        locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                BigButton("Hear a briefing now", Modifier.fillMaxWidth(), filled = false) { engine.briefing(greet = true) }
+            }
+        }
+
         // ---------- Look and senses ----------
         item { SectionTitle("Look, hands and eyes") }
         item {
             GlassCard {
                 Text("Home screen", color = J.text2, fontSize = 12.sp)
                 Spacer(Modifier.height(6.dp))
-                Segmented(listOf("3D hologram", "Classic orb"), if (s.homeLook == "orb") 1 else 0) { i -> engine.settings.update { it.copy(homeLook = if (i == 1) "orb" else "hologram") } }
+                Segmented(listOf("HUD", "3D hologram", "Orb"), when (s.homeLook) { "hologram" -> 1; "orb" -> 2; else -> 0 }) { i ->
+                    engine.settings.update { it.copy(homeLook = when (i) { 1 -> "hologram"; 2 -> "orb"; else -> "hud" }) }
+                }
                 ToggleRow("Hand gestures", "Thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory sign = camera. Uses the front camera while JARVIS is open; nothing leaves the phone.", s.gestures) { v ->
                     engine.settings.update { it.copy(gestures = v) }
                     if (v && !context.granted(Manifest.permission.CAMERA)) askPermission.launch(Manifest.permission.CAMERA)
@@ -267,6 +300,8 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 }
                 ToggleRow("Speak my replies", "Turn off to read replies only.", s.speakReplies) { v -> engine.settings.update { it.copy(speakReplies = v) } }
                 ToggleRow("Keep listening after a question", "When I ask you something, I listen for your answer.", s.followUpListening) { v -> engine.settings.update { it.copy(followUpListening = v) } }
+                ToggleRow("Conversation mode", "Keep listening for a few seconds after every answer, so you can carry on without saying \"Hey Jarvis\" again.", s.conversationMode) { v -> engine.settings.update { it.copy(conversationMode = v) } }
+                ToggleRow("British voice", "Use a British English phone voice when no English voice is picked below.", s.britishVoice) { v -> engine.settings.update { it.copy(britishVoice = v) } }
                 ToggleRow("Listen on the phone when possible", "More private; falls back to Google's listener for languages your phone lacks.", s.preferOnDeviceListening) { v -> engine.settings.update { it.copy(preferOnDeviceListening = v) } }
                 Spacer(Modifier.height(6.dp))
                 Text("Speed  ${"%.1f".format(s.speechRate)}×", color = J.text2, fontSize = 12.sp)

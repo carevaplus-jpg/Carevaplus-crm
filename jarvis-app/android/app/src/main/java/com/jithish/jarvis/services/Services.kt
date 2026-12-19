@@ -88,22 +88,26 @@ class WakeService : Service() {
         var threshold = engine.settings.value.wakeThreshold
         try {
             while (scope.isActive) {
-                if (engine.micBusy) {
+                if (engine.wakePaused) {
                     record?.let { runCatching { it.stop() }; it.release() }; record = null
+                    engine.wakeMicOpen = false
                     detector.reset()
                     delay(250); continue
                 }
                 if (record == null) {
                     record = openMic() ?: run { delay(2000); null }
                     if (record == null) continue
+                    engine.wakeMicOpen = true
                 }
                 val n = record.read(buffer, 0, buffer.size)
                 if (n <= 0) { delay(50); continue }
-                val t = engine.settings.value.wakeThreshold
+                // While JARVIS is talking, hearing its name means "stop and listen", so ask for a surer match.
+                val t = (engine.settings.value.wakeThreshold + if (engine.busyTalking) 0.15f else 0f).coerceAtMost(0.9f)
                 if (t != threshold) { threshold = t; trigger = WakeTrigger(t) }
                 val score = detector.process(buffer, n) ?: continue
                 if (trigger.feed(score)) {
                     record.let { runCatching { it.stop() }; it.release() }; record = null
+                    engine.wakeMicOpen = false
                     detector.reset()
                     withContext(Dispatchers.Main) { engine.onWake() }
                     delay(600)
@@ -111,6 +115,7 @@ class WakeService : Service() {
             }
         } finally {
             record?.let { runCatching { it.stop() }; it.release() }
+            engine.wakeMicOpen = false
             detector.close()
         }
     }
@@ -124,7 +129,11 @@ class WakeService : Service() {
                 MediaRecorder.AudioSource.VOICE_RECOGNITION, OpenWakeWord.SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, OpenWakeWord.CHUNK * 4),
             )
-            if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); null } else { r.startRecording(); r }
+            if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); null } else {
+                // Helps hear "Hey Jarvis" over JARVIS's own voice on phones that support it.
+                if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) runCatching { android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.enabled = true }
+                r.startRecording(); r
+            }
         }.getOrNull()
     }
 
@@ -207,6 +216,10 @@ class JarvisAccessibility : AccessibilityService() {
             else -> GLOBAL_ACTION_NOTIFICATIONS
         },
     )
+
+    fun lockScreen(): Boolean = performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+
+    fun screenshot(): Boolean = performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
 
     fun scroll(down: Boolean): Boolean {
         val root = rootInActiveWindow ?: return false
@@ -292,6 +305,16 @@ class NotificationReader : NotificationListenerService() {
     override fun onListenerDisconnected() { instance = null }
     override fun onDestroy() { instance = null; super.onDestroy() }
     override fun onNotificationPosted(sbn: StatusBarNotification?) {}
+
+    /** App names of waiting notifications, newest first. */
+    fun recentApps(limit: Int): List<String> {
+        val pm = packageManager
+        return runCatching { activeNotifications.orEmpty() }.getOrDefault(emptyArray())
+            .filter { it.packageName != packageName && !it.isOngoing && (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0 }
+            .sortedByDescending { it.postTime }
+            .take(limit)
+            .map { sbn -> runCatching { pm.getApplicationLabel(pm.getApplicationInfo(sbn.packageName, 0)).toString() }.getOrDefault(sbn.packageName) }
+    }
 
     fun recent(limit: Int): List<String> {
         val pm = packageManager

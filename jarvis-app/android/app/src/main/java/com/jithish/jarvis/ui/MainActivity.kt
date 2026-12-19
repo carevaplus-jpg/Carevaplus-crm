@@ -127,10 +127,10 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
     val context = LocalContext.current
 
     val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) engine.startListening() else engine.notice("JARVIS needs the microphone to hear you. You can allow it in Settings.")
+        if (granted) engine.talk() else engine.notice("JARVIS needs the microphone to hear you. You can allow it in Settings.")
     }
     val talk: () -> Unit = {
-        if (engine.hasMicPermission()) engine.startListening() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
+        if (engine.hasMicPermission()) engine.talk() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
     LaunchedEffect(listenRequest) { if (listenRequest > 0) { screen = Screen.Home; talk() } }
 
@@ -179,6 +179,22 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
             }
         }
         if (sensesOn) SensesMirror(engine, settingsNow.gestures, settingsNow.eyeControl, settingsNow.showCameraMirror)
+        // Start-up readout, once per launch, on the HUD look.
+        var booting by remember { mutableStateOf(!BootState.played && settingsNow.homeLook == "hud") }
+        if (booting) {
+            val tel = engine.telemetry.collectAsState().value
+            BootSequence(
+                listOf(
+                    "VOICE INTERFACE" to "ONLINE",
+                    "CLOUD BRAIN" to (if (settingsNow.hasCloudKey) "READY" else "NO KEY"),
+                    "PHONE BRAIN" to (if (settingsNow.offlineEnabled) "READY" else "OFF"),
+                    "WAKE WORD" to (if (settingsNow.wakeEnabled) "ARMED" else "OFF"),
+                    "HANDS AND EYES" to (if (settingsNow.gestures || settingsNow.eyeControl) "ON" else "OFF"),
+                    "POWER" to (tel.batteryPct?.let { "$it%" } ?: "--"),
+                    "ALL SYSTEMS" to "GO",
+                ),
+            ) { BootState.played = true; booting = false }
+        }
         if (state.sense.isNotBlank()) {
             Box(Modifier.fillMaxSize().safeDrawingPadding().padding(top = 64.dp), contentAlignment = Alignment.TopCenter) {
                 Pill(state.sense) {}
@@ -237,8 +253,14 @@ fun HomeScreen(
         // Orb
         Box(Modifier.fillMaxWidth().weight(1f, fill = true), contentAlignment = Alignment.Center) {
             val orbClick = Modifier.semantics { contentDescription = "JARVIS orb" }.plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() }
-            if (settings.homeLook == "orb") Orb(state.phase, state.level, orbClick, size = 290.dp)
-            else HoloCore(state.phase, state.level, orbClick, size = 320.dp)
+            when (settings.homeLook) {
+                "orb" -> Orb(state.phase, state.level, orbClick, size = 290.dp)
+                "hologram" -> HoloCore(state.phase, state.level, orbClick, size = 320.dp)
+                else -> {
+                    val tel by engine.telemetry.collectAsState()
+                    HudHome(state.phase, state.level, tel, orbClick, coreSize = 270.dp)
+                }
+            }
         }
 
         // Captions

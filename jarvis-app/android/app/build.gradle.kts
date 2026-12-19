@@ -15,8 +15,8 @@ android {
         applicationId = "com.jithish.jarvis"
         minSdk = 28 // Android 9+: MediaPipe 1.5 needs it
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
         // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
         ndk {

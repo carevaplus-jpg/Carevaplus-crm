@@ -23,6 +23,11 @@ import com.jithish.jarvis.core.PrivacyFilter
 import com.jithish.jarvis.core.QuickCommands
 import com.jithish.jarvis.core.SenseEvent
 import com.jithish.jarvis.core.Turn
+import com.jithish.jarvis.core.Butler
+import com.jithish.jarvis.core.Briefing
+import com.jithish.jarvis.core.HeadsUp
+import com.jithish.jarvis.core.Watchman
+import com.jithish.jarvis.core.Lang
 import com.jithish.jarvis.offline.OfflineBrainManager
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -93,6 +98,10 @@ class Engine(private val context: Context) {
     private val actions = PhoneActions(context, this)
     val offline = OfflineBrainManager(context, settings)
     val sounds = Sounds(context)
+    val sensors = Sensors(context)
+    private val _telemetry = MutableStateFlow(Telemetry())
+    val telemetry: StateFlow<Telemetry> = _telemetry.asStateFlow()
+    private val watchman = Watchman { settings.value.addressAs }
 
     private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
@@ -105,7 +114,7 @@ class Engine(private val context: Context) {
         offline = { offline },
         screenAccess = { JarvisAccessibility.instance != null },
         keepPrivateOnPhone = { settings.value.keepPrivateOnPhone },
-        persona = { Persona(ownerName = settings.value.ownerName) },
+        persona = { settings.value.let { Persona(ownerName = it.ownerName, butler = it.persona != "friend", address = it.addressAs.ifBlank { "sir" }) } },
         visionRoutes = { settings.value.brain().visionRoutes() },
     )
 
@@ -119,18 +128,46 @@ class Engine(private val context: Context) {
     /** True while JARVIS is using the microphone or speaking, so the wake word pauses. */
     val micBusy: Boolean get() = _state.value.phase != Phase.Idle || _state.value.confirm != null
 
+    /**
+     * When the wake word should stop listening: while JARVIS listens itself or waits for a yes,
+     * and while it talks unless "interrupt by saying Hey Jarvis" is on.
+     */
+    val wakePaused: Boolean get() {
+        val st = _state.value
+        if (st.phase == Phase.Listening || st.confirm != null || ackSpeaking) return true
+        return st.phase != Phase.Idle && !settings.value.bargeIn
+    }
+
+    /** JARVIS is thinking or talking (the wake word then needs a surer match). */
+    val busyTalking: Boolean get() = _state.value.phase == Phase.Thinking || _state.value.phase == Phase.Speaking
+
+    /** Set by the wake-word service while it holds the microphone. */
+    @Volatile var wakeMicOpen = false
+    @Volatile private var ackSpeaking = false
+    private var quietListen = false
+
     @Volatile var activityVisible = false
 
     // ---------- Listening ----------
 
     fun hasMicPermission() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
 
-    fun startListening() {
+    fun startListening(quiet: Boolean = false) {
         if (!hasMicPermission()) { notice("I need microphone permission. Open Settings in JARVIS to allow it."); return }
         if (!listener.available) { notice("This phone has no speech recognizer. Install or update the Google app."); return }
         cancelTurn()
         speaker.stop()
-        _state.update { it.copy(phase = Phase.Listening, heard = "", reply = "", status = "Listening", level = 0f, notice = null) }
+        quietListen = quiet
+        _state.update { it.copy(phase = Phase.Listening, heard = "", reply = if (quiet) it.reply else "", status = "Listening", level = 0f, notice = null) }
+        // The wake word may still hold the microphone for a moment; it lets go as soon as it sees us listening.
+        if (wakeMicOpen) scope.launch {
+            var waited = 0
+            while (wakeMicOpen && waited < 600) { delay(40); waited += 40 }
+            if (_state.value.phase == Phase.Listening) beginRecognizer()
+        } else beginRecognizer()
+    }
+
+    private fun beginRecognizer() {
         val s = settings.value
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
             override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
@@ -142,9 +179,16 @@ class Engine(private val context: Context) {
             }
             override fun onError(message: String, code: Int) {
                 textSink = null
-                _state.update { it.copy(phase = Phase.Idle, status = message, level = 0f) }
+                // A follow-up that hears nothing just goes quiet; no need to say so.
+                val silent = quietListen && (code == android.speech.SpeechRecognizer.ERROR_NO_MATCH || code == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+                _state.update { it.copy(phase = Phase.Idle, status = if (silent) "" else message, level = 0f) }
             }
         })
+    }
+
+    /** What the talk button and the orb do: the morning briefing first if it's due, otherwise listen. */
+    fun talk() {
+        if (morningBriefingDue()) briefing(greet = true, listenAfter = true) else startListening()
     }
 
     /** Listens once and hands the words to [onText] instead of answering them (used by the camera screen). */
@@ -182,15 +226,124 @@ class Engine(private val context: Context) {
 
     /** Called by the wake-word service when it hears "Hey Jarvis". */
     fun onWake() {
-        if (micBusy) return
-        chime()
+        val st = _state.value
+        if (st.phase == Phase.Listening || st.confirm != null || ackSpeaking) return
+        if (st.phase != Phase.Idle) {
+            if (!settings.value.bargeIn) return
+            // Interrupted mid-answer: stop talking and listen.
+            offline.stop(); speaker.stop(); cancelTurn()
+            _state.update { it.copy(phase = Phase.Idle, status = "") }
+        }
         // Show JARVIS over other apps when Android allows it; otherwise it answers by voice only.
         if (!activityVisible && Settings.canDrawOverlays(context)) {
             runCatching {
                 context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
             }
         }
-        scope.launch { delay(150); startListening() }
+        val s = settings.value
+        when {
+            morningBriefingDue() -> { chime(); briefing(greet = true, listenAfter = true) }
+            s.wakeReply == "voice" && s.speakReplies -> acknowledgeThenListen()
+            else -> { chime(); scope.launch { delay(150); startListening() } }
+        }
+    }
+
+    /** Says "Yes, sir?" (or similar), then listens. */
+    private fun acknowledgeThenListen() {
+        val s = settings.value
+        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch, s.britishVoice)
+        sounds.enabled = s.sounds
+        sounds.play(Sounds.Cue.Wake)
+        val line = Butler.wakeAck(s.addressAs, tamil = s.listenLanguage == "ta-IN")
+        _state.update { it.copy(reply = line, heard = "", status = "") }
+        ackSpeaking = true
+        scope.launch {
+            val spoke = speaker.speak(line)
+            var waited = 0
+            while (spoke && speaker.isSpeaking && waited < 2500) { delay(50); waited += 50 }
+            ackSpeaking = false
+            startListening()
+        }
+    }
+
+    // ---------- Briefings and heads-ups ----------
+
+    private fun morningBriefingDue(): Boolean {
+        val s = settings.value
+        if (!s.morningBriefing) return false
+        val now = java.time.ZonedDateTime.now()
+        if (now.hour !in 4..11) return false
+        return store.get(BRIEF_KEY) != now.toLocalDate().toString()
+    }
+
+    /** Speaks a status briefing, made on the phone (no cloud needed). */
+    fun briefing(greet: Boolean, listenAfter: Boolean = false) {
+        store.put(BRIEF_KEY, java.time.LocalDate.now().toString())
+        listener.stop(); cancelTurn(); speaker.stop()
+        runTurn(if (greet) "Hey Jarvis" else "Status report", listenAfter = listenAfter) { onText, onStatus ->
+            onStatus("Preparing your briefing")
+            val text = briefingText(greet)
+            onText(text)
+            Turn(text, listOf(Msg.user("status report"), Msg.assistant(text)), "phone")
+        }
+    }
+
+    suspend fun briefingText(greet: Boolean = true): String {
+        val s = settings.value
+        val data = sensors.briefingData(s.weatherPlace, greet)
+        refreshTelemetry()
+        return Briefing.compose(data, s.addressAs, tamil = s.listenLanguage == "ta-IN")
+    }
+
+    /** Keeps the HUD readouts fresh and gives heads-ups. Runs while the app's process is alive. */
+    private fun watch() = scope.launch {
+        var weatherAt = 0L
+        while (true) {
+            runCatching {
+                val s = settings.value
+                val snap = withContext(Dispatchers.IO) { sensors.snapshot() }
+                _telemetry.value = snap
+                if ((activityVisible || weatherAt == 0L) && System.currentTimeMillis() - weatherAt > 30 * 60_000) {
+                    weatherAt = System.currentTimeMillis()
+                    sensors.weather(s.weatherPlace)
+                    _telemetry.value = sensors.snapshot()
+                }
+                if (s.headsUps) {
+                    snap.batteryPct?.let { watchman.battery(it, snap.charging) }?.let(::headsUp)
+                    val events = withContext(Dispatchers.IO) { sensors.events().orEmpty() }
+                    watchman.events(events, System.currentTimeMillis(), hideTitle = sensors.locked())?.let(::headsUp)
+                }
+            }
+            delay(if (activityVisible) 20_000 else 60_000)
+        }
+    }
+
+    suspend fun refreshTelemetry(forceWeather: Boolean = false) {
+        if (forceWeather) sensors.weather(settings.value.weatherPlace, force = true)
+        _telemetry.value = withContext(Dispatchers.IO) { sensors.snapshot() }
+    }
+
+    /** Speaks up on its own, but only when it won't interrupt anything and the phone isn't on silent. */
+    private fun headsUp(h: HeadsUp) {
+        val s = settings.value
+        val audio = context.getSystemService(AudioManager::class.java)
+        val quietTime = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.mode != AudioManager.MODE_NORMAL
+        if (activityVisible) notice(h.text) else postHeadsUp(h.text)
+        if (_state.value.phase == Phase.Idle && _state.value.confirm == null && !quietTime && s.speakReplies) {
+            speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch, s.britishVoice)
+            sounds.enabled = s.sounds
+            sounds.play(Sounds.Cue.Gesture)
+            speaker.speak(h.text)
+        }
+    }
+
+    private fun postHeadsUp(text: String) = runCatching {
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(android.app.NotificationChannel("headsups", "Heads-ups", android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        val open = android.app.PendingIntent.getActivity(context, 7, Intent(context, MainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE)
+        nm.notify(text.hashCode(), android.app.Notification.Builder(context, "headsups")
+            .setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile).setContentTitle("JARVIS").setContentText(text)
+            .setContentIntent(open).setAutoCancel(true).build())
     }
 
     fun stopAll() {
@@ -228,11 +381,11 @@ class Engine(private val context: Context) {
         runTurn(q) { onText, onStatus -> jarvis.see(q, imageDataUri, onText, onStatus) }
     }
 
-    private fun runTurn(clean: String, work: suspend (onText: (String) -> Unit, onStatus: (String) -> Unit) -> Turn) {
+    private fun runTurn(clean: String, listenAfter: Boolean = false, work: suspend (onText: (String) -> Unit, onStatus: (String) -> Unit) -> Turn) {
         addLine(true, clean)
         _state.update { it.copy(phase = Phase.Thinking, heard = clean, reply = "", status = "Thinking", level = 0f, notice = null) }
         val s = settings.value
-        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch)
+        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch, s.britishVoice)
         sounds.enabled = s.sounds
         turnJob = scope.launch {
             val chunker = SentenceChunker()
@@ -255,7 +408,8 @@ class Engine(private val context: Context) {
             _state.update { it.copy(reply = turn.reply, status = "") }
             if (turn.lastTool == Tools.TRANSLATE_SCREEN) JarvisAccessibility.instance?.showBubble(turn.reply)
             if (turn.failed) sounds.play(Sounds.Cue.Error)
-            followUp = s.followUpListening && turn.reply.trimEnd().endsWith("?") && !turn.failed
+            // Conversation mode keeps listening after every answer, like talking to a person.
+            followUp = s.followUpListening && !turn.failed && (listenAfter || s.conversationMode || turn.reply.trimEnd().endsWith("?"))
             turnJob = null
             if (!spokeAny || !speaker.isSpeaking) onSpeakingDone()
         }
@@ -265,7 +419,7 @@ class Engine(private val context: Context) {
         if (_state.value.phase == Phase.Listening || _state.value.confirm != null) return
         if (turnJob?.isActive == true) return
         _state.update { it.copy(phase = Phase.Idle, level = 0f) }
-        if (followUp) { followUp = false; startListening() }
+        if (followUp) { followUp = false; startListening(quiet = true) }
     }
 
     private fun cancelTurn() {
@@ -363,7 +517,7 @@ class Engine(private val context: Context) {
 
     fun previewVoice(text: String) {
         val s = settings.value
-        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch)
+        speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch, s.britishVoice)
         speaker.stop(); speaker.speak(text)
     }
 
@@ -376,7 +530,16 @@ class Engine(private val context: Context) {
         sounds.play(Sounds.Cue.Wake)
     }
 
-    companion object { private const val MEMORY_KEY = "memory_v1" }
+    init {
+        // Show 0.2 users the new HUD once after updating; they can switch back in Settings.
+        if (!settings.value.lookUpgraded03) settings.update { it.copy(homeLook = "hud", lookUpgraded03 = true) }
+        watch()
+    }
+
+    companion object {
+        private const val MEMORY_KEY = "memory_v1"
+        private const val BRIEF_KEY = "last_briefing_day"
+    }
 }
 
 /** Understands a spoken yes or no, in English or Tamil. */

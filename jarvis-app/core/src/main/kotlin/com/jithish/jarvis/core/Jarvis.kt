@@ -28,6 +28,10 @@ data class Persona(
     val ownerName: String = "",
     val assistantName: String = "JARVIS",
     val replyStyle: String = "warm, short and a little playful, like a close friend who is also brilliant",
+    /** The film-style butler manner (default) instead of the friendly one. */
+    val butler: Boolean = true,
+    /** How JARVIS addresses the owner, e.g. "sir". */
+    val address: String = "sir",
 )
 
 /**
@@ -212,7 +216,8 @@ class Jarvis(
         val facts = memory().promptBlock()
         return buildString {
             appendLine("You are ${p.assistantName}, a personal AI assistant living on ${if (p.ownerName.isBlank()) "the owner's" else p.ownerName + "'s"} Android phone.")
-            appendLine("Personality: ${p.replyStyle}. Talk like a friend, not a manual.")
+            if (p.butler) appendLine(Butler.promptLines(p.address))
+            else appendLine("Personality: ${p.replyStyle}. Talk like a friend, not a manual.")
             appendLine("Your replies are spoken aloud, so keep them short: usually one to three sentences. No Markdown, no lists unless asked, no emoji.")
             appendLine("Language: reply in the language the owner used. If they write Tamil, reply in Tamil script. If they mix Tamil and English (Tanglish), reply in simple English with a light Tamil touch.")
             appendLine("Now: ${fullFmt.format(now)}.")
@@ -220,6 +225,7 @@ class Jarvis(
             appendLine("Calls and messages are always confirmed by the owner on screen before anything happens. Never type passwords, codes or card numbers, and never try to pay or buy.")
             appendLine("When the owner shares a lasting fact about themselves (a preference, a person, a routine), save it with the remember tool. Don't save passing details.")
             appendLine("If you don't know something recent, say so plainly; you can open a web search for them.")
+            appendLine("For a status report or \"how's my day\", call status_briefing and say its text. For weather questions, call weather rather than guessing.")
             if (facts.isNotBlank()) {
                 appendLine()
                 appendLine("What the owner has told you before:")
@@ -250,6 +256,13 @@ class Jarvis(
         Tools.SCREEN_ACTION -> "Working on your screen"
         Tools.REMEMBER -> "Remembering that"
         Tools.FORGET -> "Forgetting that"
+        Tools.BRIEFING -> "Preparing your briefing"
+        Tools.WEATHER -> "Checking the weather"
+        Tools.CALENDAR -> "Checking your calendar"
+        Tools.MEDIA -> "Media"
+        Tools.VOLUME -> "Volume"
+        Tools.DND -> "Do not disturb"
+        Tools.PHONE_CONTROL -> "On it"
         else -> "Working on it"
     }
 

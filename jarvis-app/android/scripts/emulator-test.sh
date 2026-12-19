@@ -155,6 +155,62 @@ wait_for "Paris" 240
 shot 20-offline-answer
 adb shell run-as $PKG ls -la files/models > "$OUT/models.txt" 2>&1 || true
 
+# ---------- 0.3.0 ----------
+# Scroll down until the text is on screen, without tapping it.
+scroll_to() {
+  for i in $(seq 1 25); do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+    grep -q -- "$1" /tmp/ui.xml && return 0
+    adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
+  done
+  echo "NOT FOUND after scrolling: '$1'" | tee -a "$OUT/problems.txt"; fail=1
+}
+for p in ACCESS_COARSE_LOCATION READ_CALENDAR; do adb shell pm grant $PKG android.permission.$p || true; done
+adb emu geo fix 80.2707 13.0827 || true
+# A test calendar with one event starting in 8 minutes (best effort; the emulator may refuse).
+NOW=$(( $(date +%s) * 1000 ))
+adb shell content insert --uri "content://com.android.calendar/calendars?caller_is_syncadapter=true\&account_name=jarvis-test\&account_type=LOCAL" \
+  --bind account_name:s:jarvis-test --bind account_type:s:LOCAL --bind name:s:Test --bind calendar_displayName:s:Test \
+  --bind visible:i:1 --bind sync_events:i:1 --bind calendar_access_level:i:700 --bind ownerAccount:s:jarvis-test > "$OUT/calendar.txt" 2>&1 || true
+CAL=$(adb shell content query --uri content://com.android.calendar/calendars --projection _id 2>/dev/null | grep -oE "_id=[0-9]+" | tail -1 | cut -d= -f2)
+if [ -n "$CAL" ]; then
+  adb shell content insert --uri content://com.android.calendar/events --bind calendar_id:i:$CAL --bind title:s:Standup \
+    --bind dtstart:l:$((NOW + 8 * 60000)) --bind dtend:l:$((NOW + 38 * 60000)) --bind eventTimezone:s:UTC >> "$OUT/calendar.txt" 2>&1 || true
+fi
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -n $PKG/.ui.MainActivity; sleep 1
+shot 21-boot
+sleep 8
+shot 22-hud-home
+expect "POWER"
+expect "ATMOS"
+expect "AGENDA"
+ask "status%sreport"; sleep 8
+shot 23-briefing
+expect "Battery at [0-9]+ percent"
+ask "weather"
+wait_for "degrees|location|weather service" 40
+shot 24-weather
+ask "set%svolume%sto%s40"; sleep 3
+expect "Volume at"
+ask "pause%sthe%smusic"; sleep 3
+expect "Paused"
+shot 25-controls
+# Low battery heads-up.
+adb shell dumpsys battery unplug; adb shell dumpsys battery set level 15
+wait_for "Battery at 15 percent" 75
+shot 26-heads-up
+adb shell dumpsys battery reset
+# The new settings section.
+tap "Settings"; sleep 3
+scroll_to "Personality and briefings"; up; sleep 1
+shot 27-settings-personality
+expect "Butler"
+scroll_to "Hear a briefing now"; sleep 1
+shot 28-settings-briefing
+adb shell input keyevent 4; sleep 2
+shot 29-hud-final
+
 adb logcat -d > "$OUT/logcat.txt"
 if grep -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt"; then echo "CRASH found"; fail=1; else rm -f "$OUT/crashes.txt"; fi
 grep -iE "jarvis|onnx|mediapipe|llama|AndroidRuntime" "$OUT/logcat.txt" | grep -iE " E |error|exception" | head -80 > "$OUT/errors.txt" || true
