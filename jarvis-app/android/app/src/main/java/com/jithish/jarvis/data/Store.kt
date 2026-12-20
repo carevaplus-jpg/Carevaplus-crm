@@ -84,8 +84,8 @@ data class AppSettings(
     val customVision: Boolean = false,
     val speechPitch: Float = 1.0f,
     val sounds: Boolean = true,
-    /** "hud" (0.3 arc HUD), "hologram" (3D) or "orb" (the 0.1 look). */
-    val homeLook: String = "hud",
+    /** "god" (0.4 full-screen voice mode), "hud" (0.3 arc HUD), "hologram" (3D) or "orb" (the 0.1 look). */
+    val homeLook: String = "god",
     val gestures: Boolean = false,
     val eyeControl: Boolean = false,
     val showCameraMirror: Boolean = true,
@@ -113,6 +113,15 @@ data class AppSettings(
     val weatherPlace: String = "",
     /** Set once so 0.2 users see the new HUD look after updating. */
     val lookUpgraded03: Boolean = false,
+    // 0.4.0: voice first
+    /** The neural voice, like "studio/george" or "alan"; empty means the phone's own voice. */
+    val neuralVoice: String = "",
+    /** Keep listening for "Hey Jarvis" with the screen off or locked. */
+    val screenOffWake: Boolean = true,
+    /** Light the screen and show the full-screen voice mode when woken, even over the lock screen. */
+    val wakeScreen: Boolean = true,
+    /** Set once so 0.3 users see the new God mode look after updating. */
+    val lookUpgraded04: Boolean = false,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

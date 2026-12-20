@@ -15,8 +15,8 @@ android {
         applicationId = "com.jithish.jarvis"
         minSdk = 28 // Android 9+: MediaPipe 1.5 needs it
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.4.0"
         // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
         // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
         ndk {
@@ -49,6 +49,8 @@ android {
 
     // The core logic lives in ../../core so it can be tested on any computer.
     sourceSets["main"].java.srcDir("../../core/src/main/kotlin")
+    // 0.4.0: the neural voices' native code, fetched and prepared by scripts/fetch-sherpa.sh.
+    sourceSets["main"].jniLibs.srcDir("sherpa/jni")
 
     packaging {
         // Native libraries stay compressed, so the APK can be signed outside Android's tools.
@@ -60,6 +62,10 @@ android {
 }
 
 kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+
+if (!file("sherpa/sherpa-onnx.jar").exists()) {
+    throw GradleException("Run android/scripts/fetch-sherpa.sh first: it fetches the neural voice library.")
+}
 
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2025.05.00")
@@ -75,6 +81,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    // 0.4.0: neural voices on the phone (sherpa-onnx), and unpacking their downloads.
+    implementation(files("sherpa/sherpa-onnx.jar"))
+    implementation("org.apache.commons:commons-compress:1.27.1")
     // 0.2.0: camera, hand gestures and eye control.
     val camerax = "1.4.2"
     implementation("androidx.camera:camera-core:$camerax")

@@ -100,8 +100,18 @@ class Listener(private val context: Context) {
     }
 }
 
-/** Speaking: the phone's own voices, Tamil or English chosen per sentence. */
-class Speaker(context: Context, private val onIdle: () -> Unit) {
+/**
+ * Speaking. English goes to JARVIS's neural voice when one is downloaded (0.4.0); Tamil, and
+ * everything when no neural voice is chosen, uses the phone's own voices.
+ */
+class Speaker(
+    context: Context,
+    private val onIdle: () -> Unit,
+    private val neuralChoice: () -> NeuralChoice? = { null },
+    onSpeed: (String) -> Unit = {},
+) {
+    private val neural = NeuralSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakPhone(it) }, onSpeed = onSpeed)
+    private val startedAt = android.os.SystemClock.elapsedRealtime()
     private var ready = false
     private val pending = AtomicInteger(0)
     private val counter = AtomicInteger(0)
@@ -113,11 +123,11 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
     private var britishVoice: Voice? = null
     private val progress = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String?) {}
-        override fun onDone(utteranceId: String?) { if (pending.decrementAndGet() <= 0) { pending.set(0); onIdle() } }
+        override fun onDone(utteranceId: String?) { if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() } }
         @Deprecated("Deprecated in Java")
         override fun onError(utteranceId: String?) { onDone(utteranceId) }
         override fun onError(utteranceId: String?, errorCode: Int) { onDone(utteranceId) }
-        override fun onStop(utteranceId: String?, interrupted: Boolean) { pending.set(0); onIdle() }
+        override fun onStop(utteranceId: String?, interrupted: Boolean) { pending.set(0); idleIfDone() }
     }
 
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status -> onInit(status) }
@@ -127,7 +137,24 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
         if (ready) tts.setOnUtteranceProgressListener(progress)
     }
 
-    val isSpeaking: Boolean get() = pending.get() > 0
+    val isSpeaking: Boolean get() = pending.get() > 0 || neural.isSpeaking
+
+    private fun idleIfDone() { if (!isSpeaking) onIdle() }
+
+    /** How loud JARVIS is right now, 0 to 1, for the HUD. The phone's own voice gives no level, so it's imitated. */
+    fun level(): Float {
+        if (neural.isSpeaking) return neural.level
+        if (pending.get() <= 0) return 0f
+        val t = (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000.0
+        val v = 0.42 + 0.22 * kotlin.math.sin(t * 13.0) + 0.14 * kotlin.math.sin(t * 7.3 + 1.0) + 0.1 * kotlin.math.sin(t * 29.0)
+        return v.toFloat().coerceIn(0f, 1f)
+    }
+
+    /** True when English replies will use a downloaded neural voice. */
+    val neuralActive: Boolean get() = neuralChoice() != null
+
+    /** Loads the neural voice in the background so the first answer starts quickly. */
+    fun warm() { neuralChoice()?.let { neural.warm(it) } }
 
     fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f, british: Boolean = false) {
         this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa; this.pitch = pitch; this.british = british
@@ -157,6 +184,15 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
     }.getOrDefault(emptyList())
 
     fun speak(text: String): Boolean {
+        if (text.isBlank()) return false
+        if (!Lang.isTamil(text)) {
+            val choice = neuralChoice()
+            if (choice != null) { neural.speak(text, choice, rate); return true }
+        }
+        return speakPhone(text)
+    }
+
+    private fun speakPhone(text: String): Boolean {
         if (!ready || text.isBlank()) return false
         val tamil = Lang.isTamil(text)
         val wanted = if (tamil) voiceTa else voiceEn
@@ -170,11 +206,12 @@ class Speaker(context: Context, private val onIdle: () -> Unit) {
         tts.setPitch(pitch)
         pending.incrementAndGet()
         val result = tts.speak(text, TextToSpeech.QUEUE_ADD, null, "u${counter.incrementAndGet()}")
-        if (result != TextToSpeech.SUCCESS) { if (pending.decrementAndGet() <= 0) { pending.set(0); onIdle() }; return false }
+        if (result != TextToSpeech.SUCCESS) { if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() }; return false }
         return true
     }
 
     fun stop() {
+        neural.stop()
         pending.set(0)
         if (ready) runCatching { tts.stop() }
     }

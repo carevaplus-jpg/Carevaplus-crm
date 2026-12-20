@@ -39,6 +39,8 @@ import com.jithish.jarvis.data.SecureStore
 import com.jithish.jarvis.data.SettingsRepo
 import com.jithish.jarvis.services.JarvisAccessibility
 import com.jithish.jarvis.ui.MainActivity
+import com.jithish.jarvis.ui.VoiceActivity
+import com.jithish.jarvis.services.WakeScreen
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -119,7 +121,12 @@ class Engine(private val context: Context) {
     )
 
     private val listener = Listener(context)
-    private val speaker = Speaker(context) { scope.launch { onSpeakingDone() } }
+    /** 0.4.0: JARVIS's neural voices, downloaded on request. */
+    val voicePacks = VoiceManager(context, settings)
+    private val speaker = Speaker(context, { scope.launch { onSpeakingDone() } }, { voicePacks.choice() }, { voicePacks.setSpeed(it) })
+    private val _voiceLevel = MutableStateFlow(0f)
+    /** How loud JARVIS's voice is right now (0 to 1), so the HUD moves with the real sound. */
+    val voiceLevel: StateFlow<Float> = _voiceLevel.asStateFlow()
     private var history = mutableListOf<Msg>()
     private var turnJob: Job? = null
     private var lineId = 0L
@@ -234,12 +241,9 @@ class Engine(private val context: Context) {
             offline.stop(); speaker.stop(); cancelTurn()
             _state.update { it.copy(phase = Phase.Idle, status = "") }
         }
-        // Show JARVIS over other apps when Android allows it; otherwise it answers by voice only.
-        if (!activityVisible && Settings.canDrawOverlays(context)) {
-            runCatching {
-                context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-            }
-        }
+        // Light the screen and show the voice mode, even over the lock screen, when Android allows it;
+        // otherwise JARVIS answers by voice alone.
+        if (!activityVisible && !voiceScreenVisible) showVoiceScreen()
         val s = settings.value
         when {
             morningBriefingDue() -> { chime(); briefing(greet = true, listenAfter = true) }
@@ -518,6 +522,7 @@ class Engine(private val context: Context) {
 
     fun voices() = speaker.voices()
 
+    /** Says a line with the voice chosen now, for the voice picker. */
     fun previewVoice(text: String) {
         val s = settings.value
         speaker.configure(s.speechRate, s.voiceEn, s.voiceTa, s.speechPitch, s.britishVoice)
@@ -533,10 +538,42 @@ class Engine(private val context: Context) {
         sounds.play(Sounds.Cue.Wake)
     }
 
+    /** True while the full-screen voice mode (VoiceActivity) is on screen. */
+    @Volatile var voiceScreenVisible = false
+
+    /**
+     * Opens the voice mode from the background: straight away when JARVIS may draw over other apps
+     * or its accessibility helper is on, else through a full-screen notification.
+     */
+    fun showVoiceScreen() {
+        if (!settings.value.wakeScreen) {
+            if (Settings.canDrawOverlays(context)) runCatching {
+                context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            }
+            return
+        }
+        val intent = Intent(context, VoiceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val direct = Settings.canDrawOverlays(context) || JarvisAccessibility.instance != null
+        if (direct && runCatching { context.startActivity(intent) }.isSuccess) return
+        WakeScreen.post(context, intent)
+    }
+
+    private fun voiceMeter() = scope.launch {
+        var last = 0f
+        while (true) {
+            val v = if (speaker.isSpeaking) speaker.level() else 0f
+            val smooth = if (v > last) v else last * 0.82f + v * 0.18f
+            if (kotlin.math.abs(smooth - last) > 0.004f || (smooth == 0f && last != 0f)) { _voiceLevel.value = smooth; last = smooth }
+            delay(if (speaker.isSpeaking) 33 else 120)
+        }
+    }
+
     init {
-        // Show 0.2 users the new HUD once after updating; they can switch back in Settings.
-        if (!settings.value.lookUpgraded03) settings.update { it.copy(homeLook = "hud", lookUpgraded03 = true) }
+        // Show 0.3 users the new God mode look once after updating; they can switch back in Settings.
+        if (!settings.value.lookUpgraded04) settings.update { it.copy(homeLook = "god", lookUpgraded03 = true, lookUpgraded04 = true) }
         watch()
+        voiceMeter()
+        scope.launch { delay(1500); speaker.warm() }
     }
 
     companion object {

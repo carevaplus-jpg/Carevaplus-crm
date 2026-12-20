@@ -29,6 +29,8 @@ jobs:
           for i in 1 2 3 4; do git -C $D fetch -q --depth 1 origin e922afc6eaafefa3aafe1ef5a806643171b46841 && break; echo "retry $i"; sleep 20; done
           git -C $D checkout -q FETCH_HEAD
           echo "NDK=$(ls $ANDROID_HOME/ndk | sort -V | tail -1)" >> $GITHUB_ENV
+      - name: Get sherpa-onnx (neural voices, fixed version)
+        run: bash jarvis-app/android/scripts/fetch-sherpa.sh
       - name: Core logic tests
         working-directory: jarvis-app/core
         run: |
@@ -42,6 +44,11 @@ jobs:
           echo "NDK $NDK"
           gradle assembleRelease --no-daemon --stacktrace -Pjarvis.ndk=$NDK 2>&1 | tee ../../out/android-build.log
           gradle :app:dependencies --no-daemon --configuration releaseRuntimeClasspath -Pjarvis.ndk=$NDK | grep -iE "mediapipe|camera-core" | sort -u > ../../out/resolved-versions.txt || true
+          # Both ONNX runtimes must be in the APK: the wake word's and the voices' renamed copy.
+          unzip -l app/build/outputs/apk/release/app-release-unsigned.apk | grep -E "lib/.*\.so" | tee ../../out/native-libs.txt
+          grep -q "lib/arm64-v8a/libonnxruntime.so" ../../out/native-libs.txt
+          grep -q "lib/arm64-v8a/libsherpa-ort.so" ../../out/native-libs.txt
+          grep -q "lib/arm64-v8a/libsherpa-onnx-jni.so" ../../out/native-libs.txt
       - name: Show build errors
         if: failure()
         run: |
@@ -49,7 +56,7 @@ jobs:
       - name: Collect APK
         if: success()
         run: |
-          cp jarvis-app/android/app/build/outputs/apk/release/app-release-unsigned.apk out/JARVIS-0.3.0-unsigned.apk
+          cp jarvis-app/android/app/build/outputs/apk/release/app-release-unsigned.apk out/JARVIS-0.4.0-unsigned.apk
           ls -la out
       # Copies the APK and logs to the claude/jarvis-app-build branch, so they can be fetched with plain git.
       - name: Publish outputs
@@ -110,6 +117,8 @@ jobs:
           for i in 1 2 3 4; do git -C $D fetch -q --depth 1 origin e922afc6eaafefa3aafe1ef5a806643171b46841 && break; echo "retry $i"; sleep 20; done
           git -C $D checkout -q FETCH_HEAD
           echo "NDK=$(ls $ANDROID_HOME/ndk | sort -V | tail -1)" >> $GITHUB_ENV
+      - name: Get sherpa-onnx (neural voices, fixed version)
+        run: bash jarvis-app/android/scripts/fetch-sherpa.sh
       - name: Build a test APK that also runs on the x86_64 emulator
         working-directory: jarvis-app/android
         run: |

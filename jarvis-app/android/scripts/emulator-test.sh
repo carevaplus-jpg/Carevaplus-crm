@@ -38,7 +38,21 @@ wait_for() {
   done
   echo "MISSING after $2 s: $1" | tee -a "$OUT/problems.txt"; fail=1; return 1
 }
-ask() { tap "class:android.widget.EditText"; sleep 1; adb shell input text "$1"; adb shell input keyevent 111; sleep 1; tap "Send"; }
+# 0.4.0: God mode hides the text box behind a keyboard button; open it when it's hidden.
+ensure_input() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  grep -q "android.widget.EditText" /tmp/ui.xml || { tap "content-desc:Type instead"; sleep 1; }
+}
+ask() { ensure_input; tap "class:android.widget.EditText"; sleep 1; adb shell input text "$1"; adb shell input keyevent 111; sleep 1; tap "Send"; }
+# Polls every second, for quick states like "SPEAKING".
+wait_quick() {
+  for i in $(seq 1 $2); do
+    adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+    grep -qE -- "$1" /tmp/ui.xml && { echo "seen after ${i}s: $1"; return 0; }
+    sleep 1
+  done
+  echo "MISSING after $2 s: $1" | tee -a "$OUT/problems.txt"; fail=1; return 1
+}
 down() { adb shell input swipe $X $HIGH $X $LOW 350; sleep 1; }
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
 for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
@@ -46,11 +60,13 @@ adb logcat -c
 adb shell am start -W -n $PKG/.ui.MainActivity
 sleep 8
 shot 01-home
-expect "J A R V I S"
+expect "J.A.R.V.I.S"
+expect "STANDING BY"
+ensure_input
 expect "android.widget.EditText"
 
 # A quick command that needs no cloud: the time.
-tap "class:android.widget.EditText"; sleep 1
+ensure_input; tap "class:android.widget.EditText"; sleep 1
 adb shell input text "what%stime%sis%sit"; sleep 1
 adb shell input keyevent 111   # hide the keyboard
 sleep 1
@@ -59,7 +75,7 @@ shot 02-time-answer
 expect "It.{1,6}s [0-9]"
 
 # Without a key the cloud brain explains what to do.
-tap "class:android.widget.EditText"; sleep 1
+ensure_input; tap "class:android.widget.EditText"; sleep 1
 adb shell input text "tell%sme%sa%sjoke"; adb shell input keyevent 111; sleep 1
 tap "Send"; sleep 5
 shot 03-no-key
@@ -97,7 +113,7 @@ shot 09-orb-tap
 tap "JARVIS orb"; sleep 2
 
 # Open an app by voice command text
-tap "class:android.widget.EditText"; sleep 1
+ensure_input; tap "class:android.widget.EditText"; sleep 1
 adb shell input text "open%ssettings"; adb shell input keyevent 111; sleep 1
 tap "Send"; sleep 4
 shot 10-opened-settings
@@ -178,6 +194,10 @@ if [ -n "$CAL" ]; then
   adb shell content insert --uri content://com.android.calendar/events --bind calendar_id:i:$CAL --bind title:s:Standup \
     --bind dtstart:l:$((NOW + 8 * 60000)) --bind dtend:l:$((NOW + 38 * 60000)) --bind eventTimezone:s:UTC >> "$OUT/calendar.txt" 2>&1 || true
 fi
+# The 0.3.0 checks look at the HUD, so switch the look to HUD first.
+tap "Settings"; sleep 3
+find_tap "HUD"; sleep 1
+adb shell input keyevent 4; sleep 2
 adb shell am force-stop $PKG; sleep 1
 adb shell am start -n $PKG/.ui.MainActivity; sleep 1
 shot 21-boot
@@ -214,6 +234,63 @@ scroll_to "Hear a briefing now"; sleep 1
 shot 28-settings-briefing
 adb shell input keyevent 4; sleep 2
 shot 29-hud-final
+
+# ---------- 0.4.0: voice first ----------
+# Back to God mode, download Alan's voice and hear it.
+tap "Settings"; sleep 3
+for i in $(seq 1 30); do down; done
+find_tap "God mode"; sleep 1
+for i in $(seq 1 30); do down; done
+shot 30-voice-card
+find_tap "Download Alan, British"; sleep 5
+shot 31-voice-downloading
+wait_for "Speaking as Alan" 600
+shot 32-voice-ready
+adb logcat -c
+tap "Hear it"; sleep 1
+wait_quick "Speed: (Fast|Keeps|Slow)" 40
+shot 33-voice-speed
+adb logcat -d | grep -E "JarvisVoice|sherpa|onnx" | tail -40 > "$OUT/voice-log.txt" || true
+if grep -q "made [0-9]* ms of speech" "$OUT/voice-log.txt"; then echo "neural voice spoke"; else echo "MISSING: neural voice made no speech" | tee -a "$OUT/problems.txt"; fail=1; fi
+adb shell dumpsys audio | grep -iE "usage=USAGE_ASSISTANT|AudioTrack|player" | head -20 > "$OUT/audio-players.txt" || true
+adb shell input keyevent 4; sleep 3
+shot 34-god-home
+expect "J.A.R.V.I.S"
+expect "VOICE ALAN"
+# Ask something with a spoken answer, and catch the core while it talks.
+ask "status%sreport"
+wait_quick "SPEAKING" 30
+shot 35-god-speaking
+sleep 2
+shot 36-god-speaking-2
+wait_quick "STANDING BY|LISTENING" 60
+shot 37-god-after
+
+# Screen off and locked: "Hey Jarvis" (simulated) lights the screen with the voice mode.
+tap "Settings"; sleep 3
+for i in $(seq 1 30); do down; done
+scroll_to "Listen with the screen off"; sleep 1
+shot 38-wake-settings
+scroll_to "Full-screen alerts"; sleep 1
+shot 38b-wake-settings
+adb shell input keyevent 4; sleep 2
+adb shell input keyevent 3; sleep 2          # home: JARVIS goes to the background
+adb shell input keyevent 26; sleep 4         # screen off, which locks the emulator
+adb shell dumpsys power | grep -m1 -E "mWakefulness=" > "$OUT/power-before.txt" || true
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE -n $PKG/.services.WakeTestReceiver > "$OUT/test-wake.txt" 2>&1
+sleep 4
+adb shell dumpsys power | grep -m1 -E "mWakefulness=" > "$OUT/power-after.txt" || true
+adb shell dumpsys window | grep -E "mDreamingLockscreen|isKeyguardShowing|mKeyguardShowing|mShowingLockscreen" | head -5 > "$OUT/keyguard.txt" || true
+adb shell dumpsys activity activities | grep -E "VoiceActivity" | head -5 > "$OUT/voice-activity.txt" || true
+shot 39-lockscreen-voice
+if grep -q "Awake" "$OUT/power-after.txt"; then echo "screen lit"; else echo "MISSING: screen stayed off after the wake" | tee -a "$OUT/problems.txt"; fail=1; fi
+if grep -q "VoiceActivity" "$OUT/voice-activity.txt"; then echo "voice mode shown"; else echo "MISSING: voice mode not shown over the lock screen" | tee -a "$OUT/problems.txt"; fail=1; fi
+sleep 3
+shot 40-lockscreen-voice-2
+sleep 15
+adb shell dumpsys activity activities | grep -E "VoiceActivity" | head -3 > "$OUT/voice-activity-after.txt" || true
+shot 41-after-voice-closed
+adb shell input keyevent 82; sleep 1; adb shell wm dismiss-keyguard; sleep 2
 
 adb logcat -d > "$OUT/logcat.txt"
 if grep -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt"; then echo "CRASH found"; fail=1; else rm -f "$OUT/crashes.txt"; fi

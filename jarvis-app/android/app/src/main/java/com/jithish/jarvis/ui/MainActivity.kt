@@ -169,8 +169,13 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
             label = "screen",
         ) { s ->
             when (s) {
-                Screen.Home -> HomeScreen(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
-                    onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, scroll = chatScroll)
+                Screen.Home -> if (settingsNow.homeLook == "god") {
+                    GodHome(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
+                        onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram })
+                } else {
+                    HomeScreen(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
+                        onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, scroll = chatScroll)
+                }
                 Screen.Chat -> ChatScreen(engine, state, onBack = { screen = Screen.Home })
                 Screen.Vision -> VisionScreen(engine, visionQuestion, visionAuto, onBack = { screen = Screen.Home })
                 Screen.Hologram -> HologramMode(engine, state, onExit = { screen = Screen.Home }, talk = talk)
@@ -180,12 +185,13 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
         }
         if (sensesOn) SensesMirror(engine, settingsNow.gestures, settingsNow.eyeControl, settingsNow.showCameraMirror)
         // Start-up readout, once per launch, on the HUD look.
-        var booting by remember { mutableStateOf(!BootState.played && settingsNow.homeLook == "hud") }
+        var booting by remember { mutableStateOf(!BootState.played && settingsNow.homeLook in setOf("hud", "god")) }
         if (booting) {
             val tel = engine.telemetry.collectAsState().value
             BootSequence(
                 listOf(
                     "VOICE INTERFACE" to "ONLINE",
+                    "NEURAL VOICE" to (engine.voicePacks.choice()?.speaker?.label?.uppercase() ?: "PHONE VOICE"),
                     "CLOUD BRAIN" to (if (settingsNow.hasCloudKey) "READY" else "NO KEY"),
                     "PHONE BRAIN" to (if (settingsNow.offlineEnabled) "READY" else "OFF"),
                     "WAKE WORD" to (if (settingsNow.wakeEnabled) "ARMED" else "OFF"),
@@ -253,12 +259,15 @@ fun HomeScreen(
         // Orb
         Box(Modifier.fillMaxWidth().weight(1f, fill = true), contentAlignment = Alignment.Center) {
             val orbClick = Modifier.semantics { contentDescription = "JARVIS orb" }.plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() }
+            // 0.4.0: the core moves with JARVIS's real voice as well as yours.
+            val voice by engine.voiceLevel.collectAsState()
+            val lvl = maxOf(state.level, voice)
             when (settings.homeLook) {
-                "orb" -> Orb(state.phase, state.level, orbClick, size = 290.dp)
-                "hologram" -> HoloCore(state.phase, state.level, orbClick, size = 320.dp)
+                "orb" -> Orb(state.phase, lvl, orbClick, size = 290.dp)
+                "hologram" -> HoloCore(state.phase, lvl, orbClick, size = 320.dp)
                 else -> {
                     val tel by engine.telemetry.collectAsState()
-                    HudHome(state.phase, state.level, tel, orbClick, coreSize = 300.dp)
+                    HudHome(state.phase, lvl, tel, orbClick, coreSize = 300.dp)
                 }
             }
         }

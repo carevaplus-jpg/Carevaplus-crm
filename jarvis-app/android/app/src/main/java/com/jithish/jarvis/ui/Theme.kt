@@ -166,6 +166,21 @@ object JIcons {
 val JIcons.Eye: ImageVector get() = eyeIcon
 val JIcons.Cube: ImageVector get() = cubeIcon
 val JIcons.Hand: ImageVector get() = handIcon
+val JIcons.Keyboard: ImageVector get() = keyboardIcon
+
+private val keyboardIcon: ImageVector by lazy {
+    ImageVector.Builder("keyboard", 24.dp, 24.dp, 24f, 24f).apply {
+        path(stroke = SolidColor(Color.White), strokeLineWidth = 1.7f, strokeLineJoin = StrokeJoin.Round, strokeLineCap = StrokeCap.Round) {
+            moveTo(4.5f, 6.5f); lineTo(19.5f, 6.5f); curveTo(20.3f, 6.5f, 21f, 7.2f, 21f, 8f); lineTo(21f, 16f)
+            curveTo(21f, 16.8f, 20.3f, 17.5f, 19.5f, 17.5f); lineTo(4.5f, 17.5f); curveTo(3.7f, 17.5f, 3f, 16.8f, 3f, 16f)
+            lineTo(3f, 8f); curveTo(3f, 7.2f, 3.7f, 6.5f, 4.5f, 6.5f); close()
+            moveTo(8f, 14.5f); lineTo(16f, 14.5f)
+        }
+        path(fill = SolidColor(Color.White)) {
+            for (x in listOf(6f, 9f, 12f, 15f, 18f)) { moveTo(x - 0.8f, 9.2f); lineTo(x + 0.8f, 9.2f); lineTo(x + 0.8f, 10.8f); lineTo(x - 0.8f, 10.8f); close() }
+        }
+    }.build()
+}
 
 private val eyeIcon: ImageVector by lazy {
     ImageVector.Builder("eye", 24.dp, 24.dp, 24f, 24f).apply {

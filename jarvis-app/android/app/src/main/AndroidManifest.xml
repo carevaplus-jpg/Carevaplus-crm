@@ -20,6 +20,10 @@
     <uses-permission android:name="android.permission.READ_CALENDAR" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <!-- 0.4.0: hear "Hey Jarvis" with the screen off, light the screen over the lock screen, and remind after a restart. -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <queries>
         <intent>
@@ -60,6 +64,38 @@
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
+
+        <!-- 0.4.0: the full-screen voice mode, shown over the lock screen when you say "Hey Jarvis". -->
+        <activity
+            android:name=".ui.VoiceActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="com.jithish.jarvis.voice"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:showOnLockScreen="true"
+            android:theme="@style/Theme.Jarvis" />
+
+        <receiver
+            android:name=".services.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Emulator test hook; only adb or the system (holders of DUMP) can send to it. -->
+        <receiver
+            android:name=".services.WakeTestReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.jithish.jarvis.TEST_WAKE" />
+            </intent-filter>
+        </receiver>
 
         <service
             android:name=".services.WakeService"

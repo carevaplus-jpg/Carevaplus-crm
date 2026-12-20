@@ -1,8 +1,15 @@
-# JARVIS 0.3.0
+# JARVIS 0.4.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 0.4.0: voice first
+
+- **A natural neural voice on the phone.** Settings › JARVIS's voice: download Alan (British, 67 MB, instant on any phone) or the studio pack (four British men: George, Lewis, Daniel, Fable; 132 MB; the most human-sounding, needs a quicker phone). Both run on the phone with sherpa-onnx, offline, with no limits. Tamil keeps the phone's Tamil voice. The app shows how fast the voice runs on your phone.
+- **The HUD moves with the real sound** of JARVIS's voice, not a fake pulse.
+- **"Hey Jarvis" with the screen off or locked.** It keeps listening in the dark and lights the screen with the voice mode over the lock screen. Anything that opens apps or reads messages still waits for you to unlock. A switched-off phone can't listen; after a restart, a notification asks for one tap.
+- **God mode**: a full-screen voice interface with an energy field, a 96-bar sound ring, counter-rotating rings and a reactor heart. Typing hides behind a keyboard button, because talking comes first.
 
 ## New in 0.3.0: closer to the film JARVIS
 

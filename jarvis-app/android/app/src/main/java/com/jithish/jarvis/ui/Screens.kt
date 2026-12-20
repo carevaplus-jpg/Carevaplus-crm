@@ -73,6 +73,8 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import com.jithish.jarvis.core.Providers
 import com.jithish.jarvis.engine.Engine
 import com.jithish.jarvis.engine.UiState
+import com.jithish.jarvis.services.WakeScreen
+import com.jithish.jarvis.core.VoicePacks
 import com.jithish.jarvis.services.JarvisAccessibility
 import com.jithish.jarvis.services.WakeService
 import kotlinx.coroutines.launch
@@ -183,6 +185,10 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
     ) {
         item { Header("Settings", onBack) }
 
+        // ---------- JARVIS's voice (0.4.0) ----------
+        item { SectionTitle("JARVIS's voice") }
+        item { NeuralVoiceCard(engine) }
+
         // ---------- Brain ----------
         item { SectionTitle("Brain · free cloud models") }
         item {
@@ -271,8 +277,8 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
             GlassCard {
                 Text("Home screen", color = J.text2, fontSize = 12.sp)
                 Spacer(Modifier.height(6.dp))
-                Segmented(listOf("HUD", "3D hologram", "Orb"), when (s.homeLook) { "hologram" -> 1; "orb" -> 2; else -> 0 }) { i ->
-                    engine.settings.update { it.copy(homeLook = when (i) { 1 -> "hologram"; 2 -> "orb"; else -> "hud" }) }
+                Segmented(listOf("God mode", "HUD", "Hologram", "Orb"), when (s.homeLook) { "hud" -> 1; "hologram" -> 2; "orb" -> 3; else -> 0 }) { i ->
+                    engine.settings.update { it.copy(homeLook = when (i) { 1 -> "hud"; 2 -> "hologram"; 3 -> "orb"; else -> "god" }) }
                 }
                 ToggleRow("Hand gestures", "Thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory sign = camera. Uses the front camera while JARVIS is open; nothing leaves the phone.", s.gestures) { v ->
                     engine.settings.update { it.copy(gestures = v) }
@@ -329,7 +335,19 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 Segmented(listOf("Low", "Medium", "High"), s.wakeSensitivity) { i -> engine.settings.update { it.copy(wakeSensitivity = i) } }
                 Spacer(Modifier.height(8.dp))
-                Text("Higher hears you from further away but may wake by mistake. After the phone restarts, open JARVIS once to start listening again.",
+                ToggleRow("Listen with the screen off", "Keeps hearing \"Hey Jarvis\" while the phone is locked and dark. Uses a little more battery.", s.screenOffWake) { v -> engine.settings.update { it.copy(screenOffWake = v) } }
+                ToggleRow("Light up the screen when I answer", "Shows the full-screen voice mode, even over the lock screen. Anything that opens apps or reads messages still waits for you to unlock.", s.wakeScreen) { v -> engine.settings.update { it.copy(wakeScreen = v) } }
+                key(tick) {
+                    if (android.os.Build.VERSION.SDK_INT >= 34) PermissionRow("Full-screen alerts", "Lets JARVIS light the locked screen when you call it.", WakeScreen.canUseFullScreen(context)) {
+                        context.open(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + context.packageName)))
+                    }
+                    PermissionRow("Keep running", "So Android doesn't stop listening to save battery.",
+                        context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)) {
+                        context.open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName)))
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                Text("Higher sensitivity hears you from further away but may wake by mistake. A switched-off phone can't listen; after it restarts, tap the JARVIS notification once and it listens again.",
                     color = J.text3, style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -370,10 +388,6 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 PermissionRow("Display over other apps", "To pop up when you say \"Hey Jarvis\" and open apps for you.", Settings.canDrawOverlays(context)) {
                     context.open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri))
                 }
-                PermissionRow("Keep running", "So Android doesn't stop the wake word to save battery.",
-                    context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)) {
-                    context.open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkgUri))
-                }
                 Spacer(Modifier.height(8.dp))
                 Text(
                     "If Android says Notification access or Screen access is a \"restricted setting\": open App info for JARVIS, tap ⋮ at the top right, choose \"Allow restricted settings\", then try again. Android asks this for apps installed from a file.",
@@ -405,7 +419,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
 
         item {
             Text(
-                "JARVIS 0.1.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Cloud answers come from the services you add keys for.",
+                "JARVIS 0.4.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
                 color = J.text3, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 24.dp, start = 6.dp, end = 6.dp),
             )
         }
@@ -549,5 +563,70 @@ private fun OfflineCard(engine: Engine) {
         Spacer(Modifier.height(6.dp))
         ToggleRow("Use the offline brain", "When on, JARVIS answers from the phone model if the cloud can't.", s.offlineEnabled) { v -> engine.settings.update { it.copy(offlineEnabled = v) } }
         Text("Downloads come from Qwen's own page on Hugging Face. Use Wi-Fi: the small model is about 0.5 GB.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+
+/** 0.4.0: download and pick JARVIS's neural voice. Nothing downloads until you tap Download. */
+@Composable
+private fun NeuralVoiceCard(engine: Engine) {
+    val s by engine.settings.flow.collectAsState()
+    val st by engine.voicePacks.state.collectAsState()
+    val current = VoicePacks.resolve(s.neuralVoice)?.takeIf { it.first.id in st.installed }
+    GlassCard {
+        Text(
+            if (current != null) "Speaking as ${current.second.label}" else "Speaking with the phone's own voice",
+            color = J.text, style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            "Natural voices that run on this phone, with no internet and no limits. Tamil replies keep the phone's Tamil voice.",
+            color = J.text2, style = MaterialTheme.typography.bodyMedium,
+        )
+        for (p in VoicePacks.all) {
+            Spacer(Modifier.height(14.dp))
+            val have = p.id in st.installed
+            Text(p.label, color = J.text, style = MaterialTheme.typography.titleMedium)
+            Text("${p.sizeLabel} · ${p.about}", color = J.text2, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            when {
+                st.downloadingId == p.id -> Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (st.unpacking) "Unpacking..." else "Downloading ${(st.progress * 100).toInt()}%", color = J.cyan, modifier = Modifier.weight(1f))
+                    if (!st.unpacking) Text("Pause", color = J.text, modifier = Modifier.plainClick { engine.voicePacks.cancel() })
+                }
+                have -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        for (sp in p.speakers) {
+                            val id = VoicePacks.choiceId(p, sp)
+                            val on = current?.first?.id == p.id && current.second.id == sp.id
+                            Box(
+                                Modifier.clip(RoundedCornerShape(16.dp)).background(if (on) J.cyan else J.glassStrong)
+                                    .semantics { contentDescription = "Voice ${sp.label}" }
+                                    .plainClick {
+                                        engine.settings.update { it.copy(neuralVoice = id) }
+                                        engine.previewVoice("Good evening, ${s.addressAs.ifBlank { "sir" }}. All systems are online, and I'm at your service.")
+                                    }.padding(horizontal = 14.dp, vertical = 8.dp),
+                            ) { Text(sp.label, color = if (on) Color(0xFF00131C) else J.text, fontSize = 13.sp, fontWeight = FontWeight.Medium) }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("Delete", color = J.danger, fontSize = 13.sp, modifier = Modifier.plainClick { engine.voicePacks.delete(p) })
+                }
+                else -> Text("Download ${p.sizeLabel}", color = J.cyan, modifier = Modifier.plainClick { engine.voicePacks.download(p) }.semantics { contentDescription = "Download ${p.label}" })
+            }
+        }
+        if (st.message.isNotBlank()) { Spacer(Modifier.height(10.dp)); Text(st.message, color = J.text2, fontSize = 13.sp) }
+        if (current != null) {
+            Spacer(Modifier.height(10.dp))
+            Text("Speed: ${st.speed}", color = J.text2, fontSize = 13.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigButton("Hear it", Modifier.weight(1f), filled = true) {
+                    engine.previewVoice("Good evening, ${s.addressAs.ifBlank { "sir" }}. It's a clear night, your battery is fine, and nothing needs you right now.")
+                }
+                BigButton("Phone voice", Modifier.weight(1f), filled = false) { engine.settings.update { it.copy(neuralVoice = "") } }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Downloads come from the sherpa-onnx project's page on GitHub. Use Wi-Fi.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
     }
 }

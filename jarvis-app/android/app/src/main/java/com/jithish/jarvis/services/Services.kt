@@ -20,6 +20,7 @@ import android.media.MediaRecorder
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
+import android.os.PowerManager
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.service.quicksettings.TileService
@@ -51,6 +52,18 @@ import kotlinx.coroutines.withContext
 class WakeService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var loop: Job? = null
+    /** 0.4.0: keeps the phone's processor awake enough to hear "Hey Jarvis" with the screen off. */
+    private var wakeLock: PowerManager.WakeLock? = null
+
+    private fun holdAwake(on: Boolean) {
+        if (on && wakeLock?.isHeld != true) {
+            wakeLock = getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "jarvis:wake").apply {
+                setReferenceCounted(false); runCatching { acquire() }
+            }
+        } else if (!on) {
+            wakeLock?.let { if (it.isHeld) runCatching { it.release() } }; wakeLock = null
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -71,6 +84,7 @@ class WakeService : Service() {
             stopSelf(); return START_NOT_STICKY
         }
         if (loop?.isActive != true) loop = scope.launch { listenLoop() }
+        WakeScreen.cancelRestartNote(this)
         return START_STICKY
     }
 
@@ -88,6 +102,7 @@ class WakeService : Service() {
         var threshold = engine.settings.value.wakeThreshold
         try {
             while (scope.isActive) {
+                holdAwake(engine.settings.value.screenOffWake)
                 if (engine.wakePaused) {
                     record?.let { runCatching { it.stop() }; it.release() }; record = null
                     engine.wakeMicOpen = false
@@ -152,7 +167,7 @@ class WakeService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile)
             .setContentTitle("Listening for \"Hey Jarvis\"")
-            .setContentText("Sound stays on your phone until you say my name.")
+            .setContentText("Works with the screen off. Sound stays on your phone until you say my name.")
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, "Stop", stop).build())
@@ -161,6 +176,7 @@ class WakeService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        holdAwake(false)
         super.onDestroy()
     }
 
@@ -176,6 +192,84 @@ class WakeService : Service() {
         fun stop(context: Context) {
             context.stopService(Intent(context, WakeService::class.java))
         }
+    }
+}
+
+/**
+ * 0.4.0: lights the screen for JARVIS when Android won't let an app open itself from the
+ * background: a full-screen notification that opens the voice mode, even over the lock screen.
+ */
+object WakeScreen {
+    private const val CHANNEL = "jarvis_wake_screen"
+    private const val NOTE_ID = 8
+    private const val RESTART_CHANNEL = "jarvis_restart"
+    private const val RESTART_ID = 9
+
+    fun canUseFullScreen(context: Context): Boolean =
+        Build.VERSION.SDK_INT < 34 || context.getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+
+    fun post(context: Context, intent: Intent) {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(CHANNEL) == null) {
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, "JARVIS answering", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Lights the screen when you say \"Hey Jarvis\""
+                setSound(null, null)
+                enableVibration(false)
+            })
+        }
+        val pi = PendingIntent.getActivity(context, 3, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val n = Notification.Builder(context, CHANNEL)
+            .setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile)
+            .setContentTitle("JARVIS")
+            .setContentText("Listening")
+            .setCategory(Notification.CATEGORY_CALL)
+            .setFullScreenIntent(pi, true)
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .setTimeoutAfter(20_000)
+            .build()
+        runCatching { nm.notify(NOTE_ID, n) }
+    }
+
+    fun cancel(context: Context) = runCatching { context.getSystemService(NotificationManager::class.java).cancel(NOTE_ID) }
+
+    /** After a restart Android won't let an app switch the microphone on by itself, so this asks for one tap. */
+    fun postRestartNote(context: Context) {
+        val nm = context.getSystemService(NotificationManager::class.java)
+        if (nm.getNotificationChannel(RESTART_CHANNEL) == null) {
+            nm.createNotificationChannel(NotificationChannel(RESTART_CHANNEL, "Turn listening back on", NotificationManager.IMPORTANCE_DEFAULT))
+        }
+        val pi = PendingIntent.getActivity(context, 4, Intent(context, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+        val n = Notification.Builder(context, RESTART_CHANNEL)
+            .setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile)
+            .setContentTitle("Tap to turn \"Hey Jarvis\" back on")
+            .setContentText("Your phone restarted. Android needs one tap before JARVIS can listen again.")
+            .setContentIntent(pi)
+            .setAutoCancel(true)
+            .build()
+        runCatching { nm.notify(RESTART_ID, n) }
+    }
+
+    fun cancelRestartNote(context: Context) = runCatching { context.getSystemService(NotificationManager::class.java).cancel(RESTART_ID) }
+}
+
+/**
+ * For the automated emulator test only: acts as if "Hey Jarvis" was heard. It only accepts
+ * broadcasts from senders holding the DUMP permission, which ordinary apps can't get
+ * (only the system and a computer connected with adb), so nothing else can trigger it.
+ */
+class WakeTestReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == "com.jithish.jarvis.TEST_WAKE") JarvisApp.engine.onWake()
+    }
+}
+
+/** After a restart or an update, reminds the owner to turn "Hey Jarvis" back on with one tap. */
+class BootReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val a = intent.action
+        if (a != Intent.ACTION_BOOT_COMPLETED && a != Intent.ACTION_MY_PACKAGE_REPLACED && a != "android.intent.action.QUICKBOOT_POWERON") return
+        if (JarvisApp.engine.settings.value.wakeEnabled) WakeScreen.postRestartNote(context)
     }
 }
 
