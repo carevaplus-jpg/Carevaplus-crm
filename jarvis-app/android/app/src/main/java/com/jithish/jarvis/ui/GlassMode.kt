@@ -296,7 +296,7 @@ private fun statusWord(phase: Phase, talking: Boolean) = when {
 @Composable
 fun GlassHome(
     engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> Unit, onSettings: () -> Unit,
-    onVision: () -> Unit, onHologram: () -> Unit,
+    onVision: () -> Unit, onHologram: () -> Unit, onEnableWake: () -> Unit = {},
 ) {
     val settings by engine.settings.flow.collectAsState()
     val voice by engine.voiceLevel.collectAsState()
@@ -327,6 +327,7 @@ fun GlassHome(
                 Chip(voiceLabel(engine))
             }
 
+            if (!settings.wakeEnabled) WakeOffBanner(onEnableWake)
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 val fit = minOf(maxWidth * 0.78f, maxHeight * 0.92f, 300.dp)
                 GlassOrb(state.phase, level, talking, Modifier.semantics { contentDescription = "JARVIS orb" }.springClick(tap), size = fit)
@@ -400,6 +401,20 @@ fun GlassHome(
         EdgeGlow(state.phase, level, talking)
     }
     state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
+}
+
+/** Shown while "Hey Jarvis" is switched off, with one tap to switch it on. */
+@Composable
+fun WakeOffBanner(onEnable: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(top = 10.dp).glass(RoundedCornerShape(22.dp)).padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text("\u201CHey Jarvis\u201D is off", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text("Switch it on to call me hands-free, even with the screen off.", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp)
+        }
+        Spacer(Modifier.width(10.dp))
+        Text("Turn on", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.clip(RoundedCornerShape(16.dp)).background(Blue).springClick(onEnable).padding(horizontal = 14.dp, vertical = 8.dp))
+    }
 }
 
 @Composable

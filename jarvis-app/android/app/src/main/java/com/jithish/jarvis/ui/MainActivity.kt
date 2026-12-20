@@ -133,6 +133,15 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
         if (engine.hasMicPermission()) engine.talk() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
     LaunchedEffect(listenRequest) { if (listenRequest > 0) { screen = Screen.Home; talk() } }
+    // 0.5.0: one tap on the home banner switches "Hey Jarvis" on, asking for the microphone if needed.
+    val wakeMicLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) { engine.settings.update { it.copy(wakeEnabled = true) }; WakeService.start(context) }
+        else engine.notice("\"Hey Jarvis\" needs the microphone. You can allow it in Settings.")
+    }
+    val enableWake: () -> Unit = {
+        if (engine.hasMicPermission()) { engine.settings.update { it.copy(wakeEnabled = true) }; WakeService.start(context) }
+        else wakeMicLauncher.launch(Manifest.permission.RECORD_AUDIO)
+    }
 
     // Ask for notifications once on Android 13+, so the wake-word notice can show.
     val notifLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
@@ -175,10 +184,10 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
             when (s) {
                 Screen.Home -> if (settingsNow.homeLook == "glass") {
                     GlassHome(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
-                        onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram })
+                        onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, onEnableWake = enableWake)
                 } else if (settingsNow.homeLook == "god") {
                     GodHome(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
-                        onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram })
+                        onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, onEnableWake = enableWake)
                 } else {
                     HomeScreen(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
                         onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, scroll = chatScroll)

@@ -57,6 +57,22 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 enum class Phase { Idle, Listening, Thinking, Speaking }
 
+/** What the wake word is doing right now, so the owner can see whether it hears them. */
+data class WakeDebug(
+    val running: Boolean = false,
+    val micOpen: Boolean = false,
+    /** Microphone loudness, 0 to 1. */
+    val level: Float = 0f,
+    /** The newest "Hey Jarvis" match score and the recent best. */
+    val score: Float = 0f,
+    val peak: Float = 0f,
+    val threshold: Float = 0.5f,
+    /** How long the microphone has given pure silence (another app may be holding it). */
+    val silentMs: Long = 0,
+    val heardAt: Long = 0,
+    val problem: String = "",
+)
+
 data class ChatLine(val id: Long, val fromUser: Boolean, val text: String, val note: String? = null)
 
 data class Confirm(val title: String, val detail: String, val yesLabel: String, val answer: CompletableDeferred<Boolean>)
@@ -150,6 +166,9 @@ class Engine(private val context: Context) {
 
     /** Set by the wake-word service while it holds the microphone. */
     @Volatile var wakeMicOpen = false
+
+    /** 0.5.0: live view of the wake word for Settings › Test "Hey Jarvis". */
+    val wakeDebug = MutableStateFlow(WakeDebug())
     @Volatile private var ackSpeaking = false
     private var quietListen = false
 

@@ -63,6 +63,7 @@ sleep 2
 shot 01-home
 expect "JARVIS"
 expect 'content-desc="JARVIS orb"'
+expect "is off"
 ensure_input
 expect "android.widget.EditText"
 
@@ -94,6 +95,10 @@ for i in 1 2 3 4 5 6 7 8 9 10; do up; shot "05-settings-$(printf %02d $i)"; done
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do down; done
 find_tap 'Listen for "Hey Jarvis"'; sleep 6
 shot 06-wake-on
+scroll_to "Match with"; sleep 2
+shot 06b-wake-test
+expect "Listening. Say|Paused while"
+adb logcat -d | grep -E "JarvisWake" | tail -10 > "$OUT/wake-log.txt" || true
 adb shell dumpsys activity services $PKG > "$OUT/services.txt"
 if grep -q "WakeService" "$OUT/services.txt"; then echo "wake service running"; else echo "MISSING: wake service not running" | tee -a "$OUT/problems.txt"; fail=1; fi
 adb shell dumpsys notification --noredact | grep -A3 "pkg=$PKG" > "$OUT/notification.txt" || true

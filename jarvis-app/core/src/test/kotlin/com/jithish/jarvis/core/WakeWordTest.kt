@@ -39,6 +39,30 @@ class WakeWordTest {
         }
     }
 
+    /**
+     * Real speech: "Hey Jarvis" said by four different synthetic voices (made with open voices,
+     * 16 kHz, with silence either side). Each must wake, through the same trigger the phone uses.
+     */
+    @Test fun spokenHeyJarvisWakes() {
+        for (name in listOf("alan", "george", "heart", "adam")) {
+            val bytes = javaClass.getResourceAsStream("/hey-jarvis/$name.raw")!!.readBytes()
+            val samples = ShortArray(bytes.size / 2).also { ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(it) }
+            var best = 0f
+            var woke = false
+            detector().use { d ->
+                val trigger = WakeTrigger(0.5f)
+                var i = 0
+                while (i < samples.size) {
+                    val n = minOf(640, samples.size - i)
+                    d.process(samples.copyOfRange(i, i + n))?.let { s -> best = maxOf(best, s); if (trigger.feed(s)) woke = true }
+                    i += n
+                }
+            }
+            println("hey jarvis $name: best score $best, woke $woke")
+            assertTrue(woke, "$name: best score $best")
+        }
+    }
+
     @Test fun silenceAndNoiseDoNotWake() {
         detector().use { d ->
             val trigger = WakeTrigger()

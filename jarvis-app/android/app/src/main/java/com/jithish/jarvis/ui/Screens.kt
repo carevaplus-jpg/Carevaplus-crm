@@ -335,6 +335,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 Text("Sensitivity", color = J.text2, fontSize = 12.sp)
                 Spacer(Modifier.height(6.dp))
                 Segmented(listOf("Low", "Medium", "High"), s.wakeSensitivity) { i -> engine.settings.update { it.copy(wakeSensitivity = i) } }
+                if (s.wakeEnabled) { Spacer(Modifier.height(12.dp)); WakeTestPanel(engine) }
                 Spacer(Modifier.height(8.dp))
                 ToggleRow("Listen with the screen off", "Keeps hearing \"Hey Jarvis\" while the phone is locked and dark. Uses a little more battery.", s.screenOffWake) { v -> engine.settings.update { it.copy(screenOffWake = v) } }
                 ToggleRow("Light up the screen when I answer", "Shows the full-screen voice mode, even over the lock screen. Anything that opens apps or reads messages still waits for you to unlock.", s.wakeScreen) { v -> engine.settings.update { it.copy(wakeScreen = v) } }
@@ -629,5 +630,53 @@ private fun NeuralVoiceCard(engine: Engine) {
         }
         Spacer(Modifier.height(8.dp))
         Text("Downloads come from the sherpa-onnx project's page on GitHub. Use Wi-Fi.", color = J.text3, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+
+/**
+ * 0.5.0: shows live whether the wake word is running, whether the microphone gets sound, and how
+ * close what it hears comes to "Hey Jarvis", so a problem can be seen instead of guessed.
+ */
+@Composable
+private fun WakeTestPanel(engine: Engine) {
+    val d by engine.wakeDebug.collectAsState()
+    val context = LocalContext.current
+    val heardRecently = d.heardAt > 0 && System.currentTimeMillis() - d.heardAt < 4000
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(20.dp)).padding(14.dp)) {
+        Text("Test \"Hey Jarvis\"", color = J.text, style = MaterialTheme.typography.titleMedium)
+        Text(
+            when {
+                !d.running -> "Not listening right now."
+                !d.micOpen -> "Paused while I listen or talk."
+                heardRecently -> "Heard you!"
+                else -> "Listening. Say \"Hey Jarvis\" and watch the second bar."
+            },
+            color = if (heardRecently) J.ok else J.text2, fontSize = 13.sp,
+        )
+        Spacer(Modifier.height(10.dp))
+        Text("Microphone", color = J.text3, fontSize = 11.sp)
+        Meter(d.level, null, J.cyan)
+        Spacer(Modifier.height(8.dp))
+        Text("Match with \"Hey Jarvis\"  ${(d.peak * 100).toInt()}%", color = J.text3, fontSize = 11.sp)
+        Meter(d.peak, d.threshold, if (d.peak >= d.threshold) J.ok else J.amber)
+        if (d.problem.isNotBlank()) {
+            Spacer(Modifier.height(8.dp))
+            Text(d.problem, color = J.danger, fontSize = 13.sp)
+        }
+        if (!d.running) {
+            Spacer(Modifier.height(8.dp))
+            Text("Start listening", color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick { WakeService.start(context) })
+        }
+    }
+}
+
+@Composable
+private fun Meter(value: Float, mark: Float?, color: Color) {
+    Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color.White.copy(alpha = 0.08f))) {
+        Box(Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).height(10.dp).clip(RoundedCornerShape(5.dp)).background(color))
+        if (mark != null) Box(Modifier.fillMaxWidth(mark.coerceIn(0f, 1f)).height(10.dp)) {
+            Box(Modifier.align(Alignment.CenterEnd).width(2.dp).height(10.dp).background(Color.White))
+        }
     }
 }

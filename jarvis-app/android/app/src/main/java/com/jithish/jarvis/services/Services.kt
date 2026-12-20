@@ -34,6 +34,7 @@ import androidx.core.content.ContextCompat
 import com.jithish.jarvis.JarvisApp
 import com.jithish.jarvis.core.OpenWakeWord
 import com.jithish.jarvis.core.WakeTrigger
+import com.jithish.jarvis.engine.WakeDebug
 import com.jithish.jarvis.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -93,9 +94,16 @@ class WakeService : Service() {
         val detector = runCatching {
             OpenWakeWord(asset("melspectrogram.onnx"), asset("embedding_model.onnx"), asset("hey_jarvis_v0.1.onnx"))
         }.getOrElse { e ->
+            android.util.Log.e("JarvisWake", "wake word failed to start", e)
+            engine.wakeDebug.value = WakeDebug(problem = "The wake word couldn't start: ${e.message}")
             withContext(Dispatchers.Main) { engine.notice("The wake word couldn't start: ${e.message}") }
             stopSelf(); return
         }
+        engine.wakeDebug.value = WakeDebug(running = true, threshold = engine.settings.value.wakeThreshold)
+        android.util.Log.i("JarvisWake", "listening for Hey Jarvis")
+        var silent = 0L
+        var peak = 0f
+        var lastShown = 0L
         var record: AudioRecord? = null
         val buffer = ShortArray(OpenWakeWord.CHUNK)
         var trigger = WakeTrigger(engine.settings.value.wakeThreshold)
@@ -106,12 +114,17 @@ class WakeService : Service() {
                 if (engine.wakePaused) {
                     record?.let { runCatching { it.stop() }; it.release() }; record = null
                     engine.wakeMicOpen = false
+                    engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = false, level = 0f)
                     detector.reset()
                     delay(250); continue
                 }
                 if (record == null) {
-                    record = openMic() ?: run { delay(2000); null }
+                    record = openMic() ?: run {
+                        engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = false, problem = "The microphone couldn't be opened. Another app may be using it.")
+                        delay(2000); null
+                    }
                     if (record == null) continue
+                    engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = true, problem = "")
                     engine.wakeMicOpen = true
                 }
                 val n = record.read(buffer, 0, buffer.size)
@@ -119,8 +132,24 @@ class WakeService : Service() {
                 // While JARVIS is talking, hearing its name means "stop and listen", so ask for a surer match.
                 val t = (engine.settings.value.wakeThreshold + if (engine.busyTalking) 0.15f else 0f).coerceAtMost(0.9f)
                 if (t != threshold) { threshold = t; trigger = WakeTrigger(t) }
+                // Loudness and silence, for the test screen and to spot a microphone held by another app.
+                var sum = 0.0; var nonZero = false
+                for (k in 0 until n) { val v = buffer[k].toInt(); sum += v.toDouble() * v; if (v != 0) nonZero = true }
+                val rms = kotlin.math.sqrt(sum / n).toFloat()
+                silent = if (nonZero) 0 else silent + n * 1000L / OpenWakeWord.SAMPLE_RATE
                 val score = detector.process(buffer, n) ?: continue
+                peak = maxOf(score, peak * 0.97f)
+                val nowMs = android.os.SystemClock.elapsedRealtime()
+                if (nowMs - lastShown > 120) {
+                    lastShown = nowMs
+                    engine.wakeDebug.value = engine.wakeDebug.value.copy(
+                        running = true, micOpen = true, level = (rms / 3000f).coerceIn(0f, 1f), score = score, peak = peak, threshold = t, silentMs = silent,
+                        problem = if (silent > 3000) "Your phone is giving JARVIS silence: another app may be holding the microphone." else "",
+                    )
+                }
                 if (trigger.feed(score)) {
+                    android.util.Log.i("JarvisWake", "heard Hey Jarvis (score $score)")
+                    engine.wakeDebug.value = engine.wakeDebug.value.copy(heardAt = System.currentTimeMillis(), peak = maxOf(peak, score))
                     record.let { runCatching { it.stop() }; it.release() }; record = null
                     engine.wakeMicOpen = false
                     detector.reset()
@@ -131,6 +160,7 @@ class WakeService : Service() {
         } finally {
             record?.let { runCatching { it.stop() }; it.release() }
             engine.wakeMicOpen = false
+            engine.wakeDebug.value = engine.wakeDebug.value.copy(running = false, micOpen = false, level = 0f)
             detector.close()
         }
     }

@@ -292,7 +292,7 @@ fun voiceLabel(engine: Engine): String {
 @Composable
 fun GodHome(
     engine: Engine, state: UiState, talk: () -> Unit, onChat: () -> Unit, onSettings: () -> Unit,
-    onVision: () -> Unit, onHologram: () -> Unit,
+    onVision: () -> Unit, onHologram: () -> Unit, onEnableWake: () -> Unit = {},
 ) {
     val settings by engine.settings.flow.collectAsState()
     val voice by engine.voiceLevel.collectAsState()
@@ -317,6 +317,7 @@ fun GodHome(
             }
             Spacer(Modifier.height(10.dp))
             StatusStrip(tel, voiceLabel(engine))
+            if (!settings.wakeEnabled) WakeOffBanner(onEnableWake)
 
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 val fit = minOf(maxWidth * 0.98f, maxHeight * 0.98f, 380.dp)
