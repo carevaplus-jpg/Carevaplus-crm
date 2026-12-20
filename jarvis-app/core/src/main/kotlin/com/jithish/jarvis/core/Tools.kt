@@ -32,6 +32,12 @@ object Tools {
     const val VOLUME = "set_volume"
     const val DND = "do_not_disturb"
     const val PHONE_CONTROL = "phone_control"
+    // 0.7.0
+    const val REMEMBER_PERSON = "remember_person"
+    const val RECALL = "recall_memory"
+    const val SCREEN_SENSE = "screen_sense"
+    const val TV = "tv_control"
+    const val PC = "pc_control"
 
     /** Words on a button that mean the tap sends, pays or deletes something. */
     private val riskyWords = listOf(
@@ -46,6 +52,7 @@ object Tools {
      */
     fun needsConfirm(call: ToolCall): Boolean = when (call.name) {
         CALL, MESSAGE -> true
+        PC -> call.str("action").orEmpty().lowercase() in PcLink.NEEDS_YES
         SCREEN_ACTION -> {
             val action = call.str("action").orEmpty()
             val target = call.str("text").orEmpty().lowercase()
@@ -54,7 +61,7 @@ object Tools {
         else -> false
     }
 
-    fun specs(screenAccess: Boolean): List<JsonObject> = buildList {
+    fun specs(screenAccess: Boolean, tv: Boolean = false, pc: Boolean = false): List<JsonObject> = buildList {
         add(fn(OPEN_APP, "Open an app on the phone by its name.", "name" to "App name, e.g. WhatsApp, YouTube, Camera"))
         add(fn(CALL, "Phone call a contact or number. The owner confirms first.", "who" to "Contact name or phone number"))
         add(fn(
@@ -88,7 +95,23 @@ object Tools {
         add(fn(REMEMBER, "Save a lasting fact about the owner that they told you, such as a preference, a person or a routine.",
             "fact" to "Short fact in the owner's words"))
         add(fn(FORGET, "Forget a saved fact when the owner asks.", "fact" to "The fact, or words from it"))
+        add(fn(REMEMBER_PERSON, "Save or update a person in the owner's life when they tell you about someone: who they are to the owner, a short note, their birthday.",
+            "name" to "The person's name as the owner says it", "relation" to "Who they are to the owner, e.g. sister, manager, friend",
+            "note" to "A short note worth remembering", "birthday" to "Birthday if given, e.g. 4 March",
+            required = listOf("name")))
+        add(fn(RECALL, "Search what the owner told you in earlier conversations, and the people you know, when they ask what they said before or about someone.",
+            "query" to "Words to look for"))
+        if (tv) add(fn(TV, "Control the owner's Sony TV on the home Wi-Fi.",
+            "action" to "One of on, off, volume, mute, unmute, home, back, up, down, left, right, ok, play, pause, next, previous, input, open_app, status",
+            "value" to "For volume: up, down or a number 0-100. For open_app: the app name, e.g. YouTube, Netflix",
+            required = listOf("action")))
+        if (pc) add(fn(PC, "Control the owner's Windows computer on the home Wi-Fi. Shutdown and restart are confirmed by the owner first.",
+            "action" to "One of lock, sleep, shutdown, restart, cancel_shutdown, volume_up, volume_down, mute, play_pause, next, previous, open_url, open_app, search, show_desktop, screenshot, battery, say",
+            "value" to "For open_url: the web address. For open_app: the app name. For search: what to search. For say: words to show on the screen.",
+            required = listOf("action")))
         if (screenAccess) {
+            add(fn(SCREEN_SENSE, "Look at what's on the phone's screen right now (its text and a picture of it) to answer a question about it, like \"what's this?\" or \"is this a good deal?\".",
+                "question" to "What the owner wants to know about the screen"))
             add(fn(READ_SCREEN, "Read the text on the phone's screen right now."))
             add(fn(TRANSLATE_SCREEN, "Get the screen's text so you can translate it; then answer with only the translation.",
                 "language" to "Language to translate into, e.g. Tamil or English"))

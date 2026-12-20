@@ -120,6 +120,11 @@ class WakeService : Service() {
         var muted = false
         var others = 0
         var askedForTap = false
+        // 0.7.0: the last two seconds of sound, so Voice ID can check who said "Hey Jarvis".
+        val ring = ShortArray(OpenWakeWord.SAMPLE_RATE * 2)
+        var ringPos = 0
+        var ringFull = false
+        fun clip(): ShortArray = if (!ringFull) ring.copyOf(ringPos) else ShortArray(ring.size) { ring[(ringPos + it) % ring.size] }
         fun close() {
             record?.let { runCatching { it.stop() }; it.release() }; record = null
             engine.wakeMicOpen = false
@@ -149,6 +154,7 @@ class WakeService : Service() {
                 val rec = record ?: continue
                 val n = rec.read(buffer, 0, buffer.size)
                 if (n <= 0) { delay(50); continue }
+                for (k in 0 until n) { ring[ringPos] = buffer[k]; ringPos++; if (ringPos == ring.size) { ringPos = 0; ringFull = true } }
                 // While JARVIS is talking, hearing its name means "stop and listen", so ask for a surer match.
                 val t = (engine.settings.value.wakeThreshold + if (engine.busyTalking) 0.15f else 0f).coerceAtMost(0.9f)
                 if (t != threshold) { threshold = t; trigger = WakeTrigger(t) }
@@ -204,7 +210,9 @@ class WakeService : Service() {
                     engine.wakeDebug.value = engine.wakeDebug.value.copy(heardAt = System.currentTimeMillis(), peak = maxOf(peak, score))
                     close()
                     detector.reset()
-                    withContext(Dispatchers.Main) { engine.onWake() }
+                    val heard = clip()
+                    ringPos = 0; ringFull = false
+                    withContext(Dispatchers.Main) { engine.onWake(heard) }
                     delay(600)
                 }
             }
@@ -368,7 +376,15 @@ object WakeScreen {
 class WakeTestReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != "com.jithish.jarvis.TEST_WAKE") return
-        if (intent.getBooleanExtra("glow", false)) JarvisApp.engine.demoGlow() else JarvisApp.engine.onWake()
+        val e = JarvisApp.engine
+        when {
+            intent.getBooleanExtra("glow", false) -> e.demoGlow()
+            // 0.7.0 test hooks: ask something as if spoken, tap the orb, or a hand movement.
+            intent.hasExtra("ask") -> e.submit(intent.getStringExtra("ask").orEmpty())
+            intent.getBooleanExtra("orbtap", false) -> e.wakeByHand(proof = true)
+            intent.hasExtra("motion") -> runCatching { com.jithish.jarvis.core.Motion.valueOf(intent.getStringExtra("motion").orEmpty()) }.getOrNull()?.let(e::onMotion)
+            else -> e.onWake()
+        }
     }
 }
 
@@ -422,6 +438,32 @@ class JarvisAccessibility : AccessibilityService() {
     fun lockScreen(): Boolean = performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
 
     fun screenshot(): Boolean = performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT)
+
+    /**
+     * 0.7.0: a picture of the screen for "what's this?", taken only when the owner asks. It goes
+     * to JARVIS's vision brain with the question and isn't saved anywhere. Android 11+.
+     */
+    suspend fun capture(): android.graphics.Bitmap? {
+        if (Build.VERSION.SDK_INT < 30) return null
+        return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+            runCatching {
+                takeScreenshot(android.view.Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+                    override fun onSuccess(result: ScreenshotResult) {
+                        val bmp = runCatching {
+                            val hw = android.graphics.Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
+                            hw?.copy(android.graphics.Bitmap.Config.ARGB_8888, false).also { hw?.recycle() }
+                        }.getOrNull()
+                        runCatching { result.hardwareBuffer.close() }
+                        if (cont.isActive) cont.resumeWith(Result.success(bmp))
+                    }
+                    override fun onFailure(errorCode: Int) {
+                        android.util.Log.w("JarvisScreen", "screenshot failed: $errorCode")
+                        if (cont.isActive) cont.resumeWith(Result.success(null))
+                    }
+                })
+            }.onFailure { if (cont.isActive) cont.resumeWith(Result.success(null)) }
+        }
+    }
 
     fun scroll(down: Boolean): Boolean {
         val root = rootInActiveWindow ?: return false

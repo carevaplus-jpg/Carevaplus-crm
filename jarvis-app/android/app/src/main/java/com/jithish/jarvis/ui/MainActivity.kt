@@ -104,6 +104,8 @@ class MainActivity : ComponentActivity() {
         engine.activityVisible = true
         // A microphone service may only start while the app is open, so (re)start it here.
         if (engine.settings.value.wakeEnabled && engine.hasMicPermission()) WakeService.start(this)
+        // 0.7.0: the hand-movement watch can only start while JARVIS is open.
+        engine.applyServices()
     }
 
     override fun onStop() {
@@ -337,7 +339,7 @@ fun HomeScreen(
                 placeholder = { Text("Ask JARVIS anything", color = J.text3) },
                 singleLine = false, maxLines = 4,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions = KeyboardActions(onSend = { if (typed.isNotBlank()) { engine.submit(typed); typed = "" } }),
+                keyboardActions = KeyboardActions(onSend = { if (typed.isNotBlank()) { engine.submitTyped(typed); typed = "" } }),
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                     focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
@@ -352,7 +354,7 @@ fun HomeScreen(
             }
             Box(Modifier.size(46.dp).clip(CircleShape).background(if (typed.isNotBlank() || !busy) J.cyan else J.pink).plainClick {
                 when {
-                    typed.isNotBlank() -> { engine.submit(typed); typed = "" }
+                    typed.isNotBlank() -> { engine.submitTyped(typed); typed = "" }
                     busy -> engine.stopAll()
                     else -> talk()
                 }

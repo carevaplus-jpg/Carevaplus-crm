@@ -56,6 +56,7 @@ wait_quick() {
 down() { adb shell input swipe $X $HIGH $X $LOW 350; sleep 1; }
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
 for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
+adb logcat -G 16M >/dev/null 2>&1 || true
 adb logcat -c
 adb shell am start -W -n $PKG/.ui.MainActivity
 sleep 8
@@ -370,8 +371,74 @@ sleep 1; shot 54b-glow-demo
 adb shell dumpsys window windows > "$OUT/windows-glow.txt" 2>&1 || true
 adb shell dumpsys SurfaceFlinger --list > "$OUT/surfaces-glow.txt" 2>&1 || true
 
+# ---------- 0.7.0: orb, devices, screen sense, Voice ID, hands, moods, memory ----------
+adb shell am force-stop com.android.settings; sleep 1
+adb shell am start -n $PKG/.ui.MainActivity; sleep 3
+tap "Settings"; sleep 3
+shot 55-alive-settings
+expect "Always-there orb"
+expect "Moods through the day"
+scroll_to "Answer in my mix"; sleep 1; shot 56-talk-settings
+scroll_to "See what I remember"; sleep 1; shot 57-memory-settings
+scroll_to "Screen access"; sleep 1; shot 58-screen-sense-settings
+scroll_to "Download Voice ID"; sleep 1; shot 59-voice-id
+find_tap "Download Voice ID (30 MB)"
+wait_for "Teach JARVIS my voice" 120
+shot 60-voice-id-ready
+scroll_to "Test the TV"; sleep 1; shot 61-devices
+find_tap "Test the TV"; sleep 2
+expect "address isn't set"
+shot 62-tv-test
+adb shell input keyevent 4; sleep 2
+# Memory screen: people, routines and conversations.
+adb shell am start -n $PKG/.ui.MainActivity; sleep 2
+tap "Settings"; sleep 2
+find_tap "See what I remember"; sleep 2
+shot 63-memory-screen
+expect "Routines I've noticed"
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
+# The orb over another app.
+adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
+adb shell am start -a android.settings.SETTINGS; sleep 4
+shot 64-orb-over-settings
+adb shell dumpsys window windows | grep -E "JARVIS orb" | head -3 > "$OUT/orb-window.txt" || true
+if grep -q "JARVIS orb" "$OUT/orb-window.txt"; then echo "orb shown over another app"; else echo "MISSING: orb not shown over another app" | tee -a "$OUT/problems.txt"; fail=1; fi
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --ez orbtap true -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 0.7; shot 65-orb-tap
+sleep 4
+# Devices by voice (quick commands work without a cloud key).
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask "turn on the TV" -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 3; shot 66-tv-command
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask "lock my computer" -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 3; shot 67-pc-command
+# Screen sense over the Settings app, with screen access turned on.
+adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility
+adb shell settings put secure accessibility_enabled 1
+sleep 3
+adb shell am start -a android.settings.SETTINGS; sleep 3
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask "what's this" -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 1; shot 68-screen-sense
+sleep 5; shot 68b-screen-sense
+# A swipe changes the song; a wave wakes JARVIS.
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es motion SwipeLeft -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 2
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es motion Wave -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 0.8; shot 69-wave
+sleep 4
+# Hand-movement watch with the (emulated) front camera.
+adb shell am start -n $PKG/.ui.MainActivity; sleep 2
+tap "Settings"; sleep 2
+find_tap "Wave and swipe"; sleep 3
+shot 70-hands-on
+adb shell input keyevent 3; sleep 5
+adb shell dumpsys activity services $PKG | grep -E "GestureWatchService" | head -3 > "$OUT/hands-service.txt" || true
+if grep -q "GestureWatchService" "$OUT/hands-service.txt"; then echo "hand watch running"; else echo "MISSING: hand watch not running" | tee -a "$OUT/problems.txt"; fail=1; fi
+shot 71-hands-home
+adb shell dumpsys window windows > "$OUT/windows-07.txt" 2>&1 || true
+
 adb logcat -d > "$OUT/logcat.txt"
 if grep -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt"; then echo "CRASH found"; fail=1; else rm -f "$OUT/crashes.txt"; fi
+grep -E "JarvisOrb|JarvisGlow|JarvisHands|JarvisScreen|JarvisVoiceId" "$OUT/logcat.txt" | head -200 > "$OUT/seven-log.txt" || true
 grep -iE "jarvis|onnx|mediapipe|llama|AndroidRuntime" "$OUT/logcat.txt" | grep -iE " E |error|exception" | head -80 > "$OUT/errors.txt" || true
 echo "fail=$fail" > "$OUT/RESULT.txt"
 exit 0

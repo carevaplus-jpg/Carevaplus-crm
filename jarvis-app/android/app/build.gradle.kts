@@ -15,8 +15,8 @@ android {
         applicationId = "com.jithish.jarvis"
         minSdk = 28 // Android 9+: MediaPipe 1.5 needs it
         targetSdk = 35
-        versionCode = 7
-        versionName = "0.6.1"
+        versionCode = 8
+        versionName = "0.7.0"
         // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
         // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
         ndk {
@@ -77,6 +77,8 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.10.1")
     implementation("androidx.core:core-ktx:1.16.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.9.0")
+    // 0.7.0: the hand-movement watch runs the camera from a service.
+    implementation("androidx.lifecycle:lifecycle-service:2.9.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")

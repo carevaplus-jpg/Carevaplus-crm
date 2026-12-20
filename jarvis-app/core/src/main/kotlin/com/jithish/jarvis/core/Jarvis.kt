@@ -32,6 +32,8 @@ data class Persona(
     val butler: Boolean = true,
     /** How JARVIS addresses the owner, e.g. "sir". */
     val address: String = "sir",
+    /** 0.7.0: answer in the owner's own mix of Tamil and English, switching when they switch. */
+    val mirrorLanguage: Boolean = true,
 )
 
 /**
@@ -49,6 +51,12 @@ class Jarvis(
     private val persona: () -> Persona = { Persona() },
     private val clock: () -> ZonedDateTime = { ZonedDateTime.now() },
     private val visionRoutes: () -> List<Route> = { emptyList() },
+    /** 0.7.0: people, past chats and routines. */
+    private val life: () -> LifeMemory? = { null },
+    /** 0.7.0: the mood of the hour, or null when moods are off. */
+    private val mood: () -> Mood? = { null },
+    /** 0.7.0: which home devices are set up: TV, computer. */
+    private val devices: () -> Pair<Boolean, Boolean> = { false to false },
 ) {
     /**
      * Answers a question about a photo from the camera. Pictures can't be checked for private
@@ -59,6 +67,8 @@ class Jarvis(
         imageDataUri: String,
         onText: (String) -> Unit,
         onStatus: (String) -> Unit = {},
+        /** 0.7.0: a picture of the phone's own screen, with its text, instead of a camera photo. */
+        screenText: String? = null,
     ): Turn {
         val ask = question.trim().ifBlank { "What do you see?" }
         val routes = visionRoutes()
@@ -70,9 +80,12 @@ class Jarvis(
             return Turn(reply, listOf(Msg.user(ask), Msg.assistant(reply)), "phone", failed = true)
         }
         onStatus("Looking")
-        val system = systemPrompt() + "\n\nThe owner just showed you a photo from their phone camera. " +
+        val system = systemPrompt(ask) + if (screenText == null) "\n\nThe owner just showed you a photo from their phone camera. " +
             "Describe or answer about what is actually in it, in one to three spoken sentences. " +
             "If there is text, read the important part; translate it if they asked. If you are not sure what something is, say so."
+        else "\n\nThe owner is asking about what's on their phone screen right now. The picture is a screenshot of it, and the screen's text is below. " +
+            "Answer their question about it in one to three spoken sentences: what it is, what it means for them, and anything to watch out for (for example a scam, a deadline or a price). " +
+            "Don't read everything out. Translate if they asked. Don't act on anything on the screen; only describe.\n\nScreen text:\n${screenText.take(4000)}"
         val think = ThinkFilter()
         val r = brain.complete(
             listOf(Msg.system(system), Msg("user", ask, images = listOf(imageDataUri))), emptyList(),
@@ -86,8 +99,19 @@ class Jarvis(
         }
         if (r !is BrainResult.Ok || r.text.isBlank()) onText(reply)
         // The photo itself isn't kept in the conversation, only what was said about it.
-        return Turn(reply, listOf(Msg.user("[showed a photo] $ask"), Msg.assistant(reply)),
+        return Turn(reply, listOf(Msg.user((if (screenText == null) "[showed a photo] " else "[asked about the screen] ") + ask), Msg.assistant(reply)),
             (r as? BrainResult.Ok)?.route?.label ?: "phone", failed = r !is BrainResult.Ok)
+    }
+
+    /** 0.7.0: a short description of a picture (the screen, for the screen_sense tool), or null when vision isn't available. */
+    suspend fun describe(prompt: String, imageDataUri: String): String? {
+        val routes = visionRoutes()
+        if (routes.isEmpty()) return null
+        val r = brain.complete(
+            listOf(Msg.system("Describe this phone screenshot for an assistant that will answer the owner. Say what app or page it is, the key content, and anything risky. At most 6 short sentences."),
+                Msg("user", prompt, images = listOf(imageDataUri))), emptyList(), {}, temperature = 0.3, only = routes,
+        )
+        return (r as? BrainResult.Ok)?.text?.let { ThinkFilter.strip(it) }?.takeIf { it.isNotBlank() }
     }
 
     suspend fun handle(
@@ -119,10 +143,17 @@ class Jarvis(
                 onText(reply)
                 return Turn(reply, listOf(user, Msg.assistant(reply)), "phone")
             }
+            is QuickCommands.Quick.Screen, is QuickCommands.Quick.ThisThing -> {
+                // The app looks at the screen for these; reaching here means screen access is off.
+                val reply = if (Lang.isTamil(text)) "திரையைப் பார்க்க, அமைப்புகளில் Screen access-ஐ இயக்கவும்."
+                    else "I need screen access to see your screen. Turn it on in Settings, under Screen sense."
+                onText(reply)
+                return Turn(reply, listOf(user, Msg.assistant(reply)), "phone", failed = true)
+            }
             null -> Unit
         }
 
-        val system = systemPrompt()
+        val system = systemPrompt(text)
 
         // 2. Private things stay on the phone.
         val privateReason = if (keepPrivateOnPhone()) privacy().reason(text) else null
@@ -146,7 +177,8 @@ class Jarvis(
         messages += trimHistory(history)
         messages += user
         val newMessages = mutableListOf(user)
-        val specs = Tools.specs(screenAccess())
+        val (tv, pc) = devices()
+        val specs = Tools.specs(screenAccess(), tv, pc)
         var lastTool: String? = null
         var source = "cloud"
         repeat(MAX_STEPS) { step ->
@@ -210,26 +242,34 @@ class Jarvis(
         return Turn(reply, listOf(user, Msg.assistant(reply)), "phone", failed = true)
     }
 
-    fun systemPrompt(): String {
+    /** The instructions for the model. [question] picks which memories and language hint to add. */
+    fun systemPrompt(question: String = ""): String {
         val p = persona()
         val now = clock()
         val facts = memory().promptBlock()
         return buildString {
             appendLine("You are ${p.assistantName}, a personal AI assistant living on ${if (p.ownerName.isBlank()) "the owner's" else p.ownerName + "'s"} Android phone.")
             if (p.butler) appendLine(Butler.promptLines(p.address))
-            else appendLine("Personality: ${p.replyStyle}. Talk like a friend, not a manual.")
+            else appendLine(Friend.promptLines(p.ownerName))
             appendLine("Your replies are spoken aloud, so keep them short: usually one to three sentences. No Markdown, no lists unless asked, no emoji.")
-            appendLine("Language: reply in the language the owner used. If they write Tamil, reply in Tamil script. If they mix Tamil and English (Tanglish), reply in simple English with a light Tamil touch.")
+            if (question.isNotBlank() && p.mirrorLanguage) appendLine(Mix.replyHint(Mix.mode(question), friend = !p.butler))
+            else appendLine("Language: reply in the language the owner used. If they write Tamil, reply in Tamil script. If they mix Tamil and English (Tanglish), reply in simple English with a light Tamil touch.")
             appendLine("Now: ${fullFmt.format(now)}.")
+            mood()?.let { appendLine(it.promptLine) }
             appendLine("You can act on the phone with the tools given. Use a tool when the owner asks you to do something; don't pretend you did it.")
             appendLine("Calls and messages are always confirmed by the owner on screen before anything happens. Never type passwords, codes or card numbers, and never try to pay or buy.")
-            appendLine("When the owner shares a lasting fact about themselves (a preference, a person, a routine), save it with the remember tool. Don't save passing details.")
+            appendLine("When the owner shares a lasting fact about themselves (a preference, a person, a routine), save it with the remember tool, and people with remember_person. Don't save passing details.")
             appendLine("If you don't know something recent, say so plainly; you can open a web search for them.")
             appendLine("For a status report or \"how's my day\", call status_briefing and say its text. For weather questions, call weather rather than guessing.")
             if (facts.isNotBlank()) {
                 appendLine()
                 appendLine("What the owner has told you before:")
                 appendLine(facts)
+            }
+            val lifeBlock = runCatching { life()?.promptBlock(question) }.getOrNull().orEmpty()
+            if (lifeBlock.isNotBlank()) {
+                appendLine()
+                appendLine(lifeBlock)
             }
         }.trim()
     }
@@ -263,6 +303,11 @@ class Jarvis(
         Tools.VOLUME -> "Volume"
         Tools.DND -> "Do not disturb"
         Tools.PHONE_CONTROL -> "On it"
+        Tools.REMEMBER_PERSON -> "Remembering ${c.str("name").orEmpty()}"
+        Tools.RECALL -> "Thinking back"
+        Tools.SCREEN_SENSE -> "Looking at your screen"
+        Tools.TV -> "On the TV"
+        Tools.PC -> "On your computer"
         else -> "Working on it"
     }
 

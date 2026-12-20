@@ -185,6 +185,9 @@ class NeuralSpeaker(
 
     val isSpeaking: Boolean get() = pending.get() > 0
 
+    /** 0.7.0: loudness from the hour's mood, 0 to 1. */
+    @Volatile var volume = 1f
+
     /** Loads the voice ahead of time so the first answer isn't delayed. */
     fun warm(choice: NeuralChoice) { maker.execute { runCatching { ensure(choice) } } }
 
@@ -265,6 +268,7 @@ class NeuralSpeaker(
     private fun play(samples: FloatArray, rate: Int, e: Int, gain: Float) {
         if (epoch.get() != e) return
         val t = trackFor(rate)
+        runCatching { t.setVolume(volume) }
         if (t.playState != AudioTrack.PLAYSTATE_PLAYING) {
             runCatching { t.play() }
             written = t.playbackHeadPosition.toLong() and 0xffffffffL

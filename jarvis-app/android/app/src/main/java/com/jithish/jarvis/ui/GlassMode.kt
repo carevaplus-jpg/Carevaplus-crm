@@ -60,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -167,17 +168,20 @@ fun EdgeGlow(phase: Phase, level: Float, talking: Boolean, modifier: Modifier = 
  * when listening, spins faster while thinking and swells with JARVIS's voice.
  */
 @Composable
-fun GlassOrb(phase: Phase, level: Float, talking: Boolean, modifier: Modifier = Modifier, size: Dp = 240.dp) {
+fun GlassOrb(phase: Phase, level: Float, talking: Boolean, modifier: Modifier = Modifier, size: Dp = 240.dp, mood: com.jithish.jarvis.core.Mood? = null) {
     val t = rememberSeconds()
+    // 0.7.0: at rest the orb takes the colour of the hour's mood and breathes at its pace.
+    val idleTint = mood?.let { Color(0xFF000000.toInt() or it.color) } ?: Blue
+    val breathe = (mood?.breathsPerMin ?: 12f) / 12f * 1.3f
     val lv by animateFloatAsState(level.coerceIn(0f, 1f), spring(dampingRatio = 0.5f, stiffness = 400f), label = "orbLevel")
     val tint by animateColorAsState(
-        when { talking || phase == Phase.Speaking -> Orange; phase == Phase.Listening -> Blue; phase == Phase.Thinking -> Violet; else -> Blue },
+        when { talking || phase == Phase.Speaking -> Orange; phase == Phase.Listening -> Blue; phase == Phase.Thinking -> Violet; else -> idleTint },
         tween(500), label = "orbTint",
     )
     val speed = when (phase) { Phase.Thinking -> 2.6f; Phase.Listening -> 1.5f; else -> if (talking) 1.8f else 0.7f }
     Canvas(modifier.size(size)) {
         val c = center
-        val R = min(this.size.width, this.size.height) / 2f * (0.80f + 0.06f * sin(t * 1.3f) * (if (phase == Phase.Idle && !talking) 1f else 0.3f) + lv * 0.14f)
+        val R = min(this.size.width, this.size.height) / 2f * (0.80f + 0.06f * sin(t * breathe) * (if (phase == Phase.Idle && !talking) 1f else 0.3f) + lv * 0.14f)
         // Outer halo.
         drawCircle(Brush.radialGradient(listOf(tint.copy(alpha = 0.45f), Color.Transparent), c, R * 1.25f), R * 1.25f, c)
         // Swirling colour inside the glass.
@@ -308,6 +312,9 @@ fun GlassHome(
     val idle = state.phase == Phase.Idle && !talking
     val tap: () -> Unit = { if (idle) talk() else engine.stopAll() }
     val now by produceState(ZonedDateTime.now()) { while (true) { value = ZonedDateTime.now(); delay(15_000) } }
+    val mood by engine.mood.collectAsState()
+    // 0.7.0: at rest the orb drifts a little, so JARVIS never looks frozen.
+    val drift = rememberSeconds()
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 18.dp)) {
@@ -330,14 +337,17 @@ fun GlassHome(
             if (!settings.wakeEnabled) WakeOffBanner(onEnableWake)
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 val fit = minOf(maxWidth * 0.78f, maxHeight * 0.92f, 300.dp)
-                GlassOrb(state.phase, level, talking, Modifier.semantics { contentDescription = "JARVIS orb" }.springClick(tap), size = fit)
+                val dx = if (idle) (7f * sin(drift * 0.33f)) else 0f
+                val dy = if (idle) (9f * sin(drift * 0.24f + 1f)) else 0f
+                GlassOrb(state.phase, level, talking, Modifier.offset(dx.dp, dy.dp).semantics { contentDescription = "JARVIS orb" }.springClick(tap), size = fit,
+                    mood = if (settings.moods) mood else null)
             }
 
             val word = statusWord(state.phase, talking)
             AnimatedContent(word, transitionSpec = { (fadeIn(tween(220)) + scaleIn(initialScale = 0.9f)) togetherWith fadeOut(tween(160)) }, label = "glassWord") { w ->
-                Text(
-                    w.ifEmpty { if (settings.wakeEnabled) "Say \u201CHey Jarvis\u201D" else "Tap the orb to talk" },
-                    color = Color.White.copy(alpha = if (w.isEmpty()) 0.6f else 0.95f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+                if (w.isEmpty()) IdleTicker(engine, if (settings.wakeEnabled) "Say \u201CHey Jarvis\u201D" else "Tap the orb to talk")
+                else Text(
+                    w, color = Color.White.copy(alpha = 0.95f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -368,14 +378,14 @@ fun GlassHome(
                         placeholder = { Text("Type to JARVIS", color = Color.White.copy(alpha = 0.5f)) },
                         maxLines = 3,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { if (typed.isNotBlank()) { engine.submit(typed); typed = "" } }),
+                        keyboardActions = KeyboardActions(onSend = { if (typed.isNotBlank()) { engine.submitTyped(typed); typed = "" } }),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                             focusedTextColor = Color.White, unfocusedTextColor = Color.White, cursorColor = Blue,
                         ),
                     )
-                    Box(Modifier.size(42.dp).clip(CircleShape).background(Blue).springClick { if (typed.isNotBlank()) { engine.submit(typed); typed = "" } }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(42.dp).clip(CircleShape).background(Blue).springClick { if (typed.isNotBlank()) { engine.submitTyped(typed); typed = "" } }, contentAlignment = Alignment.Center) {
                         Icon(Icons.AutoMirrored.Filled.Send, "Send", tint = Color.White, modifier = Modifier.size(19.dp))
                     }
                 }
@@ -458,7 +468,9 @@ fun GlassVoiceScreen(engine: Engine, onClose: () -> Unit, onOpenApp: () -> Unit)
             }
             BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 val fit = minOf(maxWidth * 0.8f, maxHeight * 0.9f, 300.dp)
-                GlassOrb(state.phase, level, talking, Modifier.semantics { contentDescription = "JARVIS orb" }.springClick(tap), size = fit)
+                val mood by engine.mood.collectAsState()
+                GlassOrb(state.phase, level, talking, Modifier.semantics { contentDescription = "JARVIS orb" }.springClick(tap), size = fit,
+                    mood = if (engine.settings.value.moods) mood else null)
             }
             Text(statusWord(state.phase, talking).ifEmpty { "Ready" }, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(10.dp))

@@ -133,6 +133,34 @@ data class AppSettings(
     val autoUpdate: Boolean = true,
     /** Siri-style colour glow round the screen edge, over other apps, while JARVIS listens. */
     val siriGlow: Boolean = true,
+    // 0.7.0: alive and always on
+    /** A small glowing orb that floats over other apps; tap it to talk. */
+    val floatingOrb: Boolean = true,
+    /** Where the orb sits: which side (0 left, 1 right) and how far down the screen (0 to 1). */
+    val orbSide: Int = 1,
+    val orbHeight: Float = 0.62f,
+    /** Answer in the owner's own mix of Tamil and English. */
+    val mirrorLanguage: Boolean = true,
+    /** Listen for Tamil and English together and follow switches mid-sentence (Android 14+). */
+    val listenBoth: Boolean = true,
+    /** Calmer at night, brisk in the morning: voice pace, loudness and colours follow the time of day. */
+    val moods: Boolean = true,
+    /** Remember people, past chats and routines (kept on the phone). */
+    val lifeMemory: Boolean = true,
+    /** Offer routines JARVIS has noticed ("you usually play music around now"). */
+    val routineOffers: Boolean = true,
+    /** Only the owner's voice opens private things after "Hey Jarvis". */
+    val voiceId: Boolean = false,
+    /** Wave to wake and swipe to skip songs with the front camera, while the screen is on. */
+    val handMotions: Boolean = false,
+    /** The owner's Sony TV: its address on the home Wi-Fi and the IP control code. */
+    val tvAddress: String = "",
+    val tvCode: String = "",
+    /** The owner's Windows computer running JARVIS PC Link: its address and code. */
+    val pcAddress: String = "",
+    val pcCode: String = "",
+    /** Set once so 0.6 users get the 0.7 friend manner. */
+    val upgraded07: Boolean = false,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

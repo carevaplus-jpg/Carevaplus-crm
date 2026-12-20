@@ -41,7 +41,12 @@ class Senses(
     private val eyes: Boolean,
     private val onEvent: (SenseEvent) -> Unit,
     private val onReading: (SensesReading) -> Unit,
+    /** 0.7.0: waves and swipes. Null when only hand shapes are wanted. */
+    private val onMotion: ((com.jithish.jarvis.core.Motion) -> Unit)? = null,
+    /** Frames between analyses, in ms: the background watch uses fewer to save battery. */
+    private val frameGapMs: Long = 55,
 ) {
+    private val motion = com.jithish.jarvis.core.MotionTracker()
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
     private var recognizer: GestureRecognizer? = null
     private var face: FaceLandmarker? = null
@@ -68,6 +73,14 @@ class Senses(
                             val label = top?.categoryName()
                             update(reading.copy(hand = label?.takeIf { it != "None" }?.let(::friendly) ?: ""))
                             gestureLogic.feed(label, top?.score() ?: 0f, SystemClock.uptimeMillis())?.let(onEvent)
+                            onMotion?.let { cb ->
+                                // The palm's centre, mirrored so left and right are as the owner sees them.
+                                val hand = result.landmarks().firstOrNull()
+                                val pts = hand?.let { lm -> listOf(0, 5, 9, 13, 17).mapNotNull { lm.getOrNull(it) } }.orEmpty()
+                                val x = if (pts.isEmpty()) null else 1f - pts.map { it.x() }.average().toFloat()
+                                val y = if (pts.isEmpty()) null else pts.map { it.y() }.average().toFloat()
+                                motion.feed(x, y, label == "Open_Palm", SystemClock.uptimeMillis())?.let(cb)
+                            }
                         }
                         .setErrorListener { e -> Log.w(TAG, "gesture", e) }
                         .build(),
@@ -129,7 +142,7 @@ class Senses(
         image.use {
             if (closed) return
             val now = SystemClock.uptimeMillis()
-            if (now - lastFrameAt < 55) return // about 18 frames a second is plenty
+            if (now - lastFrameAt < frameGapMs) return // about 18 frames a second is plenty
             lastFrameAt = now
             val bmp = it.toBitmap()
             val rotated = if (it.imageInfo.rotationDegrees == 0) bmp else

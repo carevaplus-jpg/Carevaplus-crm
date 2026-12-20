@@ -38,6 +38,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
     private val needsUnlock = setOf(
         Tools.CALL, Tools.MESSAGE, Tools.NOTIFICATIONS, Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN,
         Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET, Tools.CALENDAR,
+        Tools.REMEMBER_PERSON, Tools.RECALL, Tools.SCREEN_SENSE, Tools.PC,
     )
 
     override suspend fun run(call: ToolCall): String {
@@ -66,8 +67,25 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.VOLUME -> volume(call.str("level").orEmpty())
             Tools.DND -> dnd(call.bool("on") ?: (call.str("on") == "true"))
             Tools.PHONE_CONTROL -> phoneControl(call.str("action").orEmpty())
+            // 0.7.0
+            Tools.REMEMBER_PERSON -> engine.rememberPerson(call.str("name").orEmpty(), call.str("relation").orEmpty(), call.str("note").orEmpty(), call.str("birthday").orEmpty())
+            Tools.RECALL -> engine.recall(call.str("query").orEmpty())
+            Tools.SCREEN_SENSE -> engine.describeScreen(call.str("question").orEmpty())
+            Tools.TV -> engine.tv().run(call.str("action").orEmpty(), call.str("value").orEmpty())
+            Tools.PC -> pcControl(call.str("action").orEmpty(), call.str("value").orEmpty())
             else -> "I can't do that yet."
         }
+    }
+
+    // ---------- 0.7.0: your computer ----------
+
+    private suspend fun pcControl(action: String, value: String): String {
+        val a = action.trim().lowercase().replace(" ", "_")
+        if (a in com.jithish.jarvis.core.PcLink.NEEDS_YES) {
+            val what = if (a == "shutdown") "shut down" else "restart"
+            if (!engine.confirm("Should I $what your computer?", "Anything unsaved on it may be lost.", what.replaceFirstChar { it.uppercase() })) return "Okay, I'll leave your computer on."
+        }
+        return engine.pc().run(a, value)
     }
 
     // ---------- Apps ----------

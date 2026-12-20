@@ -360,14 +360,14 @@ fun GodHome(
                         placeholder = { Text("Type to JARVIS", color = J.text3) },
                         maxLines = 3,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                        keyboardActions = KeyboardActions(onSend = { if (typed.isNotBlank()) { engine.submit(typed); typed = "" } }),
+                        keyboardActions = KeyboardActions(onSend = { if (typed.isNotBlank()) { engine.submitTyped(typed); typed = "" } }),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                             focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent,
                             focusedTextColor = J.text, unfocusedTextColor = J.text, cursorColor = J.cyan,
                         ),
                     )
-                    Box(Modifier.size(44.dp).clip(CircleShape).background(J.cyan).plainClick { if (typed.isNotBlank()) { engine.submit(typed); typed = "" } }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp).clip(CircleShape).background(J.cyan).plainClick { if (typed.isNotBlank()) { engine.submitTyped(typed); typed = "" } }, contentAlignment = Alignment.Center) {
                         Icon(Icons.AutoMirrored.Filled.Send, "Send", tint = Color(0xFF00131C), modifier = Modifier.size(20.dp))
                     }
                 }

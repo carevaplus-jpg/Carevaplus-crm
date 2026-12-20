@@ -10,13 +10,27 @@ object QuickCommands {
         data object Time : Quick()
         /** The owner wants JARVIS to look through the camera. [question] is what to ask about the picture. */
         data class Look(val question: String) : Quick()
+        /** 0.7.0: the owner asks about what's on the phone's screen. [translateTo] is set for "translate this". */
+        data class Screen(val question: String, val translateTo: String? = null) : Quick()
+        /** 0.7.0: "what's this?": the screen when JARVIS was called over another app, the camera inside JARVIS. */
+        data class ThisThing(val question: String) : Quick()
     }
+
+    private val screen = Regex(
+        """^(?:what(?:'s| is)\s+(?:on\s+)?(?:my|the|this)\s+screen|read\s+(?:my|the|this)\s+screen|explain\s+(?:this|my|the)\s+screen|what\s+(?:does|do)\s+(?:this|my\s+screen)\s+(?:say|mean)|summari[sz]e\s+(?:this|my\s+screen|the\s+screen)|is\s+this\s+(?:a\s+)?(?:scam|fake|real|safe|good\s+deal))\b.*$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val translate = Regex("""^translate\s+(?:this|my\s+screen|the\s+screen|it)(?:\s+(?:in)?to\s+(\p{L}+))?$""", RegexOption.IGNORE_CASE)
+    private val thisThing = Regex("""^(?:what(?:'s| is)\s+(?:this|that)|what\s+am\s+i\s+seeing|idhu\s+enna|ithu\s+enna|enna\s+idhu)$""", RegexOption.IGNORE_CASE)
+    private val thisThingTamil = Regex("""^(இது\s+என்ன|என்ன\s+இது)\s*\??$""")
+    private val tv = Regex("""^(?:turn|switch)\s+(on|off)\s+(?:the\s+|my\s+)?tv$|^(?:turn|switch)\s+(?:the\s+|my\s+)?tv\s+(on|off)$|^tv\s+(on|off|mute|unmute|volume\s+up|volume\s+down|pause|play|home)$|^(mute|unmute|pause|play)\s+(?:the\s+)?tv$""", RegexOption.IGNORE_CASE)
+    private val pc = Regex("""^(lock|sleep)\s+(?:my\s+|the\s+)?(?:computer|pc|laptop)$|^(?:put\s+)?(?:my\s+|the\s+)?(?:computer|pc|laptop)\s+to\s+sleep$""", RegexOption.IGNORE_CASE)
 
     private val look = Regex(
         """^(?:can you\s+)?(?:what\s+(?:do|can)\s+you\s+see|what\s+am\s+i\s+(?:looking\s+at|holding)|look(?:\s+at)?\s+(?:this|that)|what\s+is\s+(?:this|that)\s+in\s+front\s+of\s+me|(?:read|translate)\s+this\s+(?:paper|page|label|board|sign|text)|scan\s+this)\b.*$""",
         RegexOption.IGNORE_CASE,
     )
-    private val lookTamil = Regex("""(என்ன\s+தெரி|இதைப்\s*பார்|இது\s+என்ன)""")
+    private val lookTamil = Regex("""(என்ன\s+தெரி|இதைப்\s*பார்)""")
 
     private val open = Regex("""^(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)(?:\s+app)?$""", RegexOption.IGNORE_CASE)
     private val call = Regex("""^(?:please\s+)?(?:call|ring|phone|dial)\s+(.+)$""", RegexOption.IGNORE_CASE)
@@ -54,7 +68,22 @@ object QuickCommands {
         val text = input.trim().trimEnd('.', '!', '?').replace(Regex("""^(?:hey\s+)?jarvis[,\s]+""", RegexOption.IGNORE_CASE), "").trim()
         if (text.isEmpty()) return null
         if (time.matches(text)) return Quick.Time
+        if (thisThing.matches(text) || thisThingTamil.matches(text)) return Quick.ThisThing(text)
+        if (screen.matches(text)) return Quick.Screen(text)
+        translate.matchEntire(text)?.let { m -> return Quick.Screen(text, m.groupValues[1].ifBlank { "English" }.replaceFirstChar { it.uppercase() }) }
         if (look.matches(text) || lookTamil.containsMatchIn(text)) return Quick.Look(text)
+        tv.matchEntire(text)?.let { m ->
+            val raw = (m.groupValues[1] + m.groupValues[2] + m.groupValues[3] + m.groupValues[4]).lowercase().replace(Regex("""\s+"""), " ")
+            val (action, value) = when (raw) {
+                "volume up" -> "volume" to "up"; "volume down" -> "volume" to "down"
+                else -> raw to ""
+            }
+            return tool(Tools.TV, """{"action":${quote(action)},"value":${quote(value)}}""")
+        }
+        pc.matchEntire(text)?.let { m ->
+            val action = if (m.groupValues[1].lowercase() == "lock") "lock" else "sleep"
+            return tool(Tools.PC, """{"action":"$action"}""")
+        }
 
         if (briefing.matches(text) || briefingTamil.containsMatchIn(text)) return tool(Tools.BRIEFING, "{}")
         if (weather.matches(text) || weatherTamil.containsMatchIn(text)) return tool(Tools.WEATHER, "{}")

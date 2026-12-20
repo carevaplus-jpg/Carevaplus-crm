@@ -27,6 +27,8 @@
     <!-- 0.6.0: JARVIS updates itself from its own GitHub releases. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
+    <!-- 0.7.0: wave and swipe with the front camera while the screen is on (only when turned on). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
 
     <queries>
         <intent>
@@ -104,6 +106,11 @@
             android:name=".services.WakeService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".services.GestureWatchService"
+            android:exported="false"
+            android:foregroundServiceType="camera" />
 
         <service
             android:name=".services.JarvisAccessibility"

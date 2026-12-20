@@ -111,7 +111,7 @@ class VisionTest {
     }
 
     @Test fun lookCommands() {
-        for (s in listOf("What do you see?", "Hey Jarvis, what am I looking at", "look at this", "read this label", "இது என்ன?")) {
+        for (s in listOf("What do you see?", "Hey Jarvis, what am I looking at", "look at this", "read this label", "இதைப் பார்")) {
             assertIs<QuickCommands.Quick.Look>(QuickCommands.parse(s), s)
         }
         assertNull(QuickCommands.parse("what do you think about cricket")?.let { it as? QuickCommands.Quick.Look })

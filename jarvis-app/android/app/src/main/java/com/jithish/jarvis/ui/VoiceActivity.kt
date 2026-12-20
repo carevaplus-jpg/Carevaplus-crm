@@ -35,11 +35,13 @@ class VoiceActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        current = this
         engine.voiceScreenVisible = true
         WakeScreen.cancel(this)
     }
 
     override fun onStop() {
+        if (current === this) current = null
         engine.voiceScreenVisible = false
         super.onStop()
         // Leaving the voice mode (home button, screen off) ends it, so it never lingers over the lock screen.
@@ -60,5 +62,10 @@ class VoiceActivity : ComponentActivity() {
                 override fun onDismissSucceeded() { open() }
             })
         } else open()
+    }
+
+    companion object {
+        /** 0.7.0: lets screen sense step the voice mode aside before it looks at the screen underneath. */
+        @Volatile var current: VoiceActivity? = null
     }
 }

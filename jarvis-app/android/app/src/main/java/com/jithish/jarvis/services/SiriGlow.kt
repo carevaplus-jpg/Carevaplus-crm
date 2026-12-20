@@ -1,7 +1,6 @@
 package com.jithish.jarvis.services
 
 import android.content.Context
-import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
@@ -93,11 +92,13 @@ class SiriGlowView(context: Context) : View(context) {
         val shader = SweepGradient(w / 2, h / 2, colors, null).apply { setLocalMatrix(matrix) }
         band.shader = shader
         // Wide and faint to narrow and bright passes make a soft, glowing band.
-        for ((width, alpha, blur) in listOf(Triple(46f, 0.22f, 28f), Triple(26f, 0.45f, 14f), Triple(12f, 0.8f, 6f), Triple(4f, 1f, 0f))) {
+        // 0.7.0: soft edges from many faint strokes instead of a blur filter, which some phones'
+        // renderers skip, leaving the glow invisible.
+        band.maskFilter = null
+        for ((width, alpha) in listOf(54f to 0.07f, 44f to 0.09f, 34f to 0.12f, 26f to 0.16f, 18f to 0.24f, 11f to 0.42f, 6f to 0.7f, 3f to 1f)) {
             val sw = width * density * swell
             band.strokeWidth = sw
             band.alpha = (255 * alpha * shown).toInt().coerceIn(0, 255)
-            band.maskFilter = if (blur > 0f) BlurMaskFilter(blur * density, BlurMaskFilter.Blur.NORMAL) else null
             rect.set(0f, 0f, w, h)
             c.drawRoundRect(rect, corner, corner, band)
         }

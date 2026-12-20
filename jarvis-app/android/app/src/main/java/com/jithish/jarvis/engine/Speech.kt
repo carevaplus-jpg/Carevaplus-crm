@@ -32,6 +32,9 @@ class Listener(private val context: Context) {
 
     val available: Boolean get() = SpeechRecognizer.isRecognitionAvailable(context)
 
+    /** 0.7.0: hear Tamil and English together and follow a switch mid-sentence (Android 14+ recognizers that support it). */
+    var bothLanguages = false
+
     fun start(language: String, preferOnDevice: Boolean, callback: Callback, shortAnswer: Boolean = false) {
         stop()
         val onDevice = preferOnDevice && Build.VERSION.SDK_INT >= 31 &&
@@ -73,6 +76,13 @@ class Listener(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (shortAnswer) 900L else 1400L)
             putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, if (shortAnswer) 700L else 1100L)
+            if (bothLanguages && Build.VERSION.SDK_INT >= 34) {
+                val both = arrayListOf("en-IN", "ta-IN")
+                putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true)
+                putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_DETECTION_ALLOWED_LANGUAGES, both)
+                putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED)
+                putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES, both)
+            }
         }
         runCatching { r.startListening(intent) }.onFailure { callback.onError("Listening couldn't start.", -1) }
     }
@@ -121,6 +131,8 @@ class Speaker(
     private var voiceTa: String = ""
     private var british = false
     private var britishVoice: Voice? = null
+    /** 0.7.0: loudness from the hour's mood, 0 to 1. */
+    private var volume = 1f
     private val progress = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String?) {}
         override fun onDone(utteranceId: String?) { if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() } }
@@ -156,8 +168,9 @@ class Speaker(
     /** Loads the neural voice in the background so the first answer starts quickly. */
     fun warm() { neuralChoice()?.let { neural.warm(it) } }
 
-    fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f, british: Boolean = false) {
+    fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f, british: Boolean = false, volume: Float = 1f) {
         this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa; this.pitch = pitch; this.british = british
+        this.volume = volume.coerceIn(0.2f, 1f); neural.volume = this.volume
     }
 
     /**
@@ -185,6 +198,13 @@ class Speaker(
 
     fun speak(text: String): Boolean {
         if (text.isBlank()) return false
+        // 0.7.0: a sentence mixing Tamil and English is spoken in parts, each by a voice that can say it.
+        val parts = com.jithish.jarvis.core.Mix.speechParts(text)
+        if (parts.size > 1 && parts.any { it.first } && parts.any { !it.first }) {
+            var any = false
+            for ((_, part) in parts) if (speakPhone(part)) any = true
+            return any
+        }
         if (!Lang.isTamil(text)) {
             val choice = neuralChoice()
             if (choice != null) { neural.speak(text, choice, rate); return true }
@@ -205,7 +225,8 @@ class Speaker(
         tts.setSpeechRate(rate)
         tts.setPitch(pitch)
         pending.incrementAndGet()
-        val result = tts.speak(text, TextToSpeech.QUEUE_ADD, null, "u${counter.incrementAndGet()}")
+        val params = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        val result = tts.speak(text, TextToSpeech.QUEUE_ADD, params, "u${counter.incrementAndGet()}")
         if (result != TextToSpeech.SUCCESS) { if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() }; return false }
         return true
     }

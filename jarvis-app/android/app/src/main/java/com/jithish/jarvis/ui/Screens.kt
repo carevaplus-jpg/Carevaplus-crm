@@ -89,12 +89,12 @@ private fun Header(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = J.text2, modifier = Modifier.padding(start = 6.dp, top = 22.dp, bottom = 8.dp))
 }
 
 @Composable
-private fun Field(label: String, value: String, onChange: (String) -> Unit, secret: Boolean = false, placeholder: String = "") {
+internal fun Field(label: String, value: String, onChange: (String) -> Unit, secret: Boolean = false, placeholder: String = "") {
     var shown by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Text(label, color = J.text2, fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp, bottom = 4.dp))
@@ -117,7 +117,7 @@ private fun Field(label: String, value: String, onChange: (String) -> Unit, secr
 }
 
 @Composable
-private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth().plainClick { onChange(!checked) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(title, color = J.text, style = MaterialTheme.typography.titleMedium)
@@ -129,7 +129,7 @@ private fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChang
 }
 
 @Composable
-private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+internal fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(4.dp)) {
         options.forEachIndexed { i, o ->
             Box(
@@ -143,7 +143,7 @@ private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> U
 }
 
 @Composable
-private fun PermissionRow(title: String, why: String, granted: Boolean, onFix: () -> Unit) {
+internal fun PermissionRow(title: String, why: String, granted: Boolean, onFix: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(10.dp).clip(CircleShape).background(if (granted) J.ok else J.amber))
         Spacer(Modifier.width(12.dp))
@@ -155,14 +155,14 @@ private fun PermissionRow(title: String, why: String, granted: Boolean, onFix: (
     }
 }
 
-private fun Context.granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
+internal fun Context.granted(p: String) = ContextCompat.checkSelfPermission(this, p) == PackageManager.PERMISSION_GRANTED
 
-private fun Context.accessibilityOn(): Boolean {
+internal fun Context.accessibilityOn(): Boolean {
     val enabled = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
     return enabled.contains(ComponentName(this, JarvisAccessibility::class.java).flattenToString(), ignoreCase = true) || JarvisAccessibility.instance != null
 }
 
-private fun Context.open(intent: Intent) = runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+internal fun Context.open(intent: Intent) = runCatching { startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
 
 @Composable
 fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
@@ -184,6 +184,9 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         contentPadding = PaddingValues(bottom = 40.dp),
     ) {
         item { Header("Settings", onBack) }
+
+        // ---------- 0.7.0: alive and always on ----------
+        item { AliveSettings(engine, onMemory) }
 
         // ---------- JARVIS's voice (0.4.0) ----------
         item { SectionTitle("JARVIS's voice") }
@@ -502,6 +505,7 @@ fun MemoryScreen(engine: Engine, onBack: () -> Unit) {
                 Icon(Icons.Filled.Delete, "Forget", tint = J.text2, modifier = Modifier.size(22.dp).plainClick { engine.forgetFact(f.id) })
             }
         }
+        item { MemoryExtras(engine) }
         if (facts.isNotEmpty()) item {
             Text("Forget everything", color = J.danger, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 18.dp, start = 6.dp).plainClick { confirmWipe = true })
         }
@@ -510,7 +514,7 @@ fun MemoryScreen(engine: Engine, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { confirmWipe = false },
             title = { Text("Forget everything?") },
-            text = { Text("This deletes every fact I remember about you and this conversation. It can't be undone.") },
+            text = { Text("This deletes every fact, person, routine and conversation I remember. It can't be undone.") },
             confirmButton = { TextButton({ engine.forgetEverything(); confirmWipe = false }) { Text("Forget all", color = J.danger) } },
             dismissButton = { TextButton({ confirmWipe = false }) { Text("Keep") } },
             containerColor = Color(0xFF111827),
@@ -730,7 +734,7 @@ private fun UpdateCard(engine: Engine) {
 }
 
 @Composable
-private fun Meter(value: Float, mark: Float?, color: Color) {
+internal fun Meter(value: Float, mark: Float?, color: Color) {
     Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(Color.White.copy(alpha = 0.08f))) {
         Box(Modifier.fillMaxWidth(value.coerceIn(0f, 1f)).height(10.dp).clip(RoundedCornerShape(5.dp)).background(color))
         if (mark != null) Box(Modifier.fillMaxWidth(mark.coerceIn(0f, 1f)).height(10.dp)) {
