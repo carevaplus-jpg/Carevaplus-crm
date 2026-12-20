@@ -1,6 +1,5 @@
 package com.jithish.jarvis.services
 
-import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.BlurMaskFilter
 import android.graphics.Canvas
@@ -18,7 +17,6 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
-import android.view.animation.LinearInterpolator
 import com.jithish.jarvis.engine.Phase
 import kotlin.math.max
 import kotlin.math.min
@@ -51,14 +49,19 @@ class SiriGlowView(context: Context) : View(context) {
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 15f * density; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
     private val matrix = Matrix()
     private val rect = RectF()
-    private val ticker = ValueAnimator.ofFloat(0f, 1f).apply {
-        duration = 1000; repeatCount = ValueAnimator.INFINITE; interpolator = LinearInterpolator()
-        addUpdateListener { step() }
+    // A frame-by-frame loop (not an animator), so it still moves when the phone's animations are turned off.
+    private var running = false
+    private val frame = object : android.view.Choreographer.FrameCallback {
+        override fun doFrame(frameTimeNanos: Long) {
+            if (!running) return
+            step()
+            if (running) android.view.Choreographer.getInstance().postFrameCallback(this)
+        }
     }
 
     fun show(on: Boolean) {
         target = if (on) 1f else 0f
-        if (on && !ticker.isRunning) ticker.start()
+        if (on && !running) { running = true; visibility = VISIBLE; android.view.Choreographer.getInstance().postFrameCallback(frame) }
     }
 
     private fun step() {
@@ -66,11 +69,11 @@ class SiriGlowView(context: Context) : View(context) {
         shown += (target - shown) * 0.12f
         val lv = level.coerceIn(0f, 1f)
         smooth = if (lv > smooth) smooth + (lv - smooth) * 0.5f else smooth * 0.9f + lv * 0.1f
-        if (target == 0f && shown < 0.01f) { shown = 0f; ticker.cancel(); visibility = GONE } else visibility = VISIBLE
+        if (target == 0f && shown < 0.01f) { shown = 0f; running = false; visibility = GONE } else visibility = VISIBLE
         invalidate()
     }
 
-    override fun onDetachedFromWindow() { ticker.cancel(); super.onDetachedFromWindow() }
+    override fun onDetachedFromWindow() { running = false; super.onDetachedFromWindow() }
 
     override fun onDraw(c: Canvas) {
         if (shown <= 0f) return
