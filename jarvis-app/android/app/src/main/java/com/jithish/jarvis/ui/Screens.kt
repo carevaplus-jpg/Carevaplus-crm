@@ -189,6 +189,28 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         item { SectionTitle("JARVIS's voice") }
         item { NeuralVoiceCard(engine) }
 
+        // ---------- 0.6.0: proactive, glow and updates ----------
+        item { SectionTitle("How JARVIS acts on its own") }
+        item {
+            GlassCard {
+                Text("How proactive", color = J.text2, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Segmented(listOf("Quiet", "Normal", "Very proactive"), s.proactive.coerceIn(0, 2)) { i -> engine.settings.update { it.copy(proactive = i) } }
+                Spacer(Modifier.height(6.dp))
+                Text(when (s.proactive) {
+                    0 -> "I only speak when you talk to me."
+                    1 -> "I warn you about low battery and events starting in 10 minutes."
+                    else -> "Also: your briefing when you first unlock in the morning, a look at tomorrow in the evening, a heads-up 30 minutes before events, rain warnings and a reminder to charge at night. Quiet when the phone is on silent."
+                }, color = J.text3, fontSize = 12.sp)
+                ToggleRow("Siri-style glow", "Colours flow round the screen edge over any app while I listen and talk. Needs \"Display over other apps\".", s.siriGlow) { v ->
+                    engine.settings.update { it.copy(siriGlow = v) }
+                    if (v && !android.provider.Settings.canDrawOverlays(context)) context.open(Intent(android.provider.Settings.ACTION_MANAGE_OVERLAY_PERMISSION, android.net.Uri.parse("package:${context.packageName}")))
+                }
+            }
+        }
+        item { SectionTitle("Updates") }
+        item { UpdateCard(engine) }
+
         // ---------- Brain ----------
         item { SectionTitle("Brain · free cloud models") }
         item {
@@ -421,7 +443,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
 
         item {
             Text(
-                "JARVIS 0.5.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
+                "JARVIS 0.6.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
                 color = J.text3, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 24.dp, start = 6.dp, end = 6.dp),
             )
         }
@@ -660,14 +682,50 @@ private fun WakeTestPanel(engine: Engine) {
         Spacer(Modifier.height(8.dp))
         Text("Match with \"Hey Jarvis\"  ${(d.peak * 100).toInt()}%", color = J.text3, fontSize = 11.sp)
         Meter(d.peak, d.threshold, if (d.peak >= d.threshold) J.ok else J.amber)
+        if (d.input.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Text("Microphone input: ${d.input}" + if (d.otherRecorders > 0) "  •  ${d.otherRecorders} other app${if (d.otherRecorders == 1) "" else "s"} recording" else "", color = J.text3, fontSize = 11.sp)
+        }
         if (d.problem.isNotBlank()) {
             Spacer(Modifier.height(8.dp))
             Text(d.problem, color = J.danger, fontSize = 13.sp)
         }
-        if (!d.running) {
-            Spacer(Modifier.height(8.dp))
-            Text("Start listening", color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick { WakeService.start(context) })
+        Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Text(if (d.running) "Fix microphone" else "Start listening", color = J.cyan, fontSize = 14.sp,
+                modifier = Modifier.plainClick { if (d.running) WakeService.restart(context) else WakeService.start(context) })
+            Text("Microphone permission", color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick {
+                runCatching {
+                    context.startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:${context.packageName}")).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            })
         }
+    }
+}
+
+@Composable
+private fun UpdateCard(engine: Engine) {
+    val s by engine.settings.flow.collectAsState()
+    val u by engine.updater.state.collectAsState()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    GlassCard {
+        Text("JARVIS ${engine.updater.installedName}", color = J.text, style = MaterialTheme.typography.titleMedium)
+        Text(u.status.ifBlank { "I look for a new version every few hours, download it on Wi-Fi and install it while I'm idle." }, color = J.text2, fontSize = 13.sp)
+        if (u.progress in 0f..1f) { Spacer(Modifier.height(6.dp)); Meter(u.progress, null, J.cyan) }
+        u.available?.notes?.takeIf { it.isNotBlank() && u.available!!.versionCode > engine.updater.installedCode }?.let {
+            Spacer(Modifier.height(6.dp)); Text("New in ${u.available!!.versionName}: $it", color = J.text3, fontSize = 12.sp)
+        }
+        ToggleRow("Update by itself", "The first update asks you to tap Update once. After that, newer Android phones let me update quietly.", s.autoUpdate) { v -> engine.settings.update { it.copy(autoUpdate = v) } }
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
+            Text("Allow updates", color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick {
+                context.open(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:${context.packageName}")))
+            })
+            Spacer(Modifier.height(8.dp))
+        }
+        Text(if (u.busy) "Working on it" else "Check for updates now", color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick {
+            if (!u.busy) scope.launch { engine.updater.check(auto = false) }
+        })
     }
 }
 

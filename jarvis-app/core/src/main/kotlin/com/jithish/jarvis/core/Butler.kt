@@ -254,3 +254,36 @@ class Watchman(private val address: () -> String = { "sir" }) {
             else "$what$where starts in $mins minutes, $a.")
     }
 }
+
+/** 0.6.0: extra heads-ups for "very proactive" JARVIS. Each is said once a day at most. */
+class Lookout(private val address: () -> String = { "sir" }) {
+    private val said = mutableSetOf<String>()
+
+    /** A heads-up half an hour before a timed event, on top of the 10-minute one. */
+    fun eventSoon(events: List<EventInfo>, nowMillis: Long, hideTitle: Boolean = false): HeadsUp? {
+        val a = address().ifBlank { "sir" }
+        val e = events.filter { !it.allDay && it.startMillis - nowMillis in 25 * 60_000L..35 * 60_000L }.minByOrNull { it.startMillis } ?: return null
+        val key = "event30-${e.title}-${e.startMillis}"
+        if (!said.add(key)) return null
+        val what = if (hideTitle) "Your next calendar event" else e.title
+        val where = if (e.location.isNotBlank() && !hideTitle) " at ${e.location}" else ""
+        return HeadsUp(key, "$what$where is in half an hour, $a. Time to start getting ready.")
+    }
+
+    /** Rain likely today: said once, in the morning or early afternoon. */
+    fun rain(w: WeatherNow?, now: ZonedDateTime): HeadsUp? {
+        val chance = w?.rainChance ?: return null
+        if (chance < 60 || now.hour !in 6..15) return null
+        val key = "rain-${now.toLocalDate()}"
+        if (!said.add(key)) return null
+        return HeadsUp(key, "There's a $chance percent chance of rain today, ${address().ifBlank { "sir" }}. An umbrella might be wise.")
+    }
+
+    /** Late evening, low battery and not charging: a reminder to charge before bed. */
+    fun bedtimeCharge(pct: Int?, charging: Boolean, now: ZonedDateTime): HeadsUp? {
+        if (pct == null || charging || pct >= 40 || now.hour !in 22..23) return null
+        val key = "bedcharge-${now.toLocalDate()}"
+        if (!said.add(key)) return null
+        return HeadsUp(key, "Battery at $pct percent, ${address().ifBlank { "sir" }}. Best to charge overnight so I'm ready in the morning.")
+    }
+}

@@ -27,6 +27,8 @@ import com.jithish.jarvis.core.Butler
 import com.jithish.jarvis.core.Briefing
 import com.jithish.jarvis.core.HeadsUp
 import com.jithish.jarvis.core.Watchman
+import com.jithish.jarvis.core.Lookout
+import com.jithish.jarvis.core.Proactive
 import com.jithish.jarvis.core.Lang
 import com.jithish.jarvis.offline.OfflineBrainManager
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -71,6 +73,10 @@ data class WakeDebug(
     val silentMs: Long = 0,
     val heardAt: Long = 0,
     val problem: String = "",
+    /** 0.6.0: which microphone input is open, whether Android is muting it, and how many other apps record. */
+    val input: String = "",
+    val mutedByAndroid: Boolean = false,
+    val otherRecorders: Int = 0,
 )
 
 data class ChatLine(val id: Long, val fromUser: Boolean, val text: String, val note: String? = null)
@@ -120,6 +126,9 @@ class Engine(private val context: Context) {
     private val _telemetry = MutableStateFlow(Telemetry())
     val telemetry: StateFlow<Telemetry> = _telemetry.asStateFlow()
     private val watchman = Watchman { settings.value.addressAs }
+    private val lookout = Lookout { settings.value.addressAs }
+    /** 0.6.0: keeps JARVIS up to date. */
+    val updater = Updater(context)
 
     private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<UiEvent> = _events.asSharedFlow()
@@ -205,6 +214,15 @@ class Engine(private val context: Context) {
             }
             override fun onError(message: String, code: Int) {
                 textSink = null
+                // If Android won't let JARVIS listen from behind another app, open the voice screen and try again.
+                if (glowWake && !activityVisible && !voiceScreenVisible && code in listOf(
+                        android.speech.SpeechRecognizer.ERROR_AUDIO, android.speech.SpeechRecognizer.ERROR_CLIENT,
+                        android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, -1)) {
+                    glowWake = false
+                    showVoiceScreen()
+                    scope.launch { delay(700); startListening() }
+                    return
+                }
                 // A follow-up that hears nothing just goes quiet; no need to say so.
                 val silent = quietListen && (code == android.speech.SpeechRecognizer.ERROR_NO_MATCH || code == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
                 _state.update { it.copy(phase = Phase.Idle, status = if (silent) "" else message, level = 0f) }
@@ -262,8 +280,12 @@ class Engine(private val context: Context) {
         }
         // Light the screen and show the voice mode, even over the lock screen, when Android allows it;
         // otherwise JARVIS answers by voice alone.
-        if (!activityVisible && !voiceScreenVisible) showVoiceScreen()
         val s = settings.value
+        if (!activityVisible && !voiceScreenVisible) {
+            // 0.6.0: when the phone is unlocked, answer over whatever is on screen with the Siri-style glow.
+            if (s.siriGlow && com.jithish.jarvis.services.SiriGlow.allowed(context) && !sensors.locked()) glowWake = true
+            else showVoiceScreen()
+        }
         when {
             morningBriefingDue() -> { chime(); briefing(greet = true, listenAfter = true) }
             s.wakeReply == "voice" && s.speakReplies -> acknowledgeThenListen()
@@ -331,10 +353,25 @@ class Engine(private val context: Context) {
                     sensors.weather(s.weatherPlace)
                     _telemetry.value = sensors.snapshot()
                 }
-                if (s.headsUps) {
+                if (s.headsUps && s.proactive > Proactive.OFF) {
                     snap.batteryPct?.let { watchman.battery(it, snap.charging) }?.let(::headsUp)
                     val events = withContext(Dispatchers.IO) { sensors.events().orEmpty() }
                     watchman.events(events, System.currentTimeMillis(), hideTitle = sensors.locked())?.let(::headsUp)
+                    // 0.6.0: very proactive extras.
+                    if (s.proactive >= Proactive.VERY) {
+                        val now = java.time.ZonedDateTime.now()
+                        lookout.eventSoon(events, System.currentTimeMillis(), hideTitle = sensors.locked())?.let(::headsUp)
+                        lookout.rain(sensors.cached(), now)?.let(::headsUp)
+                        lookout.bedtimeCharge(snap.batteryPct, snap.charging, now)?.let(::headsUp)
+                    }
+                }
+            }
+            // 0.6.0: look for a new JARVIS every few hours, and install it only while nothing is happening.
+            runCatching {
+                val last = store.get(UPDATE_KEY)?.toLongOrNull() ?: 0L
+                if (settings.value.autoUpdate && _state.value.phase == Phase.Idle && System.currentTimeMillis() - last > Updater.EVERY_HOURS * 3600_000) {
+                    store.put(UPDATE_KEY, System.currentTimeMillis().toString())
+                    updater.check(auto = true)
                 }
             }
             delay(if (activityVisible) 20_000 else 60_000)
@@ -357,6 +394,37 @@ class Engine(private val context: Context) {
             sounds.enabled = s.sounds
             sounds.play(Sounds.Cue.Gesture)
             speaker.speak(h.text)
+        }
+    }
+
+    /**
+     * 0.6.0: the first unlock of the morning gets the briefing, and the first unlock of the
+     * evening a look at tomorrow. Spoken when the phone isn't on silent, otherwise shown as a note.
+     */
+    private fun onUnlock() {
+        val s = settings.value
+        if (s.proactive < Proactive.VERY || !s.headsUps) return
+        val now = java.time.ZonedDateTime.now()
+        val kind = Proactive.onUnlock(now, store.get(BRIEF_KEY), store.get(EVENING_KEY)) ?: return
+        if (kind == "morning" && !s.morningBriefing) return
+        val st = _state.value
+        if (st.phase != Phase.Idle || st.confirm != null) return
+        val audio = context.getSystemService(AudioManager::class.java)
+        val quietTime = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.mode != AudioManager.MODE_NORMAL || audio.isMusicActive
+        scope.launch {
+            delay(900)
+            if (kind == "morning") {
+                if (quietTime || !s.speakReplies) {
+                    store.put(BRIEF_KEY, now.toLocalDate().toString())
+                    postHeadsUp(briefingText(greet = true))
+                } else briefing(greet = true)
+            } else {
+                store.put(EVENING_KEY, now.toLocalDate().toString())
+                val tomorrow = withContext(Dispatchers.IO) { sensors.events(1).orEmpty() }
+                val text = Proactive.eveningPreview(now, if (sensors.locked()) tomorrow.map { it.copy(title = "an event", location = "") } else tomorrow,
+                    null, s.addressAs, tamil = s.listenLanguage == "ta-IN")
+                headsUp(com.jithish.jarvis.core.HeadsUp("evening-${now.toLocalDate()}", text))
+            }
         }
     }
 
@@ -577,6 +645,31 @@ class Engine(private val context: Context) {
         WakeScreen.post(context, intent)
     }
 
+    /** 0.6.0: true while JARVIS answers over another app with the Siri-style glow instead of its own screen. */
+    @Volatile private var glowWake = false
+
+    /** Keeps the Siri-style glow over other apps in step with what JARVIS is doing. */
+    private fun glowLoop() = scope.launch {
+        var on = false
+        while (true) {
+            val st = _state.value
+            val busy = st.phase != Phase.Idle || speaker.isSpeaking
+            val want = settings.value.siriGlow && busy && !activityVisible && !voiceScreenVisible
+            if (want || on) {
+                val level = if (speaker.isSpeaking) _voiceLevel.value else st.level
+                val caption = when (st.phase) {
+                    Phase.Listening -> st.heard
+                    Phase.Speaking -> st.reply.takeLast(80)
+                    else -> ""
+                }
+                runCatching { com.jithish.jarvis.services.SiriGlow.update(context, want, st.phase, level, caption) }
+                on = want
+            }
+            if (!busy) glowWake = false
+            delay(if (on) 40 else 200)
+        }
+    }
+
     private fun voiceMeter() = scope.launch {
         var last = 0f
         while (true) {
@@ -595,12 +688,20 @@ class Engine(private val context: Context) {
         if (!settings.value.lookUpgraded05) settings.update { it.copy(homeLook = "glass", lookUpgraded03 = true, lookUpgraded04 = true, lookUpgraded05 = true) }
         watch()
         voiceMeter()
+        glowLoop()
+        runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(context, object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context, i: Intent) { if (i.action == Intent.ACTION_USER_PRESENT) onUnlock() }
+            }, android.content.IntentFilter(Intent.ACTION_USER_PRESENT), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        }
         scope.launch { delay(1500); speaker.warm() }
     }
 
     companion object {
         private const val MEMORY_KEY = "memory_v1"
         private const val BRIEF_KEY = "last_briefing_day"
+        private const val EVENING_KEY = "last_evening_day"
+        private const val UPDATE_KEY = "last_update_check"
         /** Tools after which a conversation naturally carries on. */
         private val TALK_TOOLS = setOf(
             Tools.BRIEFING, Tools.WEATHER, Tools.CALENDAR, Tools.DEVICE, Tools.NOTIFICATIONS,

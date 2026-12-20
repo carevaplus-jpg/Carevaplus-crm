@@ -339,6 +339,31 @@ sleep 15
 adb shell locksettings clear --old 1357 >> "$OUT/lock.txt" 2>&1 || true
 adb shell input keyevent 82; sleep 1; adb shell wm dismiss-keyguard; sleep 2
 
+# ---------- 0.6.0: Siri-style glow over other apps, proactive and update settings, mic fix ----------
+adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow >> "$OUT/lock.txt" 2>&1 || true
+adb shell am start -n $PKG/.ui.MainActivity; sleep 3
+tap "Settings"; sleep 3
+scroll_to "How proactive"; sleep 1
+shot 49-proactive-settings
+expect "Very proactive"
+scroll_to "Check for updates now"; sleep 1
+shot 50-updates
+expect "JARVIS 0.6.0"
+find_tap "Check for updates now"; sleep 8
+shot 50b-update-check
+scroll_to "Fix microphone"; sleep 3
+shot 51-mic-test
+expect "Microphone input"
+adb shell input keyevent 4; sleep 2
+adb shell am start -a android.settings.SETTINGS; sleep 3   # another app in front, phone unlocked
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 1; shot 52-siri-glow
+sleep 2; shot 52b-siri-glow
+adb shell dumpsys window windows | grep -E "JARVIS glow" | head -3 > "$OUT/glow-window.txt" || true
+adb shell dumpsys activity activities | grep -E "VoiceActivity" | head -3 > "$OUT/glow-voice-activity.txt" || true
+if grep -q "JARVIS glow" "$OUT/glow-window.txt" || grep -q "VoiceActivity" "$OUT/glow-voice-activity.txt"; then echo "glow or voice mode shown over another app"; else echo "MISSING: no glow and no voice mode over another app" | tee -a "$OUT/problems.txt"; fail=1; fi
+sleep 12; shot 53-glow-after
+
 adb logcat -d > "$OUT/logcat.txt"
 if grep -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt"; then echo "CRASH found"; fail=1; else rm -f "$OUT/crashes.txt"; fi
 grep -iE "jarvis|onnx|mediapipe|llama|AndroidRuntime" "$OUT/logcat.txt" | grep -iE " E |error|exception" | head -80 > "$OUT/errors.txt" || true

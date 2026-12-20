@@ -5,6 +5,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -110,12 +112,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handle(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_UPDATE, false) == true) {
+            intent.removeExtra(EXTRA_UPDATE)
+            lifecycleScope.launch { engine.updater.check(auto = false) }
+        }
         if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true || intent?.action == Intent.ACTION_ASSIST) {
             listenRequest.value++
         }
     }
 
-    companion object { const val EXTRA_LISTEN = "listen" }
+    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update" }
 }
 
 enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram }

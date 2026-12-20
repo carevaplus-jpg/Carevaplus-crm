@@ -1,8 +1,15 @@
-# JARVIS 0.5.0
+# JARVIS 0.6.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 0.6.0: mic fix, proactive, self-update, Siri-style glow
+
+- **"Hey Jarvis" microphone fix:** if the phone gives JARVIS pure silence, it tries six microphone inputs in turn and remembers the one that works. It reopens the microphone each time you open JARVIS (Android only lets an app start hearing while it's open), and Settings › Test "Hey Jarvis" now shows the input in use, whether another app is recording, and a **Fix microphone** button. The mic meter is on a decibel scale, so quiet speech shows.
+- **Very proactive (default):** the morning briefing on your first unlock after 5 am, a look at tomorrow on the first unlock after 7 pm, a heads-up 30 minutes before events (as well as 10), a rain warning, and a reminder to charge at night. Quiet when the phone is on silent. Settings › How JARVIS acts on its own: Quiet, Normal or Very proactive.
+- **Updates itself:** every 6 hours JARVIS reads `jarvis/update.json` on the `jarvis-updates` branch, downloads a newer signed APK from this repository's GitHub releases (by itself on Wi-Fi), checks its SHA-256 and installs it with Android's installer. The first update asks for one tap; after that Android 12+ can update it quietly. Settings › Updates has Check now.
+- **Siri-style glow:** while JARVIS listens, thinks or talks over another app, bands of colour flow round the screen edge and swell with the voice, with a small glass caption. Our own drawing. Needs "Display over other apps"; on a locked phone the full voice screen opens as before.
 
 ## New in 0.5.0: Liquid Glass
 

@@ -32,6 +32,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import com.jithish.jarvis.JarvisApp
+import com.jithish.jarvis.core.MicLevel
 import com.jithish.jarvis.core.OpenWakeWord
 import com.jithish.jarvis.core.WakeTrigger
 import com.jithish.jarvis.engine.WakeDebug
@@ -50,6 +51,8 @@ import kotlinx.coroutines.withContext
  * Listens for "Hey Jarvis" all day. The microphone audio never leaves the phone: the wake
  * model runs here, and only after it hears its name does JARVIS start a real conversation.
  */
+data class MicInput(val source: Int, val name: String, val echoCancel: Boolean)
+
 class WakeService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var loop: Job? = null
@@ -84,7 +87,9 @@ class WakeService : Service() {
             // Android refuses a microphone service started from the background; the app retries when opened.
             stopSelf(); return START_NOT_STICKY
         }
-        if (loop?.isActive != true) loop = scope.launch { listenLoop() }
+        if (intent?.action == ACTION_RESTART) { loop?.cancel(); loop = null }
+        // Opened again from the app: reopen the microphone now that Android allows it to hear.
+        if (loop?.isActive == true) reopen = true else loop = scope.launch { listenLoop() }
         WakeScreen.cancelRestartNote(this)
         return START_STICKY
     }
@@ -108,76 +113,130 @@ class WakeService : Service() {
         val buffer = ShortArray(OpenWakeWord.CHUNK)
         var trigger = WakeTrigger(engine.settings.value.wakeThreshold)
         var threshold = engine.settings.value.wakeThreshold
+        // 0.6.0: if one microphone input gives silence, JARVIS tries the next one, and remembers the one that works.
+        var input = engine.settings.value.wakeMicInput.coerceIn(0, INPUTS.lastIndex)
+        var triedThisRound = 0
+        var heardSound = false
+        var muted = false
+        var others = 0
+        var askedForTap = false
+        fun close() {
+            record?.let { runCatching { it.stop() }; it.release() }; record = null
+            engine.wakeMicOpen = false
+        }
         try {
             while (scope.isActive) {
                 holdAwake(engine.settings.value.screenOffWake)
                 if (engine.wakePaused) {
-                    record?.let { runCatching { it.stop() }; it.release() }; record = null
-                    engine.wakeMicOpen = false
+                    close()
                     engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = false, level = 0f)
                     detector.reset()
                     delay(250); continue
                 }
+                if (reopen) { reopen = false; close(); silent = 0; triedThisRound = 0 }
                 if (record == null) {
-                    record = openMic() ?: run {
-                        engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = false, problem = "The microphone couldn't be opened. Another app may be using it.")
-                        delay(2000); null
+                    record = openMic(INPUTS[input]) ?: run {
+                        engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = false, input = INPUTS[input].name, problem = "The microphone couldn't be opened. Another app may be using it.")
+                        input = (input + 1) % INPUTS.size
+                        delay(1500); null
                     }
                     if (record == null) continue
-                    engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = true, problem = "")
+                    android.util.Log.i("JarvisWake", "microphone open: ${INPUTS[input].name}")
+                    heardSound = false
+                    engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = true, input = INPUTS[input].name)
                     engine.wakeMicOpen = true
                 }
-                val n = record.read(buffer, 0, buffer.size)
+                val rec = record ?: continue
+                val n = rec.read(buffer, 0, buffer.size)
                 if (n <= 0) { delay(50); continue }
                 // While JARVIS is talking, hearing its name means "stop and listen", so ask for a surer match.
                 val t = (engine.settings.value.wakeThreshold + if (engine.busyTalking) 0.15f else 0f).coerceAtMost(0.9f)
                 if (t != threshold) { threshold = t; trigger = WakeTrigger(t) }
-                // Loudness and silence, for the test screen and to spot a microphone held by another app.
-                var sum = 0.0; var nonZero = false
-                for (k in 0 until n) { val v = buffer[k].toInt(); sum += v.toDouble() * v; if (v != 0) nonZero = true }
+                var sum = 0.0
+                for (k in 0 until n) { val v = buffer[k].toDouble(); sum += v * v }
                 val rms = kotlin.math.sqrt(sum / n).toFloat()
-                silent = if (nonZero) 0 else silent + n * 1000L / OpenWakeWord.SAMPLE_RATE
+                if (MicLevel.isSilent(buffer, n)) {
+                    silent += n * 1000L / OpenWakeWord.SAMPLE_RATE
+                } else {
+                    silent = 0
+                    if (!heardSound) {
+                        heardSound = true; triedThisRound = 0; askedForTap = false
+                        if (engine.settings.value.wakeMicInput != input) { val i = input; engine.settings.update { it.copy(wakeMicInput = i) } }
+                    }
+                }
+                if (silent > 2500) {
+                    // Pure silence: Android is muting JARVIS or another input is needed. Look, then try the next input.
+                    val (m, o) = micState(rec)
+                    muted = m; others = o
+                    android.util.Log.w("JarvisWake", "silence on ${INPUTS[input].name} (muted by Android: $m, other apps recording: $o)")
+                    close(); silent = 0
+                    input = (input + 1) % INPUTS.size
+                    triedThisRound++
+                    if (triedThisRound >= INPUTS.size) {
+                        triedThisRound = 0
+                        engine.wakeDebug.value = engine.wakeDebug.value.copy(
+                            level = 0f, mutedByAndroid = muted, otherRecorders = others,
+                            problem = when {
+                                others > 0 -> "Another app is using the microphone, so your phone gives JARVIS silence. Close that app (a call or screen recorder, for example), then tap Fix microphone."
+                                muted || !engine.activityVisible -> "Android is muting the microphone for JARVIS. Tap Fix microphone; if that doesn't help, check that Microphone access is on in your quick settings."
+                                else -> "Every microphone input gives silence. Check that Microphone access is on in your quick settings and JARVIS has microphone permission."
+                            },
+                        )
+                        // Android only lets an app switch the microphone back on while it's open, so ask for one tap.
+                        if (!engine.activityVisible && !askedForTap) { askedForTap = true; WakeScreen.postRestartNote(this, fix = true) }
+                        delay(if (engine.activityVisible) 1500 else 20_000)
+                    }
+                    continue
+                }
                 val score = detector.process(buffer, n) ?: continue
                 peak = maxOf(score, peak * 0.97f)
                 val nowMs = android.os.SystemClock.elapsedRealtime()
                 if (nowMs - lastShown > 120) {
                     lastShown = nowMs
                     engine.wakeDebug.value = engine.wakeDebug.value.copy(
-                        running = true, micOpen = true, level = (rms / 3000f).coerceIn(0f, 1f), score = score, peak = peak, threshold = t, silentMs = silent,
-                        problem = if (silent > 3000) "Your phone is giving JARVIS silence: another app may be holding the microphone." else "",
+                        running = true, micOpen = true, level = MicLevel.meter(rms), score = score, peak = peak, threshold = t, silentMs = silent,
+                        input = INPUTS[input].name, mutedByAndroid = false, otherRecorders = 0,
+                        problem = if (heardSound) "" else engine.wakeDebug.value.problem,
                     )
                 }
                 if (trigger.feed(score)) {
                     android.util.Log.i("JarvisWake", "heard Hey Jarvis (score $score)")
                     engine.wakeDebug.value = engine.wakeDebug.value.copy(heardAt = System.currentTimeMillis(), peak = maxOf(peak, score))
-                    record.let { runCatching { it.stop() }; it.release() }; record = null
-                    engine.wakeMicOpen = false
+                    close()
                     detector.reset()
                     withContext(Dispatchers.Main) { engine.onWake() }
                     delay(600)
                 }
             }
         } finally {
-            record?.let { runCatching { it.stop() }; it.release() }
-            engine.wakeMicOpen = false
+            close()
             engine.wakeDebug.value = engine.wakeDebug.value.copy(running = false, micOpen = false, level = 0f)
             detector.close()
         }
     }
 
-    private fun openMic(): AudioRecord? {
+    /** Whether Android is muting our recording, and how many other recordings are running. */
+    private fun micState(r: AudioRecord): Pair<Boolean, Int> = runCatching {
+        val configs = getSystemService(android.media.AudioManager::class.java).activeRecordingConfigurations
+        val ours = configs.firstOrNull { it.clientAudioSessionId == r.audioSessionId }
+        val muted = Build.VERSION.SDK_INT >= 29 && ours?.isClientSilenced == true
+        muted to configs.count { it.clientAudioSessionId != r.audioSessionId }
+    }.getOrDefault(false to 0)
+
+    private fun openMic(input: MicInput): AudioRecord? {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return null
         val min = AudioRecord.getMinBufferSize(OpenWakeWord.SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         return runCatching {
             @Suppress("MissingPermission")
             val r = AudioRecord(
-                MediaRecorder.AudioSource.VOICE_RECOGNITION, OpenWakeWord.SAMPLE_RATE,
+                input.source, OpenWakeWord.SAMPLE_RATE,
                 AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, OpenWakeWord.CHUNK * 4),
             )
             if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); null } else {
                 // Helps hear "Hey Jarvis" over JARVIS's own voice on phones that support it.
-                if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) runCatching { android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.enabled = true }
-                r.startRecording(); r
+                if (input.echoCancel && android.media.audiofx.AcousticEchoCanceler.isAvailable()) runCatching { android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.enabled = true }
+                r.startRecording()
+                if (r.recordingState != AudioRecord.RECORDSTATE_RECORDING) { r.release(); null } else r
             }
         }.getOrNull()
     }
@@ -214,6 +273,23 @@ class WakeService : Service() {
         private const val CHANNEL = "jarvis_wake"
         private const val NOTE_ID = 7
         private const val ACTION_STOP = "com.jithish.jarvis.STOP_WAKE"
+        private const val ACTION_RESTART = "com.jithish.jarvis.RESTART_WAKE"
+        @Volatile private var reopen = false
+
+        /** The microphone inputs to try, in order. Some phones give silence on one and sound on another. */
+        val INPUTS = buildList {
+            add(MicInput(MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice recognition", true))
+            add(MicInput(MediaRecorder.AudioSource.MIC, "Main microphone", false))
+            add(MicInput(MediaRecorder.AudioSource.VOICE_RECOGNITION, "Voice recognition, plain", false))
+            add(MicInput(MediaRecorder.AudioSource.CAMCORDER, "Camera microphone", false))
+            add(MicInput(MediaRecorder.AudioSource.VOICE_COMMUNICATION, "Call microphone", false))
+            add(MicInput(MediaRecorder.AudioSource.UNPROCESSED, "Raw microphone", false))
+        }
+
+        /** Restarts listening from scratch. Call it while the app is open, so Android lets JARVIS hear. */
+        fun restart(context: Context) {
+            runCatching { ContextCompat.startForegroundService(context, Intent(context, WakeService::class.java).setAction(ACTION_RESTART)) }
+        }
 
         fun start(context: Context) {
             runCatching { ContextCompat.startForegroundService(context, Intent(context, WakeService::class.java)) }
@@ -264,7 +340,7 @@ object WakeScreen {
     fun cancel(context: Context) = runCatching { context.getSystemService(NotificationManager::class.java).cancel(NOTE_ID) }
 
     /** After a restart Android won't let an app switch the microphone on by itself, so this asks for one tap. */
-    fun postRestartNote(context: Context) {
+    fun postRestartNote(context: Context, fix: Boolean = false) {
         val nm = context.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(RESTART_CHANNEL) == null) {
             nm.createNotificationChannel(NotificationChannel(RESTART_CHANNEL, "Turn listening back on", NotificationManager.IMPORTANCE_DEFAULT))
@@ -273,7 +349,8 @@ object WakeScreen {
         val n = Notification.Builder(context, RESTART_CHANNEL)
             .setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile)
             .setContentTitle("Tap to turn \"Hey Jarvis\" back on")
-            .setContentText("Your phone restarted. Android needs one tap before JARVIS can listen again.")
+            .setContentText(if (fix) "Android muted the microphone for JARVIS. One tap lets it listen again."
+                else "Your phone restarted. Android needs one tap before JARVIS can listen again.")
             .setContentIntent(pi)
             .setAutoCancel(true)
             .build()

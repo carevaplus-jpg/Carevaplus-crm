@@ -124,6 +124,15 @@ data class AppSettings(
     val lookUpgraded04: Boolean = false,
     /** Set once so 0.4 users see the Liquid Glass look after updating. */
     val lookUpgraded05: Boolean = false,
+    // 0.6.0
+    /** Which microphone input the wake word last heard sound on (see WakeService.INPUTS). */
+    val wakeMicInput: Int = 0,
+    /** 0 off, 1 normal, 2 very proactive: briefings on unlock, rain, bedtime and 30-minute heads-ups. */
+    val proactive: Int = 2,
+    /** Check for new JARVIS versions and install them. */
+    val autoUpdate: Boolean = true,
+    /** Siri-style colour glow round the screen edge, over other apps, while JARVIS listens. */
+    val siriGlow: Boolean = true,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 
