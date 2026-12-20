@@ -673,6 +673,7 @@ class Engine(private val context: Context) {
                     else -> ""
                 }
                 runCatching { com.jithish.jarvis.services.SiriGlow.update(context, want, st.phase, level, caption) }
+                    .onFailure { android.util.Log.w("JarvisGlow", "glow update failed", it) }
                 on = want
             }
             if (!busy) glowWake = false

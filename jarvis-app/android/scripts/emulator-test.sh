@@ -367,6 +367,8 @@ sleep 12; shot 53-glow-after
 adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --ez glow true -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
 sleep 1.5; shot 54-glow-demo
 sleep 1; shot 54b-glow-demo
+adb shell dumpsys window windows > "$OUT/windows-glow.txt" 2>&1 || true
+adb shell dumpsys SurfaceFlinger --list > "$OUT/surfaces-glow.txt" 2>&1 || true
 
 adb logcat -d > "$OUT/logcat.txt"
 if grep -E "FATAL EXCEPTION|ANR in $PKG" "$OUT/logcat.txt" > "$OUT/crashes.txt"; then echo "CRASH found"; fail=1; else rm -f "$OUT/crashes.txt"; fi

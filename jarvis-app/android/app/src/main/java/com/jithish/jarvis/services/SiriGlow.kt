@@ -60,6 +60,7 @@ class SiriGlowView(context: Context) : View(context) {
     }
 
     fun show(on: Boolean) {
+        if ((if (on) 1f else 0f) != target) android.util.Log.i("JarvisGlow", if (on) "show" else "hide")
         target = if (on) 1f else 0f
         if (on && !running) { running = true; visibility = VISIBLE; android.view.Choreographer.getInstance().postFrameCallback(frame) }
     }
@@ -75,7 +76,11 @@ class SiriGlowView(context: Context) : View(context) {
 
     override fun onDetachedFromWindow() { running = false; super.onDetachedFromWindow() }
 
+    private var lastLog = 0L
+
     override fun onDraw(c: Canvas) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (now - lastLog > 1000) { lastLog = now; android.util.Log.i("JarvisGlow", "draw shown=$shown target=$target size=${width}x$height hw=${c.isHardwareAccelerated}") }
         if (shown <= 0f) return
         val w = width.toFloat(); val h = height.toFloat()
         val speed = when (phase) { Phase.Thinking -> 240f; Phase.Speaking -> 120f; else -> 80f }
@@ -129,7 +134,7 @@ object SiriGlow {
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
-                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
                 PixelFormat.TRANSLUCENT,
             ).apply {
                 gravity = Gravity.TOP or Gravity.START
@@ -138,8 +143,8 @@ object SiriGlow {
                 if (Build.VERSION.SDK_INT >= 31) alpha = 0.8f
                 title = "JARVIS glow"
             }
-            SiriGlowView(context.applicationContext).also { wm.addView(it, lp); view = it }
-        }.getOrNull() ?: return
+            SiriGlowView(context.applicationContext).also { wm.addView(it, lp); view = it; android.util.Log.i("JarvisGlow", "glow window added") }
+        }.onFailure { android.util.Log.w("JarvisGlow", "glow window failed", it) }.getOrNull() ?: return
         v.phase = phase; v.level = level; v.caption = caption
         v.show(true)
     }
