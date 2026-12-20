@@ -349,7 +349,7 @@ shot 49-proactive-settings
 expect "Very proactive"
 scroll_to "Check for updates now"; sleep 1
 shot 50-updates
-expect "JARVIS 0.6"
+expect "JARVIS 0.7"
 find_tap "Check for updates now"; sleep 8
 shot 50b-update-check
 scroll_to "Fix microphone"; sleep 3
@@ -372,11 +372,13 @@ adb shell dumpsys window windows > "$OUT/windows-glow.txt" 2>&1 || true
 adb shell dumpsys SurfaceFlinger --list > "$OUT/surfaces-glow.txt" 2>&1 || true
 
 # ---------- 0.7.0: orb, devices, screen sense, Voice ID, hands, moods, memory ----------
-adb shell am force-stop com.android.settings; sleep 1
+# Note: Android's own Settings app hides every app's overlay windows, so overlays are checked over the home screen.
+home() { adb shell input keyevent 3; sleep 3; }
+visible() { adb shell dumpsys window windows | awk -v w="$1" '$0 ~ "u0 "w"\\}" {f=1} f && /isVisible=/ {print; exit}'; }
 adb shell am start -n $PKG/.ui.MainActivity; sleep 3
 tap "Settings"; sleep 3
+scroll_to "Always-there orb"; sleep 1
 shot 55-alive-settings
-expect "Always-there orb"
 expect "Moods through the day"
 scroll_to "Answer in my mix"; sleep 1; shot 56-talk-settings
 scroll_to "See what I remember"; sleep 1; shot 57-memory-settings
@@ -385,52 +387,64 @@ scroll_to "Download Voice ID"; sleep 1; shot 59-voice-id
 find_tap "Download Voice ID (30 MB)"
 wait_for "Teach JARVIS my voice" 120
 shot 60-voice-id-ready
-scroll_to "Test the TV"; sleep 1; shot 61-devices
+scroll_to "Test the TV"; sleep 1
 find_tap "Test the TV"; sleep 2
-expect "address isn't set"
-shot 62-tv-test
+expect "address isn"
+shot 61-devices
 adb shell input keyevent 4; sleep 2
-# Memory screen: people, routines and conversations.
 adb shell am start -n $PKG/.ui.MainActivity; sleep 2
 tap "Settings"; sleep 2
 find_tap "See what I remember"; sleep 2
-shot 63-memory-screen
-expect "Routines I've noticed"
-adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 1
-# The orb over another app.
+shot 62-memory-screen
+expect "ROUTINES"
+adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
+# Home devices by voice command (instant commands work without a cloud key).
+adb shell am start -n $PKG/.ui.MainActivity; sleep 2
+ask "turn on the TV"; sleep 3
+shot 63-tv-command
+expect "TV.s address isn"
+ask "lock my computer"; sleep 3
+shot 64-pc-command
+expect "computer.s address isn"
+# The orb over the home screen.
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
-adb shell am start -a android.settings.SETTINGS; sleep 4
-shot 64-orb-over-settings
-adb shell dumpsys window windows | grep -E "JARVIS orb" | head -3 > "$OUT/orb-window.txt" || true
-if grep -q "JARVIS orb" "$OUT/orb-window.txt"; then echo "orb shown over another app"; else echo "MISSING: orb not shown over another app" | tee -a "$OUT/problems.txt"; fail=1; fi
+home; sleep 2
+shot 65-orb-home
+visible "JARVIS orb" > "$OUT/orb-visible.txt"
+if grep -q "isVisible=true" "$OUT/orb-visible.txt"; then echo "orb visible over the home screen"; else echo "MISSING: orb not visible over the home screen" | tee -a "$OUT/problems.txt"; fail=1; fi
 adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --ez orbtap true -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
-sleep 0.7; shot 65-orb-tap
-sleep 4
-# Devices by voice (quick commands work without a cloud key).
-adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask "turn on the TV" -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
-sleep 3; shot 66-tv-command
-adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask "lock my computer" -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
-sleep 3; shot 67-pc-command
-# Screen sense over the Settings app, with screen access turned on.
+sleep 0.6; shot 66-orb-tap
+visible "JARVIS glow" > "$OUT/glow-visible.txt"
+sleep 0.8; shot 66b-orb-tap
+sleep 5
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --ez glow true -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 1.2; shot 67-glow-home
+visible "JARVIS glow" >> "$OUT/glow-visible.txt"
+if grep -q "isVisible=true" "$OUT/glow-visible.txt"; then echo "glow visible over the home screen"; else echo "MISSING: glow not visible over the home screen" | tee -a "$OUT/problems.txt"; fail=1; fi
+sleep 6
+# Screen sense over the home screen, with screen access turned on.
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility
 adb shell settings put secure accessibility_enabled 1
-sleep 3
-adb shell am start -a android.settings.SETTINGS; sleep 3
-adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask "what's this" -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 3; home
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask "what is this" -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
 sleep 1; shot 68-screen-sense
-sleep 5; shot 68b-screen-sense
+sleep 6
+adb shell am start -n $PKG/.ui.MainActivity; sleep 3
+shot 68b-screen-sense-answer
+expect "key"
+home
 # A swipe changes the song; a wave wakes JARVIS.
 adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es motion SwipeLeft -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
 sleep 2
 adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es motion Wave -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
 sleep 0.8; shot 69-wave
-sleep 4
+sleep 5
 # Hand-movement watch with the (emulated) front camera.
 adb shell am start -n $PKG/.ui.MainActivity; sleep 2
 tap "Settings"; sleep 2
 find_tap "Wave and swipe"; sleep 3
 shot 70-hands-on
-adb shell input keyevent 3; sleep 5
+home; sleep 3
 adb shell dumpsys activity services $PKG | grep -E "GestureWatchService" | head -3 > "$OUT/hands-service.txt" || true
 if grep -q "GestureWatchService" "$OUT/hands-service.txt"; then echo "hand watch running"; else echo "MISSING: hand watch not running" | tee -a "$OUT/problems.txt"; fail=1; fi
 shot 71-hands-home

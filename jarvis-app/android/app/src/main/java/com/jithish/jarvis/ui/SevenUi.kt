@@ -45,7 +45,7 @@ import com.jithish.jarvis.engine.Engine
 import kotlinx.coroutines.launch
 
 /** Where JARVIS PC Link can be downloaded on the computer. */
-const val PC_LINK_URL = "https://github.com/carevaplus-jpg/Carevaplus-crm/releases/download/jarvis-v0.7.0/JARVIS-PC-Link.zip"
+const val PC_LINK_URL = "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-PC-Link.zip"
 
 /** 0.7.0 settings: the orb, hands, moods, memory, language, screen sense, Voice ID and home devices. */
 @Composable
