@@ -561,8 +561,11 @@ class Engine(private val context: Context) {
     private fun voiceMeter() = scope.launch {
         var last = 0f
         while (true) {
-            val v = if (speaker.isSpeaking) speaker.level() else 0f
-            val smooth = if (v > last) v else last * 0.82f + v * 0.18f
+            val speaking = speaker.isSpeaking
+            val v = if (speaking) speaker.level() else 0f
+            var smooth = if (v > last) v else last * 0.82f + v * 0.18f
+            // Once JARVIS stops talking, fall all the way to zero so the screen shows it's done.
+            if (!speaking && smooth < 0.02f) smooth = 0f
             if (kotlin.math.abs(smooth - last) > 0.004f || (smooth == 0f && last != 0f)) { _voiceLevel.value = smooth; last = smooth }
             delay(if (speaker.isSpeaking) 33 else 120)
         }

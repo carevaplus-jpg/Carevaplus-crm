@@ -20,9 +20,9 @@ read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 
 echo "screen $W x $H" > "$OUT/screen.txt"
 X=$((W / 2)); LOW=$((H * 80 / 100)); HIGH=$((H * 30 / 100))
 up() { adb shell input swipe $X $LOW $X $HIGH 350; sleep 1; }
-# Scroll down a page until the text is on screen (at most 25 tries), then tap it.
+# Scroll down until the text is on screen (at most 45 tries), then tap it.
 find_tap() {
-  for i in $(seq 1 25); do
+  for i in $(seq 1 45); do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
     if python3 "$HERE/ui.py" /tmp/ui.xml "$1" >/dev/null; then tap "$1"; return; fi
     adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
@@ -175,7 +175,7 @@ adb shell run-as $PKG ls -la files/models > "$OUT/models.txt" 2>&1 || true
 # ---------- 0.3.0 ----------
 # Scroll down until the text is on screen, without tapping it.
 scroll_to() {
-  for i in $(seq 1 25); do
+  for i in $(seq 1 45); do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
     grep -qi -- "$1" /tmp/ui.xml && return 0
     adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
@@ -196,7 +196,8 @@ if [ -n "$CAL" ]; then
 fi
 # The 0.3.0 checks look at the HUD, so switch the look to HUD first.
 tap "Settings"; sleep 3
-find_tap "HUD"; sleep 1
+scroll_to "Home screen"; adb shell input swipe $X $((H * 60 / 100)) $X $((H * 40 / 100)) 300; sleep 1
+tap "HUD"; sleep 1
 adb shell input keyevent 4; sleep 2
 adb shell am force-stop $PKG; sleep 1
 adb shell am start -n $PKG/.ui.MainActivity; sleep 1
@@ -239,7 +240,8 @@ shot 29-hud-final
 # Back to God mode, download Alan's voice and hear it.
 tap "Settings"; sleep 3
 for i in $(seq 1 30); do down; done
-find_tap "God mode"; sleep 1
+scroll_to "Home screen"; adb shell input swipe $X $((H * 60 / 100)) $X $((H * 40 / 100)) 300; sleep 1
+tap "God mode"; sleep 1
 for i in $(seq 1 30); do down; done
 shot 30-voice-card
 find_tap "Download Alan, British"; sleep 5
@@ -256,7 +258,7 @@ adb shell dumpsys audio | grep -iE "usage=USAGE_ASSISTANT|AudioTrack|player" | h
 adb shell input keyevent 4; sleep 3
 shot 34-god-home
 expect "J.A.R.V.I.S"
-expect "VOICE ALAN"
+expect "VOX ALAN"
 # Ask something with a spoken answer, and catch the core while it talks.
 ask "status%sreport"
 wait_quick "SPEAKING" 30
@@ -275,7 +277,8 @@ scroll_to "Full-screen alerts"; sleep 1
 shot 38b-wake-settings
 adb shell input keyevent 4; sleep 2
 adb shell input keyevent 3; sleep 2          # home: JARVIS goes to the background
-adb shell input keyevent 26; sleep 4         # screen off, which locks the emulator
+adb shell locksettings set-pin 1357 > "$OUT/lock.txt" 2>&1 || true   # a real PIN lock for this test
+adb shell input keyevent 26; sleep 4         # screen off, which locks the phone
 adb shell dumpsys power | grep -m1 -E "mWakefulness=" > "$OUT/power-before.txt" || true
 adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE -n $PKG/.services.WakeTestReceiver > "$OUT/test-wake.txt" 2>&1
 sleep 4
@@ -290,6 +293,8 @@ shot 40-lockscreen-voice-2
 sleep 15
 adb shell dumpsys activity activities | grep -E "VoiceActivity" | head -3 > "$OUT/voice-activity-after.txt" || true
 shot 41-after-voice-closed
+adb shell dumpsys window | grep -E "isKeyguardShowing|mKeyguardShowing" | head -3 > "$OUT/keyguard-after.txt" || true
+adb shell locksettings clear --old 1357 >> "$OUT/lock.txt" 2>&1 || true
 adb shell input keyevent 82; sleep 1; adb shell wm dismiss-keyguard; sleep 2
 
 adb logcat -d > "$OUT/logcat.txt"

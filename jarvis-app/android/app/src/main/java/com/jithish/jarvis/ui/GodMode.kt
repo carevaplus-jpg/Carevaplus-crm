@@ -273,10 +273,10 @@ private fun StatusStrip(tel: Telemetry, voiceName: String) {
     val parts = buildList {
         add(DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH).format(now))
         tel.batteryPct?.let { add("PWR $it%" + if (tel.charging) "+" else "") }
-        tel.weather?.let { add("${Math.round(it.tempC)}°C" + if (it.place.isNotBlank()) " " + it.place.uppercase() else "") }
-        add("VOICE " + voiceName.uppercase())
+        tel.weather?.let { add("${Math.round(it.tempC)}°C") }
+        add("VOX " + voiceName.uppercase())
     }
-    Text(parts.joinToString("   ·   "), color = J.text2, fontFamily = Mono, fontSize = 10.sp, letterSpacing = 1.5.sp,
+    Text(parts.joinToString("  ·  "), color = J.text2, fontFamily = Mono, fontSize = 10.sp, letterSpacing = 1.5.sp,
         maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
 
