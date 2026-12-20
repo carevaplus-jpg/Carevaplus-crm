@@ -12,6 +12,7 @@ import com.jithish.jarvis.core.VoicePacks
 import com.jithish.jarvis.core.VoiceSpeaker
 import com.jithish.jarvis.core.VoiceSpeed
 import com.jithish.jarvis.core.VoiceText
+import com.jithish.jarvis.core.softLimit
 import com.jithish.jarvis.data.SettingsRepo
 import com.k2fsa.sherpa.onnx.OfflineTts
 import com.k2fsa.sherpa.onnx.OfflineTtsConfig
@@ -208,8 +209,8 @@ class NeuralSpeaker(
                 speed.add(made, ms)
                 android.util.Log.i("JarvisVoice", "made $ms ms of speech in $made ms with ${choice.speaker.label}")
                 onSpeed(speed.verdict())
-                val samples = audio.samples; val sr = audio.sampleRate
-                player.execute { play(samples, sr, e) }
+                val samples = audio.samples; val sr = audio.sampleRate; val gain = choice.pack.gain
+                player.execute { play(samples, sr, e, gain) }
             }
             player.execute { finish(e) }
         }
@@ -261,7 +262,7 @@ class NeuralSpeaker(
         return t
     }
 
-    private fun play(samples: FloatArray, rate: Int, e: Int) {
+    private fun play(samples: FloatArray, rate: Int, e: Int, gain: Float) {
         if (epoch.get() != e) return
         val t = trackFor(rate)
         if (t.playState != AudioTrack.PLAYSTATE_PLAYING) {
@@ -278,7 +279,7 @@ class NeuralSpeaker(
             var sum = 0.0
             for (k in 0 until n) {
                 val idx = i + k
-                var v = samples[idx]
+                var v = softLimit(samples[idx] * gain)
                 if (idx < fade) v *= idx.toFloat() / fade
                 val tail = samples.size - 1 - idx
                 if (tail < fade) v *= tail.toFloat() / fade

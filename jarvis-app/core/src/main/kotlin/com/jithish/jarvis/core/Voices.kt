@@ -21,6 +21,8 @@ data class VoicePack(
     val modelFile: String,
     val lexicon: String = "",
     val speakers: List<VoiceSpeaker>,
+    /** Loudness boost so every voice plays at about the same volume. */
+    val gain: Float = 1f,
 ) {
     val sizeLabel: String get() = "${(bytes + 500_000) / 1_000_000} MB"
 }
@@ -56,6 +58,7 @@ object VoicePacks {
             VoiceSpeaker("daniel", "Daniel", 24),
             VoiceSpeaker("fable", "Fable", 25),
         ),
+        gain = 1.7f,
     )
 
     val all = listOf(alan, studio)
@@ -71,6 +74,15 @@ object VoicePacks {
     }
 
     fun choiceId(pack: VoicePack, speaker: VoiceSpeaker) = "${pack.id}/${speaker.id}"
+}
+
+/** Turns up quiet audio without harsh clipping: soft-limits anything above [knee]. */
+fun softLimit(v: Float, knee: Float = 0.8f): Float {
+    val a = kotlin.math.abs(v)
+    if (a <= knee) return v
+    val over = (a - knee) / (1f - knee)
+    val shaped = knee + (1f - knee) * kotlin.math.tanh(over)
+    return if (v < 0) -shaped else shaped
 }
 
 /** Text shaped for a neural voice: symbols said as words, and long sentences cut so speech starts sooner. */

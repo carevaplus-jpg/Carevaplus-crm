@@ -40,6 +40,15 @@ class VoiceTest {
         assertTrue(VoiceText.pieces(noPause, 80).all { it.length <= 80 })
     }
 
+    @Test fun softLimitKeepsQuietSoundsAndCapsLoudOnes() {
+        assertEquals(0.5f, softLimit(0.5f))
+        assertEquals(-0.3f, softLimit(-0.3f))
+        assertTrue(softLimit(1.7f) < 1f && softLimit(1.7f) > 0.9f)
+        assertTrue(softLimit(-3f) >= -1f)
+        assertTrue(softLimit(0.9f) > softLimit(0.85f))
+        assertEquals(1.7f, VoicePacks.studio.gain)
+    }
+
     @Test fun speedVerdicts() {
         val v = VoiceSpeed()
         assertEquals("Not measured yet", v.verdict())
