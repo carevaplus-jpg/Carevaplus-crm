@@ -1,8 +1,21 @@
-# JARVIS 0.6.0
+# JARVIS 0.7.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 0.7.0: alive and always on
+
+- **Always-there orb:** a small living orb floats over any app (needs "Display over other apps"). It breathes in the colour of the hour, brightens while listening, spins while thinking and ripples with the voice. Tap to talk, double-tap for "what's this?", drag it anywhere (it settles at the edge), hold it to hide it for an hour.
+- **Real memory, on the phone:** people (who they are, a note, birthdays), past conversations ("what did I say about the plumber?") and routines JARVIS notices (the same request around the same hour on 3+ days). New tools `remember_person` and `recall_memory`; only the few relevant lines go with each question; private messages are never kept. Memory screen shows and forgets each part.
+- **Friend talk in Tamil and English:** the friend manner is the default after updating (Butler is one tap away). Replies follow the owner's mix: Tamil script for Tamil, English for English, Tanglish in English letters for mixed speech. Sentences that mix Tamil script and English are spoken in parts by the right voices. On Android 14+ the recognizer is asked to follow Tamil-English switches mid-sentence.
+- **Screen sense:** "Hey Jarvis, what's this?" (or double-tap the orb) reads the screen's text and, on Android 11+, takes a picture of it through the accessibility permission for the vision brain: explains it, spots scams, translates. Only when asked; JARVIS's own glow and orb are hidden for the picture; it never acts on the screen without the owner's yes. Inside JARVIS, "what's this?" still opens the camera.
+- **Voice ID:** a 30 MB speaker model (3D-Speaker CAM++, downloaded on request, SHA-256 checked) learns the owner's voice from five "Hey Jarvis" samples. Each "Hey Jarvis" is checked on the phone; when it isn't the owner, JARVIS still chats but keeps messages, notifications, calendar, memory, the screen, the TV and the computer to itself until the phone is unlocked. Only a fingerprint is kept, encrypted. Tested on a computer with 11 synthetic voices: no wrong matches in 660 tries.
+- **Wave and swipe:** with the screen on, the front camera watches for a wave (wake JARVIS) and a hand swipe (next or previous song). Runs as a camera service that pauses when the screen is off or JARVIS's own camera screen is open. Off by default.
+- **Moods through the day:** brisk in the morning, warm in the evening, calm and softer at night: voice pace and loudness, the orb's colour and breathing, and one line of the manner. The home orb drifts gently and a quiet line under it changes every few seconds, so JARVIS never looks frozen.
+- **Your devices:** Sony TV through Sony's own IP control (no app on the TV; power, volume, mute, remote keys, open apps; Home brings up Aurora Home). Windows through **JARVIS PC Link** (`pc-link/`, a small PowerShell program the owner runs): lock, sleep, shutdown or restart (asked first on the phone, 30-second delay), volume and media keys, open a web page or a Start-menu app, search, show desktop, screenshot, battery, show a message. Home-network addresses only, each with its own code.
+- **More proactive:** birthday heads-ups from memory, the day before and on the day; a routine offered once a day at its usual hour (say "Hey Jarvis, yes" and it runs); a quiet text note if the phone is still in use after 1 am.
+- **Fixed:** the 0.6 "invisible glow" on the emulator was Android's Settings app hiding all overlays (it does that for security). The glow now draws without blur filters too.
 
 ## New in 0.6.0: mic fix, proactive, self-update, Siri-style glow
 
