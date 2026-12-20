@@ -25,6 +25,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -80,11 +87,54 @@ fun JarvisTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = scheme, typography = type, content = content)
 }
 
-/** A frosted-glass panel: soft fill, hairline border, rounded corners. */
-fun Modifier.glass(shape: Shape = RoundedCornerShape(24.dp), strong: Boolean = false): Modifier =
+/**
+ * 0.5.0 Liquid Glass panel, in the style of iOS 26: a clear body that lets the colours behind
+ * show through, a bright specular highlight across the top, a light rim that is brightest on
+ * the upper edge and a faint inner glow at the bottom, like light bending through glass.
+ * Drawn in code; no Apple artwork.
+ */
+fun Modifier.glass(shape: Shape = RoundedCornerShape(26.dp), strong: Boolean = false): Modifier =
     this.clip(shape)
-        .background(if (strong) J.glassStrong else J.glass)
-        .border(1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.White.copy(alpha = 0.04f))), shape)
+        .background(
+            Brush.verticalGradient(
+                if (strong) listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.10f))
+                else listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.055f)),
+            ),
+        )
+        .drawWithContent {
+            // Specular highlight: a soft sheen across the upper part of the glass.
+            drawRect(
+                Brush.radialGradient(
+                    listOf(Color.White.copy(alpha = if (strong) 0.20f else 0.14f), Color.Transparent),
+                    Offset(size.width * 0.28f, -size.height * 0.15f), maxOf(size.width, size.height) * 0.75f,
+                ),
+            )
+            // Light gathering along the bottom edge, as in thick glass.
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.06f)), size.height * 0.7f, size.height),
+            )
+            drawContent()
+        }
+        .border(
+            1.dp,
+            Brush.linearGradient(
+                listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.32f)),
+                start = Offset.Zero, end = Offset.Infinite,
+            ),
+            shape,
+        )
+
+/**
+ * Click with a springy squash, like buttons in iOS: the item shrinks a little while pressed and
+ * bounces back.
+ */
+fun Modifier.springClick(onClick: () -> Unit): Modifier = composed {
+    val source = remember { MutableInteractionSource() }
+    val pressed by source.collectIsPressedAsState()
+    val scale by animateFloatAsState(if (pressed) 0.92f else 1f, spring(dampingRatio = 0.45f, stiffness = 600f), label = "press")
+    this.graphicsLayer { scaleX = scale; scaleY = scale }
+        .clickable(interactionSource = source, indication = null, onClick = onClick)
+}
 
 @Composable
 fun GlassCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Composable ColumnScope.() -> Unit) {
@@ -94,6 +144,30 @@ fun GlassCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Comp
 fun Modifier.plainClick(onClick: () -> Unit): Modifier = this.then(
     Modifier.clickable(interactionSource = MutableInteractionSource(), indication = null, onClick = onClick),
 )
+
+/**
+ * 0.5.0: a vivid, slowly moving wallpaper of soft colour so the Liquid Glass has something to
+ * bend: deep blue, violet, magenta and a warm orange, blurred where the phone supports it.
+ */
+@Composable
+fun GlassWallpaper(accent: Color, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
+    val t = rememberInfiniteTransition(label = "wallpaper")
+    val a by t.animateFloat(0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(30_000, easing = LinearEasing)), label = "a")
+    Box(modifier.fillMaxSize().background(Color(0xFF05060C))) {
+        Canvas(Modifier.fillMaxSize().then(if (android.os.Build.VERSION.SDK_INT >= 31) Modifier.blur(48.dp) else Modifier)) {
+            val w = size.width; val h = size.height
+            fun blob(cx: Float, cy: Float, r: Float, c: Color, alpha: Float) =
+                drawCircle(Brush.radialGradient(listOf(c.copy(alpha = alpha), c.copy(alpha = alpha * 0.35f), Color.Transparent), Offset(cx, cy), r), r, Offset(cx, cy))
+            blob(w * (0.15f + 0.12f * cos(a)), h * (0.12f + 0.05f * sin(a * 2)), w * 0.85f, Color(0xFF2F6BFF), 0.55f)
+            blob(w * (0.95f + 0.08f * sin(a)), h * (0.35f + 0.08f * cos(a)), w * 0.75f, Color(0xFF9B4DFF), 0.45f)
+            blob(w * (0.1f + 0.1f * sin(a * 0.7f)), h * (0.62f + 0.06f * cos(a * 1.3f)), w * 0.7f, Color(0xFFFF4FA3), 0.32f)
+            blob(w * (0.75f + 0.12f * cos(a * 0.6f)), h * (0.95f + 0.03f * sin(a)), w * 0.9f, accent, 0.38f)
+        }
+        // Darken toward the middle so white text stays easy to read.
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.38f), Color.Black.copy(alpha = 0.18f)))))
+        content()
+    }
+}
 
 /** Deep space background with slow aurora lights drifting behind the glass. */
 @Composable

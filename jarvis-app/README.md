@@ -1,8 +1,16 @@
-# JARVIS 0.4.0
+# JARVIS 0.5.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 0.5.0: Liquid Glass
+
+- **An Apple-style look in the manner of iOS 26 Liquid Glass** (the new default; Settings › Look switches back): clear glass panels with light rims and a sheen, a moving colour wallpaper behind them, big bold titles, springy buttons and a floating glass bar.
+- **A glowing colour edge round the screen** while JARVIS listens, thinks or talks, swelling with its voice.
+- **A glass orb** with colours swirling inside in place of the reactor.
+- **Face-scan style animation** when the app opens and when "Hey Jarvis" lights the locked screen. It's an animation only, not a face lock.
+- All drawn in code: no Apple icons, sounds or artwork.
 
 ## New in 0.4.0: voice first
 

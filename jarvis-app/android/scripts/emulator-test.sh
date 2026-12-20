@@ -59,9 +59,10 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CAMERA; do adb shell pm g
 adb logcat -c
 adb shell am start -W -n $PKG/.ui.MainActivity
 sleep 8
+sleep 2
 shot 01-home
-expect "J.A.R.V.I.S"
-expect "STANDING BY"
+expect "JARVIS"
+expect 'content-desc="JARVIS orb"'
 ensure_input
 expect "android.widget.EditText"
 
@@ -241,7 +242,7 @@ shot 29-hud-final
 tap "Settings"; sleep 3
 for i in $(seq 1 30); do down; done
 scroll_to "Home screen"; adb shell input swipe $X $((H * 60 / 100)) $X $((H * 40 / 100)) 300; sleep 1
-tap "God mode"; sleep 1
+tap "God"; sleep 1
 for i in $(seq 1 30); do down; done
 shot 30-voice-card
 find_tap "Download Alan, British"; sleep 5
@@ -294,6 +295,42 @@ sleep 15
 adb shell dumpsys activity activities | grep -E "VoiceActivity" | head -3 > "$OUT/voice-activity-after.txt" || true
 shot 41-after-voice-closed
 adb shell dumpsys window | grep -E "isKeyguardShowing|mKeyguardShowing" | head -3 > "$OUT/keyguard-after.txt" || true
+adb shell locksettings clear --old 1357 >> "$OUT/lock.txt" 2>&1 || true
+adb shell input keyevent 82; sleep 1; adb shell wm dismiss-keyguard; sleep 2
+
+# ---------- 0.5.0: Liquid Glass ----------
+adb shell am start -n $PKG/.ui.MainActivity; sleep 3
+tap "Settings"; sleep 3
+for i in $(seq 1 30); do down; done
+scroll_to "Home screen"; adb shell input swipe $X $((H * 60 / 100)) $X $((H * 40 / 100)) 300; sleep 1
+tap "Glass"; sleep 1
+shot 42-glass-settings
+adb shell input keyevent 4; sleep 2
+adb shell am force-stop $PKG; sleep 1
+adb shell am start -n $PKG/.ui.MainActivity
+sleep 1; shot 43-face-scan
+sleep 1; shot 43b-face-scan-done
+sleep 3
+shot 44-glass-home
+expect "JARVIS"
+ask "status%sreport"
+wait_quick "Speaking" 30
+shot 45-glass-speaking
+sleep 2
+shot 45b-glass-speaking
+wait_quick "Say .Hey Jarvis.|Tap the orb" 60
+shot 46-glass-after
+# Locked phone, Liquid Glass voice screen.
+adb shell input keyevent 3; sleep 2
+adb shell locksettings set-pin 1357 >> "$OUT/lock.txt" 2>&1 || true
+adb shell input keyevent 26; sleep 4
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+sleep 1; shot 47-glass-lock-scan
+sleep 3; shot 48-glass-lock-voice
+sleep 3; shot 48b-glass-lock-voice
+adb shell dumpsys activity activities | grep -E "VoiceActivity" | head -3 > "$OUT/glass-voice-activity.txt" || true
+if grep -q "VoiceActivity" "$OUT/glass-voice-activity.txt"; then echo "glass voice mode shown"; else echo "MISSING: glass voice mode not shown" | tee -a "$OUT/problems.txt"; fail=1; fi
+sleep 15
 adb shell locksettings clear --old 1357 >> "$OUT/lock.txt" 2>&1 || true
 adb shell input keyevent 82; sleep 1; adb shell wm dismiss-keyguard; sleep 2
 

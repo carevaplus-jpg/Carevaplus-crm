@@ -572,8 +572,8 @@ class Engine(private val context: Context) {
     }
 
     init {
-        // Show 0.3 users the new God mode look once after updating; they can switch back in Settings.
-        if (!settings.value.lookUpgraded04) settings.update { it.copy(homeLook = "god", lookUpgraded03 = true, lookUpgraded04 = true) }
+        // Show the newest look (0.5 Liquid Glass) once after updating; they can switch back in Settings.
+        if (!settings.value.lookUpgraded05) settings.update { it.copy(homeLook = "glass", lookUpgraded03 = true, lookUpgraded04 = true, lookUpgraded05 = true) }
         watch()
         voiceMeter()
         scope.launch { delay(1500); speaker.warm() }

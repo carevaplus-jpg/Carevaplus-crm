@@ -84,7 +84,7 @@ private fun Header(title: String, onBack: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         RoundButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack)
         Spacer(Modifier.width(14.dp))
-        Text(title, color = J.text, style = MaterialTheme.typography.displaySmall.copy(fontSize = 28.sp))
+        Text(title, color = J.text, style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp))
     }
 }
 
@@ -134,8 +134,8 @@ private fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> U
         options.forEachIndexed { i, o ->
             Box(
                 Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                    .then(if (i == selected) Modifier.background(J.cyan.copy(alpha = 0.22f)) else Modifier)
-                    .plainClick { onSelect(i) }.padding(vertical = 10.dp),
+                    .then(if (i == selected) Modifier.glass(RoundedCornerShape(12.dp), strong = true) else Modifier)
+                    .springClick { onSelect(i) }.padding(vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) { Text(o, color = if (i == selected) J.text else J.text2, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
         }
@@ -277,9 +277,10 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
             GlassCard {
                 Text("Home screen", color = J.text2, fontSize = 12.sp)
                 Spacer(Modifier.height(6.dp))
-                Segmented(listOf("God mode", "HUD", "Hologram", "Orb"), when (s.homeLook) { "hud" -> 1; "hologram" -> 2; "orb" -> 3; else -> 0 }) { i ->
-                    engine.settings.update { it.copy(homeLook = when (i) { 1 -> "hud"; 2 -> "hologram"; 3 -> "orb"; else -> "god" }) }
+                Segmented(listOf("Glass", "God", "HUD", "Holo", "Orb"), when (s.homeLook) { "god" -> 1; "hud" -> 2; "hologram" -> 3; "orb" -> 4; else -> 0 }) { i ->
+                    engine.settings.update { it.copy(homeLook = when (i) { 1 -> "god"; 2 -> "hud"; 3 -> "hologram"; 4 -> "orb"; else -> "glass" }) }
                 }
+                Text("Glass is the Apple-style Liquid Glass look. God is the full-screen reactor.", color = J.text3, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                 ToggleRow("Hand gestures", "Thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory sign = camera. Uses the front camera while JARVIS is open; nothing leaves the phone.", s.gestures) { v ->
                     engine.settings.update { it.copy(gestures = v) }
                     if (v && !context.granted(Manifest.permission.CAMERA)) askPermission.launch(Manifest.permission.CAMERA)
@@ -419,7 +420,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
 
         item {
             Text(
-                "JARVIS 0.4.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
+                "JARVIS 0.5.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
                 color = J.text3, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 24.dp, start = 6.dp, end = 6.dp),
             )
         }

@@ -159,7 +159,11 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
     // Hands and eyes run only on the main screens, never on top of the camera screen.
     val sensesOn = (settingsNow.gestures || settingsNow.eyeControl) && screen in setOf(Screen.Home, Screen.Chat, Screen.Hologram)
 
-    AuroraBackground(accent = if (state.phase == Phase.Thinking) J.violet else J.cyan) {
+    val backdrop: @Composable (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) -> Unit = { inner ->
+        if (settingsNow.homeLook == "glass") GlassWallpaper(accent = if (state.phase == Phase.Thinking) J.violet else Color(0xFFFF9A3D), content = inner)
+        else AuroraBackground(accent = if (state.phase == Phase.Thinking) J.violet else J.cyan, content = inner)
+    }
+    backdrop {
         AnimatedContent(
             targetState = screen,
             transitionSpec = {
@@ -169,7 +173,10 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
             label = "screen",
         ) { s ->
             when (s) {
-                Screen.Home -> if (settingsNow.homeLook == "god") {
+                Screen.Home -> if (settingsNow.homeLook == "glass") {
+                    GlassHome(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
+                        onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram })
+                } else if (settingsNow.homeLook == "god") {
                     GodHome(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
                         onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram })
                 } else {
@@ -186,6 +193,9 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
         if (sensesOn) SensesMirror(engine, settingsNow.gestures, settingsNow.eyeControl, settingsNow.showCameraMirror)
         // Start-up readout, once per launch, on the HUD look.
         var booting by remember { mutableStateOf(!BootState.played && settingsNow.homeLook in setOf("hud", "god")) }
+        // 0.5.0: the Liquid Glass look opens with a face-scan style animation instead.
+        var scanning by remember { mutableStateOf(!BootState.played && settingsNow.homeLook == "glass") }
+        if (scanning) FaceScanIntro("Welcome back, ${settingsNow.addressAs.ifBlank { "sir" }}") { BootState.played = true; scanning = false }
         if (booting) {
             val tel = engine.telemetry.collectAsState().value
             BootSequence(
@@ -367,7 +377,7 @@ fun BigButton(label: String, modifier: Modifier = Modifier, filled: Boolean = tr
     Box(
         modifier.height(52.dp).clip(RoundedCornerShape(26.dp))
             .then(if (filled) Modifier.background(color) else Modifier.glass(RoundedCornerShape(26.dp)))
-            .plainClick(onClick),
+            .springClick(onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(label, color = if (filled) Color(0xFF00131C) else J.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
@@ -376,14 +386,14 @@ fun BigButton(label: String, modifier: Modifier = Modifier, filled: Boolean = tr
 
 @Composable
 fun Pill(label: String, onClick: () -> Unit) {
-    Box(Modifier.glass(RoundedCornerShape(20.dp)).plainClick(onClick).padding(horizontal = 14.dp, vertical = 9.dp)) {
+    Box(Modifier.springClick(onClick).glass(RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 9.dp)) {
         Text(label, color = J.text, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }
 
 @Composable
 fun RoundButton(icon: ImageVector, description: String, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).glass(CircleShape).plainClick(onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(42.dp).springClick(onClick).glass(CircleShape), contentAlignment = Alignment.Center) {
         Icon(icon, description, tint = J.text, modifier = Modifier.size(20.dp))
     }
 }

@@ -84,8 +84,8 @@ data class AppSettings(
     val customVision: Boolean = false,
     val speechPitch: Float = 1.0f,
     val sounds: Boolean = true,
-    /** "god" (0.4 full-screen voice mode), "hud" (0.3 arc HUD), "hologram" (3D) or "orb" (the 0.1 look). */
-    val homeLook: String = "god",
+    /** "glass" (0.5 Liquid Glass), "god" (0.4 voice mode), "hud" (0.3 arc HUD), "hologram" (3D) or "orb" (0.1). */
+    val homeLook: String = "glass",
     val gestures: Boolean = false,
     val eyeControl: Boolean = false,
     val showCameraMirror: Boolean = true,
@@ -122,6 +122,8 @@ data class AppSettings(
     val wakeScreen: Boolean = true,
     /** Set once so 0.3 users see the new God mode look after updating. */
     val lookUpgraded04: Boolean = false,
+    /** Set once so 0.4 users see the Liquid Glass look after updating. */
+    val lookUpgraded05: Boolean = false,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

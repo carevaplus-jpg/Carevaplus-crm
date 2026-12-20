@@ -25,7 +25,12 @@ class VoiceActivity : ComponentActivity() {
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         enableEdgeToEdge()
-        setContent { JarvisTheme { VoiceScreen(engine, onClose = { close() }, onOpenApp = { openApp() }) } }
+        setContent {
+            JarvisTheme {
+                if (engine.settings.value.homeLook == "glass") GlassVoiceScreen(engine, onClose = { close() }, onOpenApp = { openApp() })
+                else VoiceScreen(engine, onClose = { close() }, onOpenApp = { openApp() })
+            }
+        }
     }
 
     override fun onStart() {
