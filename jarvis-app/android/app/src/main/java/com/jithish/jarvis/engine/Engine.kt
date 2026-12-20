@@ -283,7 +283,9 @@ class Engine(private val context: Context) {
         val s = settings.value
         if (!activityVisible && !voiceScreenVisible) {
             // 0.6.0: when the phone is unlocked, answer over whatever is on screen with the Siri-style glow.
-            if (s.siriGlow && com.jithish.jarvis.services.SiriGlow.allowed(context) && !sensors.locked()) glowWake = true
+            if (s.siriGlow && com.jithish.jarvis.services.SiriGlow.allowed(context) && !sensors.locked()) {
+                glowWake = true; glowUntil = android.os.SystemClock.elapsedRealtime() + 2500
+            }
             else showVoiceScreen()
         }
         when {
@@ -647,13 +649,21 @@ class Engine(private val context: Context) {
 
     /** 0.6.0: true while JARVIS answers over another app with the Siri-style glow instead of its own screen. */
     @Volatile private var glowWake = false
+    /** Keeps the glow up until this time, so it shows the moment JARVIS wakes and fades out gently. */
+    @Volatile private var glowUntil = 0L
+
+    /** For the emulator test: shows the glow over other apps for a few seconds. */
+    fun demoGlow() { glowUntil = android.os.SystemClock.elapsedRealtime() + 6000 }
 
     /** Keeps the Siri-style glow over other apps in step with what JARVIS is doing. */
     private fun glowLoop() = scope.launch {
         var on = false
         while (true) {
             val st = _state.value
-            val busy = st.phase != Phase.Idle || speaker.isSpeaking
+            val now = android.os.SystemClock.elapsedRealtime()
+            val active = st.phase != Phase.Idle || speaker.isSpeaking || ackSpeaking
+            if (active) glowUntil = maxOf(glowUntil, now + 1200)
+            val busy = active || now < glowUntil
             val want = settings.value.siriGlow && busy && !activityVisible && !voiceScreenVisible
             if (want || on) {
                 val level = if (speaker.isSpeaking) _voiceLevel.value else st.level

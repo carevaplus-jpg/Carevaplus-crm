@@ -367,7 +367,8 @@ object WakeScreen {
  */
 class WakeTestReceiver : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == "com.jithish.jarvis.TEST_WAKE") JarvisApp.engine.onWake()
+        if (intent.action != "com.jithish.jarvis.TEST_WAKE") return
+        if (intent.getBooleanExtra("glow", false)) JarvisApp.engine.demoGlow() else JarvisApp.engine.onWake()
     }
 }
 

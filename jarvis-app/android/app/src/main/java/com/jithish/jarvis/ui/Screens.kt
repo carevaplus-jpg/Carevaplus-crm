@@ -443,7 +443,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
 
         item {
             Text(
-                "JARVIS 0.6.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
+                "JARVIS 0.6.1 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
                 color = J.text3, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 24.dp, start = 6.dp, end = 6.dp),
             )
         }
