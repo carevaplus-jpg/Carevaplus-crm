@@ -136,9 +136,12 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.TopCenter) {
                 val heard = state.heard
                 val line = if (state.phase == Phase.Listening) heard else shownReply
-                AnimatedVisibility(line.isNotBlank(), enter = fadeIn(tween(250)), exit = fadeOut(tween(600))) {
+                val shown by animateFloatAsState(if (line.isNotBlank()) 1f else 0f, tween(if (line.isNotBlank()) 250 else 600), label = "caption")
+                var lastLine by remember { mutableStateOf("") }
+                if (line.isNotBlank()) lastLine = line
+                Box(Modifier.alpha(shown)) {
                     Text(
-                        if (state.phase == Phase.Listening) "\u201C$line\u201D" else line,
+                        if (state.phase == Phase.Listening) "\u201C$lastLine\u201D" else lastLine,
                         color = if (state.phase == Phase.Listening) J.text2 else J.text, fontSize = if (state.phase == Phase.Listening) 18.sp else 20.sp,
                         lineHeight = 27.sp, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light,
                     )
