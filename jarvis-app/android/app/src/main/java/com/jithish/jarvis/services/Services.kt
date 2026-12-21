@@ -382,6 +382,8 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 0.7.0 test hooks: ask something as if spoken, tap the orb, or a hand movement.
             intent.hasExtra("ask") -> e.submit(intent.getStringExtra("ask").orEmpty())
             intent.getBooleanExtra("orbtap", false) -> e.wakeByHand(proof = true)
+            // 0.8.0 test hook: a message arriving, to hear the announcement.
+            intent.hasExtra("announce") -> e.onNotification(com.jithish.jarvis.core.Incoming("WhatsApp", "com.whatsapp", intent.getStringExtra("announce").orEmpty(), "Are you free at 6?"))
             intent.hasExtra("motion") -> runCatching { com.jithish.jarvis.core.Motion.valueOf(intent.getStringExtra("motion").orEmpty()) }.getOrNull()?.let(e::onMotion)
             else -> e.onWake()
         }
@@ -548,7 +550,32 @@ class NotificationReader : NotificationListenerService() {
     override fun onListenerConnected() { instance = this }
     override fun onListenerDisconnected() { instance = null }
     override fun onDestroy() { instance = null; super.onDestroy() }
-    override fun onNotificationPosted(sbn: StatusBarNotification?) {}
+    /** Keys already announced, so an updated notification isn't announced twice. */
+    private val announced = LinkedHashMap<String, Long>()
+
+    /** 0.8.0: JARVIS says who's calling or who messaged (Settings decides which, and how much). */
+    override fun onNotificationPosted(sbn: StatusBarNotification?) {
+        sbn ?: return
+        if (sbn.packageName == packageName) return
+        val n = sbn.notification
+        val isCall = n.category == Notification.CATEGORY_CALL
+        if ((n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
+        if (sbn.isOngoing && !isCall) return
+        // Only new things, not updates to old ones.
+        val now = System.currentTimeMillis()
+        if (now - sbn.postTime > 10_000) return
+        val key = sbn.key + "|" + (n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString()?.hashCode() ?: 0)
+        if (announced.containsKey(key) || (isCall && announced.keys.any { it.startsWith(sbn.key + "|") && now - (announced[it] ?: 0) < 60_000 })) return
+        announced[key] = now
+        if (announced.size > 60) announced.keys.take(20).toList().forEach { announced.remove(it) }
+        val extras = n.extras
+        val title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val text = (extras.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
+        val app = runCatching { packageManager.getApplicationLabel(packageManager.getApplicationInfo(sbn.packageName, 0)).toString() }.getOrDefault(sbn.packageName)
+        val incoming = com.jithish.jarvis.core.Incoming(app, sbn.packageName, title, if (isCall && text.isBlank()) "Incoming call" else text,
+            category = if (isCall) "call" else n.category, ongoing = sbn.isOngoing && !isCall)
+        android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching { com.jithish.jarvis.JarvisApp.engine.onNotification(incoming) } }
+    }
 
     /** App names of waiting notifications, newest first. */
     fun recentApps(limit: Int): List<String> {

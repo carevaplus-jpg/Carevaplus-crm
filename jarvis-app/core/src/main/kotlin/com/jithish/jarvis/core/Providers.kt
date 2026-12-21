@@ -77,7 +77,9 @@ data class BrainSettings(
             models.forEach { m -> list += Route(p.id, "${p.label} · $m", p.baseUrl, m, key) }
         }
         val customUrl = customBaseUrl.trim().trimEnd('/')
-        if (customUrl.startsWith("https://") || customUrl.startsWith("http://")) {
+        // Plain http only inside the home network or Tailscale (0.8.0), never over the open internet.
+        val customHost = customUrl.substringAfter("://").substringBefore("/").substringBefore(":")
+        if (customUrl.startsWith("https://") || (customUrl.startsWith("http://") && OpenJarvisLink.isPrivate(customHost))) {
             val custom = Route(
                 Providers.CUSTOM.id, "Your model · ${customModel.ifBlank { "default" }}", customUrl,
                 customModel.trim(), keys[Providers.CUSTOM.id]?.trim().orEmpty(),

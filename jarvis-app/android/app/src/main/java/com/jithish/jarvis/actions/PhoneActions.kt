@@ -39,6 +39,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         Tools.CALL, Tools.MESSAGE, Tools.NOTIFICATIONS, Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN,
         Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET, Tools.CALENDAR,
         Tools.REMEMBER_PERSON, Tools.RECALL, Tools.SCREEN_SENSE, Tools.PC,
+        Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE,
     )
 
     override suspend fun run(call: ToolCall): String {
@@ -73,6 +74,10 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.SCREEN_SENSE -> engine.describeScreen(call.str("question").orEmpty())
             Tools.TV -> engine.tv().run(call.str("action").orEmpty(), call.str("value").orEmpty())
             Tools.PC -> pcControl(call.str("action").orEmpty(), call.str("value").orEmpty())
+            // 0.8.0
+            Tools.FIND_FILES -> findFiles(call.str("query").orEmpty(), call.str("kind").orEmpty())
+            Tools.READ_FILE -> readFile(call.str("name").orEmpty())
+            Tools.OPEN_FILE -> openFile(call.str("name").orEmpty())
             else -> "I can't do that yet."
         }
     }
@@ -354,7 +359,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             val question = if (action == "type") "Should I type this into the box on screen?" else "Should I tap \"$text\" on the screen?"
             if (!engine.confirm(question, if (action == "type") text else "This may send or change something.", "Yes")) return "Okay, I didn't touch it."
         }
-        return withContext(Dispatchers.Main) {
+        val result = withContext(Dispatchers.Main) {
             when (action) {
                 "back", "home", "recents", "notifications" -> if (service.global(action)) "Done." else "That didn't work."
                 "scroll_down", "scroll_up" -> if (service.scroll(action == "scroll_down")) "Scrolled." else "There's nothing to scroll here."
@@ -363,6 +368,77 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
                 else -> "I don't know that screen action."
             }
         }
+        // 0.8.0: say what the screen shows now, so a longer task can go on step by step.
+        kotlinx.coroutines.delay(700)
+        val now = withContext(Dispatchers.Main) { service.screenText() }.orEmpty().take(1500)
+        return if (now.isBlank()) result else "$result\nScreen now:\n$now"
+    }
+
+    // ---------- 0.8.0: the owner's files ----------
+
+    private var lastFound: List<com.jithish.jarvis.core.PhoneFile> = emptyList()
+
+    private fun allFilesAllowed(): Boolean =
+        android.os.Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager()
+
+    /** Every file in the usual folders (with "All files" access), or the photos and media the phone lists. */
+    private fun listFiles(): List<com.jithish.jarvis.core.PhoneFile> {
+        val out = mutableListOf<com.jithish.jarvis.core.PhoneFile>()
+        if (allFilesAllowed()) {
+            val root = android.os.Environment.getExternalStorageDirectory()
+            val dirs = listOf("Download", "Documents", "DCIM", "Pictures", "Movies", "Music", "Recordings", "WhatsApp/Media", "Android/media/com.whatsapp/WhatsApp/Media")
+            for (d in dirs) {
+                java.io.File(root, d).walkTopDown().maxDepth(4).onEnter { !it.name.startsWith(".") }.filter { it.isFile && !it.name.startsWith(".") }.take(4000).forEach { f ->
+                    val mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension.lowercase()).orEmpty()
+                    out += com.jithish.jarvis.core.PhoneFile(f.name, f.absolutePath, f.length(), f.lastModified(), mime)
+                }
+            }
+        } else {
+            val uri = android.provider.MediaStore.Files.getContentUri("external")
+            val cols = arrayOf(android.provider.MediaStore.MediaColumns._ID, android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
+                android.provider.MediaStore.MediaColumns.SIZE, android.provider.MediaStore.MediaColumns.DATE_MODIFIED, android.provider.MediaStore.MediaColumns.MIME_TYPE)
+            runCatching {
+                context.contentResolver.query(uri, cols, null, null, android.provider.MediaStore.MediaColumns.DATE_MODIFIED + " DESC")?.use { c ->
+                    while (c.moveToNext() && out.size < 4000) {
+                        val id = c.getLong(0)
+                        out += com.jithish.jarvis.core.PhoneFile(c.getString(1).orEmpty(), android.content.ContentUris.withAppendedId(uri, id).toString(),
+                            c.getLong(2), c.getLong(3) * 1000, c.getString(4).orEmpty())
+                    }
+                }
+            }
+        }
+        return out
+    }
+
+    private suspend fun findFiles(query: String, kind: String): String = withContext(Dispatchers.IO) {
+        val files = listFiles()
+        if (files.isEmpty()) return@withContext if (allFilesAllowed()) "I found no files." else
+            "I can't see your files yet. Turn on \"Files on this phone\" in JARVIS Settings, then ask again."
+        val found = com.jithish.jarvis.core.FileFinder.rank(files, query, kind)
+        lastFound = found
+        val note = if (!allFilesAllowed()) " (Only photos and media are visible until \"Files on this phone\" is on in Settings.)" else ""
+        com.jithish.jarvis.core.FileFinder.describe(found) + note
+    }
+
+    private fun foundByName(name: String) = lastFound.firstOrNull { it.name.equals(name.trim(), true) }
+        ?: lastFound.firstOrNull { it.name.contains(name.trim(), true) }
+
+    private suspend fun readFile(name: String): String = withContext(Dispatchers.IO) {
+        val f = foundByName(name) ?: return@withContext "Find the file first, so I know which one you mean."
+        if (!com.jithish.jarvis.core.FileFinder.isText(f.name)) return@withContext "${f.name} isn't a text file, so I can't read it out, but I can open it for you."
+        val text = runCatching {
+            if (f.path.startsWith("content://")) context.contentResolver.openInputStream(android.net.Uri.parse(f.path))?.use { it.readBytes().decodeToString() }
+            else java.io.File(f.path).readText()
+        }.getOrNull() ?: return@withContext "I couldn't open ${f.name}."
+        "Contents of ${f.name}:\n" + text.take(6000)
+    }
+
+    private suspend fun openFile(name: String): String {
+        val f = foundByName(name) ?: return "Find the file first, so I know which one you mean."
+        val uri = if (f.path.startsWith("content://")) android.net.Uri.parse(f.path)
+            else androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", java.io.File(f.path))
+        val intent = Intent(Intent.ACTION_VIEW).setDataAndType(uri, f.mime.ifBlank { "*/*" }).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        return if (launch(intent)) "Opening ${f.name}." else "No app on the phone can open ${f.name}."
     }
 
     // ---------- Helpers ----------

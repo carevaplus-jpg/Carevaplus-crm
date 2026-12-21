@@ -142,7 +142,7 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: bash jarvis-app/android/scripts/emulator-test.sh /tmp/jarvis-test.apk test-out
+          script: bash jarvis-app/android/scripts/emulator-test-08.sh /tmp/jarvis-test.apk test-out
       - name: Publish test results
         if: always()
         run: |

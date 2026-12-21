@@ -1,0 +1,112 @@
+#!/usr/bin/env bash
+# JARVIS 0.8.0 walk-through: the voice-first screen, the OpenJarvis brain (a stand-in server on
+# the test computer), a plug-in voice server, announcements and the new settings.
+# Usage: emulator-test-08.sh <apk> <out-dir>
+set -u
+APK=$1; OUT=$2; PKG=com.jithish.jarvis
+HERE=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$OUT"
+fail=0
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+shot() { adb exec-out screencap -p > "$OUT/$1.png"; dump; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null; }
+miss() { echo "MISSING: $1" | tee -a "$OUT/problems.txt"; fail=1; }
+tap() { dump; if pos=$(python3 "$HERE/ui.py" /tmp/ui.xml "$1"); then adb shell input tap $pos; echo "tapped '$1'"; else miss "tap target '$1'"; fi; }
+expect() { dump; if grep -qE -- "$1" /tmp/ui.xml; then echo "seen: $1"; else miss "$1"; fi; }
+read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
+X=$((W / 2)); Y=$((H / 2)); LOW=$((H * 80 / 100))
+find_tap() {
+  for i in $(seq 1 40); do
+    dump; if python3 "$HERE/ui.py" /tmp/ui.xml "$1" >/dev/null; then tap "$1"; return 0; fi
+    adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
+  done
+  miss "after scrolling: $1"; return 1
+}
+scroll_to() {
+  for i in $(seq 1 40); do dump; grep -qE -- "$1" /tmp/ui.xml && { echo "seen: $1"; return 0; }; adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1; done
+  miss "after scrolling: $1"; return 1
+}
+wait_log() { for i in $(seq 1 $2); do adb logcat -d | grep -qE -- "$1" && { echo "log seen after ${i}s: $1"; return 0; }; sleep 1; done; miss "log: $1"; return 1; }
+send() { adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1; }
+
+# A stand-in OpenJarvis server; the emulator reaches the test computer at 10.0.2.2.
+python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock-server.txt" 2>&1 &
+MOCK=$!
+sleep 1
+
+adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; kill $MOCK; exit 1; }
+for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
+adb logcat -G 16M >/dev/null 2>&1 || true
+adb logcat -c
+adb shell am start -n $PKG/.ui.MainActivity; sleep 8
+
+# 1. The voice-first screen is what opens after the update.
+shot 01-voice-home
+expect "J.A.R.V.I.S."
+expect "Tap to talk"
+expect "Give me my British voice"
+sleep 3; shot 01b-voice-home
+
+# 2. A quick question answered on the phone, shown under the reactor.
+send "--es ask 'what time is it'"; sleep 4
+shot 02-time
+expect "sir"
+
+# 3. Settings by holding the screen.
+adb shell input swipe $X $Y $X $Y 1200; sleep 3
+shot 03-settings
+expect "Voice-first JARVIS"
+expect "Quick turn-taking"
+expect "Instant replies"
+expect "Butler manner"
+scroll_to "The voice"; shot 04-voice-settings
+tap "ElevenLabs"; sleep 1; expect "Voice ID"; shot 04b-elevenlabs
+tap "My voice server"; sleep 1; expect "Voice name"; shot 04c-voice-server
+tap "192.168.1.20:8880"; sleep 1; adb shell input text "10.0.2.2:8000"; adb shell input keyevent 111; sleep 1
+tap "Test the voice"; sleep 6
+shot 05-voice-test
+wait_log "cloud voice first sound in" 15
+grep -q "mock: speech" "$OUT/mock-server.txt" && echo "voice server was asked" || miss "voice server request"
+
+# 4. The OpenJarvis brain: connect, then ask something only the server answers.
+scroll_to "Brain · your OpenJarvis server"
+tap "192.168.1.20  or  my-pc.tail123.ts.net"; sleep 1; adb shell input text "10.0.2.2"; adb shell input keyevent 111; sleep 1
+tap "Test and connect"; sleep 5
+shot 06-openjarvis
+expect "Connected. Your server offers 2 models"
+expect "qwen3:8b"
+scroll_to "Say who.s calling"; shot 07-announce-settings
+expect "Say who messaged"
+scroll_to "Files on this phone"; shot 08-phone-settings
+expect "Screen control"
+adb shell input keyevent 4; sleep 2
+send "--es ask 'tell me how you are thinking today'"; sleep 8
+shot 09-server-answer
+expect "OpenJarvis brain on your computer"
+grep -q "mock: chat model=qwen3:8b" "$OUT/mock-server.txt" && echo "server brain was asked" || miss "server brain request"
+
+# 5. A message arrives: JARVIS says who it's from.
+sleep 8
+send "--es announce Ravi"; sleep 4
+shot 10-announce
+wait_log "JarvisAnnounce" 10
+
+# 6. Tap anywhere to talk.
+adb shell input tap $X $Y; sleep 2
+shot 11-listening
+expect "LISTENING|Listening|couldn.t|recognizer"
+adb shell input tap $X $Y; sleep 2
+
+# 7. Chat with a double-tap, then back.
+adb shell input tap $X $Y; adb shell input tap $X $Y; sleep 3
+shot 12-chat
+adb shell input keyevent 4; sleep 2
+shot 13-back-home
+
+# Crashes and logs.
+adb logcat -d > "$OUT/logcat.txt"
+grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|Caused)" "$OUT/logcat.txt" | head -40 > "$OUT/errors.txt" || true
+grep -E "JarvisVoice|JarvisAnnounce|cloud voice" "$OUT/logcat.txt" | tail -40 > "$OUT/voice-log.txt" || true
+if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then echo "CRASH" | tee -a "$OUT/problems.txt"; fail=1; fi
+kill $MOCK 2>/dev/null
+echo "fail=$fail" > "$OUT/RESULT.txt"
+exit 0

@@ -99,6 +99,28 @@ class OkHttpTransport(
         .readTimeout(45, TimeUnit.SECONDS)
         .build(),
 ) : ChatTransport {
+    /** 0.8.0: a home server answers fast or not at all, so JARVIS gives up on it quickly and moves on. */
+    private val homeClient: OkHttpClient by lazy { client.newBuilder().connectTimeout(1500, TimeUnit.MILLISECONDS).build() }
+
+    private fun clientFor(route: Route): OkHttpClient {
+        val host = route.baseUrl.substringAfter("://").substringBefore("/").substringBefore(":")
+        return if (OpenJarvisLink.isPrivate(host)) homeClient else client
+    }
+
+    /**
+     * 0.8.0: opens the connection to the brain while the owner is still talking, so the secure
+     * handshake is done by the time the question is sent. Saves a few hundred milliseconds.
+     */
+    fun warm(route: Route) {
+        val req = Request.Builder().url(route.baseUrl.trimEnd('/') + "/models").get()
+            .apply { if (route.apiKey.isNotBlank()) header("Authorization", "Bearer ${route.apiKey}") }.build()
+        runCatching {
+            clientFor(route).newCall(req).enqueue(object : Callback {
+                override fun onFailure(call: Call, e: IOException) {}
+                override fun onResponse(call: Call, response: Response) { response.close() }
+            })
+        }
+    }
 
     override suspend fun send(route: Route, body: JsonObject, onText: (String) -> Unit): TransportResult {
         val request = Request.Builder()
@@ -112,7 +134,7 @@ class OkHttpTransport(
                 }
             }
             .build()
-        val call = client.newCall(request)
+        val call = clientFor(route).newCall(request)
         // Stops a stalled stream at once when the owner interrupts JARVIS.
         val stopper = coroutineContext[Job]?.invokeOnCompletion { runCatching { call.cancel() } }
         try {

@@ -161,6 +161,26 @@ data class AppSettings(
     val pcCode: String = "",
     /** Set once so 0.6 users get the 0.7 friend manner. */
     val upgraded07: Boolean = false,
+    // 0.8.0: voice-first JARVIS.
+    /** Which voice speaks: phone, neural (on the phone), elevenlabs or server. */
+    val voiceEngine: String = "neural",
+    val elevenKey: String = "",
+    val elevenVoiceId: String = "",
+    val elevenModel: String = "eleven_flash_v2_5",
+    /** An OpenAI-style speech server the owner runs, e.g. next to OpenJarvis. */
+    val voiceServer: String = "",
+    val voiceServerVoice: String = "bm_george",
+    val voiceServerKey: String = "",
+    /** Shorter pauses before JARVIS answers. */
+    val quickTurns: Boolean = true,
+    /** Say who's calling and who messaged. */
+    val announceCalls: Boolean = true,
+    val announceMessages: Boolean = true,
+    /** Read the message itself too, only while the phone is unlocked. */
+    val announceText: Boolean = false,
+    /** Play short acknowledgements ("Yes, sir?") from ready-made sound, with no delay. */
+    val instantAcks: Boolean = true,
+    val upgraded08: Boolean = false,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

@@ -34,6 +34,8 @@ data class Persona(
     val address: String = "sir",
     /** 0.7.0: answer in the owner's own mix of Tamil and English, switching when they switch. */
     val mirrorLanguage: Boolean = true,
+    /** 0.8.0: voice is the main way in, so replies are shorter and lead with the answer. */
+    val voiceFirst: Boolean = false,
 )
 
 /**
@@ -251,7 +253,8 @@ class Jarvis(
             appendLine("You are ${p.assistantName}, a personal AI assistant living on ${if (p.ownerName.isBlank()) "the owner's" else p.ownerName + "'s"} Android phone.")
             if (p.butler) appendLine(Butler.promptLines(p.address))
             else appendLine(Friend.promptLines(p.ownerName))
-            appendLine("Your replies are spoken aloud, so keep them short: usually one to three sentences. No Markdown, no lists unless asked, no emoji.")
+            if (p.voiceFirst) appendLine(VoiceFirst.promptLines(p.address))
+            else appendLine("Your replies are spoken aloud, so keep them short: usually one to three sentences. No Markdown, no lists unless asked, no emoji.")
             if (question.isNotBlank() && p.mirrorLanguage) appendLine(Mix.replyHint(Mix.mode(question), friend = !p.butler))
             else appendLine("Language: reply in the language the owner used. If they write Tamil, reply in Tamil script. If they mix Tamil and English (Tanglish), reply in simple English with a light Tamil touch.")
             appendLine("Now: ${fullFmt.format(now)}.")

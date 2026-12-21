@@ -188,12 +188,38 @@ class NeuralSpeaker(
     /** 0.7.0: loudness from the hour's mood, 0 to 1. */
     @Volatile var volume = 1f
 
+    /** 0.8.0: short lines already made into sound, keyed by voice and text. */
+    private val ready = java.util.concurrent.ConcurrentHashMap<String, Pair<FloatArray, Int>>()
+    private fun readyKey(text: String, c: NeuralChoice) = "${c.key}/${c.speaker.sid}|${VoiceText.clean(text)}"
+
+    fun hasReady(text: String, c: NeuralChoice) = ready.containsKey(readyKey(text, c))
+
+    /** Makes [lines] into sound in the background, once per voice. */
+    fun prepare(lines: List<String>, choice: NeuralChoice, rate: Float) {
+        maker.execute {
+            val engine = runCatching { ensure(choice) }.getOrNull() ?: return@execute
+            for (line in lines) {
+                val k = readyKey(line, choice)
+                if (ready.containsKey(k)) continue
+                val audio = runCatching { engine.generate(VoiceText.clean(line), choice.speaker.sid, rate.coerceIn(0.6f, 1.8f)) }.getOrNull() ?: continue
+                if (audio.samples.isNotEmpty()) ready[k] = audio.samples to audio.sampleRate
+            }
+            if (ready.size > 40) ready.keys.take(ready.size - 40).forEach { ready.remove(it) }
+        }
+    }
+
     /** Loads the voice ahead of time so the first answer isn't delayed. */
     fun warm(choice: NeuralChoice) { maker.execute { runCatching { ensure(choice) } } }
 
     fun speak(text: String, choice: NeuralChoice, rate: Float) {
         val e = epoch.get()
         pending.incrementAndGet()
+        ready[readyKey(text, choice)]?.let { (samples, sr) ->
+            val gain = choice.pack.gain
+            player.execute { play(samples, sr, e, gain) }
+            player.execute { finish(e) }
+            return
+        }
         maker.execute {
             if (epoch.get() != e) return@execute
             val engine = runCatching { ensure(choice) }.onFailure { android.util.Log.e("JarvisVoice", "voice failed to load", it) }.getOrNull()

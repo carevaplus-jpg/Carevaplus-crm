@@ -1,8 +1,19 @@
-# JARVIS 0.7.0
+# JARVIS 0.8.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 0.8.0: voice first, with your own OpenJarvis brain
+
+- **Voice screen (the new default):** only an original arc-reactor orb on a dark screen. Tap anywhere to talk, tap again to cut in while JARVIS speaks, double-tap for the conversation, hold for Settings. The core pulses with JARVIS's real voice, the rings brighten with yours and spin up while it thinks. "Hey Jarvis" over the lock screen shows the same screen and closes itself after 7 quiet seconds.
+- **Faster answers:** quick turn-taking (the recognizer waits 0.9 s of silence, not 1.4 s), the connection to the brain is opened while you're still talking, the first clause of a reply is spoken as soon as it arrives instead of waiting for the full sentence, and short lines like "Yes, sir?" are made into sound ahead of time so they play instantly.
+- **OpenJarvis as the brain** ([openjarvis.stanford.edu](https://openjarvis.stanford.edu/)): Settings › Brain · your OpenJarvis server. Type the computer's address, tap Test and connect: JARVIS lists the server's models, uses it first and falls back to the free cloud services when the computer is off (it gives up on the server after 1.5 s). Plain http is allowed only for home Wi-Fi and Tailscale addresses. See `OPENJARVIS.md`.
+- **Plug-in voices:** Phone voice, On the phone (Kokoro George and friends, Piper Alan; free, offline), ElevenLabs (your key and the ID of a voice in your account; streamed with the fastest model, `eleven_flash_v2_5`) or My voice server (any OpenAI-style `/v1/audio/speech`, e.g. Kokoro next to OpenJarvis). Cloud voices stream raw sound and play while it arrives; if one fails, that sentence is spoken by the phone instead. Test the voice shows the time to first sound.
+- **Butler manner by default again**, with voice-first replies: the answer in the first few words, usually one sentence, no lists or links read out, a single dry remark at most. All lines are our own; nothing is quoted from any film.
+- **Speaks up when things arrive:** "Sir, Priya is calling." and "Sir, a WhatsApp from Ravi." (needs notification access). Several messages at once become one line. On a locked phone only the sender is said; the message itself is read only if you turn that on and the phone is unlocked. Bank and payment apps and anything that looks like a code are never read out. Quiet when the phone is on silent or in a call.
+- **Across the phone:** new tools `find_files`, `read_file` and `open_file` ("find my Kojiba invoice", "read my notes file"); with "Files on this phone" (Android's All files access) JARVIS searches Download, Documents, DCIM, Pictures, Movies, Music, Recordings and WhatsApp media; without it, only what the phone's media library lists. After each screen action (tap, scroll, type) JARVIS gets back what the screen shows now, so it can carry a longer task step by step. Taps on send, pay, delete and similar, and all typing, still wait for your yes.
+- **Fixed:** Android blocks plain http by default, which would have stopped the 0.7 Sony TV and PC Link controls on a real phone. A network setting now allows it, and the app itself only uses plain http for home-network addresses.
 
 ## New in 0.7.0: alive and always on
 

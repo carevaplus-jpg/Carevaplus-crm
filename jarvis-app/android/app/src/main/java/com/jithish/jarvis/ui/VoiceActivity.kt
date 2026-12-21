@@ -27,7 +27,8 @@ class VoiceActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             JarvisTheme {
-                if (engine.settings.value.homeLook == "glass") GlassVoiceScreen(engine, onClose = { close() }, onOpenApp = { openApp() })
+                if (engine.settings.value.homeLook == "voice") VoiceLockScreen(engine, onClose = { close() }, onOpenApp = { openApp() })
+                else if (engine.settings.value.homeLook == "glass") GlassVoiceScreen(engine, onClose = { close() }, onOpenApp = { openApp() })
                 else VoiceScreen(engine, onClose = { close() }, onOpenApp = { openApp() })
             }
         }

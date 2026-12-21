@@ -190,7 +190,9 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
             label = "screen",
         ) { s ->
             when (s) {
-                Screen.Home -> if (settingsNow.homeLook == "glass") {
+                Screen.Home -> if (settingsNow.homeLook == "voice") {
+                    VoiceHome(engine, state, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings })
+                } else if (settingsNow.homeLook == "glass") {
                     GlassHome(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
                         onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, onEnableWake = enableWake)
                 } else if (settingsNow.homeLook == "god") {

@@ -45,8 +45,10 @@ class PrivacyFilter(extraWords: List<String> = emptyList()) {
  * Cuts streamed text into sentences, so the voice can start on the first sentence while the
  * rest is still arriving.
  */
-class SentenceChunker(private val minChars: Int = 12) {
+class SentenceChunker(private val minChars: Int = 12, private val eagerFirst: Boolean = false) {
     private val buf = StringBuilder()
+    /** 0.8.0: the first piece may end at a comma, so the voice starts after a few words. */
+    private var firstOut = false
 
     /** Adds a text piece and returns any sentences that are now complete. */
     fun push(piece: String): List<String> {
@@ -56,7 +58,7 @@ class SentenceChunker(private val minChars: Int = 12) {
             val cut = findCut() ?: break
             val sentence = buf.substring(0, cut).trim()
             buf.delete(0, cut)
-            if (sentence.isNotEmpty()) out += sentence
+            if (sentence.isNotEmpty()) { out += sentence; firstOut = true }
         }
         return out
     }
@@ -73,6 +75,14 @@ class SentenceChunker(private val minChars: Int = 12) {
             if (c == '.' && i > 0 && buf[i - 1].isDigit() && i + 1 < buf.length && buf[i + 1].isDigit()) continue
             if (i + 1 < minChars && c != '\n') continue
             return i + 1
+        }
+        if (eagerFirst && !firstOut) {
+            // A clause of at least four words that ends in a comma, colon or semicolon.
+            for (i in buf.indices) {
+                val c = buf[i]
+                if ((c == ',' || c == ';' || c == ':') && i + 1 < buf.length && buf[i + 1].isWhitespace() && i >= 18 &&
+                    buf.substring(0, i).trim().split(Regex("\\s+")).size >= 4 && !(i > 0 && buf[i - 1].isDigit())) return i + 1
+            }
         }
         return null
     }

@@ -38,6 +38,10 @@ object Tools {
     const val SCREEN_SENSE = "screen_sense"
     const val TV = "tv_control"
     const val PC = "pc_control"
+    // 0.8.0
+    const val FIND_FILES = "find_files"
+    const val READ_FILE = "read_file"
+    const val OPEN_FILE = "open_file"
 
     /** Words on a button that mean the tap sends, pays or deletes something. */
     private val riskyWords = listOf(
@@ -109,6 +113,13 @@ object Tools {
             "action" to "One of lock, sleep, shutdown, restart, cancel_shutdown, volume_up, volume_down, mute, play_pause, next, previous, open_url, open_app, search, show_desktop, screenshot, battery, say",
             "value" to "For open_url: the web address. For open_app: the app name. For search: what to search. For say: words to show on the screen.",
             required = listOf("action")))
+        add(fn(FIND_FILES, "Find the owner's files on the phone (documents, downloads, photos) by words in their name. Returns a numbered list, newest first.",
+            "query" to "Words from the file name, e.g. Kojiba invoice", "kind" to "Optional file type, e.g. pdf, jpg, xlsx",
+            required = listOf("query")))
+        add(fn(READ_FILE, "Read a text file found with find_files (txt, csv, md, json and similar) so you can answer about it.",
+            "name" to "The file name exactly as find_files gave it"))
+        add(fn(OPEN_FILE, "Open a file found with find_files in its app on the phone.",
+            "name" to "The file name exactly as find_files gave it"))
         if (screenAccess) {
             add(fn(SCREEN_SENSE, "Look at what's on the phone's screen right now (its text and a picture of it) to answer a question about it, like \"what's this?\" or \"is this a good deal?\".",
                 "question" to "What the owner wants to know about the screen"))
@@ -117,7 +128,7 @@ object Tools {
                 "language" to "Language to translate into, e.g. Tamil or English"))
             add(fn(
                 SCREEN_ACTION,
-                "Act on the current screen: back, home, recents, notifications, scroll_down, scroll_up, tap (a button or item by its text), type (into the focused box).",
+                "Act on the current screen: back, home, recents, notifications, scroll_down, scroll_up, tap (a button or item by its text), type (into the focused box). Returns what the screen shows afterwards, so you can take the next step of a longer task the same way.",
                 "action" to "One of back, home, recents, notifications, scroll_down, scroll_up, tap, type",
                 "text" to "For tap: the visible text of the item. For type: the words to type.",
                 required = listOf("action"),

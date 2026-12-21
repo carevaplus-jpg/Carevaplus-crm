@@ -36,6 +36,12 @@ class Brain(
 
     fun resetRests() { restingUntil.clear(); lastProblem.clear() }
 
+    /** 0.8.0: warms the connection to the first route that isn't resting. */
+    fun warm() {
+        val t = transport as? OkHttpTransport ?: return
+        routes().firstOrNull { (restingUntil[it.key] ?: 0) <= now() }?.let { t.warm(it) }
+    }
+
     suspend fun complete(
         messages: List<Msg>,
         tools: List<JsonObject>,

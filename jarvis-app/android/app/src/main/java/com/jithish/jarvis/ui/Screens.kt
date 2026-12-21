@@ -185,6 +185,9 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
     ) {
         item { Header("Settings", onBack) }
 
+        // ---------- 0.8.0: voice-first ----------
+        item { VoiceFirstSettings(engine) }
+
         // ---------- JARVIS's voice (0.4.0) ----------
         item { SectionTitle("JARVIS's voice") }
         item { NeuralVoiceCard(engine) }
@@ -299,10 +302,10 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
             GlassCard {
                 Text("Home screen", color = J.text2, fontSize = 12.sp)
                 Spacer(Modifier.height(6.dp))
-                Segmented(listOf("Glass", "God", "HUD", "Holo", "Orb"), when (s.homeLook) { "god" -> 1; "hud" -> 2; "hologram" -> 3; "orb" -> 4; else -> 0 }) { i ->
-                    engine.settings.update { it.copy(homeLook = when (i) { 1 -> "god"; 2 -> "hud"; 3 -> "hologram"; 4 -> "orb"; else -> "glass" }) }
+                Segmented(listOf("Voice", "Glass", "God", "HUD", "Holo", "Orb"), when (s.homeLook) { "voice" -> 0; "god" -> 2; "hud" -> 3; "hologram" -> 4; "orb" -> 5; else -> 1 }) { i ->
+                    engine.settings.update { it.copy(homeLook = when (i) { 0 -> "voice"; 2 -> "god"; 3 -> "hud"; 4 -> "hologram"; 5 -> "orb"; else -> "glass" }) }
                 }
-                Text("Glass is the Apple-style Liquid Glass look. God is the full-screen reactor.", color = J.text3, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                Text("Voice is just the reactor: tap anywhere to talk. Glass is the Apple-style Liquid Glass look. God is the full-screen reactor.", color = J.text3, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                 ToggleRow("Hand gestures", "Thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory sign = camera. Uses the front camera while JARVIS is open; nothing leaves the phone.", s.gestures) { v ->
                     engine.settings.update { it.copy(gestures = v) }
                     if (v && !context.granted(Manifest.permission.CAMERA)) askPermission.launch(Manifest.permission.CAMERA)
@@ -446,7 +449,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
 
         item {
             Text(
-                "JARVIS 0.7.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, and Voice ID from 3D-Speaker, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
+                "JARVIS 0.8.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, and Voice ID from 3D-Speaker, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
                 color = J.text3, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 24.dp, start = 6.dp, end = 6.dp),
             )
         }

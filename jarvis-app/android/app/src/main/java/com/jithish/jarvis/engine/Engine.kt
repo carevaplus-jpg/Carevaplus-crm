@@ -12,6 +12,14 @@ import android.os.Vibrator
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import com.jithish.jarvis.actions.PhoneActions
+import com.jithish.jarvis.core.Announcer
+import com.jithish.jarvis.core.CloudVoices
+import com.jithish.jarvis.core.Incoming
+import com.jithish.jarvis.core.OpenJarvisLink
+import com.jithish.jarvis.core.Providers
+import com.jithish.jarvis.core.SpeechRequest
+import com.jithish.jarvis.core.VoiceEngine
+import com.jithish.jarvis.core.VoiceFirst
 import com.jithish.jarvis.core.Brain
 import com.jithish.jarvis.core.BrainResult
 import com.jithish.jarvis.core.Jarvis
@@ -177,7 +185,7 @@ class Engine(private val context: Context) {
         offline = { offline },
         screenAccess = { JarvisAccessibility.instance != null },
         keepPrivateOnPhone = { settings.value.keepPrivateOnPhone },
-        persona = { settings.value.let { Persona(ownerName = it.ownerName, butler = it.persona != "friend", address = it.addressAs.ifBlank { "sir" }, mirrorLanguage = it.mirrorLanguage) } },
+        persona = { settings.value.let { Persona(ownerName = it.ownerName, butler = it.persona != "friend", address = it.addressAs.ifBlank { "sir" }, mirrorLanguage = it.mirrorLanguage, voiceFirst = it.homeLook == "voice") } },
         visionRoutes = { settings.value.brain().visionRoutes() },
         life = { if (settings.value.lifeMemory) life else null },
         mood = { if (settings.value.moods) Mood.at(java.time.ZonedDateTime.now()) else null },
@@ -194,7 +202,33 @@ class Engine(private val context: Context) {
     private val listener = Listener(context)
     /** 0.4.0: JARVIS's neural voices, downloaded on request. */
     val voicePacks = VoiceManager(context, settings)
-    private val speaker = Speaker(context, { scope.launch { onSpeakingDone() } }, { voicePacks.choice() }, { voicePacks.setSpeed(it) })
+    private val speaker = Speaker(
+        context, { scope.launch { onSpeakingDone() } },
+        neuralChoice = { if (settings.value.voiceEngine == VoiceEngine.PHONE.id) null else voicePacks.choice() },
+        onSpeed = { voicePacks.setSpeed(it) },
+        cloudRequest = { cloudVoice() },
+        onCloudProblem = { why -> _voiceProblem.value = why },
+    )
+    /** 0.8.0: the last thing that went wrong with a cloud voice, for Settings. */
+    private val _voiceProblem = MutableStateFlow("")
+    val voiceProblem: StateFlow<String> = _voiceProblem.asStateFlow()
+
+    /** 0.8.0: the chosen cloud voice, as a request builder; null when the voice is on the phone. */
+    private fun cloudVoice(): ((String) -> SpeechRequest?)? {
+        val s = settings.value
+        val m = if (s.moods) Mood.at(java.time.ZonedDateTime.now()) else null
+        val speed = (s.speechRate * (m?.rate ?: 1f))
+        val eleven: (String) -> SpeechRequest? = { t -> CloudVoices.eleven(t, s.elevenVoiceId, s.elevenKey, s.elevenModel, speed) }
+        val server: (String) -> SpeechRequest? = { t -> CloudVoices.server(t, s.voiceServer, s.voiceServerVoice, s.voiceServerKey, speed = speed) }
+        return when (VoiceEngine.of(s.voiceEngine)) {
+            VoiceEngine.ELEVENLABS -> if (s.elevenKey.isBlank() || s.elevenVoiceId.isBlank()) null else eleven
+            VoiceEngine.SERVER -> if (OpenJarvisLink.baseUrl(s.voiceServer) == null) null else server
+            else -> null
+        }
+    }
+
+    /** First-sound time of the cloud voice, in milliseconds, or -1. */
+    val cloudVoiceMs: Long get() = speaker.cloudFirstSoundMs
     private val _voiceLevel = MutableStateFlow(0f)
     /** How loud JARVIS's voice is right now (0 to 1), so the HUD moves with the real sound. */
     val voiceLevel: StateFlow<Float> = _voiceLevel.asStateFlow()
@@ -251,6 +285,9 @@ class Engine(private val context: Context) {
     private fun beginRecognizer() {
         val s = settings.value
         listener.bothLanguages = s.listenBoth
+        listener.quickTurns = s.quickTurns
+        // 0.8.0: open the line to the brain while the owner is still talking.
+        scope.launch(Dispatchers.IO) { runCatching { brain.warm() } }
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
             override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
             override fun onPartial(text: String) { _state.update { it.copy(heard = text) } }
@@ -560,7 +597,7 @@ class Engine(private val context: Context) {
         configureVoice()
         sounds.enabled = s.sounds
         turnJob = scope.launch {
-            val chunker = SentenceChunker()
+            val chunker = SentenceChunker(eagerFirst = s.quickTurns)
             val live = StringBuilder()
             var spokeAny = false
             val turn = withContext(Dispatchers.Default) {
@@ -817,6 +854,79 @@ class Engine(private val context: Context) {
         val m = if (s.moods) Mood.at(java.time.ZonedDateTime.now()) else null
         speaker.configure((s.speechRate * (m?.rate ?: 1f)).coerceIn(0.5f, 2f), s.voiceEn, s.voiceTa,
             (s.speechPitch * (m?.pitch ?: 1f)).coerceIn(0.5f, 2f), s.britishVoice, volume = m?.volume ?: 1f)
+        // 0.8.0: the short replies are made into sound ahead of time, so they play at once.
+        if (s.instantAcks && s.persona != "friend" && s.voiceEngine == VoiceEngine.NEURAL.id) speaker.prepare(VoiceFirst.quickLines(s.addressAs))
+    }
+
+    // ---------- 0.8.0: voice-first ----------
+
+    /** Says a line to try the chosen voice. */
+    fun testVoice() {
+        configureVoice()
+        speaker.stop()
+        _voiceProblem.value = ""
+        val a = settings.value.addressAs.ifBlank { "sir" }
+        speaker.speak("Good evening, $a. Every system is running, and I'm ready when you are.")
+    }
+
+    /** Checks the owner's OpenJarvis server and lists its models; returns what to show. */
+    suspend fun testOpenJarvis(typed: String): Pair<String, List<String>> = withContext(Dispatchers.IO) {
+        val base = OpenJarvisLink.baseUrl(typed) ?: return@withContext "That address can't be used. Type the computer's home Wi-Fi address, like 192.168.1.20, or an https address." to emptyList()
+        val client = okhttp3.OkHttpClient.Builder().connectTimeout(3, java.util.concurrent.TimeUnit.SECONDS).readTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
+        val key = settings.value.keys[Providers.CUSTOM.id].orEmpty()
+        val req = okhttp3.Request.Builder().url("$base/models").apply { if (key.isNotBlank()) header("Authorization", "Bearer $key") }.build()
+        runCatching {
+            client.newCall(req).execute().use { r ->
+                val models = if (r.isSuccessful) OpenJarvisLink.models(r.body?.string().orEmpty()) else emptyList()
+                OpenJarvisLink.describe(r.code, models) to models
+            }
+        }.getOrElse { OpenJarvisLink.describe(-1, emptyList()) to emptyList() }
+    }
+
+    /** Makes the OpenJarvis server JARVIS's first brain, with the cloud services as back-up. */
+    fun useOpenJarvis(typed: String, model: String) {
+        val base = OpenJarvisLink.baseUrl(typed) ?: return
+        settings.update { it.copy(customBaseUrl = base, customModel = model, customFirst = true) }
+        brain.resetRests()
+    }
+
+    private val announceBuffer = mutableListOf<String>()
+    private var announceJob: Job? = null
+
+    /**
+     * 0.8.0: a call or message arrived. JARVIS says who it's from, like a butler at the door,
+     * when it's idle and the phone isn't on silent. Bank apps and codes are never read out.
+     */
+    fun onNotification(n: Incoming) {
+        val s = settings.value
+        val isCall = n.category == "call"
+        if (isCall && !s.announceCalls) return
+        if (!isCall && !s.announceMessages) return
+        if (!s.speakReplies) return
+        val unlocked = !sensors.locked()
+        val line = Announcer.line(n, s.addressAs, s.announceText, unlocked) ?: return
+        scope.launch {
+            if (isCall) { sayAnnouncement(line); return@launch }
+            announceBuffer += line
+            announceJob?.cancel()
+            announceJob = scope.launch {
+                delay(1800)
+                val text = Announcer.batch(announceBuffer.toList(), s.addressAs)
+                announceBuffer.clear()
+                if (text != null) sayAnnouncement(text)
+            }
+        }
+    }
+
+    private fun sayAnnouncement(text: String) {
+        val st = _state.value
+        val audio = context.getSystemService(AudioManager::class.java)
+        val quietTime = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_IN_COMMUNICATION
+        if (st.phase != Phase.Idle || st.confirm != null || quietTime) return
+        android.util.Log.i("JarvisAnnounce", "announcing")
+        configureVoice()
+        _state.update { it.copy(reply = text) }
+        speaker.speak(text)
     }
 
     /** A routine JARVIS offered a moment ago; a "yes" runs it. */
@@ -1017,6 +1127,8 @@ class Engine(private val context: Context) {
         lifeLoop()
         // 0.7.0: friend manner, Tamil-English mixing and the always-there orb, once after updating.
         if (!settings.value.upgraded07) settings.update { it.copy(persona = "friend", mirrorLanguage = true, floatingOrb = true, upgraded07 = true) }
+        // 0.8.0: voice-first JARVIS with the butler manner, once after updating; both can be switched back in Settings.
+        if (!settings.value.upgraded08) settings.update { it.copy(homeLook = "voice", persona = "butler", quickTurns = true, upgraded08 = true) }
         runCatching {
             androidx.core.content.ContextCompat.registerReceiver(context, object : android.content.BroadcastReceiver() {
                 override fun onReceive(c: android.content.Context, i: Intent) {

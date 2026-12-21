@@ -35,6 +35,9 @@ class Listener(private val context: Context) {
     /** 0.7.0: hear Tamil and English together and follow a switch mid-sentence (Android 14+ recognizers that support it). */
     var bothLanguages = false
 
+    /** 0.8.0: shorter pauses before the question counts as finished, so answers start sooner. */
+    var quickTurns = false
+
     fun start(language: String, preferOnDevice: Boolean, callback: Callback, shortAnswer: Boolean = false) {
         stop()
         val onDevice = preferOnDevice && Build.VERSION.SDK_INT >= 31 &&
@@ -74,8 +77,9 @@ class Listener(private val context: Context) {
             putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
             putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, if (shortAnswer) 900L else 1400L)
-            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, if (shortAnswer) 700L else 1100L)
+            val (complete, possibly) = com.jithish.jarvis.core.VoiceFirst.silenceMillis(quickTurns, shortAnswer)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, complete)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, possibly)
             if (bothLanguages && Build.VERSION.SDK_INT >= 34) {
                 val both = arrayListOf("en-IN", "ta-IN")
                 putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true)
@@ -119,8 +123,15 @@ class Speaker(
     private val onIdle: () -> Unit,
     private val neuralChoice: () -> NeuralChoice? = { null },
     onSpeed: (String) -> Unit = {},
+    /** 0.8.0: when a cloud voice is chosen, builds its request for a piece of text; null means no cloud voice. */
+    private val cloudRequest: () -> ((String) -> com.jithish.jarvis.core.SpeechRequest?)? = { null },
+    onCloudProblem: (String) -> Unit = {},
 ) {
     private val neural = NeuralSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakPhone(it) }, onSpeed = onSpeed)
+    private val cloud = CloudSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakLocal(it) }, onProblem = onCloudProblem)
+
+    /** How long the cloud voice took to start, for Settings; -1 when not measured. */
+    val cloudFirstSoundMs: Long get() = cloud.lastFirstSoundMs
     private val startedAt = android.os.SystemClock.elapsedRealtime()
     private var ready = false
     private val pending = AtomicInteger(0)
@@ -149,12 +160,13 @@ class Speaker(
         if (ready) tts.setOnUtteranceProgressListener(progress)
     }
 
-    val isSpeaking: Boolean get() = pending.get() > 0 || neural.isSpeaking
+    val isSpeaking: Boolean get() = pending.get() > 0 || neural.isSpeaking || cloud.isSpeaking
 
     private fun idleIfDone() { if (!isSpeaking) onIdle() }
 
     /** How loud JARVIS is right now, 0 to 1, for the HUD. The phone's own voice gives no level, so it's imitated. */
     fun level(): Float {
+        if (cloud.isSpeaking) return cloud.level
         if (neural.isSpeaking) return neural.level
         if (pending.get() <= 0) return 0f
         val t = (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000.0
@@ -168,9 +180,12 @@ class Speaker(
     /** Loads the neural voice in the background so the first answer starts quickly. */
     fun warm() { neuralChoice()?.let { neural.warm(it) } }
 
+    /** 0.8.0: makes short lines into sound ahead of time, so "Yes, sir?" plays the instant JARVIS wakes. */
+    fun prepare(lines: List<String>) { neuralChoice()?.let { neural.prepare(lines, it, rate) } }
+
     fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f, british: Boolean = false, volume: Float = 1f) {
         this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa; this.pitch = pitch; this.british = british
-        this.volume = volume.coerceIn(0.2f, 1f); neural.volume = this.volume
+        this.volume = volume.coerceIn(0.2f, 1f); neural.volume = this.volume; cloud.volume = this.volume
     }
 
     /**
@@ -206,6 +221,15 @@ class Speaker(
             return any
         }
         if (!Lang.isTamil(text)) {
+            val req = cloudRequest()
+            if (req != null) { cloud.speak(text, req); return true }
+        }
+        return speakLocal(text)
+    }
+
+    /** The voice on the phone: neural when downloaded, otherwise the phone's own. */
+    private fun speakLocal(text: String): Boolean {
+        if (!Lang.isTamil(text)) {
             val choice = neuralChoice()
             if (choice != null) { neural.speak(text, choice, rate); return true }
         }
@@ -233,6 +257,7 @@ class Speaker(
 
     fun stop() {
         neural.stop()
+        cloud.stop()
         pending.set(0)
         if (ready) runCatching { tts.stop() }
     }
