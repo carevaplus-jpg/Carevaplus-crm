@@ -1,8 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "0.6.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-0.6.0.apk",
-  "sha256": "434b756a780ac34e90693a1e1497a66b4a4acedcce4c566175aec39777ab50cc",
-  "size": 78922960,
-  "notes": "Hey Jarvis microphone fix, very proactive JARVIS, self-update and a Siri-style glow."
+  "versionCode": 9,
+  "versionName": "0.8.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-0.8.0.apk",
+  "sha256": "5ceab6dc5ee3ff20127c8d96208a3c6e71b5ef8b7ab0373252422899da2e5779",
+  "size": 79394492,
+  "notes": "Voice-first JARVIS: reactor screen, OpenJarvis brain, your own ElevenLabs voice, double clap to wake, welcome home, call and message alerts."
 }
