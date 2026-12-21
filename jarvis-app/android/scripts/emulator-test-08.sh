@@ -49,7 +49,7 @@ sleep 3; shot 01b-voice-home
 # 2. A quick question answered on the phone, shown under the reactor.
 send "--es ask 'what time is it'"; sleep 4
 shot 02-time
-expect "sir"
+expect "It.s [0-9]"
 
 # 3. Settings by holding the screen.
 adb shell input swipe $X $Y $X $Y 1200; sleep 3
@@ -59,18 +59,18 @@ expect "Quick turn-taking"
 expect "Instant replies"
 expect "Butler manner"
 scroll_to "The voice"; shot 04-voice-settings
-tap "ElevenLabs"; sleep 1; expect "Voice ID"; shot 04b-elevenlabs
-tap "My voice server"; sleep 1; expect "Voice name"; shot 04c-voice-server
-tap "192.168.1.20:8880"; sleep 1; adb shell input text "10.0.2.2:8000"; adb shell input keyevent 111; sleep 1
-tap "Test the voice"; sleep 6
+find_tap "ElevenLabs"; sleep 1; expect "Voice ID"; shot 04b-elevenlabs
+find_tap "My voice server"; sleep 1; expect "Voice name"; shot 04c-voice-server
+find_tap "192.168.1.20:8880"; sleep 1; adb shell input text "10.0.2.2:8000"; adb shell input keyevent 111; sleep 1
+find_tap "Test the voice"; sleep 6
 shot 05-voice-test
 wait_log "cloud voice first sound in" 15
 grep -q "mock: speech" "$OUT/mock-server.txt" && echo "voice server was asked" || miss "voice server request"
 
 # 4. The OpenJarvis brain: connect, then ask something only the server answers.
 scroll_to "Brain · your OpenJarvis server"
-tap "192.168.1.20  or  my-pc.tail123.ts.net"; sleep 1; adb shell input text "10.0.2.2"; adb shell input keyevent 111; sleep 1
-tap "Test and connect"; sleep 5
+find_tap "192.168.1.20  or  my-pc.tail123.ts.net"; sleep 1; adb shell input text "10.0.2.2"; adb shell input keyevent 111; sleep 1
+find_tap "Test and connect"; sleep 5
 shot 06-openjarvis
 expect "Connected. Your server offers 2 models"
 expect "qwen3:8b"
