@@ -39,7 +39,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         Tools.CALL, Tools.MESSAGE, Tools.NOTIFICATIONS, Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN,
         Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET, Tools.CALENDAR,
         Tools.REMEMBER_PERSON, Tools.RECALL, Tools.SCREEN_SENSE, Tools.PC,
-        Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE,
+        Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE, Tools.GUIDE,
     )
 
     override suspend fun run(call: ToolCall): String {
@@ -78,6 +78,10 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.FIND_FILES -> findFiles(call.str("query").orEmpty(), call.str("kind").orEmpty())
             Tools.READ_FILE -> readFile(call.str("name").orEmpty())
             Tools.OPEN_FILE -> openFile(call.str("name").orEmpty())
+            // 0.9.0
+            Tools.REMINDER -> engine.setReminder(call.str("text").orEmpty(), call.str("when").orEmpty(), call.int("minutes_from_now"))
+            Tools.WEB_LOOKUP -> engine.webLookup(call.str("question").orEmpty())
+            Tools.GUIDE -> JarvisAccessibility.instance?.highlight(call.str("target").orEmpty(), call.str("instruction").orEmpty()) ?: SCREEN_OFF
             else -> "I can't do that yet."
         }
     }
@@ -355,6 +359,8 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         val service = JarvisAccessibility.instance ?: return SCREEN_OFF
         val action = call.str("action").orEmpty().lowercase()
         val text = call.str("text").orEmpty()
+        // 0.9.0: in guide mode JARVIS points at the button instead of tapping it.
+        if (action == "tap" && engine.settings.value.guideMode) return withContext(Dispatchers.Main) { service.highlight(text, "Tap $text") }
         if (Tools.needsConfirm(call)) {
             val question = if (action == "type") "Should I type this into the box on screen?" else "Should I tap \"$text\" on the screen?"
             if (!engine.confirm(question, if (action == "type") text else "This may send or change something.", "Yes")) return "Okay, I didn't touch it."
@@ -425,13 +431,58 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
 
     private suspend fun readFile(name: String): String = withContext(Dispatchers.IO) {
         val f = foundByName(name) ?: return@withContext "Find the file first, so I know which one you mean."
-        if (!com.jithish.jarvis.core.FileFinder.isText(f.name)) return@withContext "${f.name} isn't a text file, so I can't read it out, but I can open it for you."
+        val ext = f.name.substringAfterLast('.', "").lowercase()
+        // 0.9.0: photos and PDFs go to the vision brain.
+        if (ext in setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "bmp", "gif") || f.mime.startsWith("image/")) {
+            val bmp = loadBitmap(f.path) ?: return@withContext "I couldn't open the picture ${f.name}."
+            return@withContext engine.readPictures(f.name, listOf(bmp))
+        }
+        if (ext == "pdf" || f.mime == "application/pdf") {
+            val pages = pdfPages(f.path) ?: return@withContext "I couldn't open the PDF ${f.name}. It may be locked with a password."
+            return@withContext engine.readPictures(f.name, pages.first, pages.second)
+        }
+        if (!com.jithish.jarvis.core.FileFinder.isText(f.name)) return@withContext "${f.name} isn't a text file, photo or PDF, so I can't read it out, but I can open it for you."
         val text = runCatching {
             if (f.path.startsWith("content://")) context.contentResolver.openInputStream(android.net.Uri.parse(f.path))?.use { it.readBytes().decodeToString() }
             else java.io.File(f.path).readText()
         }.getOrNull() ?: return@withContext "I couldn't open ${f.name}."
         "Contents of ${f.name}:\n" + text.take(6000)
     }
+
+    private fun openFd(path: String): android.os.ParcelFileDescriptor? = runCatching {
+        if (path.startsWith("content://")) context.contentResolver.openFileDescriptor(android.net.Uri.parse(path), "r")
+        else android.os.ParcelFileDescriptor.open(java.io.File(path), android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+    }.getOrNull()
+
+    /** A picture, shrunk to about 1600 px so it's quick to send. */
+    private fun loadBitmap(path: String): android.graphics.Bitmap? = openFd(path)?.use { pfd ->
+        val fd = pfd.fileDescriptor
+        val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        android.graphics.BitmapFactory.decodeFileDescriptor(fd, null, bounds)
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / (sample * 2) >= 1600) sample *= 2
+        android.os.ParcelFileDescriptor.dup(fd).use { again ->
+            android.graphics.BitmapFactory.decodeFileDescriptor(again.fileDescriptor, null, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+        }
+    }
+
+    /** The first pages of a PDF as pictures (up to 3), and the page count. */
+    private fun pdfPages(path: String): Pair<List<android.graphics.Bitmap>, Int>? = runCatching {
+        openFd(path)?.use { pfd ->
+            android.graphics.pdf.PdfRenderer(pfd).use { pdf ->
+                val pages = (0 until minOf(3, pdf.pageCount)).map { i ->
+                    pdf.openPage(i).use { page ->
+                        val scale = 1400f / maxOf(page.width, page.height)
+                        val bmp = android.graphics.Bitmap.createBitmap((page.width * scale).toInt().coerceAtLeast(1), (page.height * scale).toInt().coerceAtLeast(1), android.graphics.Bitmap.Config.ARGB_8888)
+                        bmp.eraseColor(android.graphics.Color.WHITE)
+                        page.render(bmp, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        bmp
+                    }
+                }
+                pages to pdf.pageCount
+            }
+        }
+    }.getOrNull()
 
     private suspend fun openFile(name: String): String {
         val f = foundByName(name) ?: return "Find the file first, so I know which one you mean."

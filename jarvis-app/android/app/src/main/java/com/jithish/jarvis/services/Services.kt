@@ -394,6 +394,9 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("ask") -> e.submit(intent.getStringExtra("ask").orEmpty())
             intent.getBooleanExtra("orbtap", false) -> e.wakeByHand(proof = true)
             // 0.8.0 test hook: a message arriving, to hear the announcement.
+            // 0.9.0 test hooks: ring a reminder now; point live answers at a stand-in server.
+            intent.hasExtra("ring") -> com.jithish.jarvis.engine.ReminderAlarms.list().lastOrNull()?.let { com.jithish.jarvis.engine.ReminderAlarms.ring(context, it.id) }
+            intent.hasExtra("webbase") -> e.webLookupBase = intent.getStringExtra("webbase").orEmpty()
             intent.hasExtra("announce") -> e.onNotification(com.jithish.jarvis.core.Incoming("WhatsApp", "com.whatsapp", intent.getStringExtra("announce").orEmpty(), "Are you free at 6?"))
             intent.hasExtra("motion") -> runCatching { com.jithish.jarvis.core.Motion.valueOf(intent.getStringExtra("motion").orEmpty()) }.getOrNull()?.let(e::onMotion)
             else -> e.onWake()
@@ -407,6 +410,8 @@ class BootReceiver : android.content.BroadcastReceiver() {
         val a = intent.action
         if (a != Intent.ACTION_BOOT_COMPLETED && a != Intent.ACTION_MY_PACKAGE_REPLACED && a != "android.intent.action.QUICKBOOT_POWERON") return
         if (JarvisApp.engine.settings.value.wakeEnabled) WakeScreen.postRestartNote(context)
+        // 0.9.0: reminders survive a restart or an update.
+        runCatching { com.jithish.jarvis.engine.ReminderAlarms.rescheduleAll(context) }
     }
 }
 
@@ -418,10 +423,13 @@ class JarvisAccessibility : AccessibilityService() {
     private var bubble: TextView? = null
 
     override fun onServiceConnected() { instance = this }
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {}
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // 0.9.0: the guide ring goes once the screen changes (the owner tapped something).
+        if (guide != null && event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) android.os.Handler(mainLooper).postDelayed({ removeGuide() }, 400)
+    }
     override fun onInterrupt() {}
-    override fun onUnbind(intent: Intent?): Boolean { instance = null; removeBubble(); return super.onUnbind(intent) }
-    override fun onDestroy() { instance = null; removeBubble(); super.onDestroy() }
+    override fun onUnbind(intent: Intent?): Boolean { instance = null; removeBubble(); removeGuide(); return super.onUnbind(intent) }
+    override fun onDestroy() { instance = null; removeBubble(); removeGuide(); super.onDestroy() }
 
     fun screenText(): String? {
         val root = rootInActiveWindow ?: return null
@@ -509,6 +517,44 @@ class JarvisAccessibility : AccessibilityService() {
         if (test(node)) return node
         for (i in 0 until node.childCount) findFirst(node.getChild(i), depth + 1, test)?.let { return it }
         return null
+    }
+
+    // ---------- 0.9.0: guide mode ----------
+
+    private var guide: android.view.View? = null
+
+    /**
+     * Guide mode: draws a glowing ring around the thing to tap, with a short instruction,
+     * instead of tapping it. The ring goes when tapped or after 25 seconds.
+     */
+    fun highlight(target: String, instruction: String): String {
+        val root = rootInActiveWindow ?: return "I can't see the screen right now."
+        val matches = root.findAccessibilityNodeInfosByText(target).filter { it.isVisibleToUser }
+        val node = matches.firstOrNull { it.text?.toString().equals(target, true) || it.contentDescription?.toString().equals(target, true) }
+            ?: matches.firstOrNull() ?: return "I couldn't find \"$target\" on the screen."
+        val box = android.graphics.Rect().also { node.getBoundsInScreen(it) }
+        if (box.isEmpty) return "I couldn't find \"$target\" on the screen."
+        val label = instruction.ifBlank { "Tap $target" }
+        android.os.Handler(mainLooper).post {
+            removeGuide()
+            val wm = getSystemService(WindowManager::class.java)
+            val dp = resources.displayMetrics.density
+            val view = GuideRing(this, box, label, dp).apply { setOnClickListener { removeGuide() } }
+            val lp = WindowManager.LayoutParams(
+                WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                PixelFormat.TRANSLUCENT,
+            ).apply { gravity = Gravity.TOP or Gravity.START }
+            runCatching { wm.addView(view, lp); guide = view }
+            view.postDelayed({ if (guide === view) removeGuide() }, 25_000)
+        }
+        return "Showing it on screen: $label."
+    }
+
+    fun removeGuide() {
+        guide?.let { v -> runCatching { getSystemService(WindowManager::class.java).removeView(v) } }
+        guide = null
     }
 
     /** A floating card at the top of the screen with JARVIS's translation. Tap it to close. */
@@ -649,5 +695,36 @@ class TalkTile : TileService() {
             @Suppress("DEPRECATION")
             startActivityAndCollapse(intent)
         }
+    }
+}
+
+
+/** 0.9.0: the guide-mode ring: a pulsing cyan ring around a button, with its instruction. */
+private class GuideRing(context: Context, private val box: android.graphics.Rect, private val label: String, private val dp: Float) : android.view.View(context) {
+    private val ring = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; color = Color.rgb(82, 216, 255) }
+    private val glow = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE; color = Color.argb(90, 82, 216, 255) }
+    private val card = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(235, 8, 14, 24) }
+    private val text = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 16 * dp }
+    private val start = System.currentTimeMillis()
+    private val here = IntArray(2)
+
+    override fun onDraw(c: android.graphics.Canvas) {
+        getLocationOnScreen(here)
+        val t = ((System.currentTimeMillis() - start) % 1400) / 1400f
+        val r = android.graphics.RectF(box).apply { offset(-here[0].toFloat(), -here[1].toFloat()); inset(-8 * dp, -8 * dp) }
+        val pulse = 6 * dp * kotlin.math.sin(t * Math.PI).toFloat()
+        glow.strokeWidth = 10 * dp
+        c.drawRoundRect(android.graphics.RectF(r).apply { inset(-pulse, -pulse) }, 18 * dp, 18 * dp, glow)
+        ring.strokeWidth = 3 * dp
+        c.drawRoundRect(r, 16 * dp, 16 * dp, ring)
+        val w = text.measureText(label) + 32 * dp
+        val h = 44 * dp
+        val below = r.bottom + 16 * dp + h < height
+        val top = if (below) r.bottom + 14 * dp else r.top - 14 * dp - h
+        val left = (r.centerX() - w / 2).coerceIn(12 * dp, width - w - 12 * dp)
+        c.drawRoundRect(android.graphics.RectF(left, top, left + w, top + h), 22 * dp, 22 * dp, card)
+        c.drawRoundRect(android.graphics.RectF(left, top, left + w, top + h), 22 * dp, 22 * dp, ring.apply { strokeWidth = 1 * dp })
+        c.drawText(label, left + 16 * dp, top + h / 2 + text.textSize / 3, text)
+        postInvalidateOnAnimation()
     }
 }

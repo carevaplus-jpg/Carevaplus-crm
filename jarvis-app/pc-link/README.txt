@@ -1,4 +1,4 @@
-JARVIS PC Link 0.7.0
+JARVIS PC Link 0.9.0
 ====================
 
 Lets JARVIS on your phone control this Windows computer over your home Wi-Fi.
@@ -19,6 +19,17 @@ What JARVIS can do here
   "cancel the shutdown"), volume up or down, mute, play or pause, next or previous track, open a
   web page, open an app from your Start menu, search the web, show the desktop, save a
   screenshot to Pictures, read the battery, and show a short message on the screen.
+  New in 0.9.0: find a file in Documents, Desktop, Downloads or Pictures and open it (never
+  programs), type words into the window in front, read the clipboard, say which window is in
+  front.
+
+JARVIS Desk (Ctrl+/)
+  Double-click "Start JARVIS Desk". Press Ctrl+/ anywhere to open a small JARVIS window over
+  whatever you're doing; press Esc or Ctrl+/ again to hide it. Type a question and press Enter.
+  It knows which window you're in, can use your clipboard if you tick the box, and remembers
+  your last 30 questions on this computer only (%APPDATA%\JARVIS-PC-Link\desk-history.json).
+  The first time, it asks for your OpenJarvis address and/or a free Groq key. It thinks with
+  OpenJarvis first and Groq when OpenJarvis is off.
 
 Safety
   - It only answers devices on your home network (addresses starting 192.168., 10. or

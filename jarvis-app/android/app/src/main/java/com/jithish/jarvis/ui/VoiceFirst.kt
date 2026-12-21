@@ -44,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
@@ -80,7 +81,7 @@ import kotlin.math.sin
  * anywhere to talk or to cut in, double-tap for the conversation, hold for Settings.
  */
 @Composable
-fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: () -> Unit) {
+fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: () -> Unit, onWorkbench: (() -> Unit)? = null) {
     val voice by engine.voiceLevel.collectAsState()
     val mood by engine.mood.collectAsState()
     val s by engine.settings.flow.collectAsState()
@@ -119,6 +120,10 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("J.A.R.V.I.S.", color = J.text.copy(alpha = 0.55f), fontSize = 12.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.weight(1f))
+                // 0.9.0: the hologram workbench.
+                if (onWorkbench != null) Text("WORKBENCH", color = Color(0xFF52FFC8).copy(alpha = 0.8f), fontSize = 11.sp, letterSpacing = 2.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF52FFC8).copy(alpha = 0.08f)).springClick(onWorkbench).padding(horizontal = 10.dp, vertical = 6.dp))
+                Spacer(Modifier.width(10.dp))
                 Text(brainLabel(s), color = J.text3, fontSize = 11.sp, letterSpacing = 1.sp)
             }
             Spacer(Modifier.weight(1f))
@@ -280,6 +285,26 @@ fun VoiceFirstSettings(engine: Engine) {
             ToggleRow("Welcome home", "When you get home (your TV, computer or OpenJarvis server answers on the Wi-Fi after you've been out), or when you say \"Daddy's home\": a greeting, missed calls and messages, and what's next.", s.homecoming) { v -> engine.settings.update { it.copy(homecoming = v) } }
             if (s.homecoming) ToggleRow("Switch the TV on when I get home", "Needs your Sony TV set up under Your devices.", s.homecomingTv) { v -> engine.settings.update { it.copy(homecomingTv = v) } }
             ToggleRow("Butler manner", "Calm, precise, dry British wit, \"sir\" now and then. Off: the friendly manner.", s.persona != "friend") { v -> engine.settings.update { it.copy(persona = if (v) "butler" else "friend") } }
+        }
+
+        SectionTitle("Reminders, web and guide (0.9)")
+        GlassCard {
+            Text("Say \"remind me at 6 pm to call Ravi\" or \"remind me in 20 minutes to take the medicine\". It rings like an alarm, I say what it's for, and you tap Done or Snooze.", color = J.text3, fontSize = 12.sp)
+            val reminders = remember(s.reminders) { com.jithish.jarvis.engine.ReminderAlarms.list() }
+            if (reminders.isEmpty()) Text("No reminders set.", color = J.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            reminders.take(8).forEach { r ->
+                val at = java.time.Instant.ofEpochMilli(r.atMillis).atZone(java.time.ZoneId.systemDefault())
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text(r.text, color = J.text, fontSize = 14.sp)
+                        Text(com.jithish.jarvis.core.Reminders.spoken(at, java.time.ZonedDateTime.now()), color = J.text3, fontSize = 12.sp)
+                    }
+                    Text("Remove", color = J.amber, fontSize = 13.sp, modifier = Modifier.plainClick { com.jithish.jarvis.engine.ReminderAlarms.remove(context, r.id) })
+                }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text("Live web answers (news, scores, prices, anything recent) use your free Groq key from Brain settings.${if (s.keys["groq"].isNullOrBlank()) " No Groq key yet." else ""}", color = J.text3, fontSize = 12.sp)
+            ToggleRow("Guide mode", "When you ask how to do something, I put a glowing ring around the next thing to tap instead of tapping it for you. Needs Screen access.", s.guideMode) { v -> engine.settings.update { it.copy(guideMode = v) } }
         }
 
         SectionTitle("The voice")

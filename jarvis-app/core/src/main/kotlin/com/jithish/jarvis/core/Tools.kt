@@ -42,6 +42,10 @@ object Tools {
     const val FIND_FILES = "find_files"
     const val READ_FILE = "read_file"
     const val OPEN_FILE = "open_file"
+    // 0.9.0
+    const val REMINDER = "set_reminder"
+    const val WEB_LOOKUP = "web_lookup"
+    const val GUIDE = "guide_me"
 
     /** Words on a button that mean the tap sends, pays or deletes something. */
     private val riskyWords = listOf(
@@ -110,13 +114,18 @@ object Tools {
             "value" to "For volume: up, down or a number 0-100. For open_app: the app name, e.g. YouTube, Netflix",
             required = listOf("action")))
         if (pc) add(fn(PC, "Control the owner's Windows computer on the home Wi-Fi. Shutdown and restart are confirmed by the owner first.",
-            "action" to "One of lock, sleep, shutdown, restart, cancel_shutdown, volume_up, volume_down, mute, play_pause, next, previous, open_url, open_app, search, show_desktop, screenshot, battery, say",
-            "value" to "For open_url: the web address. For open_app: the app name. For search: what to search. For say: words to show on the screen.",
+            "action" to "One of lock, sleep, shutdown, restart, cancel_shutdown, volume_up, volume_down, mute, play_pause, next, previous, open_url, open_app, search, show_desktop, screenshot, battery, say, find_files, open_file, type_text, clipboard, active_window",
+            "value" to "For open_url: the web address. For open_app: the app name. For search: what to search. For say: words to show on the screen. For find_files: words from the file name. For open_file: the number from find_files. For type_text: the words to type into the window in front.",
             required = listOf("action")))
+        add(fn(REMINDER, "Set a reminder that rings like an alarm at a time and is read out by JARVIS, e.g. \"remind me at 6 pm to call Ravi\". Give either when (local date and time, YYYY-MM-DDTHH:MM) or minutes_from_now.",
+            "text" to "What to remind the owner about, in a few words", "when" to "Local date and time, e.g. 2026-12-22T18:30", "minutes_from_now" to "Minutes from now, for \"in 20 minutes\"",
+            required = listOf("text"), integers = setOf("minutes_from_now")))
+        add(fn(WEB_LOOKUP, "Look up live, current information on the web and get a short answer: news, scores, prices, weather elsewhere, opening hours, recent events, facts that change. Prefer this over guessing.",
+            "question" to "What to find out, as a full question"))
         add(fn(FIND_FILES, "Find the owner's files on the phone (documents, downloads, photos) by words in their name. Returns a numbered list, newest first.",
             "query" to "Words from the file name, e.g. Kojiba invoice", "kind" to "Optional file type, e.g. pdf, jpg, xlsx",
             required = listOf("query")))
-        add(fn(READ_FILE, "Read a text file found with find_files (txt, csv, md, json and similar) so you can answer about it.",
+        add(fn(READ_FILE, "Read a file found with find_files so you can answer about it: text files are read directly; photos and PDFs (up to 3 pages) are read by the vision brain.",
             "name" to "The file name exactly as find_files gave it"))
         add(fn(OPEN_FILE, "Open a file found with find_files in its app on the phone.",
             "name" to "The file name exactly as find_files gave it"))
@@ -124,6 +133,8 @@ object Tools {
             add(fn(SCREEN_SENSE, "Look at what's on the phone's screen right now (its text and a picture of it) to answer a question about it, like \"what's this?\" or \"is this a good deal?\".",
                 "question" to "What the owner wants to know about the screen"))
             add(fn(READ_SCREEN, "Read the text on the phone's screen right now."))
+            add(fn(GUIDE, "Guide mode: when the owner asks how to do something on the phone, point at the next thing to tap by highlighting it on screen with a short instruction, instead of doing it for them. Read the screen first to know what's there.",
+                "target" to "The visible text of the button or item to tap next", "instruction" to "A short instruction to show, e.g. Tap Settings"))
             add(fn(TRANSLATE_SCREEN, "Get the screen's text so you can translate it; then answer with only the translation.",
                 "language" to "Language to translate into, e.g. Tamil or English"))
             add(fn(

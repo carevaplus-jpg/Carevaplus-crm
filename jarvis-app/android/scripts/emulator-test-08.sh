@@ -111,10 +111,34 @@ shot 12-chat
 adb shell input keyevent 4; sleep 2
 shot 13-back-home
 
+# 8. 0.9.0: a reminder set by voice, then rung now.
+send "--es ask 'remind me in 2 minutes to call Ravi'"; sleep 4
+expect "Reminder set"
+shot 14-reminder-set
+send "--ez ring true"; sleep 5
+wait_log "JarvisReminder" 10
+shot 15-reminder-ringing
+expect "REMINDER"
+expect "call Ravi"
+tap "Done"; sleep 2
+shot 16-after-done
+
+# 9. 0.9.0: the hologram workbench by voice.
+send "--es ask 'open the workshop'"; sleep 4
+expect "WORKBENCH"
+shot 17-workbench
+send "--es ask 'take it apart'"; sleep 4
+shot 18-workbench-apart
+expect "apart|parts"
+send "--es ask 'show me the engine'"; sleep 4
+shot 19-workbench-engine
+send "--es ask 'close the workshop'"; sleep 3
+shot 20-workbench-closed
+
 # Crashes and logs.
 adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|Caused)" "$OUT/logcat.txt" | head -40 > "$OUT/errors.txt" || true
-grep -E "JarvisVoice|JarvisAnnounce|cloud voice" "$OUT/logcat.txt" | tail -40 > "$OUT/voice-log.txt" || true
+grep -E "JarvisVoice|JarvisAnnounce|JarvisReminder|cloud voice" "$OUT/logcat.txt" | tail -40 > "$OUT/voice-log.txt" || true
 if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then echo "CRASH" | tee -a "$OUT/problems.txt"; fail=1; fi
 kill $MOCK 2>/dev/null
 echo "fail=$fail" > "$OUT/RESULT.txt"

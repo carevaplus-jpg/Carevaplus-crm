@@ -22,6 +22,8 @@ import com.jithish.jarvis.core.VoiceEngine
 import com.jithish.jarvis.core.VoiceFirst
 import com.jithish.jarvis.core.Homecoming
 import com.jithish.jarvis.core.Lan
+import com.jithish.jarvis.core.Workshop
+import com.jithish.jarvis.core.WorkshopCommand
 import com.jithish.jarvis.core.Brain
 import com.jithish.jarvis.core.BrainResult
 import com.jithish.jarvis.core.Jarvis
@@ -109,6 +111,8 @@ data class Confirm(val title: String, val detail: String, val yesLabel: String, 
 sealed class UiEvent {
     data class OpenVision(val question: String, val auto: Boolean) : UiEvent()
     data class Scroll(val down: Boolean) : UiEvent()
+    /** 0.9.0: open or close the hologram workbench. */
+    data class Workbench(val open: Boolean) : UiEvent()
 }
 
 data class UiState(
@@ -559,6 +563,27 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
+        // 0.9.0: the hologram workbench: "open the workshop", and inside it "take it apart", "zoom in", "next".
+        WorkshopCommand.parse(clean, workbenchOpen && activityVisible)?.let { c ->
+            runTurn(clean) { onText, _ ->
+                val t = withContext(Dispatchers.Main) { workbenchCommand(c) }
+                onText(t)
+                Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", "workbench")
+            }
+            return
+        }
+        // 0.9.0: "remind me in 10 minutes to call Ravi" is set on the phone, with no wait for the brain.
+        if (clean.contains("remind me", true)) {
+            val now = java.time.ZonedDateTime.now()
+            com.jithish.jarvis.core.Reminders.quick(clean, now)?.let { (at, what) ->
+                runTurn(clean) { onText, _ ->
+                    val t = addReminder(at, what, now)
+                    onText(t)
+                    Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.REMINDER)
+                }
+                return
+            }
+        }
         // 0.8.0: "Daddy's home" / "I'm home" gets the welcome home.
         if (settings.value.homecoming && Homecoming.isHomePhrase(clean) && clean.split(Regex("""\s+""")).size <= 5) {
             runTurn(clean) { onText, onStatus ->
@@ -903,6 +928,66 @@ class Engine(private val context: Context) {
     }
 
     /** 0.8.0: the welcome home: greeting, what came in, what's next, and the TV on if wanted. */
+    // ---------- 0.9.0: reminders, live web answers, reading photos and PDFs ----------
+
+    /** The set_reminder tool: rings like an alarm at the time, and JARVIS says it. */
+    fun setReminder(text: String, whenText: String, minutes: Int?): String {
+        val zone = java.time.ZoneId.systemDefault()
+        val now = java.time.ZonedDateTime.now(zone)
+        val at = com.jithish.jarvis.core.Reminders.whenFrom(whenText, minutes, now)
+            ?: return "When should I remind you? Say a time, like at 6 pm or in 20 minutes."
+        return addReminder(at, text, now)
+    }
+
+    private fun addReminder(at: java.time.ZonedDateTime, text: String, now: java.time.ZonedDateTime): String {
+        val what = text.trim().trimEnd('.').ifBlank { "your reminder" }
+        ReminderAlarms.add(context, at.toInstant().toEpochMilli(), what)
+        return "Reminder set for ${com.jithish.jarvis.core.Reminders.spoken(at, now)}: $what. It will ring like an alarm."
+    }
+
+    /** What JARVIS says when a reminder rings. */
+    fun reminderLine(text: String): String {
+        val who = settings.value.addressAs.ifBlank { "sir" }
+        return "Pardon the interruption, $who. You asked me to remind you: $text."
+    }
+
+    /** Says a reminder even when JARVIS is busy or the phone is on silent: it's an alarm. */
+    fun sayReminder(text: String) {
+        android.util.Log.i("JarvisReminder", "ringing")
+        scope.launch(Dispatchers.Main) {
+            if (_state.value.phase != Phase.Idle) stopAll()
+            configureVoice()
+            _state.update { it.copy(reply = text) }
+            speaker.speak(text)
+        }
+    }
+
+    /** The web_lookup tool: a short, current answer from the web (needs a free Groq key). */
+    suspend fun webLookup(question: String): String {
+        if (question.isBlank()) return "What should I look up?"
+        val key = settings.value.keys["groq"].orEmpty()
+        return com.jithish.jarvis.core.WebLookup(key, webLookupBase).ask(question)
+    }
+
+    /** For the emulator test: where live web answers go. */
+    @Volatile var webLookupBase: String = "https://api.groq.com/openai/v1"
+
+    /** read_file for photos and PDFs: the vision brain reads each picture. */
+    suspend fun readPictures(name: String, pages: List<android.graphics.Bitmap>, pageCount: Int = pages.size): String {
+        if (settings.value.brain().visionRoutes().isEmpty()) return "Reading photos and PDFs needs a brain that can see. Add a Gemini or Groq key in Settings."
+        val parts = pages.mapIndexed { i, bmp ->
+            val uri = jpegDataUri(bmp, 1600)
+            val label = if (pages.size > 1) "Page ${i + 1} of $name" else name
+            label to (runCatching { jarvis.readPicture("This is $label from my phone. Read it for me.", uri) }.getOrNull() ?: "I couldn't read this one.")
+        }
+        return buildString {
+            append("Contents of $name")
+            if (pageCount > pages.size) append(" (first ${pages.size} of $pageCount pages)")
+            appendLine(":")
+            parts.forEach { (label, text) -> if (parts.size > 1) appendLine("$label: $text") else appendLine(text) }
+        }.trim()
+    }
+
     suspend fun welcomeHomeText(): String {
         val s = settings.value
         settings.update { it.copy(lastWelcomeMs = System.currentTimeMillis(), lastAwayMs = 0) }
@@ -1080,7 +1165,60 @@ class Engine(private val context: Context) {
     }
 
     /** 0.7.0: a wave wakes JARVIS; a swipe changes the song. */
+    // ---------- 0.9.0: the hologram workbench ----------
+
+    /** What the workbench shows; the screen animates towards it. */
+    data class WorkbenchView(
+        val modelId: String = "drone",
+        val exploded: Boolean = false,
+        val spin: Boolean = true,
+        /** Extra turn asked for by voice, in degrees. */
+        val turn: Float = 0f,
+        val zoom: Float = 1f,
+        /** Bumped on "reset" so the screen clears its own drag and pinch. */
+        val resets: Int = 0,
+    )
+    private val _workbench = MutableStateFlow(WorkbenchView())
+    val workbench: StateFlow<WorkbenchView> = _workbench.asStateFlow()
+    @Volatile var workbenchOpen = false
+
+    /** Applies a workbench command and returns JARVIS's short reply. */
+    fun workbenchCommand(c: WorkshopCommand): String {
+        val v = _workbench.value
+        val models = Workshop.all
+        val i = models.indexOfFirst { it.id == v.modelId }.coerceAtLeast(0)
+        _workbench.value = when (c) {
+            WorkshopCommand.Open -> v
+            WorkshopCommand.Close -> v
+            WorkshopCommand.Explode -> v.copy(exploded = true)
+            WorkshopCommand.Assemble -> v.copy(exploded = false)
+            is WorkshopCommand.Show -> v.copy(modelId = c.model.id, exploded = false)
+            WorkshopCommand.Next -> v.copy(modelId = models[(i + 1) % models.size].id, exploded = false)
+            is WorkshopCommand.Spin -> v.copy(spin = c.on)
+            is WorkshopCommand.Turn -> v.copy(turn = v.turn + c.degrees, spin = false)
+            is WorkshopCommand.Zoom -> v.copy(zoom = (v.zoom * c.factor).coerceIn(0.5f, 2.6f))
+            WorkshopCommand.Reset -> WorkbenchView(modelId = v.modelId, resets = v.resets + 1)
+        }
+        when (c) {
+            WorkshopCommand.Open, is WorkshopCommand.Show -> _events.tryEmit(UiEvent.Workbench(true))
+            WorkshopCommand.Close -> _events.tryEmit(UiEvent.Workbench(false))
+            else -> {}
+        }
+        val model = models.first { it.id == _workbench.value.modelId }
+        return WorkshopCommand.reply(c, model, settings.value.addressAs)
+    }
+
     fun onMotion(m: Motion) {
+        // 0.9.0: in the workbench, a wave pulls the model apart or puts it back, a swipe changes the model.
+        if (workbenchOpen && activityVisible) {
+            sounds.play(Sounds.Cue.Gesture)
+            when (m) {
+                Motion.Wave -> workbenchCommand(if (_workbench.value.exploded) WorkshopCommand.Assemble else WorkshopCommand.Explode)
+                Motion.SwipeLeft -> workbenchCommand(WorkshopCommand.Next)
+                Motion.SwipeRight -> workbenchCommand(WorkshopCommand.Turn(90f))
+            }
+            return
+        }
         val label = when (m) { Motion.Wave -> "Wave"; Motion.SwipeLeft -> "Next song"; Motion.SwipeRight -> "Previous song" }
         android.util.Log.i("JarvisHands", "motion: $label")
         _state.update { it.copy(sense = label) }
@@ -1226,6 +1364,7 @@ class Engine(private val context: Context) {
         private val TALK_TOOLS = setOf(
             Tools.BRIEFING, Tools.WEATHER, Tools.CALENDAR, Tools.DEVICE, Tools.NOTIFICATIONS,
             Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN, Tools.REMEMBER, Tools.FORGET,
+            "workbench", Tools.WEB_LOOKUP, Tools.READ_FILE,
         )
     }
 }

@@ -1,18 +1,20 @@
 <#
-  JARVIS PC Link 0.7.0
+  JARVIS PC Link 0.9.0
   Lets JARVIS on your phone control this Windows computer over your home Wi-Fi.
 
   - It only answers phones on your home network, and only with the code shown when it starts.
   - It only does a fixed list of things: lock, sleep, shut down or restart (your phone asks you
     first), volume and music keys, open a web page, open an app from your Start menu, search,
     show the desktop, take a screenshot, read the battery and show a message.
+    0.9.0: find files in your Documents, Desktop, Downloads and Pictures and open one, type
+    words into the window in front, read the clipboard, and say which window is in front.
   - It never runs commands you type, and it keeps no history.
   Close this window to stop it.
 #>
 param([int]$Port = 0, [switch]$TestMode, [switch]$NewCode)
 
 $ErrorActionPreference = 'Stop'
-$Version = '0.7.0'
+$Version = '0.9.0'
 $dir = Join-Path ([Environment]::GetFolderPath('ApplicationData')) 'JARVIS-PC-Link'
 if (-not $dir -or $dir -eq 'JARVIS-PC-Link') { $dir = Join-Path $HOME '.jarvis-pc-link' }
 New-Item -ItemType Directory -Force -Path $dir | Out-Null
@@ -54,6 +56,7 @@ function Get-HomeAddresses {
 $onWindows = $PSVersionTable.PSEdition -eq 'Desktop' -or $IsWindows
 if ($onWindows -and -not $TestMode) {
   Add-Type -Namespace Jarvis -Name Keys -MemberDefinition '[DllImport("user32.dll")] public static extern void keybd_event(byte vk, byte scan, uint flags, System.UIntPtr extra);'
+  Add-Type -Namespace Jarvis -Name Win -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr GetForegroundWindow(); [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern int GetWindowText(System.IntPtr h, System.Text.StringBuilder s, int n);'
 }
 
 function Send-Key([byte]$vk) {
@@ -139,6 +142,58 @@ function Invoke-JarvisAction([string]$action, [string]$value) {
         $n.ShowBalloonTip(8000, 'JARVIS', $text, 'Info'); Start-Sleep -Milliseconds 300
       }
       return 'Shown on your computer.'
+    }
+    # ---------- 0.9.0 ----------
+    'find_files' {
+      $words = @($value.ToLowerInvariant() -split '[^\p{L}\p{N}]+' | Where-Object { $_.Length -ge 2 -and $_ -notin @('file', 'files', 'my', 'the', 'find', 'open') })
+      if ($words.Count -eq 0) { return 'Which file should I look for?' }
+      $roots = @('MyDocuments', 'Desktop', 'MyPictures') | ForEach-Object { [Environment]::GetFolderPath($_) }
+      $roots += Join-Path $HOME 'Downloads'
+      $hits = foreach ($r in ($roots | Where-Object { $_ -and (Test-Path $_) })) {
+        Get-ChildItem -Path $r -Recurse -File -Depth 4 -ErrorAction SilentlyContinue | Where-Object {
+          $n = $_.Name.ToLowerInvariant(); @($words | Where-Object { $n.Contains($_) }).Count -eq $words.Count
+        }
+      }
+      $script:found = @($hits | Sort-Object LastWriteTime -Descending | Select-Object -First 5)
+      if ($script:found.Count -eq 0) { return "I couldn't find a file called $value in Documents, Desktop, Downloads or Pictures." }
+      $i = 0
+      $list = ($script:found | ForEach-Object { $i++; "$i. $($_.Name) ($($_.LastWriteTime.ToString('d MMM')))" }) -join '; '
+      return "Found on your computer: $list. Say open and the number."
+    }
+    'open_file' {
+      if (-not $script:found -or $script:found.Count -eq 0) { return 'Find the file first, so I know which one you mean.' }
+      $n = 0; $pick = $null
+      if ([int]::TryParse($value.Trim(), [ref]$n) -and $n -ge 1 -and $n -le $script:found.Count) { $pick = $script:found[$n - 1] }
+      if (-not $pick) { $pick = $script:found | Where-Object { $_.Name.ToLowerInvariant().Contains($value.Trim().ToLowerInvariant()) } | Select-Object -First 1 }
+      if (-not $pick) { $pick = $script:found[0] }
+      if ($pick.Extension -in @('.exe', '.bat', '.cmd', '.ps1', '.vbs', '.js', '.msi', '.lnk', '.scr')) { return "$($pick.Name) is a program, so I won't open it from your phone." }
+      if (-not $TestMode) { Start-Process -FilePath $pick.FullName }
+      return "Opening $($pick.Name) on your computer."
+    }
+    'type_text' {
+      $text = $value; if ($text.Length -gt 500) { $text = $text.Substring(0, 500) }
+      if (-not $text.Trim()) { return 'What should I type?' }
+      if (-not $TestMode) {
+        Add-Type -AssemblyName System.Windows.Forms
+        $safe = [regex]::Replace($text, '[+^%~(){}\[\]]', '{$0}')
+        [System.Windows.Forms.SendKeys]::SendWait($safe)
+      }
+      return 'Typed it into the window in front.'
+    }
+    'clipboard' {
+      if ($TestMode) { return 'The clipboard has: test text' }
+      Add-Type -AssemblyName System.Windows.Forms
+      $c = [System.Windows.Forms.Clipboard]::GetText()
+      if (-not $c) { return 'The clipboard has no text.' }
+      if ($c.Length -gt 1500) { $c = $c.Substring(0, 1500) + ' ...' }
+      return "The clipboard has: $c"
+    }
+    'active_window' {
+      if ($TestMode) { return 'In front: Test window' }
+      $sb = New-Object System.Text.StringBuilder 512
+      [void][Jarvis.Win]::GetWindowText([Jarvis.Win]::GetForegroundWindow(), $sb, 512)
+      if (-not $sb.ToString()) { return 'No window is in front.' }
+      return "In front: $($sb.ToString())"
     }
     default { return $null }
   }

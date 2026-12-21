@@ -190,6 +190,11 @@ data class AppSettings(
     val homecomingTv: Boolean = true,
     val lastAwayMs: Long = 0,
     val lastWelcomeMs: Long = 0,
+    // 0.9.0
+    /** Reminders that ring like an alarm, as JSON (see core Reminders). */
+    val reminders: String = "[]",
+    /** Guide mode: point at what to tap instead of doing it. */
+    val guideMode: Boolean = false,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

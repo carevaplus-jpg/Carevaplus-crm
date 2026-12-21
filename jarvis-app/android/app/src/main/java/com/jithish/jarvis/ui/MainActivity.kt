@@ -126,7 +126,7 @@ class MainActivity : ComponentActivity() {
     companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update" }
 }
 
-enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram }
+enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench }
 
 @Composable
 fun JarvisRoot(engine: Engine, listenRequest: Int) {
@@ -169,12 +169,13 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
             when (e) {
                 is UiEvent.OpenVision -> { visionQuestion = e.question; visionAuto = e.auto; screen = Screen.Vision }
                 is UiEvent.Scroll -> chatScroll.animateScrollBy(if (e.down) 420f else -420f)
+                is UiEvent.Workbench -> screen = if (e.open) Screen.Workbench else Screen.Home
             }
         }
     }
     val settingsNow by engine.settings.flow.collectAsState()
     // Hands and eyes run only on the main screens, never on top of the camera screen.
-    val sensesOn = (settingsNow.gestures || settingsNow.eyeControl) && screen in setOf(Screen.Home, Screen.Chat, Screen.Hologram)
+    val sensesOn = (settingsNow.gestures || settingsNow.eyeControl) && screen in setOf(Screen.Home, Screen.Chat, Screen.Hologram, Screen.Workbench)
 
     val backdrop: @Composable (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) -> Unit = { inner ->
         if (settingsNow.homeLook == "glass") GlassWallpaper(accent = if (state.phase == Phase.Thinking) J.violet else Color(0xFFFF9A3D), content = inner)
@@ -191,7 +192,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
         ) { s ->
             when (s) {
                 Screen.Home -> if (settingsNow.homeLook == "voice") {
-                    VoiceHome(engine, state, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings })
+                    VoiceHome(engine, state, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings }, onWorkbench = { screen = Screen.Workbench })
                 } else if (settingsNow.homeLook == "glass") {
                     GlassHome(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
                         onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, onEnableWake = enableWake)
@@ -205,6 +206,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
                 Screen.Chat -> ChatScreen(engine, state, onBack = { screen = Screen.Home })
                 Screen.Vision -> VisionScreen(engine, visionQuestion, visionAuto, onBack = { screen = Screen.Home })
                 Screen.Hologram -> HologramMode(engine, state, onExit = { screen = Screen.Home }, talk = talk)
+                Screen.Workbench -> Workbench(engine, state, onExit = { screen = Screen.Home })
                 Screen.Settings -> SettingsScreen(engine, onBack = { screen = Screen.Home }, onMemory = { screen = Screen.Memory })
                 Screen.Memory -> MemoryScreen(engine, onBack = { screen = Screen.Settings })
             }

@@ -116,6 +116,17 @@ class Jarvis(
         return (r as? BrainResult.Ok)?.text?.let { ThinkFilter.strip(it) }?.takeIf { it.isNotBlank() }
     }
 
+    /** 0.9.0: reads a photo or a document page the owner picked: what it is and the text that matters. */
+    suspend fun readPicture(prompt: String, imageDataUri: String): String? {
+        val routes = visionRoutes()
+        if (routes.isEmpty()) return null
+        val r = brain.complete(
+            listOf(Msg.system("Read this photo or document page for the owner. Say in one line what it is, then give the text that matters (names, dates, amounts, numbers) exactly as written. Plain sentences, at most 12."),
+                Msg("user", prompt, images = listOf(imageDataUri))), emptyList(), {}, temperature = 0.2, only = routes,
+        )
+        return (r as? BrainResult.Ok)?.text?.let { ThinkFilter.strip(it) }?.takeIf { it.isNotBlank() }
+    }
+
     suspend fun handle(
         userText: String,
         history: List<Msg>,

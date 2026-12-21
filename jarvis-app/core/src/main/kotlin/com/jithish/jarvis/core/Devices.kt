@@ -253,6 +253,8 @@ class PcLink(
         val ACTIONS = setOf(
             "ping", "lock", "sleep", "shutdown", "restart", "cancel_shutdown", "volume_up", "volume_down", "mute",
             "play_pause", "next", "previous", "open_url", "open_app", "search", "show_desktop", "screenshot", "battery", "say",
+            // 0.9.0
+            "find_files", "open_file", "type_text", "clipboard", "active_window",
         )
         val NEEDS_YES = setOf("shutdown", "restart")
     }

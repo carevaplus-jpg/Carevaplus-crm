@@ -4,6 +4,29 @@ A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil an
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
 
+## New in 0.9.0: the workbench, reminders and a desk window
+
+- **Hologram workbench.** "Open the workshop" (or the WORKBENCH chip on the voice screen) shows a
+  glowing disc table with a floating wireframe model, in the style of the film's workshop, with
+  five original models (quad drone, engine, arm brace, globe, reactor core). Drag to turn, pinch
+  to zoom, double-tap or say "take it apart" to pull it into labelled parts, "put it back",
+  "next", "spin", "zoom in", "show me the engine". A wave pulls it apart; swipes turn it.
+- **Ringing reminders.** "Remind me at 6 pm to call Ravi" or "in 20 minutes". At the time the
+  phone wakes, JARVIS says what it's for, then it rings like an alarm until Done or Snooze
+  (10 minutes). They survive a restart. Listed in Settings, with Remove.
+- **Photos and PDFs.** "Find the electricity bill" then "read it": photos and the first three
+  pages of a PDF go to the vision brain, which says what it is and reads out names, dates and
+  amounts.
+- **Live web answers.** Scores, news, prices and anything recent, from Groq's web search with
+  your free Groq key.
+- **Guide mode.** Ask "how do I turn on hotspot?" and JARVIS puts a glowing ring around the
+  next thing to tap, with a short instruction, instead of tapping it. Turn on in Settings.
+- **PC Link 0.9 and JARVIS Desk.** PC Link can now find and open files (never programs), type
+  into the window in front, read the clipboard and say which window is in front. "Start JARVIS
+  Desk" adds a Ctrl+/ window on Windows that knows which window you're in, can use your
+  clipboard, thinks with OpenJarvis or Groq, and keeps your last 30 questions on that computer.
+  Neither has been run on a real Windows computer yet.
+
 ## New in 0.8.0: voice first, with your own OpenJarvis brain
 
 - **Voice screen (the new default):** only an original arc-reactor orb on a dark screen. Tap anywhere to talk, tap again to cut in while JARVIS speaks, double-tap for the conversation, hold for Settings. The core pulses with JARVIS's real voice, the rings brighten with yours and spin up while it thinks. "Hey Jarvis" over the lock screen shows the same screen and closes itself after 7 quiet seconds.

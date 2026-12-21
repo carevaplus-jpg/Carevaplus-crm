@@ -24,6 +24,9 @@
     <!-- 0.4.0: hear "Hey Jarvis" with the screen off, light the screen over the lock screen, and remind after a restart. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- 0.9.0: reminders ring at the exact time, like an alarm. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- 0.6.0: JARVIS updates itself from its own GitHub releases. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -94,6 +97,18 @@
             android:turnScreenOn="true"
             android:showOnLockScreen="true"
             android:theme="@style/Theme.Jarvis" />
+
+        <!-- 0.9.0: ringing reminders. -->
+        <activity
+            android:name=".engine.ReminderActivity"
+            android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="com.jithish.jarvis.reminder"
+            android:excludeFromRecents="true"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@style/Theme.Jarvis" />
+        <receiver android:name=".engine.ReminderReceiver" android:exported="false" />
 
         <receiver
             android:name=".services.BootReceiver"
