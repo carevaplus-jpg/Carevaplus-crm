@@ -165,7 +165,8 @@ data class AppSettings(
     /** Which voice speaks: phone, neural (on the phone), elevenlabs or server. */
     val voiceEngine: String = "neural",
     val elevenKey: String = "",
-    val elevenVoiceId: String = "",
+    /** The original "JARVIS (original)" voice the owner chose on Dec 21 (in their own ElevenLabs account). */
+    val elevenVoiceId: String = "dWexhrC8H0N83L6zRhuQ",
     val elevenModel: String = "eleven_flash_v2_5",
     /** An OpenAI-style speech server the owner runs, e.g. next to OpenJarvis. */
     val voiceServer: String = "",
@@ -181,6 +182,14 @@ data class AppSettings(
     /** Play short acknowledgements ("Yes, sir?") from ready-made sound, with no delay. */
     val instantAcks: Boolean = true,
     val upgraded08: Boolean = false,
+    /** Two quick claps wake JARVIS (while "Hey Jarvis" is on). */
+    val clapWake: Boolean = true,
+    /** "Daddy's home": a welcome when you get home or say "I'm home". */
+    val homecoming: Boolean = true,
+    /** Switch the TV on as part of the welcome home. */
+    val homecomingTv: Boolean = true,
+    val lastAwayMs: Long = 0,
+    val lastWelcomeMs: Long = 0,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

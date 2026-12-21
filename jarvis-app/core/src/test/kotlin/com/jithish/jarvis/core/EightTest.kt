@@ -122,3 +122,51 @@ class EightTest {
         assertEquals("1. notes.txt (today); 2. Kojiba invoice December.pdf (yesterday)", FileFinder.describe(listOf(files[2], files[0]), now))
     }
 }
+
+/** 0.8.0: double clap and coming home. */
+class ClapTest {
+    private val rate = 16_000
+    private val rnd = java.util.Random(7)
+    private fun noise(ms: Int, amp: Int = 250) = ShortArray(rate * ms / 1000) { (rnd.nextGaussian() * amp).toInt().toShort() }
+    private fun clap(): ShortArray {
+        val n = rate * 120 / 1000
+        return ShortArray(n) { i ->
+            val env = kotlin.math.exp(-i / (rate * 0.008))
+            (rnd.nextGaussian() * 14_000 * env + rnd.nextGaussian() * 250).toInt().coerceIn(-32767, 32767).toShort()
+        }
+    }
+    private fun tone(ms: Int, amp: Int = 9000) = ShortArray(rate * ms / 1000) { i ->
+        val rise = minOf(1.0, i / (rate * 0.05))
+        (amp * rise * kotlin.math.sin(2 * Math.PI * 180 * i / rate)).toInt().toShort()
+    }
+    private fun run(vararg parts: ShortArray): Int {
+        val d = ClapDetector(rate)
+        var hits = 0
+        val all = parts.fold(ShortArray(0)) { a, b -> a + b }
+        // Fed in the wake service's chunk size.
+        var i = 0
+        while (i < all.size) { val n = minOf(1280, all.size - i); if (d.feed(all.copyOfRange(i, i + n), n)) hits++; i += n }
+        return hits
+    }
+
+    @Test fun doubleClapWakes() = assertEquals(1, run(noise(1000), clap(), noise(250), clap(), noise(800)))
+    @Test fun oneClapDoesNot() = assertEquals(0, run(noise(1000), clap(), noise(1500)))
+    @Test fun clapsTooFarApartDoNot() = assertEquals(0, run(noise(1000), clap(), noise(1200), clap(), noise(800)))
+    @Test fun speechLikeSoundDoesNot() = assertEquals(0, run(noise(1000), tone(300), noise(200), tone(300), noise(800)))
+    @Test fun talkingBetweenClapsCancels() = assertEquals(0, run(noise(1000), clap(), tone(250), clap(), noise(800)))
+
+    @Test fun homecoming() {
+        assertTrue(Homecoming.isHomePhrase("Daddy's home"))
+        assertTrue(Homecoming.isHomePhrase("jarvis I'm home"))
+        assertFalse(Homecoming.isHomePhrase("open home screen"))
+        val h = 3600_000L
+        assertTrue(Homecoming.arrived(10 * h, 9 * h, 0))
+        assertFalse(Homecoming.arrived(10 * h, 9 * h + 50 * 60_000, 0))
+        assertFalse(Homecoming.arrived(10 * h, 9 * h, 8 * h))
+        assertEquals(
+            "Welcome home, sir. Good evening. While you were out: one missed call, and messages from Ravi and Asha. Next up: dinner with Priya at 8:30 PM. I've switched the TV on for you.",
+            Homecoming.welcome(19, "sir", 1, listOf("Ravi", "Asha", "Ravi"), "dinner with Priya at 8:30 PM", tvOn = true),
+        )
+        assertEquals("Welcome home, sir. A late one, I see. Nothing urgent came in while you were out.", Homecoming.welcome(23, "", 0, emptyList(), null, false))
+    }
+}

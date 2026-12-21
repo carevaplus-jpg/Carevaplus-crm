@@ -121,6 +121,7 @@ class WakeService : Service() {
         var others = 0
         var askedForTap = false
         // 0.7.0: the last two seconds of sound, so Voice ID can check who said "Hey Jarvis".
+        val claps = com.jithish.jarvis.core.ClapDetector(OpenWakeWord.SAMPLE_RATE)
         val ring = ShortArray(OpenWakeWord.SAMPLE_RATE * 2)
         var ringPos = 0
         var ringFull = false
@@ -192,6 +193,16 @@ class WakeService : Service() {
                         if (!engine.activityVisible && !askedForTap) { askedForTap = true; WakeScreen.postRestartNote(this, fix = true) }
                         delay(if (engine.activityVisible) 1500 else 20_000)
                     }
+                    continue
+                }
+                // 0.8.0: two quick claps wake JARVIS too.
+                if (engine.settings.value.clapWake && claps.feed(buffer, n)) {
+                    android.util.Log.i("JarvisClap", "heard a double clap")
+                    close()
+                    detector.reset(); claps.reset()
+                    ringPos = 0; ringFull = false
+                    withContext(Dispatchers.Main) { engine.onWake(null) }
+                    delay(600)
                     continue
                 }
                 val score = detector.process(buffer, n) ?: continue
@@ -585,6 +596,24 @@ class NotificationReader : NotificationListenerService() {
             .sortedByDescending { it.postTime }
             .take(limit)
             .map { sbn -> runCatching { pm.getApplicationLabel(pm.getApplicationInfo(sbn.packageName, 0)).toString() }.getOrDefault(sbn.packageName) }
+    }
+
+    /** 0.8.0: missed calls and who messaged, for the welcome home. */
+    fun whileAway(): Pair<Int, List<String>> {
+        var missed = 0
+        val who = mutableListOf<String>()
+        runCatching { activeNotifications.orEmpty() }.getOrDefault(emptyArray())
+            .filter { it.packageName != packageName && (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0 }
+            .sortedByDescending { it.postTime }
+            .forEach { sbn ->
+                val e = sbn.notification.extras
+                val title = e.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+                val text = e.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+                if (title.contains("missed call", true) || text.contains("missed call", true)) { missed++; return@forEach }
+                val n = com.jithish.jarvis.core.Incoming("", sbn.packageName, title, text, sbn.notification.category, sbn.isOngoing)
+                if (com.jithish.jarvis.core.Announcer.line(n, "sir", readText = false, unlocked = false) != null && n.category != "call") who += title.take(30)
+            }
+        return missed to who
     }
 
     fun recent(limit: Int): List<String> {

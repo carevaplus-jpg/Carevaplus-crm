@@ -20,6 +20,8 @@ import com.jithish.jarvis.core.Providers
 import com.jithish.jarvis.core.SpeechRequest
 import com.jithish.jarvis.core.VoiceEngine
 import com.jithish.jarvis.core.VoiceFirst
+import com.jithish.jarvis.core.Homecoming
+import com.jithish.jarvis.core.Lan
 import com.jithish.jarvis.core.Brain
 import com.jithish.jarvis.core.BrainResult
 import com.jithish.jarvis.core.Jarvis
@@ -557,6 +559,16 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
+        // 0.8.0: "Daddy's home" / "I'm home" gets the welcome home.
+        if (settings.value.homecoming && Homecoming.isHomePhrase(clean) && clean.split(Regex("""\s+""")).size <= 5) {
+            runTurn(clean) { onText, onStatus ->
+                onStatus("Welcome home")
+                val t = welcomeHomeText()
+                onText(t)
+                Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone")
+            }
+            return
+        }
         // 0.7.0: a yes to a routine JARVIS just offered runs it.
         pendingHabit?.let { (h, at) ->
             pendingHabit = null
@@ -890,6 +902,63 @@ class Engine(private val context: Context) {
         brain.resetRests()
     }
 
+    /** 0.8.0: the welcome home: greeting, what came in, what's next, and the TV on if wanted. */
+    suspend fun welcomeHomeText(): String {
+        val s = settings.value
+        settings.update { it.copy(lastWelcomeMs = System.currentTimeMillis(), lastAwayMs = 0) }
+        val (missed, who) = com.jithish.jarvis.services.NotificationReader.instance?.whileAway() ?: (0 to emptyList())
+        val now = java.time.ZonedDateTime.now()
+        val fmt = java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH)
+        val next = withContext(Dispatchers.IO) { sensors.events().orEmpty() }
+            .filter { !it.allDay && it.startMillis > System.currentTimeMillis() }.minByOrNull { it.startMillis }
+            ?.let { "${it.title} at ${fmt.format(java.time.Instant.ofEpochMilli(it.startMillis).atZone(now.zone))}" }
+        var tvOn = false
+        if (s.homecomingTv && tvSet(s)) tvOn = runCatching { tv().run("on", "") }.getOrNull() == "Turning the TV on."
+        return Homecoming.welcome(now.hour, s.addressAs, missed, who, next, tvOn)
+    }
+
+    /** True when the owner's TV, computer or OpenJarvis server answers on this network: then they're home. */
+    private suspend fun atHome(): Boolean = withContext(Dispatchers.IO) {
+        val s = settings.value
+        val targets = buildList {
+            Lan.parse(s.tvAddress, 80)?.let { add(it) }
+            Lan.parse(s.pcAddress, PcLink.DEFAULT_PORT)?.let { add(it) }
+            if (s.customFirst) s.customBaseUrl.substringAfter("://").substringBefore("/").let { hp ->
+                val host = hp.substringBefore(":"); val port = hp.substringAfter(":", "").toIntOrNull() ?: OpenJarvisLink.DEFAULT_PORT
+                if (Lan.isLocal(host)) add(host to port)
+            }
+        }
+        targets.any { (h, p) -> runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(h, p), 1200) }; true }.getOrDefault(false) }
+    }
+
+    /** Watches Wi-Fi: leaving marks the time, coming back to the home network gives the welcome. */
+    private fun homeWatch() {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        val req = android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build()
+        runCatching {
+            cm.registerNetworkCallback(req, object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onLost(network: android.net.Network) {
+                    if (settings.value.lastAwayMs == 0L) settings.update { it.copy(lastAwayMs = System.currentTimeMillis()) }
+                }
+                override fun onAvailable(network: android.net.Network) {
+                    scope.launch {
+                        delay(4000)
+                        val s = settings.value
+                        if (!s.homecoming || !Homecoming.arrived(System.currentTimeMillis(), s.lastAwayMs, s.lastWelcomeMs)) return@launch
+                        if (!atHome()) return@launch
+                        android.util.Log.i("JarvisHome", "arrived home")
+                        val st = _state.value
+                        val audio = context.getSystemService(AudioManager::class.java)
+                        val quiet = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.mode != AudioManager.MODE_NORMAL
+                        if (st.phase != Phase.Idle || st.confirm != null) return@launch
+                        val text = welcomeHomeText()
+                        if (quiet || !s.speakReplies) postHeadsUp(text) else { configureVoice(); _state.update { it.copy(reply = text) }; speaker.speak(text) }
+                    }
+                }
+            })
+        }
+    }
+
     private val announceBuffer = mutableListOf<String>()
     private var announceJob: Job? = null
 
@@ -1128,6 +1197,7 @@ class Engine(private val context: Context) {
         // 0.7.0: friend manner, Tamil-English mixing and the always-there orb, once after updating.
         if (!settings.value.upgraded07) settings.update { it.copy(persona = "friend", mirrorLanguage = true, floatingOrb = true, upgraded07 = true) }
         // 0.8.0: voice-first JARVIS with the butler manner, once after updating; both can be switched back in Settings.
+        homeWatch()
         if (!settings.value.upgraded08) settings.update { it.copy(homeLook = "voice", persona = "butler", quickTurns = true, upgraded08 = true) }
         runCatching {
             androidx.core.content.ContextCompat.registerReceiver(context, object : android.content.BroadcastReceiver() {

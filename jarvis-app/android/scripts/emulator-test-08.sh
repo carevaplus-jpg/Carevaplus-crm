@@ -57,6 +57,8 @@ shot 03-settings
 expect "Voice-first JARVIS"
 expect "Quick turn-taking"
 expect "Instant replies"
+expect "Double clap to wake"
+expect "Welcome home"
 expect "Butler manner"
 scroll_to "The voice"; shot 04-voice-settings
 find_tap "ElevenLabs"; sleep 1; expect "Voice ID"; shot 04b-elevenlabs
@@ -89,6 +91,12 @@ sleep 8
 send "--es announce Ravi"; sleep 4
 shot 10-announce
 wait_log "JarvisAnnounce" 10
+
+# 5b. "Daddy's home": the welcome home.
+send "--es ask 'daddys home'"; sleep 5
+shot 10b-welcome-home
+expect "Welcome home"
+# 5c. A double clap (from the wake word's microphone, so only checked in the log when "Hey Jarvis" is on).
 
 # 6. Tap anywhere to talk.
 sleep 6

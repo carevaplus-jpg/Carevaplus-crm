@@ -276,6 +276,9 @@ fun VoiceFirstSettings(engine: Engine) {
             }
             ToggleRow("Quick turn-taking", "I answer as soon as you pause, and start speaking after the first few words are ready.", s.quickTurns) { v -> engine.settings.update { it.copy(quickTurns = v) } }
             ToggleRow("Instant replies", "\"Yes, sir?\" and other short lines are made ahead of time, so they play with no delay.", s.instantAcks) { v -> engine.settings.update { it.copy(instantAcks = v) } }
+            ToggleRow("Double clap to wake", "Clap twice, quickly, and I'm listening. Works while \"Hey Jarvis\" is on.", s.clapWake) { v -> engine.settings.update { it.copy(clapWake = v) } }
+            ToggleRow("Welcome home", "When you get home (your TV, computer or OpenJarvis server answers on the Wi-Fi after you've been out), or when you say \"Daddy's home\": a greeting, missed calls and messages, and what's next.", s.homecoming) { v -> engine.settings.update { it.copy(homecoming = v) } }
+            if (s.homecoming) ToggleRow("Switch the TV on when I get home", "Needs your Sony TV set up under Your devices.", s.homecomingTv) { v -> engine.settings.update { it.copy(homecomingTv = v) } }
             ToggleRow("Butler manner", "Calm, precise, dry British wit, \"sir\" now and then. Off: the friendly manner.", s.persona != "friend") { v -> engine.settings.update { it.copy(persona = if (v) "butler" else "friend") } }
         }
 
@@ -288,7 +291,7 @@ fun VoiceFirstSettings(engine: Engine) {
                 VoiceEngine.PHONE -> Text("The phone's own voice. Works everywhere, sounds the most robotic.", color = J.text3, fontSize = 12.sp)
                 VoiceEngine.NEURAL -> Text("A natural British voice that runs on the phone itself: free, private, works offline. Pick it in \"JARVIS's voice\" below (George is the default).", color = J.text3, fontSize = 12.sp)
                 VoiceEngine.ELEVENLABS -> {
-                    Text("Your ElevenLabs voice, streamed as it's made. Paste your API key and the voice ID of a voice in your account (an original one you designed, or a voice you have the rights to). Uses your ElevenLabs credits.", color = J.text3, fontSize = 12.sp)
+                    Text("Your ElevenLabs voice, streamed as it's made. The voice ID below is \"JARVIS (original)\", the voice you chose on Dec 21; it's in your ElevenLabs account. Paste an API key from that same account (elevenlabs.io › Developers › API keys). Uses your ElevenLabs credits.", color = J.text3, fontSize = 12.sp)
                     Field("ElevenLabs API key", s.elevenKey, { v -> engine.settings.update { it.copy(elevenKey = v.trim()) } }, secret = true, placeholder = "Paste key")
                     Field("Voice ID", s.elevenVoiceId, { v -> engine.settings.update { it.copy(elevenVoiceId = v.trim()) } }, placeholder = "e.g. a 20-letter ID from the voice's page")
                     Field("Model", s.elevenModel, { v -> engine.settings.update { it.copy(elevenModel = v.trim()) } }, placeholder = "eleven_flash_v2_5 (fastest)")
