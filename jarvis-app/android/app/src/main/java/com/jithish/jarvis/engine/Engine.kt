@@ -1199,6 +1199,11 @@ class Engine(private val context: Context) {
             is WorkshopCommand.Zoom -> v.copy(zoom = (v.zoom * c.factor).coerceIn(0.5f, 2.6f))
             WorkshopCommand.Reset -> WorkbenchView(modelId = v.modelId, resets = v.resets + 1)
         }
+        // Said from another app or the lock screen: bring JARVIS to the front on the workbench.
+        if ((c == WorkshopCommand.Open || c is WorkshopCommand.Show) && !activityVisible) runCatching {
+            context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_WORKBENCH, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
         when (c) {
             WorkshopCommand.Open, is WorkshopCommand.Show -> _events.tryEmit(UiEvent.Workbench(true))
             WorkshopCommand.Close -> _events.tryEmit(UiEvent.Workbench(false))

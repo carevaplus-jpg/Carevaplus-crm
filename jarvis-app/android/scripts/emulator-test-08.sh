@@ -35,6 +35,7 @@ sleep 1
 
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; kill $MOCK; exit 1; }
 for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
+adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
 adb logcat -G 16M >/dev/null 2>&1 || true
 adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity; sleep 8
@@ -61,7 +62,7 @@ expect "Double clap to wake"
 expect "Welcome home"
 scroll_to "Butler manner"
 scroll_to "The voice"; shot 04-voice-settings
-find_tap "ElevenLabs"; sleep 1; expect "Voice ID"; shot 04b-elevenlabs
+find_tap "ElevenLabs"; sleep 1; scroll_to "Voice ID"; expect "Voice ID"; shot 04b-elevenlabs
 find_tap "My voice server"; sleep 1; scroll_to "Voice name"; shot 04c-voice-server
 find_tap "192.168.1.20:8880"; sleep 1; adb shell input text "10.0.2.2:8000"; adb shell input keyevent 111; sleep 1
 find_tap "Test the voice"; sleep 6
@@ -111,20 +112,23 @@ shot 12-chat
 adb shell input keyevent 4; sleep 2
 shot 13-back-home
 
-# 8. 0.9.0: a reminder set by voice, then rung now.
+# 8. 0.9.0: a reminder set by voice, then rung now with JARVIS in the background.
+adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3
 send "--es ask 'remind me in 2 minutes to call Ravi'"; sleep 4
 expect "Reminder set"
 shot 14-reminder-set
+adb shell input keyevent 3; sleep 2
 send "--ez ring true"; sleep 5
 wait_log "JarvisReminder" 10
 shot 15-reminder-ringing
-expect "REMINDER"
+expect "JARVIS reminder|REMINDER"
 expect "call Ravi"
 tap "Done"; sleep 2
 shot 16-after-done
 
-# 9. 0.9.0: the hologram workbench by voice.
-send "--es ask 'open the workshop'"; sleep 4
+# 9. 0.9.0: the hologram workbench by voice, said from the home screen.
+adb shell input keyevent 3; sleep 2
+send "--es ask 'open the workshop'"; sleep 5
 expect "WORKBENCH"
 shot 17-workbench
 send "--es ask 'take it apart'"; sleep 4

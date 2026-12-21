@@ -86,12 +86,13 @@ import com.jithish.jarvis.services.WakeService
 class MainActivity : ComponentActivity() {
     private val engine: Engine get() = JarvisApp.engine
     private val listenRequest = mutableStateOf(0)
+    private val workbenchRequest = mutableStateOf(0)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handle(intent)
-        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value) } }
+        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value, workbenchRequest.value) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -118,18 +119,22 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(EXTRA_UPDATE)
             lifecycleScope.launch { engine.updater.check(auto = false) }
         }
+        if (intent?.getBooleanExtra(EXTRA_WORKBENCH, false) == true) {
+            intent.removeExtra(EXTRA_WORKBENCH)
+            workbenchRequest.value++
+        }
         if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true || intent?.action == Intent.ACTION_ASSIST) {
             listenRequest.value++
         }
     }
 
-    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update" }
+    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench" }
 }
 
 enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench }
 
 @Composable
-fun JarvisRoot(engine: Engine, listenRequest: Int) {
+fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0) {
     val state by engine.state.collectAsState()
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     val context = LocalContext.current
@@ -141,6 +146,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int) {
         if (engine.hasMicPermission()) engine.talk() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
     LaunchedEffect(listenRequest) { if (listenRequest > 0) { screen = Screen.Home; talk() } }
+    LaunchedEffect(workbenchRequest) { if (workbenchRequest > 0) screen = Screen.Workbench }
     // 0.5.0: one tap on the home banner switches "Hey Jarvis" on, asking for the microphone if needed.
     val wakeMicLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) { engine.settings.update { it.copy(wakeEnabled = true) }; WakeService.start(context) }

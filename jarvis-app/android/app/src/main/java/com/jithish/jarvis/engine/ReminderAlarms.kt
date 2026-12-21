@@ -65,11 +65,14 @@ object ReminderAlarms {
     }
 
     fun remove(context: Context, id: Long) {
+        stopSound()
         cancel(context, id)
         save(list().filterNot { it.id == id })
     }
 
     fun snooze(context: Context, id: Long) {
+        stopSound()
+        context.getSystemService(NotificationManager::class.java).cancel((id % Int.MAX_VALUE).toInt())
         val r = list().firstOrNull { it.id == id } ?: return
         val again = r.copy(atMillis = System.currentTimeMillis() + SNOOZE_MIN * 60_000)
         save(list().map { if (it.id == id) again else it })
@@ -110,8 +113,33 @@ object ReminderAlarms {
         context.getSystemService(NotificationManager::class.java).cancel((id % Int.MAX_VALUE).toInt())
     }
 
+    private var tone: Ringtone? = null
+    private val main = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /** JARVIS says the reminder, then the alarm sound plays until Done, Snooze or 90 seconds. */
+    private fun sound(context: Context, text: String) {
+        stopSound()
+        JarvisApp.engine.sayReminder(JarvisApp.engine.reminderLine(text))
+        main.postDelayed({
+            val uri = RingtoneManager.getActualDefaultRingtoneUri(context, RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            tone = RingtoneManager.getRingtone(context.applicationContext, uri)?.apply {
+                audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+                isLooping = true
+                runCatching { play() }
+            }
+            main.postDelayed({ stopSound() }, 90_000)
+        }, 4000)
+    }
+
+    fun stopSound() {
+        main.removeCallbacksAndMessages(null)
+        runCatching { tone?.stop() }
+        tone = null
+    }
+
     fun ring(context: Context, id: Long) {
         val r = list().firstOrNull { it.id == id } ?: return
+        sound(context, r.text)
         val nm = context.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) {
             nm.createNotificationChannel(NotificationChannel(CHANNEL, "Reminders", NotificationManager.IMPORTANCE_HIGH).apply {
@@ -146,17 +174,15 @@ class ReminderReceiver : BroadcastReceiver() {
         if (id < 0) return
         when (intent.getStringExtra("do")) {
             "done" -> { ReminderActivity.current?.finish(); ReminderAlarms.remove(context, id) }
-            "snooze" -> { ReminderActivity.current?.finish(); context.getSystemService(NotificationManager::class.java).cancel((id % Int.MAX_VALUE).toInt()); ReminderAlarms.snooze(context, id) }
+            "snooze" -> { ReminderActivity.current?.finish(); ReminderAlarms.snooze(context, id) }
             else -> ReminderAlarms.ring(context, id)
         }
     }
 }
 
-/** The ringing screen: JARVIS says the reminder, then the alarm rings until Done or Snooze. */
+/** The ringing screen over the lock screen: the reminder, with Done and Snooze. */
 class ReminderActivity : ComponentActivity() {
-    private var tone: Ringtone? = null
     private var id = -1L
-    private val stopper = android.os.Handler(android.os.Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -167,38 +193,16 @@ class ReminderActivity : ComponentActivity() {
         id = intent.getLongExtra(ReminderAlarms.EXTRA_ID, -1)
         val r = ReminderAlarms.list().firstOrNull { it.id == id }
         if (r == null) { finish(); return }
-        val engine = JarvisApp.engine
-        val line = engine.reminderLine(r.text)
-        setContent { RingScreen(r.text, onDone = { done() }, onSnooze = { snooze() }) }
-        engine.sayReminder(line)
-        // Let JARVIS speak first, then ring.
-        stopper.postDelayed({ startTone() }, 3500)
-        stopper.postDelayed({ stopTone() }, 3500 + 90_000)
+        setContent { RingScreen(r.text, onDone = { ReminderAlarms.remove(this, id); finish() }, onSnooze = { snooze() }) }
     }
 
-    private fun startTone() {
-        if (isFinishing) return
-        val uri = RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        tone = RingtoneManager.getRingtone(this, uri)?.apply {
-            audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-            if (Build.VERSION.SDK_INT >= 28) isLooping = true
-            runCatching { play() }
-        }
-    }
-
-    private fun stopTone() { runCatching { tone?.stop() }; tone = null }
-
-    private fun done() { ReminderAlarms.remove(this, id); finish() }
     private fun snooze() {
-        getSystemService(NotificationManager::class.java).cancel((id % Int.MAX_VALUE).toInt())
         ReminderAlarms.snooze(this, id)
         JarvisApp.engine.sayReminder("Very well. I'll remind you again in ${ReminderAlarms.SNOOZE_MIN} minutes.")
         finish()
     }
 
     override fun onDestroy() {
-        stopper.removeCallbacksAndMessages(null)
-        stopTone()
         if (current === this) current = null
         super.onDestroy()
     }
