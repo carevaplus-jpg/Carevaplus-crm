@@ -59,10 +59,10 @@ expect "Quick turn-taking"
 expect "Instant replies"
 expect "Double clap to wake"
 expect "Welcome home"
-expect "Butler manner"
+scroll_to "Butler manner"
 scroll_to "The voice"; shot 04-voice-settings
 find_tap "ElevenLabs"; sleep 1; expect "Voice ID"; shot 04b-elevenlabs
-find_tap "My voice server"; sleep 1; expect "Voice name"; shot 04c-voice-server
+find_tap "My voice server"; sleep 1; scroll_to "Voice name"; shot 04c-voice-server
 find_tap "192.168.1.20:8880"; sleep 1; adb shell input text "10.0.2.2:8000"; adb shell input keyevent 111; sleep 1
 find_tap "Test the voice"; sleep 6
 shot 05-voice-test
