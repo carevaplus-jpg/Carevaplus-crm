@@ -129,20 +129,23 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
                 state.phase == Phase.Listening -> "Listening"
                 state.phase == Phase.Thinking -> state.status.ifBlank { "Thinking" }
                 talking -> ""
-                else -> ""
+                // A problem worth knowing, like "I didn't catch that."
+                else -> state.status
             }
             Text(phaseWord.uppercase(), color = accent.copy(alpha = 0.8f), fontSize = 11.sp, letterSpacing = 3.sp, modifier = Modifier.height(16.dp))
             Spacer(Modifier.height(10.dp))
             Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.TopCenter) {
                 val heard = state.heard
-                val line = if (state.phase == Phase.Listening) heard else shownReply
+                // While JARVIS waits for a follow-up, its last answer stays on screen until you speak.
+                val hearing = state.phase == Phase.Listening && heard.isNotBlank()
+                val line = if (hearing) heard else shownReply
                 val shown by animateFloatAsState(if (line.isNotBlank()) 1f else 0f, tween(if (line.isNotBlank()) 250 else 600), label = "caption")
                 var lastLine by remember { mutableStateOf("") }
                 if (line.isNotBlank()) lastLine = line
                 Box(Modifier.alpha(shown)) {
                     Text(
-                        if (state.phase == Phase.Listening) "\u201C$lastLine\u201D" else lastLine,
-                        color = if (state.phase == Phase.Listening) J.text2 else J.text, fontSize = if (state.phase == Phase.Listening) 18.sp else 20.sp,
+                        if (hearing) "\u201C$lastLine\u201D" else lastLine,
+                        color = if (hearing) J.text2 else if (state.phase == Phase.Listening) J.text.copy(alpha = 0.6f) else J.text, fontSize = if (hearing) 18.sp else 20.sp,
                         lineHeight = 27.sp, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light,
                     )
                 }

@@ -11,7 +11,7 @@ dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sd
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; dump; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null; }
 miss() { echo "MISSING: $1" | tee -a "$OUT/problems.txt"; fail=1; }
 tap() { dump; if pos=$(python3 "$HERE/ui.py" /tmp/ui.xml "$1"); then adb shell input tap $pos; echo "tapped '$1'"; else miss "tap target '$1'"; fi; }
-expect() { dump; if grep -qE -- "$1" /tmp/ui.xml; then echo "seen: $1"; else miss "$1"; fi; }
+expect() { dump; if grep -qiE -- "$1" /tmp/ui.xml; then echo "seen: $1"; else miss "$1"; fi; }
 read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
 X=$((W / 2)); Y=$((H / 2)); LOW=$((H * 80 / 100))
 find_tap() {
@@ -22,7 +22,7 @@ find_tap() {
   miss "after scrolling: $1"; return 1
 }
 scroll_to() {
-  for i in $(seq 1 40); do dump; grep -qE -- "$1" /tmp/ui.xml && { echo "seen: $1"; return 0; }; adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1; done
+  for i in $(seq 1 40); do dump; grep -qiE -- "$1" /tmp/ui.xml && { echo "seen: $1"; return 0; }; adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1; done
   miss "after scrolling: $1"; return 1
 }
 wait_log() { for i in $(seq 1 $2); do adb logcat -d | grep -qE -- "$1" && { echo "log seen after ${i}s: $1"; return 0; }; sleep 1; done; miss "log: $1"; return 1; }
@@ -91,9 +91,10 @@ shot 10-announce
 wait_log "JarvisAnnounce" 10
 
 # 6. Tap anywhere to talk.
-adb shell input tap $X $Y; sleep 2
+sleep 6
+adb shell input tap $X $Y; sleep 1
+expect "LISTENING|couldn.t|catch|recognizer|microphone"
 shot 11-listening
-expect "LISTENING|Listening|couldn.t|recognizer"
 adb shell input tap $X $Y; sleep 2
 
 # 7. Chat with a double-tap, then back.
