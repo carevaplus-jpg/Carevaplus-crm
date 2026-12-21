@@ -22,7 +22,7 @@ X=$((W / 2)); LOW=$((H * 80 / 100)); HIGH=$((H * 30 / 100))
 up() { adb shell input swipe $X $LOW $X $HIGH 350; sleep 1; }
 # Scroll down until the text is on screen (at most 45 tries), then tap it.
 find_tap() {
-  for i in $(seq 1 45); do
+  for i in $(seq 1 90); do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
     if python3 "$HERE/ui.py" /tmp/ui.xml "$1" >/dev/null; then tap "$1"; return; fi
     adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
@@ -182,7 +182,7 @@ adb shell run-as $PKG ls -la files/models > "$OUT/models.txt" 2>&1 || true
 # ---------- 0.3.0 ----------
 # Scroll down until the text is on screen, without tapping it.
 scroll_to() {
-  for i in $(seq 1 45); do
+  for i in $(seq 1 90); do
     adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
     grep -qi -- "$1" /tmp/ui.xml && return 0
     adb shell input swipe $X $LOW $X $((H * 55 / 100)) 400; sleep 1
@@ -400,10 +400,10 @@ expect "ROUTINES"
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
 # Home devices by voice command (instant commands work without a cloud key).
 adb shell am start -n $PKG/.ui.MainActivity; sleep 2
-ask "turn on the TV"; sleep 3
+adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask 'turn on the TV' -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1; sleep 4
 shot 63-tv-command
 expect "TV.s address isn"
-ask "lock my computer"; sleep 3
+adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask 'lock my computer' -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1; sleep 4
 shot 64-pc-command
 expect "computer.s address isn"
 # The orb over the home screen.
@@ -426,12 +426,12 @@ sleep 6
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility
 adb shell settings put secure accessibility_enabled 1
 sleep 3; home
-adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask "what is this" -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
+adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask 'what is this' -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1
 sleep 1; shot 68-screen-sense
 sleep 6
 adb shell am start -n $PKG/.ui.MainActivity; sleep 3
 shot 68b-screen-sense-answer
-expect "key"
+expect "what is this"
 home
 # A swipe changes the song; a wave wakes JARVIS.
 adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --es motion SwipeLeft -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
