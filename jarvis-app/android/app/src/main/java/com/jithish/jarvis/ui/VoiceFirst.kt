@@ -118,13 +118,14 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             // A quiet header: name and where the thinking happens.
             Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("J.A.R.V.I.S.", color = J.text.copy(alpha = 0.55f), fontSize = 12.sp, letterSpacing = 4.sp, fontWeight = FontWeight.Medium)
+                val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 380
+                Text("J.A.R.V.I.S.", color = J.text.copy(alpha = 0.55f), fontSize = if (narrow) 11.sp else 12.sp, letterSpacing = if (narrow) 2.sp else 4.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
                 Spacer(Modifier.weight(1f))
                 // 0.9.0: the hologram workbench.
-                if (onWorkbench != null) Text("WORKBENCH", color = Color(0xFF52FFC8).copy(alpha = 0.8f), fontSize = 11.sp, letterSpacing = 2.sp,
+                if (onWorkbench != null) Text("WORKBENCH", color = Color(0xFF52FFC8).copy(alpha = 0.8f), fontSize = 11.sp, letterSpacing = if (narrow) 1.sp else 2.sp, maxLines = 1, softWrap = false,
                     modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF52FFC8).copy(alpha = 0.08f)).springClick(onWorkbench).padding(horizontal = 10.dp, vertical = 6.dp))
-                Spacer(Modifier.width(10.dp))
-                Text(brainLabel(s), color = J.text3, fontSize = 11.sp, letterSpacing = 1.sp)
+                Spacer(Modifier.width(if (narrow) 6.dp else 10.dp))
+                Text(brainLabel(s), color = J.text3, fontSize = if (narrow) 10.sp else 11.sp, letterSpacing = if (narrow) 0.sp else 1.sp, maxLines = 1, softWrap = false)
             }
             Spacer(Modifier.weight(1f))
             Reactor(level = level, phase = state.phase, talking = talking, accent = accent, size = 270)
