@@ -72,7 +72,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.REMEMBER_PERSON -> engine.rememberPerson(call.str("name").orEmpty(), call.str("relation").orEmpty(), call.str("note").orEmpty(), call.str("birthday").orEmpty())
             Tools.RECALL -> engine.recall(call.str("query").orEmpty())
             Tools.SCREEN_SENSE -> engine.describeScreen(call.str("question").orEmpty())
-            Tools.TV -> engine.tv().run(call.str("action").orEmpty(), call.str("value").orEmpty())
+            Tools.TV -> engine.tvTool(call.str("action").orEmpty(), call.str("value").orEmpty())
             Tools.PC -> pcControl(call.str("action").orEmpty(), call.str("value").orEmpty())
             // 0.8.0
             Tools.FIND_FILES -> findFiles(call.str("query").orEmpty(), call.str("kind").orEmpty())

@@ -45,6 +45,8 @@ class Senses(
     private val onMotion: ((com.jithish.jarvis.core.Motion) -> Unit)? = null,
     /** Frames between analyses, in ms: the background watch uses fewer to save battery. */
     private val frameGapMs: Long = 55,
+    /** 1.1.0: both hands' thumb and finger, for pinching the hologram in the air. */
+    private val onHands: ((List<com.jithish.jarvis.core.HandPose>) -> Unit)? = null,
 ) {
     private val motion = com.jithish.jarvis.core.MotionTracker()
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
@@ -66,13 +68,22 @@ class Senses(
                     GestureRecognizer.GestureRecognizerOptions.builder()
                         .setBaseOptions(BaseOptions.builder().setModelAssetPath(GESTURE_MODEL).setDelegate(Delegate.CPU).build())
                         .setRunningMode(RunningMode.LIVE_STREAM)
-                        .setNumHands(1)
+                        .setNumHands(if (onHands != null) 2 else 1)
                         .setMinHandDetectionConfidence(0.55f)
                         .setResultListener { result, _ ->
                             val top = result.gestures().firstOrNull()?.firstOrNull()
                             val label = top?.categoryName()
                             update(reading.copy(hand = label?.takeIf { it != "None" }?.let(::friendly) ?: ""))
                             gestureLogic.feed(label, top?.score() ?: 0f, SystemClock.uptimeMillis())?.let(onEvent)
+                            onHands?.let { cb ->
+                                // Mirrored, so moving your hand right turns the model right.
+                                cb(result.landmarks().mapNotNull { lm ->
+                                    if (lm.size < 21) null else com.jithish.jarvis.core.HandPose(
+                                        1f - lm[4].x(), lm[4].y(), 1f - lm[8].x(), lm[8].y(),
+                                        1f - lm[0].x(), lm[0].y(), 1f - lm[9].x(), lm[9].y(),
+                                    )
+                                })
+                            }
                             onMotion?.let { cb ->
                                 // The palm's centre, mirrored so left and right are as the owner sees them.
                                 val hand = result.landmarks().firstOrNull()

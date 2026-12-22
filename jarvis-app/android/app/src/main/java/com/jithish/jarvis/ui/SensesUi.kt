@@ -56,7 +56,8 @@ fun SensesMirror(engine: Engine, gestures: Boolean, eyes: Boolean, showMirror: B
     val preview = remember { PreviewView(context).apply { scaleType = PreviewView.ScaleType.FILL_CENTER } }
     DisposableEffect(gestures, eyes, showMirror) {
         val senses = Senses(context, gestures, eyes, onEvent = { engine.onSense(it) }, onReading = { reading = it },
-            onMotion = if (engine.settings.value.handMotions) ({ m -> engine.onMotion(m) }) else null)
+            onMotion = if (engine.settings.value.handMotions) ({ m -> engine.onMotion(m) }) else null,
+            onHands = if (gestures) ({ h -> engine.onAirHands(h) }) else null)
         senses.start(owner, if (showMirror) preview else null) { msg -> engine.notice(msg) }
         onDispose { senses.close() }
     }

@@ -186,6 +186,15 @@ wait_log "JarvisLive: reflex Do" 10
 send "--es heard 'thats all'"; sleep 3
 wait_log "JarvisLive: session end" 10
 shot 30-session-ended
+# 12. 1.1.0: a floor plan turned into a 3D hologram on the workbench.
+adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3
+send "--ez testplan true"; sleep 5
+wait_log "JarvisHolo: imported Test floor" 10
+expect "TEST FLOOR"
+shot 31-floor-3d
+send "--es ask 'take it apart'"; sleep 4
+shot 32-floor-apart
+send "--es ask 'close the workshop'"; sleep 2
 adb logcat -d | grep -E "JarvisLive" > "$OUT/live-log.txt" || true
 
 # Crashes and logs.

@@ -195,7 +195,8 @@ class Engine(private val context: Context) {
         visionRoutes = { settings.value.brain().visionRoutes() },
         life = { if (settings.value.lifeMemory) life else null },
         mood = { if (settings.value.moods) Mood.at(java.time.ZonedDateTime.now()) else null },
-        devices = { settings.value.let { tvSet(it) to pcSet(it) } },
+        // 1.1.0: the TV tool is always offered; if the TV isn't set up, it sets itself up.
+        devices = { settings.value.let { true to pcSet(it) } },
     )
 
     private fun tvSet(s: com.jithish.jarvis.data.AppSettings) = s.tvAddress.isNotBlank() && s.tvCode.isNotBlank()
@@ -569,6 +570,14 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
+        // 1.1.0: the TV's pairing PIN, read out within 2 minutes of asking.
+        tvPinFor?.let { (_, at) ->
+            val pin = com.jithish.jarvis.core.TvSetup.pinFrom(clean)
+            if (pin != null && System.currentTimeMillis() - at < 120_000) {
+                runTurn(clean) { onText, onStatus -> onStatus("Pairing with the TV"); val t = finishTvPin(pin); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
+                return
+            }
+        }
         // 1.1.0: reflexes act at once during a live session or job.
         if (reflex(clean)) return
         if (liveSessionOn) touchSession()
@@ -1401,15 +1410,172 @@ class Engine(private val context: Context) {
         val zoom: Float = 1f,
         /** Bumped on "reset" so the screen clears its own drag and pinch. */
         val resets: Int = 0,
+        // 1.1.0: hands in the air
+        val airYaw: Float = 0f,
+        val airPitch: Float = 0f,
+        val airZoom: Float = 1f,
+        val grabbed: Boolean = false,
     )
     private val _workbench = MutableStateFlow(WorkbenchView())
     val workbench: StateFlow<WorkbenchView> = _workbench.asStateFlow()
     @Volatile var workbenchOpen = false
 
     /** Applies a workbench command and returns JARVIS's short reply. */
+    // ---------- 1.1.0: the TV sets itself up ----------
+
+    /** The TV waiting for its on-screen PIN, and when we asked. */
+    @Volatile private var tvPinFor: Pair<String, Long>? = null
+
+    /** Finds a Sony TV on the Wi-Fi by asking the network (SSDP), and returns its address. */
+    private suspend fun findTv(): String? = withContext(Dispatchers.IO) {
+        val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
+        val lock = wifi?.createMulticastLock("jarvis-tv")?.apply { setReferenceCounted(false); runCatching { acquire() } }
+        val found = mutableListOf<com.jithish.jarvis.core.TvSetup.Found>()
+        try {
+            java.net.DatagramSocket().use { sock ->
+                sock.soTimeout = 700
+                val group = java.net.InetAddress.getByName(com.jithish.jarvis.core.TvSetup.SSDP_HOST)
+                repeat(2) {
+                    for (st in com.jithish.jarvis.core.TvSetup.searchTargets) {
+                        val b = com.jithish.jarvis.core.TvSetup.search(st).toByteArray()
+                        runCatching { sock.send(java.net.DatagramPacket(b, b.size, group, com.jithish.jarvis.core.TvSetup.SSDP_PORT)) }
+                    }
+                    val until = System.currentTimeMillis() + 2500
+                    val buf = ByteArray(2048)
+                    while (System.currentTimeMillis() < until) {
+                        val pkt = java.net.DatagramPacket(buf, buf.size)
+                        val ok = runCatching { sock.receive(pkt) }.isSuccess
+                        if (!ok) continue
+                        val host = pkt.address.hostAddress ?: continue
+                        com.jithish.jarvis.core.TvSetup.parse(String(pkt.data, 0, pkt.length), host)?.let { found += it }
+                    }
+                    if (found.any { it.sony }) return@use
+                }
+            }
+        } finally { runCatching { lock?.release() } }
+        android.util.Log.i("JarvisTv", "found ${found.size}: ${found.joinToString { it.host + if (it.sony) " (sony)" else "" }}")
+        com.jithish.jarvis.core.TvSetup.pick(found.filter { it.sony })?.host
+    }
+
+    /**
+     * "Control my TV" with no TV set up: JARVIS finds the TV on the Wi-Fi and asks it to pair.
+     * The TV shows a 4-digit PIN; the owner reads it out and JARVIS finishes the pairing.
+     */
+    suspend fun setupTv(): String {
+        val who = settings.value.addressAs.ifBlank { "sir" }
+        val host = settings.value.tvAddress.takeIf { it.isNotBlank() }?.substringBefore(":") ?: findTv()
+            ?: return "I couldn't find a Sony TV on this Wi-Fi, $who. Make sure the TV is on and on the same network, and that Remote start or IP control is on in its Network settings."
+        return when (val r = com.jithish.jarvis.core.TvSetup.pair(host, "JARVIS:${android.os.Build.MODEL}", null)) {
+            com.jithish.jarvis.core.TvSetup.Pairing.ShowsPin -> {
+                tvPinFor = host to System.currentTimeMillis()
+                settings.update { it.copy(tvAddress = host) }
+                "I found your TV at $host, $who. It's showing a 4-digit code: read it to me."
+            }
+            is com.jithish.jarvis.core.TvSetup.Pairing.Paired -> {
+                settings.update { it.copy(tvAddress = host, tvCode = r.auth) }
+                "Your TV is set up, $who."
+            }
+            is com.jithish.jarvis.core.TvSetup.Pairing.Failed -> "I found a TV at $host but ${r.reason}. On the TV, turn on Network › Home network › IP control › Authentication: Normal and pre-shared key, then ask me again."
+        }
+    }
+
+    /** The PIN the owner read out, while the TV is waiting for it. */
+    private suspend fun finishTvPin(pin: String): String {
+        val (host, _) = tvPinFor ?: return "The TV isn't waiting for a code."
+        tvPinFor = null
+        return when (val r = com.jithish.jarvis.core.TvSetup.pair(host, "JARVIS:${android.os.Build.MODEL}", pin)) {
+            is com.jithish.jarvis.core.TvSetup.Pairing.Paired -> { settings.update { it.copy(tvAddress = host, tvCode = r.auth) }; "Paired. Your TV is ready, ${settings.value.addressAs.ifBlank { "sir" }}." }
+            is com.jithish.jarvis.core.TvSetup.Pairing.Failed -> "That didn't work: ${r.reason}. Say \"set up my TV\" to try again."
+            com.jithish.jarvis.core.TvSetup.Pairing.ShowsPin -> "The TV asked for the code again. Read me the new one."
+        }
+    }
+
+    /** The tv tool: sets the TV up first when it isn't, then does what was asked. */
+    suspend fun tvTool(action: String, value: String): String {
+        val s = settings.value
+        if (action.trim().lowercase() == "setup" || s.tvAddress.isBlank() || s.tvCode.isBlank()) return setupTv()
+        return tv().run(action, value)
+    }
+
+    // ---------- 1.1.0: your own holograms and hands in the air ----------
+
+    private val customModels = java.util.concurrent.CopyOnWriteArrayList<com.jithish.jarvis.core.Model>()
+    fun allModels(): List<com.jithish.jarvis.core.Model> = customModels.toList() + Workshop.all
+
+    /** "make my floor 3D": the workbench opens the photo picker for this kind ("plan", "photo", "auto"). */
+    private val _importAsk = MutableStateFlow<String?>(null)
+    val importAsk: StateFlow<String?> = _importAsk.asStateFlow()
+    fun importAsked() { _importAsk.value = null }
+
+    /** Builds a hologram from a picture the owner picked, and puts it on the table. */
+    suspend fun importPicture(uri: android.net.Uri, kind: String): String = withContext(Dispatchers.Default) {
+        val bmp = runCatching {
+            val src = android.graphics.ImageDecoder.createSource(context.contentResolver, uri)
+            android.graphics.ImageDecoder.decodeBitmap(src) { d, info, _ ->
+                val scale = 200f / maxOf(info.size.width, info.size.height)
+                if (scale < 1f) d.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
+                d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+            }
+        }.getOrNull() ?: return@withContext "I couldn't open that picture."
+        val model = com.jithish.jarvis.core.Holo3D.build(grayOf(bmp), kind)
+        customModels.add(0, model)
+        while (customModels.size > 3) customModels.removeAt(customModels.size - 1)
+        withContext(Dispatchers.Main) {
+            _workbench.value = WorkbenchView(modelId = model.id, resets = _workbench.value.resets + 1)
+            _events.tryEmit(UiEvent.Workbench(true))
+        }
+        val who = settings.value.addressAs.ifBlank { "sir" }
+        val line = if (model.parts.first().label == "WALLS") "Here's your floor in 3D, $who: ${model.parts.first().edges.size / 12} wall sections. Pinch to turn it." else "Here it is in 3D, $who. Pinch to turn it, or say take it apart."
+        withContext(Dispatchers.Main) { configureVoice(); _state.update { it.copy(reply = line) }; speaker.speak(line) }
+        android.util.Log.i("JarvisHolo", "imported ${model.name}: ${model.edgeCount} lines")
+        line
+    }
+
+    private fun grayOf(bmp: android.graphics.Bitmap): com.jithish.jarvis.core.GrayImage {
+        val w = bmp.width; val h = bmp.height
+        val px = IntArray(w * h); bmp.getPixels(px, 0, w, 0, 0, w, h)
+        return com.jithish.jarvis.core.GrayImage(w, h, FloatArray(w * h) { i ->
+            val c = px[i]; ((c shr 16 and 255) * 0.299f + (c shr 8 and 255) * 0.587f + (c and 255) * 0.114f) / 255f
+        })
+    }
+
+    /** For the emulator test: a built-in floor plan, as if picked from the gallery. */
+    fun importTestPlan() {
+        val w = 120; val h = 90
+        val v = FloatArray(w * h) { 1f }
+        fun dark(x: Int, y: Int) { v[y * w + x] = 0.05f }
+        for (x in 8..111) { dark(x, 8); dark(x, 9); dark(x, 81); dark(x, 82) }
+        for (y in 8..82) { dark(8, y); dark(9, y); dark(111, y); dark(110, y); dark(60, y); dark(61, y) }
+        for (x in 61..111) { dark(x, 45); dark(x, 46) }
+        val model = com.jithish.jarvis.core.Holo3D.build(com.jithish.jarvis.core.GrayImage(w, h, v), "auto", "Test floor")
+        customModels.add(0, model)
+        _workbench.value = WorkbenchView(modelId = model.id, resets = _workbench.value.resets + 1)
+        _events.tryEmit(UiEvent.Workbench(true))
+        android.util.Log.i("JarvisHolo", "imported ${model.name}: ${model.parts.joinToString { it.label }}")
+    }
+
+    private val air = com.jithish.jarvis.core.AirHands()
+
+    /** Hands from the camera: pinch to grab the hologram, move to turn it, two hands to zoom. */
+    fun onAirHands(hands: List<com.jithish.jarvis.core.HandPose>) {
+        if (!workbenchOpen) return
+        val moves = air.feed(hands)
+        if (moves.isEmpty()) return
+        scope.launch(Dispatchers.Main) {
+            var v = _workbench.value
+            for (m in moves) v = when (m) {
+                com.jithish.jarvis.core.AirMove.Grab -> v.copy(grabbed = true, spin = false)
+                com.jithish.jarvis.core.AirMove.Release -> v.copy(grabbed = false)
+                is com.jithish.jarvis.core.AirMove.Turn -> v.copy(airYaw = v.airYaw + m.dx * 6f, airPitch = (v.airPitch + m.dy * 4f).coerceIn(-1.2f, 1.2f))
+                is com.jithish.jarvis.core.AirMove.Zoom -> v.copy(airZoom = (v.airZoom * m.factor).coerceIn(0.4f, 3f))
+            }
+            _workbench.value = v
+        }
+    }
+
     fun workbenchCommand(c: WorkshopCommand): String {
         val v = _workbench.value
-        val models = Workshop.all
+        val models = allModels()
         val i = models.indexOfFirst { it.id == v.modelId }.coerceAtLeast(0)
         _workbench.value = when (c) {
             WorkshopCommand.Open -> v
@@ -1422,18 +1588,25 @@ class Engine(private val context: Context) {
             is WorkshopCommand.Turn -> v.copy(turn = v.turn + c.degrees, spin = false)
             is WorkshopCommand.Zoom -> v.copy(zoom = (v.zoom * c.factor).coerceIn(0.5f, 2.6f))
             WorkshopCommand.Reset -> WorkbenchView(modelId = v.modelId, resets = v.resets + 1)
+            is WorkshopCommand.Import -> v
         }
         // Said from another app or the lock screen: bring JARVIS to the front on the workbench.
         if ((c == WorkshopCommand.Open || c is WorkshopCommand.Show) && !activityVisible) runCatching {
             context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_WORKBENCH, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }
+        if (c is WorkshopCommand.Import) _importAsk.value = c.kind
+        if ((c is WorkshopCommand.Import) && !activityVisible) runCatching {
+            context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_WORKBENCH, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
         when (c) {
+            is WorkshopCommand.Import -> _events.tryEmit(UiEvent.Workbench(true))
             WorkshopCommand.Open, is WorkshopCommand.Show -> _events.tryEmit(UiEvent.Workbench(true))
             WorkshopCommand.Close -> _events.tryEmit(UiEvent.Workbench(false))
             else -> {}
         }
-        val model = models.first { it.id == _workbench.value.modelId }
+        val model = models.firstOrNull { it.id == _workbench.value.modelId } ?: models.first()
         return WorkshopCommand.reply(c, model, settings.value.addressAs)
     }
 

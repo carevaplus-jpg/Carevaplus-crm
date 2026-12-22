@@ -83,7 +83,7 @@ class BraviaTv(
     }
 
     private fun problem(e: Throwable): String = when {
-        e is BraviaError && e.code == 403 -> "The TV didn't accept the code. Check the pre-shared key in the TV's IP control settings."
+        e is BraviaError && e.code == 403 -> if (psk.startsWith("cookie:")) "The TV forgot our pairing. Say \"set up my TV\" and I'll pair again." else "The TV didn't accept the code. Check the pre-shared key in the TV's IP control settings."
         e is BraviaError && e.code == 40005 -> "The TV is in standby; say \"turn on the TV\" first."
         e is java.net.SocketTimeoutException || e is java.net.ConnectException || e is java.net.NoRouteToHostException ->
             "I can't reach the TV. Check it's on the same Wi-Fi and that IP control is turned on."
@@ -113,7 +113,7 @@ class BraviaTv(
         val code = remoteCodes()[name] ?: Bravia.fallbackCodes[name] ?: throw IllegalStateException("no code for $name")
         val body = """<?xml version="1.0"?><s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" s:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/"><s:Body><u:X_SendIRCC xmlns:u="urn:schemas-sony-com:service:IRCC:1"><IRCCCode>$code</IRCCCode></u:X_SendIRCC></s:Body></s:Envelope>"""
         val req = Request.Builder().url("$base/sony/IRCC")
-            .header("X-Auth-PSK", psk)
+            .auth()
             .header("SOAPACTION", "\"urn:schemas-sony-com:service:IRCC:1#X_SendIRCC\"")
             .post(body.toRequestBody("text/xml; charset=UTF-8".toMediaType())).build()
         http.newCall(req).execute().use { if (!it.isSuccessful) throw BraviaError(it.code, "IRCC ${it.code}") }
@@ -137,7 +137,7 @@ class BraviaTv(
             put("method", method); put("id", 1); put("version", version)
             put("params", buildJsonArray { if (params != null) add(params) })
         }.toString()
-        val req = Request.Builder().url("$base/sony/$service").header("X-Auth-PSK", psk)
+        val req = Request.Builder().url("$base/sony/$service").auth()
             .post(body.toRequestBody("application/json; charset=UTF-8".toMediaType())).build()
         http.newCall(req).execute().use { resp ->
             if (resp.code == 403) throw BraviaError(403, "forbidden")
@@ -147,6 +147,10 @@ class BraviaTv(
             return (o["result"] as? JsonArray) ?: JsonArray(emptyList())
         }
     }
+
+    /** A pre-shared key, or (1.1.0) the cookie from PIN pairing, stored as "cookie:auth=...". */
+    private fun Request.Builder.auth(): Request.Builder =
+        if (psk.startsWith("cookie:")) header("Cookie", psk.removePrefix("cookie:")) else header("X-Auth-PSK", psk)
 
     class BraviaError(val code: Int, message: String) : Exception(message)
 

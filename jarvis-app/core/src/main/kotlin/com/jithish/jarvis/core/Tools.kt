@@ -111,8 +111,8 @@ object Tools {
             required = listOf("name")))
         add(fn(RECALL, "Search what the owner told you in earlier conversations, and the people you know, when they ask what they said before or about someone.",
             "query" to "Words to look for"))
-        if (tv) add(fn(TV, "Control the owner's Sony TV on the home Wi-Fi.",
-            "action" to "One of on, off, volume, mute, unmute, home, back, up, down, left, right, ok, play, pause, next, previous, input, open_app, status",
+        if (tv) add(fn(TV, "Control the owner's Sony TV on the home Wi-Fi. If the TV isn't set up yet, calling this finds it on the Wi-Fi and pairs with it first (action setup does only that).",
+            "action" to "One of on, off, volume, mute, unmute, home, back, up, down, left, right, ok, play, pause, next, previous, input, open_app, status, setup",
             "value" to "For volume: up, down or a number 0-100. For open_app: the app name, e.g. YouTube, Netflix",
             required = listOf("action")))
         if (pc) add(fn(PC, "Control the owner's Windows computer on the home Wi-Fi. Shutdown and restart are confirmed by the owner first.",

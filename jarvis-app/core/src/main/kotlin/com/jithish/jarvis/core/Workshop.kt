@@ -182,14 +182,25 @@ sealed class WorkshopCommand {
     data class Turn(val degrees: Float) : WorkshopCommand()
     data class Zoom(val factor: Float) : WorkshopCommand()
     data object Reset : WorkshopCommand()
+    /** 1.1.0: turn a picture into a hologram; [kind] is "plan", "photo" or "auto". */
+    data class Import(val kind: String) : WorkshopCommand()
 
     companion object {
+        private val importWords = Regex("""\b(make|turn|convert|build|change|render)\b.*\b(3d|3 d|three d|three-d|hologram|holo)\b|\b(import|load|add)\b.*\b(photo|picture|image|plan)\b""", RegexOption.IGNORE_CASE)
         private val openWords = Regex("""\b(open|show|start|launch)\b.*\b(workshop|workbench|lab|hologram table|holo table|3d)\b|^(workshop|workbench)$""", RegexOption.IGNORE_CASE)
 
         /** Reads a spoken command; [inWorkshop] allows short ones like "explode" or "zoom in". */
         fun parse(text: String, inWorkshop: Boolean): WorkshopCommand? {
             val t = text.lowercase().replace("jarvis", "").trim().trim(',', '.', '!', '?').trim()
             if (t.isEmpty()) return null
+            importWords.find(t)?.let { _ ->
+                val kind = when {
+                    Regex("""\b(floor|plan|room|house|home|flat|layout|blueprint|office)\b""").containsMatchIn(t) -> "plan"
+                    Regex("""\b(photo|picture|image|pic)\b""").containsMatchIn(t) -> "photo"
+                    else -> "auto"
+                }
+                return Import(kind)
+            }
             if (!inWorkshop) return if (openWords.containsMatchIn(t)) {
                 Workshop.byWord(t)?.let { Show(it) } ?: Open
             } else null
@@ -223,6 +234,10 @@ sealed class WorkshopCommand {
                 is Turn -> "Turning it."
                 is Zoom -> if (c.factor > 1) "Closer." else "Pulling back."
                 Reset -> "Back to the start."
+                is Import -> when (c.kind) {
+                    "plan" -> "Choose the picture of your floor plan, $a, and I'll raise the walls."
+                    else -> "Choose a picture, $a, and I'll build it in 3D."
+                }
             }
         }
     }

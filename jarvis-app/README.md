@@ -15,6 +15,17 @@ privately. Personal use only.
   did you do?" act at once on the phone, with no wait for the brain.
 - **Eyes on the free brain.** When an app shows little text (a game, a map, a web page), JARVIS
   also sends a picture of the screen to your free vision model.
+- **Hands in the air.** On the workbench, pinch your thumb and finger in front of the camera to
+  grab the hologram, move your hand to turn it, and pinch with both hands and spread them to
+  zoom. The HANDS chip turns the camera on; nothing from it leaves the phone.
+- **Pictures into holograms.** IMPORT on the workbench, or "make my floor 3D", opens your
+  photos. A floor plan becomes 3D walls you can turn and pull apart; any other photo becomes a
+  glowing 3D relief. JARVIS guesses which from the picture when you don't say.
+- **The TV sets itself up.** Ask for anything on the TV before it's set up, or say "set up my
+  TV", and JARVIS finds your Sony TV on the Wi-Fi and asks it to pair. The TV shows a 4-digit
+  code; say it and you're done. No pre-shared key to type.
+- **Tries instead of refusing.** Anything on the phone with no tool of its own goes to the live
+  agent, which does it in the apps.
 
 ## New in 1.0.0: live agent, like a phone version of Skydive
 

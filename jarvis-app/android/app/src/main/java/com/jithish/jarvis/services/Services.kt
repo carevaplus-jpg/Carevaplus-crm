@@ -397,6 +397,7 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 0.9.0 test hooks: ring a reminder now; point live answers at a stand-in server.
             // 1.0.0 test hooks: start a live job; point Astra at a stand-in server.
             intent.hasExtra("live") -> e.startLive(intent.getStringExtra("live").orEmpty(), intent.getBooleanExtra("hard", false))
+            intent.hasExtra("testplan") -> e.importTestPlan()
             intent.hasExtra("session") -> if (intent.getBooleanExtra("session", true)) e.startLiveSession() else e.endLiveSession()
             intent.hasExtra("heard") -> e.submit(intent.getStringExtra("heard").orEmpty())
             intent.hasExtra("astrabase") -> { e.astraBase = intent.getStringExtra("astrabase").orEmpty(); e.settings.update { it.copy(openaiKey = "test-key") } }

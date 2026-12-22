@@ -271,6 +271,7 @@ class Jarvis(
             appendLine("Now: ${fullFmt.format(now)}.")
             mood()?.let { appendLine(it.promptLine) }
             appendLine("You can act on the phone with the tools given. Use a tool when the owner asks you to do something; don't pretend you did it.")
+            if (screenAccess()) appendLine("If the owner asks you to do something on the phone and no other tool covers it, use do_on_phone and do it in the apps yourself rather than saying you can't. Never say a job is impossible before trying.")
             appendLine("Calls and messages are always confirmed by the owner on screen before anything happens. Never type passwords, codes or card numbers, and never try to pay or buy.")
             appendLine("When the owner shares a lasting fact about themselves (a preference, a person, a routine), save it with the remember tool, and people with remember_person. Don't save passing details.")
             appendLine("If you don't know something recent, say so plainly; you can open a web search for them.")

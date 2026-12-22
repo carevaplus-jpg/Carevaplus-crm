@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jithish.jarvis.core.Hologram3D
+import kotlinx.coroutines.launch
 import com.jithish.jarvis.core.P3
 import com.jithish.jarvis.core.Workshop
 import com.jithish.jarvis.core.WorkshopCommand
@@ -85,7 +86,31 @@ fun Workbench(engine: Engine, state: UiState, onExit: () -> Unit) {
     val view by engine.workbench.collectAsState()
     val voice by engine.voiceLevel.collectAsState()
     DisposableEffect(Unit) { engine.workbenchOpen = true; onDispose { engine.workbenchOpen = false } }
-    val model = remember(view.modelId) { Workshop.all.first { it.id == view.modelId } }
+    val model = remember(view.modelId) { engine.allModels().let { all -> all.firstOrNull { it.id == view.modelId } ?: all.first() } }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // 1.1.0: pick a photo to turn into a hologram.
+    var importKind by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("auto") }
+    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) scope.launch { engine.importPicture(uri, importKind) }
+    }
+    val ask by engine.importAsk.collectAsState()
+    LaunchedEffect(ask) {
+        ask?.let { k -> importKind = k; engine.importAsked(); picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    }
+    // 1.1.0: hands in the air. When hand control is off in Settings, the HANDS chip starts the camera here.
+    val s by engine.settings.flow.collectAsState()
+    var hands by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val camAsk = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) { ok ->
+        if (ok) hands = true else engine.notice("Air gestures need the front camera.")
+    }
+    DisposableEffect(hands, s.gestures) {
+        val senses = if (hands && !s.gestures) com.jithish.jarvis.senses.Senses(context, gestures = true, eyes = false, onEvent = {}, onReading = {},
+            onHands = { h -> engine.onAirHands(h) }).also { it.start(owner, null) { msg -> engine.notice(msg) } } else null
+        onDispose { senses?.close() }
+    }
+    val airOn = hands || s.gestures
     val explode by animateFloatAsState(if (view.exploded) 1f else 0f, spring(dampingRatio = 0.62f, stiffness = Spring.StiffnessVeryLow), label = "explode")
     val zoomAsked by animateFloatAsState(view.zoom, tween(600), label = "zoom")
     val turnAsked by animateFloatAsState(view.turn, tween(900), label = "turn")
@@ -142,9 +167,10 @@ fun Workbench(engine: Engine, state: UiState, onExit: () -> Unit) {
             drawPath(beam, Brush.verticalGradient(listOf(Color.Transparent, HoloBlue.copy(alpha = 0.05f), Holo.copy(alpha = 0.10f)), startY = h * 0.12f, endY = tableY))
 
             // The model.
-            val r = min(w, h) * 0.30f * zoomAsked * pinch * appear
+            val r = min(w, h) * 0.30f * zoomAsked * pinch * appear * view.airZoom
             val c = Offset(w / 2, h * 0.45f + sin(clock * 1.1f) * 6f)
-            val ay = yaw + spinAngle + turnAsked * (PI / 180f).toFloat()
+            val ay = yaw + view.airYaw + spinAngle + turnAsked * (PI / 180f).toFloat()
+            val pitch = (pitch + view.airPitch).coerceIn(-1.2f, 1.4f)
             val paths = Array(3) { Path() }
             val reveal = build
             for (part in model.parts) {
@@ -159,7 +185,7 @@ fun Workbench(engine: Engine, state: UiState, onExit: () -> Unit) {
                     paths[bucket].moveTo(c.x + pa.x, c.y + pa.y); paths[bucket].lineTo(c.x + pb.x, c.y + pb.y)
                 }
             }
-            val glow = 1f + voice * 0.8f
+            val glow = 1f + voice * 0.8f + (if (view.grabbed) 0.9f else 0f)
             for (i in 0..2) {
                 val alpha = 0.35f + i * 0.3f
                 drawPath(paths[i], Holo.copy(alpha = 0.10f * alpha * glow), style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round), blendMode = BlendMode.Plus)
@@ -207,7 +233,18 @@ fun Workbench(engine: Engine, state: UiState, onExit: () -> Unit) {
             if (caption.isNotBlank()) Text(caption.takeLast(140), color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (m in Workshop.all) {
+                Text("IMPORT", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Holo).springClick {
+                        importKind = "auto"; picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+                    }.padding(horizontal = 12.dp, vertical = 7.dp))
+                Text(if (airOn) "HANDS ON" else "HANDS", color = if (airOn) Color.Black else Holo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (airOn) Holo else Holo.copy(alpha = 0.10f)).springClick {
+                        if (s.gestures) engine.notice("Air gestures are on: pinch in the air to grab, two hands to zoom.")
+                        else if (hands) hands = false
+                        else if (androidx.core.content.ContextCompat.checkSelfPermission(context, android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) hands = true
+                        else camAsk.launch(android.Manifest.permission.CAMERA)
+                    }.padding(horizontal = 12.dp, vertical = 7.dp))
+                for (m in engine.allModels()) {
                     val on = m.id == model.id
                     Text(m.name, color = if (on) Color.Black else Holo, fontSize = 12.sp, fontWeight = FontWeight.Medium,
                         modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) Holo else Holo.copy(alpha = 0.10f))
@@ -215,7 +252,12 @@ fun Workbench(engine: Engine, state: UiState, onExit: () -> Unit) {
                 }
             }
             Text(
-                if (state.phase == Phase.Listening) "LISTENING" else "Drag to turn · pinch to zoom · double-tap to pull apart · tap and say \"next\" or \"zoom in\"",
+                when {
+                    state.phase == Phase.Listening -> "LISTENING"
+                    view.grabbed -> "GRABBED · move your hand to turn · two hands to zoom"
+                    airOn -> "Pinch in the air to grab · two hands to zoom · or say \"make my floor 3D\""
+                    else -> "Drag to turn · pinch to zoom · double-tap to pull apart · IMPORT turns a photo into 3D"
+                },
                 color = J.text3, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
             )
         }
