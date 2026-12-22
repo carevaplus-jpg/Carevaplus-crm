@@ -1,8 +1,8 @@
 {
-  "versionCode": 10,
-  "versionName": "0.9.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-0.9.0.apk",
-  "sha256": "8bcdcdf4f6b6e209b06ef0ea9f4c987cdb23dfa00a352dabcdf8376882f71159",
-  "size": 79533652,
-  "notes": "Hologram workbench, ringing reminders, reading photos and PDFs, live web answers, guide mode, and a Ctrl+/ JARVIS window for your PC."
+  "versionCode": 11,
+  "versionName": "1.0.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-1.0.0.apk",
+  "sha256": "1e161498ee105a65533fd8a82e08fae8ff4425ca6b06e2778a41160ea23a3c1f",
+  "size": 79637820,
+  "notes": "Live agent: JARVIS works your apps step by step while you talk, with Stop at any time. Optional GPT-6.3 Astra for hard jobs with your own OpenAI key."
 }
