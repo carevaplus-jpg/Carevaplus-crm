@@ -699,12 +699,12 @@ class JarvisAccessibility : AccessibilityService() {
             liveButtons?.removeAllViews()
             if (question) {
                 liveButtons?.addView(pill("No", Color.argb(60, 255, 255, 255), onNo))
-                liveButtons?.addView(android.view.View(this).apply { minimumWidth = (10 * dp).toInt() })
+                liveButtons?.addView(android.view.View(this), android.widget.LinearLayout.LayoutParams((10 * dp).toInt(), 1))
                 liveButtons?.addView(pill("Yes", Color.rgb(31, 168, 214), onYes))
             } else {
                 onTalk?.let { talk ->
                     liveButtons?.addView(pill("Talk", Color.argb(60, 82, 216, 255), talk))
-                    liveButtons?.addView(android.view.View(this).apply { minimumWidth = (10 * dp).toInt() })
+                    liveButtons?.addView(android.view.View(this), android.widget.LinearLayout.LayoutParams((10 * dp).toInt(), 1))
                 }
                 liveButtons?.addView(pill(stopLabel, Color.rgb(200, 60, 60), onStop))
             }
