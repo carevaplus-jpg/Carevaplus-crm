@@ -197,6 +197,32 @@ shot 32-floor-apart
 send "--es ask 'close the workshop'"; sleep 2
 adb logcat -d | grep -E "JarvisLive" > "$OUT/live-log.txt" || true
 
+# 13. 1.2.0: an update that finishes even when Settings is left mid-download (the 1.0 bug:
+# the card stayed on "Downloading 100%" and "Working on it"). The test APK itself is offered.
+mkdir -p /tmp/upd && cp "$APK" /tmp/upd/app.apk
+( cd /tmp/upd && python3 -m http.server 8001 > "$OUT/update-server.txt" 2>&1 ) &
+UPD=$!
+sleep 1
+SHA=$(sha256sum /tmp/upd/app.apk | cut -d' ' -f1); SIZE=$(stat -c %s /tmp/upd/app.apk)
+adb shell input keyevent 4; sleep 1
+adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3
+send "--es updatetest http://10.0.2.2:8001/app.apk --es updatesha $SHA --el updatesize $SIZE"; sleep 1
+adb shell input swipe $X $Y $X $Y 1200; sleep 3
+find_tap "Check for updates now"
+sleep 1
+adb shell input keyevent 4; sleep 1
+shot 33-left-settings
+wait_log "JarvisUpdate: confirm screen|JarvisUpdate: installer answered 0" 120
+sleep 3
+shot 34-android-update-prompt
+adb shell input keyevent 4; sleep 2
+adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2
+adb shell input swipe $X $Y $X $Y 1200; sleep 3
+scroll_to "Install now|Updated|Try again"
+shot 35-update-card
+adb logcat -d | grep -E "JarvisUpdate" > "$OUT/update-log.txt" || true
+kill $UPD 2>/dev/null
+
 # Crashes and logs.
 adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|Caused)" "$OUT/logcat.txt" | head -40 > "$OUT/errors.txt" || true

@@ -117,7 +117,7 @@ class MainActivity : ComponentActivity() {
     private fun handle(intent: Intent?) {
         if (intent?.getBooleanExtra(EXTRA_UPDATE, false) == true) {
             intent.removeExtra(EXTRA_UPDATE)
-            lifecycleScope.launch { engine.updater.check(auto = false) }
+            engine.updater.start(auto = false)
         }
         if (intent?.getBooleanExtra(EXTRA_WORKBENCH, false) == true) {
             intent.removeExtra(EXTRA_WORKBENCH)

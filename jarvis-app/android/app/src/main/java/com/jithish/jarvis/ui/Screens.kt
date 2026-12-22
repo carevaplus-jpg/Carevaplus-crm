@@ -715,7 +715,6 @@ private fun UpdateCard(engine: Engine) {
     val s by engine.settings.flow.collectAsState()
     val u by engine.updater.state.collectAsState()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     GlassCard {
         Text("JARVIS ${engine.updater.installedName}", color = J.text, style = MaterialTheme.typography.titleMedium)
         Text(u.status.ifBlank { "I look for a new version every few hours, download it on Wi-Fi and install it while I'm idle." }, color = J.text2, fontSize = 13.sp)
@@ -730,8 +729,20 @@ private fun UpdateCard(engine: Engine) {
             })
             Spacer(Modifier.height(8.dp))
         }
-        Text(if (u.busy) "Working on it" else "Check for updates now", color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick {
-            if (!u.busy) scope.launch { engine.updater.check(auto = false) }
+        // 1.2.0: the button always says what a tap does next, and the work runs outside this screen.
+        val confirm = u.confirm
+        val label = when {
+            u.busy -> "Working on it"
+            confirm != null || u.ready -> "Install now"
+            u.failed -> "Try again"
+            else -> "Check for updates now"
+        }
+        Text(label, color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick {
+            when {
+                u.busy -> Unit
+                confirm != null -> if (runCatching { context.startActivity(confirm) }.isFailure) engine.updater.start(auto = false)
+                else -> engine.updater.start(auto = false)
+            }
         })
     }
 }

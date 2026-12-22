@@ -477,7 +477,7 @@ class Engine(private val context: Context) {
                 val last = store.get(UPDATE_KEY)?.toLongOrNull() ?: 0L
                 if (settings.value.autoUpdate && _state.value.phase == Phase.Idle && System.currentTimeMillis() - last > Updater.EVERY_HOURS * 3600_000) {
                     store.put(UPDATE_KEY, System.currentTimeMillis().toString())
-                    updater.check(auto = true)
+                    updater.start(auto = true)
                 }
             }
             delay(if (activityVisible) 20_000 else 60_000)

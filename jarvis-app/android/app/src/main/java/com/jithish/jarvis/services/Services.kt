@@ -398,6 +398,8 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 1.0.0 test hooks: start a live job; point Astra at a stand-in server.
             intent.hasExtra("live") -> e.startLive(intent.getStringExtra("live").orEmpty(), intent.getBooleanExtra("hard", false))
             intent.hasExtra("testplan") -> e.importTestPlan()
+            intent.hasExtra("updatetest") -> e.updater.testInfo = com.jithish.jarvis.core.UpdateInfo(99, "9.9.9-test", intent.getStringExtra("updatetest").orEmpty(),
+                intent.getStringExtra("updatesha").orEmpty(), intent.getLongExtra("updatesize", 0L), "Test update")
             intent.hasExtra("session") -> if (intent.getBooleanExtra("session", true)) e.startLiveSession() else e.endLiveSession()
             intent.hasExtra("heard") -> e.submit(intent.getStringExtra("heard").orEmpty())
             intent.hasExtra("astrabase") -> { e.astraBase = intent.getStringExtra("astrabase").orEmpty(); e.settings.update { it.copy(openaiKey = "test-key") } }
