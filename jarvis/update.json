@@ -1,8 +1,8 @@
 {
-  "versionCode": 9,
-  "versionName": "0.8.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-0.8.0.apk",
-  "sha256": "5ceab6dc5ee3ff20127c8d96208a3c6e71b5ef8b7ab0373252422899da2e5779",
-  "size": 79394492,
-  "notes": "Voice-first JARVIS: reactor screen, OpenJarvis brain, your own ElevenLabs voice, double clap to wake, welcome home, call and message alerts."
+  "versionCode": 10,
+  "versionName": "0.9.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-0.9.0.apk",
+  "sha256": "8bcdcdf4f6b6e209b06ef0ea9f4c987cdb23dfa00a352dabcdf8376882f71159",
+  "size": 79533652,
+  "notes": "Hologram workbench, ringing reminders, reading photos and PDFs, live web answers, guide mode, and a Ctrl+/ JARVIS window for your PC."
 }
