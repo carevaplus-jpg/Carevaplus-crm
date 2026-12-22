@@ -402,7 +402,7 @@ sealed class Reflex {
         private val down = r("""scroll(?: down)?|scroll down a bit|down|next page""")
         private val up = r("""scroll up|up|go up""")
         private val recap = r("""what did you (?:do|just do)|what have you done|recap|what happened""")
-        private val end = r("""that's all|that is all|end (?:the )?(?:live )?session|stop listening|goodbye|bye|thanks,? that's all|we're done""")
+        private val end = r("""that'?s all|that is all|end (?:the )?(?:live )?session|stop listening|goodbye|bye|thanks,? that'?s all|we'?re done""")
 
         fun parse(text: String): Reflex? {
             val t = text.trim()

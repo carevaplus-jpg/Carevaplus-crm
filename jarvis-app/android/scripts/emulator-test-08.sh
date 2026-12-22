@@ -183,7 +183,7 @@ wait_log "JarvisLive: reflex Recap" 10
 shot 29-session-recap
 send "--es heard 'go home'"; sleep 2
 wait_log "JarvisLive: reflex Do" 10
-send "--es heard 'that.s all'"; sleep 3
+send "--es heard 'thats all'"; sleep 3
 wait_log "JarvisLive: session end" 10
 shot 30-session-ended
 adb logcat -d | grep -E "JarvisLive" > "$OUT/live-log.txt" || true

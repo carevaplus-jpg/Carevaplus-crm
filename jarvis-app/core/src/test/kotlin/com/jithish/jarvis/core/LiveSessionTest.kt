@@ -22,6 +22,8 @@ class LiveSessionTest {
         assertEquals(Reflex.Do(AgentStep.Scroll(false), "Up."), Reflex.parse("scroll up"))
         assertEquals(Reflex.Recap, Reflex.parse("what did you do?".trimEnd('?')))
         assertEquals(Reflex.EndSession, Reflex.parse("that's all"))
+        assertEquals(Reflex.EndSession, Reflex.parse("Thats all"))
+        assertEquals(Reflex.EndSession, Reflex.parse("end the session"))
         assertNull(Reflex.parse("go back to WhatsApp and tell Ravi I'm home"))
         assertNull(Reflex.parse("stop the music on Spotify"))
         assertEquals("I opened WhatsApp, then tapped \"Ravi\".", Reflex.recap(listOf("open WhatsApp: ok", "tap \"Ravi\": ok"), "sir"))
