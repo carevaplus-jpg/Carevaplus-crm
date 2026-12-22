@@ -529,7 +529,10 @@ class JarvisAccessibility : AccessibilityService() {
 
     /** A numbered list of what's on screen now: visible items with text, or that can be tapped or typed in. */
     fun snapshot(): com.jithish.jarvis.core.ScreenView {
-        val root = rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
+        // The app the owner sees: the top application window, never JARVIS's own bars and rings.
+        val appWindow = windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }
+            .sortedByDescending { it.layer }.firstOrNull { it.root != null }
+        val root = appWindow?.root ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
         val out = mutableListOf<com.jithish.jarvis.core.UiNode>()
         val map = HashMap<Int, AccessibilityNodeInfo>()
         val r = android.graphics.Rect()

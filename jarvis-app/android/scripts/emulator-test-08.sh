@@ -158,11 +158,11 @@ wait_log "JarvisLive: start astra" 20
 grep -q "mock: astra" "$OUT/mock-server.txt" && echo "astra was asked" || miss "astra request"
 wait_log "JarvisLive: end: Finished" 60
 shot 24-astra-done
-# Stop in the middle of a job.
+# Stop in the middle of a job, by voice ("Hey Jarvis, stop" arrives as "stop").
 adb shell input keyevent 3; sleep 2
 send "--es live 'scroll through the settings forever'"; sleep 5
 shot 25-live-stop-bar
-find_tap "Stop"; sleep 2
+send "--es ask 'stop'"; sleep 2
 wait_log "JarvisLive: stopped" 10
 shot 26-after-stop
 adb logcat -d | grep -E "JarvisLive" > "$OUT/live-log.txt" || true

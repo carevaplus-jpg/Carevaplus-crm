@@ -43,7 +43,8 @@ class H(BaseHTTPRequestHandler):
                 last = msgs[-1].get("content", "")
                 if isinstance(last, list): last = " ".join(p.get("text", "") for p in last if isinstance(p, dict))
                 reply = json.dumps(agent_move(last))
-                sys.stdout.write("mock: agent -> %s\n" % reply); sys.stdout.flush()
+                front = re.search(r"App in front: [^\n]*", last)
+                sys.stdout.write("mock: agent [%s] -> %s\n" % (front.group(0) if front else "?", reply)); sys.stdout.flush()
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
                 chunk = {"choices": [{"index": 0, "delta": {"content": reply}, "finish_reason": None}]}
                 self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode())
