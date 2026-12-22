@@ -1,8 +1,8 @@
 {
-  "versionCode": 12,
-  "versionName": "1.1.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-1.1.0.apk",
-  "sha256": "1ee4696607c940a2d03b25ce4acfe13433263992817f050f2717c39e24c3c1e0",
-  "size": 79727088,
-  "notes": "Live sessions (JARVIS listens while it works), instant stop and go back, air gestures on the hologram, photos and floor plans into 3D, and a TV that sets itself up."
+  "versionCode": 13,
+  "versionName": "1.2.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-1.2.0.apk",
+  "sha256": "2e798d90d9da0669919cc8f17de55abfe5106d027706da25945286ed275ffdb4",
+  "size": 79832156,
+  "notes": "Updates now finish even if you leave Settings, and your TV can connect through Sony's Simple IP control or the Google TV remote (type or say the code on the TV)."
 }
