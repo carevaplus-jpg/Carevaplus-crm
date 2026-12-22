@@ -1013,18 +1013,27 @@ class Engine(private val context: Context) {
         val s = settings.value
         if (job.isBlank()) return "What should I do?"
         if (!s.liveAgent) return "Live mode is off. Turn it on in Settings, under Live agent."
-        val eyes = JarvisAccessibility.instance ?: return "I need Screen access to work in your apps. Turn on JARVIS under Settings, Accessibility."
+        JarvisAccessibility.instance ?: return "I need Screen access to work in your apps. Turn on JARVIS under Settings, Accessibility."
         stopLive(quiet = true)
         val useAstra = s.openaiKey.isNotBlank() && (s.astraUse == "always" || (s.astraUse == "hard" && hard))
         val astra = if (useAstra) com.jithish.jarvis.core.AstraPlanner(s.openaiKey, baseUrl = astraBase) else null
         val planner = astra ?: com.jithish.jarvis.core.BrainPlanner(brain) { null }
         if (astra == null && s.brain().routes().isEmpty()) return "I need a brain key first: a free Groq key in Settings, or your OpenJarvis server."
         val who = s.addressAs.ifBlank { "sir" }
-        fun bar(text: String) = eyes.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {})
+        // Always the current Screen access service: Android can restart it in the middle of a job.
+        suspend fun currentEyes(): JarvisAccessibility {
+            repeat(20) { JarvisAccessibility.instance?.let { return it }; delay(250) }
+            throw com.jithish.jarvis.core.AgentProblem("Screen access was switched off")
+        }
+        fun eyesNow() = JarvisAccessibility.instance
+        fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}) }
         val agent = com.jithish.jarvis.core.LiveAgent(
             planner = planner,
             observe = { picture ->
-                val view = withContext(Dispatchers.Main) { eyes.snapshot() }
+                val eyes = currentEyes()
+                var view = withContext(Dispatchers.Main) { eyes.snapshot() }
+                // Between screens the app window can be briefly empty: look again.
+                repeat(4) { if (view.nodes.isEmpty() || view.app.isBlank()) { delay(400); view = withContext(Dispatchers.Main) { currentEyes().snapshot() } } }
                 if (!picture) view else {
                     capturing = true
                     eyes.liveBarVisible(false)
@@ -1040,11 +1049,11 @@ class Engine(private val context: Context) {
             act = { step, view ->
                 when (step) {
                     is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { delay(1500) }
-                    else -> eyes.agentAct(step, view)
+                    else -> currentEyes().agentAct(step, view)
                 }
             },
             confirm = { question ->
-                eyes.showLiveBar(question, true, onStop = {}, onYes = { answerConfirm(true) }, onNo = { answerConfirm(false) })
+                eyesNow()?.showLiveBar(question, true, onStop = {}, onYes = { answerConfirm(true) }, onNo = { answerConfirm(false) })
                 val yes = confirm(question, "JARVIS is working in your apps.", "Yes")
                 bar(if (yes) "Going ahead" else "Stopped")
                 yes
@@ -1065,7 +1074,7 @@ class Engine(private val context: Context) {
             val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) }
             astra?.let { a -> val spent = (a.dollars() * 1_000_000).toLong(); if (spent > 0) settings.update { it.copy(astraSpentMicros = it.astraSpentMicros + spent) } }
             if (live === agent) { live = null; liveJob = null }
-            eyes.hideLiveBar()
+            eyesNow()?.hideLiveBar()
             val line = outcome.spoken(who)
             android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
             if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {

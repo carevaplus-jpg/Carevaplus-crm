@@ -142,7 +142,7 @@ shot 20-workbench-closed
 # 10. 1.0.0: the live agent does a job in another app (free brain), then the same with Astra.
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility
 adb shell settings put secure accessibility_enabled 1
-sleep 4
+sleep 10
 adb shell input keyevent 3; sleep 2
 send "--es live 'open the Display settings'"; sleep 3
 shot 21-live-start
