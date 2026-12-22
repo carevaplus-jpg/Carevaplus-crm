@@ -68,6 +68,7 @@ import com.jithish.jarvis.ui.MainActivity
 import com.jithish.jarvis.ui.VoiceActivity
 import com.jithish.jarvis.services.WakeScreen
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -199,7 +200,7 @@ class Engine(private val context: Context) {
         devices = { settings.value.let { true to pcSet(it) } },
     )
 
-    private fun tvSet(s: com.jithish.jarvis.data.AppSettings) = s.tvAddress.isNotBlank() && s.tvCode.isNotBlank()
+    private fun tvSet(s: com.jithish.jarvis.data.AppSettings) = s.tvAddress.isNotBlank() && (s.tvCode.isNotBlank() || s.tvSimpleIp || s.tvGtvPin.isNotBlank())
     private fun pcSet(s: com.jithish.jarvis.data.AppSettings) = s.pcAddress.isNotBlank() && s.pcCode.isNotBlank()
 
     /** 0.7.0: the owner's TV and computer. */
@@ -570,11 +571,19 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
-        // 1.1.0: the TV's pairing PIN, read out within 2 minutes of asking.
-        tvPinFor?.let { (_, at) ->
-            val pin = com.jithish.jarvis.core.TvSetup.pinFrom(clean)
-            if (pin != null && System.currentTimeMillis() - at < 120_000) {
-                runTurn(clean) { onText, onStatus -> onStatus("Pairing with the TV"); val t = finishTvPin(pin); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
+        // 1.1.0/1.2.0: the TV's pairing code, read out while the TV waits for it.
+        val tvCode = tvPinFor?.takeIf { System.currentTimeMillis() - it.second < 120_000 && com.jithish.jarvis.core.TvSetup.pinFrom(clean) != null } != null ||
+            gtvPairing?.takeIf { System.currentTimeMillis() - it.second < 5 * 60_000 && com.jithish.jarvis.core.GoogleTv.codeFrom(clean) != null } != null
+        if (tvCode) {
+            runTurn(clean) { onText, onStatus -> onStatus("Pairing with the TV"); val t = tvCodeTyped(clean); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
+            return
+        }
+        // 1.2.0: picking the TV by number when several devices answered.
+        _tvView.value.choices.takeIf { it.size > 1 }?.let { list ->
+            val n = Regex("""^(?:the\s+)?(?:number\s+)?(\d|one|two|three|four|five|first|second|third|fourth|fifth)(?:\s+one)?$""", RegexOption.IGNORE_CASE).find(clean.trim().trimEnd('.'))?.groupValues?.get(1)?.lowercase()
+            val i = when (n) { null -> null; "one", "first" -> 0; "two", "second" -> 1; "three", "third" -> 2; "four", "fourth" -> 3; "five", "fifth" -> 4; else -> n.toInt() - 1 }
+            if (i != null && i in list.indices) {
+                runTurn(clean) { onText, onStatus -> onStatus("Setting up the TV"); val t = setupTv(list[i].host); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
                 return
             }
         }
@@ -1231,7 +1240,7 @@ class Engine(private val context: Context) {
             .filter { !it.allDay && it.startMillis > System.currentTimeMillis() }.minByOrNull { it.startMillis }
             ?.let { "${it.title} at ${fmt.format(java.time.Instant.ofEpochMilli(it.startMillis).atZone(now.zone))}" }
         var tvOn = false
-        if (s.homecomingTv && tvSet(s)) tvOn = runCatching { tv().run("on", "") }.getOrNull() == "Turning the TV on."
+        if (s.homecomingTv && tvSet(s)) tvOn = runCatching { tvTool("on", "") }.getOrNull()?.startsWith("Turning the TV on") == true
         return Homecoming.welcome(now.hour, s.addressAs, missed, who, next, tvOn)
     }
 
@@ -1426,8 +1435,63 @@ class Engine(private val context: Context) {
     /** The TV waiting for its on-screen PIN, and when we asked. */
     @Volatile private var tvPinFor: Pair<String, Long>? = null
 
-    /** Finds a Sony TV on the Wi-Fi by asking the network (SSDP), and returns its address. */
-    private suspend fun findTv(): String? = withContext(Dispatchers.IO) {
+    // ---------- 1.2.0: TVs without Sony's web control ----------
+
+    /** One device that answered on the Wi-Fi. */
+    data class TvChoice(val host: String, val label: String, val sony: Boolean, val googleTv: Boolean)
+
+    /** What the TV setup card shows: the last line, whether a code is awaited, and devices to pick from. */
+    data class TvSetupView(val line: String = "", val busy: Boolean = false, val waitingCode: Boolean = false, val choices: List<TvChoice> = emptyList())
+
+    private val _tvView = MutableStateFlow(TvSetupView())
+    val tvView: StateFlow<TvSetupView> = _tvView.asStateFlow()
+
+    /** A Google TV pairing waiting for the 6-character code on the TV, and when it started. */
+    @Volatile private var gtvPairing: Pair<com.jithish.jarvis.core.GoogleTvPairing, Long>? = null
+
+    private fun tvSay(line: String, waitingCode: Boolean = false, choices: List<TvChoice> = emptyList()): String {
+        _tvView.value = TvSetupView(line, false, waitingCode, choices)
+        android.util.Log.i("JarvisTv", line)
+        return line
+    }
+
+    /** Why the phone can't see the TV, if the reason is the phone's own network. */
+    private fun networkProblem(): String? = runCatching {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        val onLan = caps != null && (caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET))
+        if (onLan) null else "Your phone isn't on Wi-Fi right now (it's on mobile data or sharing its own hotspot), so it can't see the TV. Join the same Wi-Fi as the TV and try again."
+    }.getOrNull()
+
+    private val tvSteps = "On the TV: Settings › Network and Internet › IP control › turn on Simple IP control. Set Remote start to On (Powered on by apps). Keep the phone on the same Wi-Fi as the TV."
+
+    /** Every device that answers on the Wi-Fi like a TV: SSDP (with each one's maker and model) and Google TV's own announcement. */
+    private suspend fun findTvs(): List<TvChoice> = withContext(Dispatchers.IO) {
+        val ssdp = async { ssdpSearch() }
+        val nsd = async { googleTvSearch() }
+        val answers = ssdp.await(); val gtv = nsd.await()
+        val about = answers.distinctBy { it.host }.map { f ->
+            async {
+                val xml = runCatching {
+                    okhttp3.OkHttpClient.Builder().connectTimeout(2, java.util.concurrent.TimeUnit.SECONDS).readTimeout(2, java.util.concurrent.TimeUnit.SECONDS).build()
+                        .newCall(okhttp3.Request.Builder().url(f.location).build()).execute().use { it.body?.string().orEmpty() }
+                }.getOrDefault("")
+                f to com.jithish.jarvis.core.TvIdentify.describe(xml)
+            }
+        }.map { it.await() }
+        val hosts = (about.map { it.first.host } + gtv.keys).distinct()
+        val all = hosts.map { h ->
+            val a = about.firstOrNull { it.first.host == h }
+            val name = gtv[h]
+            val label = listOfNotNull(name?.takeIf { it.isNotBlank() }, a?.second?.label?.takeIf { it != "Unknown device" }).distinct().joinToString(", ").ifBlank { "A device" }
+            TvChoice(h, label, (a?.first?.sony == true) || (a?.second?.isSony == true) || name?.contains("sony", true) == true || name?.contains("bravia", true) == true, name != null)
+        }
+        android.util.Log.i("JarvisTv", "found ${all.size}: ${all.joinToString { "${it.host} ${it.label}${if (it.sony) " sony" else ""}${if (it.googleTv) " googletv" else ""}" }}")
+        val tvs = all.filter { it.sony || it.googleTv || Regex("""tv|television""", RegexOption.IGNORE_CASE).containsMatchIn(it.label) }
+        (tvs.ifEmpty { all }).sortedWith(compareByDescending<TvChoice> { it.sony }.thenByDescending { it.googleTv })
+    }
+
+    private fun ssdpSearch(): List<com.jithish.jarvis.core.TvSetup.Found> {
         val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
         val lock = wifi?.createMulticastLock("jarvis-tv")?.apply { setReferenceCounted(false); runCatching { acquire() } }
         val found = mutableListOf<com.jithish.jarvis.core.TvSetup.Found>()
@@ -1436,7 +1500,7 @@ class Engine(private val context: Context) {
                 sock.soTimeout = 700
                 val group = java.net.InetAddress.getByName(com.jithish.jarvis.core.TvSetup.SSDP_HOST)
                 repeat(2) {
-                    for (st in com.jithish.jarvis.core.TvSetup.searchTargets) {
+                    for (st in com.jithish.jarvis.core.TvSetup.searchTargets + "upnp:rootdevice") {
                         val b = com.jithish.jarvis.core.TvSetup.search(st).toByteArray()
                         runCatching { sock.send(java.net.DatagramPacket(b, b.size, group, com.jithish.jarvis.core.TvSetup.SSDP_PORT)) }
                     }
@@ -1444,57 +1508,175 @@ class Engine(private val context: Context) {
                     val buf = ByteArray(2048)
                     while (System.currentTimeMillis() < until) {
                         val pkt = java.net.DatagramPacket(buf, buf.size)
-                        val ok = runCatching { sock.receive(pkt) }.isSuccess
-                        if (!ok) continue
+                        if (runCatching { sock.receive(pkt) }.isFailure) continue
                         val host = pkt.address.hostAddress ?: continue
                         com.jithish.jarvis.core.TvSetup.parse(String(pkt.data, 0, pkt.length), host)?.let { found += it }
                     }
-                    if (found.any { it.sony }) return@use
                 }
             }
+        } catch (e: Exception) {
+            android.util.Log.w("JarvisTv", "SSDP search failed: ${e.message}")
         } finally { runCatching { lock?.release() } }
-        android.util.Log.i("JarvisTv", "found ${found.size}: ${found.joinToString { it.host + if (it.sony) " (sony)" else "" }}")
-        com.jithish.jarvis.core.TvSetup.pick(found.filter { it.sony })?.host
+        return found
+    }
+
+    /** Google TVs announce their remote service as _androidtvremote2._tcp; returns address → name. */
+    private suspend fun googleTvSearch(): Map<String, String> {
+        val nsd = context.getSystemService(android.net.nsd.NsdManager::class.java) ?: return emptyMap()
+        val out = java.util.concurrent.ConcurrentHashMap<String, String>()
+        val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
+        val lock = wifi?.createMulticastLock("jarvis-tv-nsd")?.apply { setReferenceCounted(false); runCatching { acquire() } }
+        val listener = object : android.net.nsd.NsdManager.DiscoveryListener {
+            override fun onStartDiscoveryFailed(t: String?, code: Int) {}
+            override fun onStopDiscoveryFailed(t: String?, code: Int) {}
+            override fun onDiscoveryStarted(t: String?) {}
+            override fun onDiscoveryStopped(t: String?) {}
+            override fun onServiceLost(info: android.net.nsd.NsdServiceInfo?) {}
+            override fun onServiceFound(info: android.net.nsd.NsdServiceInfo) {
+                @Suppress("DEPRECATION")
+                runCatching {
+                    nsd.resolveService(info, object : android.net.nsd.NsdManager.ResolveListener {
+                        override fun onResolveFailed(i: android.net.nsd.NsdServiceInfo?, code: Int) {}
+                        override fun onServiceResolved(i: android.net.nsd.NsdServiceInfo) {
+                            val h = i.host?.hostAddress ?: return
+                            if (!h.contains(':')) out[h] = i.serviceName.orEmpty()
+                        }
+                    })
+                }
+            }
+        }
+        try {
+            runCatching { nsd.discoverServices("_androidtvremote2._tcp", android.net.nsd.NsdManager.PROTOCOL_DNS_SD, listener) }
+            delay(4000)
+        } finally {
+            runCatching { nsd.stopServiceDiscovery(listener) }
+            runCatching { lock?.release() }
+        }
+        return out
     }
 
     /**
-     * "Control my TV" with no TV set up: JARVIS finds the TV on the Wi-Fi and asks it to pair.
-     * The TV shows a 4-digit PIN; the owner reads it out and JARVIS finishes the pairing.
+     * "Control my TV" or "set up my TV": finds the TV (or uses [chosen]), then tries, in order,
+     * Sony's web control (PIN on screen), Sony's Simple IP control (no pairing) and the Google TV
+     * remote (a 6-character code on screen).
      */
-    suspend fun setupTv(): String {
+    suspend fun setupTv(chosen: String? = null): String {
         val who = settings.value.addressAs.ifBlank { "sir" }
-        val host = settings.value.tvAddress.takeIf { it.isNotBlank() }?.substringBefore(":") ?: findTv()
-            ?: return "I couldn't find a Sony TV on this Wi-Fi, $who. Make sure the TV is on and on the same network, and that Remote start or IP control is on in its Network settings."
-        return when (val r = com.jithish.jarvis.core.TvSetup.pair(host, "JARVIS:${android.os.Build.MODEL}", null)) {
+        _tvView.value = TvSetupView("Looking on the Wi-Fi...", busy = true)
+        gtvPairing?.first?.close(); gtvPairing = null
+        val saved = settings.value.tvAddress.substringBefore(":").trim()
+        val choice: TvChoice = when {
+            chosen != null -> _tvView.value.choices.firstOrNull { it.host == chosen } ?: TvChoice(chosen, "the TV", false, false)
+            saved.isNotBlank() -> TvChoice(saved, settings.value.tvName.ifBlank { "the TV" }, false, false)
+            else -> {
+                networkProblem()?.let { return tvSay(it) }
+                val list = findTvs()
+                when {
+                    list.isEmpty() -> return tvSay("No TV answered on this Wi-Fi, $who. Check the TV is switched on (not just in standby) and on the same Wi-Fi as the phone. $tvSteps You can also type the TV's address in Settings › Devices.")
+                    list.size > 1 && list.count { it.sony || it.googleTv } != 1 -> {
+                        val names = list.take(5).mapIndexed { i, c -> "${i + 1}. ${c.label} (${c.host})" }.joinToString("; ")
+                        return tvSay("I found ${list.size} devices, $who: $names. Tap the TV under Find and pair my TV, or say its number.", choices = list.take(5))
+                    }
+                    else -> list.firstOrNull { it.sony || it.googleTv } ?: list.first()
+                }
+            }
+        }
+        val host = choice.host
+        settings.update { it.copy(tvAddress = host, tvName = choice.label.takeIf { l -> l != "the TV" } ?: it.tvName) }
+        _tvView.value = TvSetupView("Trying ${choice.label} at $host...", busy = true)
+
+        // 1. Sony's web control, if the TV has it.
+        when (val r = withContext(Dispatchers.IO) { com.jithish.jarvis.core.TvSetup.pair(host, "JARVIS:${android.os.Build.MODEL}", null) }) {
             com.jithish.jarvis.core.TvSetup.Pairing.ShowsPin -> {
                 tvPinFor = host to System.currentTimeMillis()
-                settings.update { it.copy(tvAddress = host) }
-                "I found your TV at $host, $who. It's showing a 4-digit code: read it to me."
+                return tvSay("I found your TV at $host, $who. It's showing a 4-digit code: read it to me or type it here.", waitingCode = true)
             }
             is com.jithish.jarvis.core.TvSetup.Pairing.Paired -> {
-                settings.update { it.copy(tvAddress = host, tvCode = r.auth) }
-                "Your TV is set up, $who."
+                settings.update { it.copy(tvCode = r.auth, tvLink = "rest") }
+                return tvSay("Your TV is set up, $who.")
             }
-            is com.jithish.jarvis.core.TvSetup.Pairing.Failed -> "I found a TV at $host but ${r.reason}. On the TV, turn on Network › Home network › IP control › Authentication: Normal and pre-shared key, then ask me again."
+            is com.jithish.jarvis.core.TvSetup.Pairing.Failed -> android.util.Log.i("JarvisTv", "web control: ${r.reason}")
+        }
+        // 2. Sony's Simple IP control: no pairing needed.
+        val sip = withContext(Dispatchers.IO) { com.jithish.jarvis.core.SimpleIpTv(host).probe() }
+        settings.update { it.copy(tvSimpleIp = sip, tvLink = if (sip) "sip" else it.tvLink) }
+        android.util.Log.i("JarvisTv", "simple ip: $sip")
+        // 3. The Google TV remote: the TV shows a 6-character code.
+        val id = com.jithish.jarvis.core.TvIdentity.load(settings.value.tvGtvId) ?: withContext(Dispatchers.Default) { com.jithish.jarvis.core.TvIdentity.create() }
+            .also { n -> settings.update { it.copy(tvGtvId = n.save()) } }
+        val pairing = com.jithish.jarvis.core.GoogleTvPairing(host, id, clientName = "JARVIS")
+        return when (val r = withContext(Dispatchers.IO) { pairing.start() }) {
+            com.jithish.jarvis.core.GoogleTv.Pairing.ShowsCode -> {
+                gtvPairing = pairing to System.currentTimeMillis()
+                tvSay("Your TV is showing a 6-character code, $who. Read it to me, or type it here." +
+                    if (sip) " Power, volume and the remote buttons already work through Simple IP control; the code adds opening apps." else "", waitingCode = true)
+            }
+            is com.jithish.jarvis.core.GoogleTv.Pairing.Paired -> { settings.update { it.copy(tvLink = "gtv", tvGtvPin = r.serverPin) }; tvSay("Your TV is set up, $who.") }
+            is com.jithish.jarvis.core.GoogleTv.Pairing.Failed -> {
+                android.util.Log.i("JarvisTv", "google tv: ${r.reason}")
+                if (sip) tvSay("Your TV is set up through Sony's Simple IP control, $who: power, volume, mute, inputs and the remote buttons work. Opening apps needs the Google TV link, which didn't answer (${r.reason}).")
+                else tvSay("I found ${choice.label} at $host, but it didn't answer any way I know, $who. $tvSteps Then tap Find and pair my TV again.")
+            }
         }
     }
 
-    /** The PIN the owner read out, while the TV is waiting for it. */
+    /** A code the owner read out or typed while the TV waits for it: 4 digits (Sony web control) or 6 characters (Google TV). */
+    suspend fun tvCodeTyped(text: String): String {
+        gtvPairing?.let { (pairing, at) ->
+            if (System.currentTimeMillis() - at > 5 * 60_000) { pairing.close(); gtvPairing = null; return tvSay("The code on the TV has expired. Tap Find and pair my TV again.") }
+            val code = com.jithish.jarvis.core.GoogleTv.codeFrom(text) ?: return tvSay("The code should be 6 letters and numbers, like 4F2B9C. Try again.", waitingCode = true)
+            return when (val r = withContext(Dispatchers.IO) { pairing.finish(code) }) {
+                is com.jithish.jarvis.core.GoogleTv.Pairing.Paired -> {
+                    gtvPairing = null
+                    settings.update { it.copy(tvLink = "gtv", tvGtvPin = r.serverPin) }
+                    tvSay("Paired. Your TV is ready, ${settings.value.addressAs.ifBlank { "sir" }}. Try \"open YouTube on the TV\".")
+                }
+                is com.jithish.jarvis.core.GoogleTv.Pairing.Failed -> {
+                    val again = pairing.waiting
+                    if (!again) gtvPairing = null
+                    tvSay("That didn't work: ${r.reason}." + if (again) "" else " Tap Find and pair my TV to start again.", waitingCode = again)
+                }
+                else -> tvSay("The TV asked for a code again.", waitingCode = true)
+            }
+        }
+        tvPinFor?.let { _ ->
+            val pin = com.jithish.jarvis.core.TvSetup.pinFrom(text) ?: return tvSay("That code should be 4 digits.", waitingCode = true)
+            return finishTvPin(pin)
+        }
+        return "The TV isn't waiting for a code."
+    }
+
+    /** The 4-digit PIN for Sony's web control, while the TV is waiting for it. */
     private suspend fun finishTvPin(pin: String): String {
         val (host, _) = tvPinFor ?: return "The TV isn't waiting for a code."
         tvPinFor = null
         return when (val r = com.jithish.jarvis.core.TvSetup.pair(host, "JARVIS:${android.os.Build.MODEL}", pin)) {
-            is com.jithish.jarvis.core.TvSetup.Pairing.Paired -> { settings.update { it.copy(tvAddress = host, tvCode = r.auth) }; "Paired. Your TV is ready, ${settings.value.addressAs.ifBlank { "sir" }}." }
-            is com.jithish.jarvis.core.TvSetup.Pairing.Failed -> "That didn't work: ${r.reason}. Say \"set up my TV\" to try again."
-            com.jithish.jarvis.core.TvSetup.Pairing.ShowsPin -> "The TV asked for the code again. Read me the new one."
+            is com.jithish.jarvis.core.TvSetup.Pairing.Paired -> { settings.update { it.copy(tvAddress = host, tvCode = r.auth, tvLink = "rest") }; tvSay("Paired. Your TV is ready, ${settings.value.addressAs.ifBlank { "sir" }}.") }
+            is com.jithish.jarvis.core.TvSetup.Pairing.Failed -> tvSay("That didn't work: ${r.reason}. Say \"set up my TV\" to try again.")
+            com.jithish.jarvis.core.TvSetup.Pairing.ShowsPin -> { tvPinFor = host to System.currentTimeMillis(); tvSay("The TV asked for the code again. Read me the new one.", waitingCode = true) }
         }
     }
 
-    /** The tv tool: sets the TV up first when it isn't, then does what was asked. */
+    /** The tv tool: sets the TV up first when it isn't, then does what was asked the best way the TV allows. */
     suspend fun tvTool(action: String, value: String): String {
         val s = settings.value
-        if (action.trim().lowercase() == "setup" || s.tvAddress.isBlank() || s.tvCode.isBlank()) return setupTv()
-        return tv().run(action, value)
+        val a = action.trim().lowercase()
+        if (a == "setup" || s.tvAddress.isBlank()) return setupTv()
+        val host = s.tvAddress.substringBefore(":").trim()
+        val sip = if (s.tvSimpleIp) com.jithish.jarvis.core.SimpleIpTv(s.tvAddress) else null
+        val gtv = com.jithish.jarvis.core.TvIdentity.load(s.tvGtvId)?.takeIf { s.tvLink == "gtv" && s.tvGtvPin.isNotBlank() }
+            ?.let { com.jithish.jarvis.core.GoogleTvRemote(host, it, s.tvGtvPin) }
+        // Simple IP gives exact power, inputs and volume levels; the Google TV link is a remote (power is a toggle) plus apps.
+        val exact = a in setOf("on", "power_on", "turn_on", "off", "power_off", "turn_off", "standby", "input", "source", "hdmi", "mute", "unmute", "status") ||
+            (a == "volume" && value.trim().matches(Regex("""\d{1,3}""")))
+        return when {
+            sip != null && (exact || gtv == null) -> sip.run(action, value).let { r ->
+                if (gtv != null && r.startsWith("I couldn't reach") || gtv != null && r.contains("refused the connection")) gtv.run(action, value) else r
+            }
+            gtv != null -> gtv.run(action, value)
+            s.tvLink == "rest" || s.tvCode.isNotBlank() -> tv().run(action, value)
+            else -> setupTv()
+        }
     }
 
     // ---------- 1.1.0: your own holograms and hands in the air ----------

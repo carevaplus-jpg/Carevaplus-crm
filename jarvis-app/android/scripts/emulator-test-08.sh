@@ -223,6 +223,26 @@ shot 35-update-card
 adb logcat -d | grep -E "JarvisUpdate" > "$OUT/update-log.txt" || true
 kill $UPD 2>/dev/null
 
+# 14. 1.2.0: a TV with only Sony's Simple IP control (like the owner's), using a stand-in on the test computer.
+python3 "$HERE/mock-simple-ip.py" 20060 > "$OUT/simple-ip-mock.txt" 2>&1 &
+SIP=$!
+sleep 1
+adb logcat -c
+send "--es tvsetup 10.0.2.2"; sleep 12
+wait_log "JarvisTv: simple ip: true" 20
+wait_log "JarvisTv: Your TV is set up through Sony's Simple IP control" 20
+send "--es tvdo volume --es tvvalue up"; sleep 4
+wait_log "JarvisTv: tv said: TV volume 23" 10
+send "--es tvdo home"; sleep 4
+wait_log "JarvisTv: tv said: Going to the TV's home screen" 10
+adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2
+adb shell input swipe $X $Y $X $Y 1200; sleep 3
+scroll_to "Find and pair my TV"
+shot 36-tv-setup
+adb logcat -d | grep -E "JarvisTv" > "$OUT/tv-log.txt" || true
+grep -q "IRCC0000000000000006" "$OUT/simple-ip-mock.txt" || miss "Simple IP stand-in got the Home key"
+kill $SIP 2>/dev/null
+
 # Crashes and logs.
 adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|Caused)" "$OUT/logcat.txt" | head -40 > "$OUT/errors.txt" || true

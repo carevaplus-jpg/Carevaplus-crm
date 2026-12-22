@@ -33,6 +33,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- 0.6.0: JARVIS updates itself from its own GitHub releases. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- 1.2.0: Android 17 asks for this only from apps targeting SDK 37; declared ahead of that. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
     <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <!-- 0.7.0: wave and swipe with the front camera while the screen is on (only when turned on). -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />

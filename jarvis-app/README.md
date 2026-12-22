@@ -4,6 +4,14 @@ A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil an
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
 
+## New in 1.2.0: updates that finish, and TVs without Sony's web control
+
+- **Updates always finish.** In 1.0 and 1.1 the update ran inside the Settings screen, so scrolling the Updates card away or leaving Settings stopped it right after the download: nothing installed and the card stayed on "Working on it" until JARVIS was restarted. The update now runs on its own, keeps Android's "Update?" screen for an **Install now** button, and always ends on Install now, Try again or a clear reason.
+- **More ways to reach a TV.** Newer Sony Google TVs have no Sony web control (their IP control menu has only Simple IP control and Control4). JARVIS now tries, in order: Sony web control (4-digit PIN), **Sony Simple IP control** (TCP 20060, no pairing: power, volume, mute, inputs, remote keys) and the **Google TV remote** (the service Google's phone app uses: TLS on 6467 to pair with a 6-character code on the TV, then 6466 for keys, power, volume and opening apps).
+- **The right box.** The search reads each answering device's maker and model, and also listens for Google TVs announcing themselves, so a set-top box isn't mistaken for the TV. With several, you tap or say which.
+- **Typed codes.** The TV's code can be typed under Find and pair my TV as well as said.
+- Tested against stand-in TVs for each protocol (unit tests and the emulator); not yet on a real TV.
+
 ## New in 1.1.0: live sessions, like Skydive on a Mac
 
 - **Live session.** Turn on the "JARVIS Live" Quick Settings tile (or say "start a live

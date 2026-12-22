@@ -398,6 +398,9 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 1.0.0 test hooks: start a live job; point Astra at a stand-in server.
             intent.hasExtra("live") -> e.startLive(intent.getStringExtra("live").orEmpty(), intent.getBooleanExtra("hard", false))
             intent.hasExtra("testplan") -> e.importTestPlan()
+            intent.hasExtra("tvsetup") -> { e.settings.update { it.copy(tvAddress = intent.getStringExtra("tvsetup").orEmpty(), tvCode = "", tvLink = "", tvGtvPin = "", tvSimpleIp = false) }
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { e.setupTv() } }
+            intent.hasExtra("tvdo") -> kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { android.util.Log.i("JarvisTv", "tv said: " + e.tvTool(intent.getStringExtra("tvdo").orEmpty(), intent.getStringExtra("tvvalue").orEmpty())) }
             intent.hasExtra("updatetest") -> e.updater.testInfo = com.jithish.jarvis.core.UpdateInfo(99, "9.9.9-test", intent.getStringExtra("updatetest").orEmpty(),
                 intent.getStringExtra("updatesha").orEmpty(), intent.getLongExtra("updatesize", 0L), "Test update")
             intent.hasExtra("session") -> if (intent.getBooleanExtra("session", true)) e.startLiveSession() else e.endLiveSession()

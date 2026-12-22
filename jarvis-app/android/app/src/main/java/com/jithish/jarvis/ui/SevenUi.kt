@@ -153,11 +153,11 @@ private fun DevicesCard(engine: Engine) {
     var pcResult by remember { mutableStateOf("") }
     GlassCard {
         Text("Sony TV", color = J.text, style = MaterialTheme.typography.titleMedium)
-        Text("On the TV: Settings › Network & Internet › Home network › IP control. Set Authentication to \"Normal and Pre-Shared Key\", type a code of your own, and turn on Remote start. The TV's address is under Network › Advanced settings.",
+        Text("Easiest: Settings › Live agent › Find and pair my TV. On the TV: Settings › Network and Internet › IP control › turn on Simple IP control, and set Remote start to On (Powered on by apps). Older Sony TVs with an Authentication setting can use a pre-shared key instead: type the TV's address (Network and Internet › Network status) and the key here.",
             color = J.text2, fontSize = 13.sp)
         Field("TV address", s.tvAddress, { v -> engine.settings.update { it.copy(tvAddress = v.trim()) } }, placeholder = "e.g. 192.168.1.40")
         Field("TV code (pre-shared key)", s.tvCode, { v -> engine.settings.update { it.copy(tvCode = v.trim()) } }, secret = true)
-        BigButton("Test the TV", Modifier.fillMaxWidth(), filled = false) { scope.launch { tvResult = "Checking…"; tvResult = engine.tv().run("status") } }
+        BigButton("Test the TV", Modifier.fillMaxWidth(), filled = false) { scope.launch { tvResult = "Checking…"; tvResult = engine.tvTool("status", "") } }
         if (tvResult.isNotBlank()) Text(tvResult, color = J.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
         Text("Then say \"turn on the TV\", \"open YouTube on the TV\", \"TV volume up\" or \"go home on the TV\". Home brings up your Aurora Home screen.", color = J.text3, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
 

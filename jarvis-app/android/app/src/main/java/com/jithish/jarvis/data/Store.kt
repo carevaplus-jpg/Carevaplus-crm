@@ -156,6 +156,15 @@ data class AppSettings(
     /** The owner's Sony TV: its address on the home Wi-Fi and the IP control code. */
     val tvAddress: String = "",
     val tvCode: String = "",
+    /** 1.2.0: how the TV is reached: "rest" (Sony web control), "gtv" (Google TV remote), "sip" (Sony Simple IP control). */
+    val tvLink: String = "",
+    /** JARVIS's own key and certificate for the Google TV link, and the paired TV's certificate fingerprint. */
+    val tvGtvId: String = "",
+    val tvGtvPin: String = "",
+    /** The TV answers Sony's Simple IP control (power, volume, inputs, keys). */
+    val tvSimpleIp: Boolean = false,
+    /** What the TV calls itself, for messages. */
+    val tvName: String = "",
     /** The owner's Windows computer running JARVIS PC Link: its address and code. */
     val pcAddress: String = "",
     val pcCode: String = "",
