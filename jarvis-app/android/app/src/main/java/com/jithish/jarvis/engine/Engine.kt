@@ -538,6 +538,7 @@ class Engine(private val context: Context) {
     }
 
     fun stopAll() {
+        stopLive(quiet = true)
         textSink = null
         offline.stop()
         listener.stop()
@@ -563,6 +564,13 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
+        // 1.0.0: while a live job runs, "stop" stops it and anything else is passed to it.
+        live?.let { agent ->
+            if (Regex("""^(jarvis[, ]*)?(stop|cancel|wait|stop it|that's enough|enough|abort|never ?mind)\b""", RegexOption.IGNORE_CASE).containsMatchIn(clean)) { stopLive(); return }
+            agent.tell(clean)
+            scope.launch { configureVoice(); speaker.speak("Noted, ${settings.value.addressAs.ifBlank { "sir" }}.") }
+            return
+        }
         // 0.9.0: the hologram workbench: "open the workshop", and inside it "take it apart", "zoom in", "next".
         WorkshopCommand.parse(clean, workbenchOpen && activityVisible)?.let { c ->
             runTurn(clean) { onText, _ ->
@@ -986,6 +994,97 @@ class Engine(private val context: Context) {
             appendLine(":")
             parts.forEach { (label, text) -> if (parts.size > 1) appendLine("$label: $text") else appendLine(text) }
         }.trim()
+    }
+
+    // ---------- 1.0.0: the live agent ----------
+
+    @Volatile private var live: com.jithish.jarvis.core.LiveAgent? = null
+    private var liveJob: Job? = null
+    val liveRunning: Boolean get() = live != null
+
+    /** For the emulator test: where Astra requests go. */
+    @Volatile var astraBase: String = "https://api.openai.com/v1"
+
+    /**
+     * The do_on_phone tool: starts a job that JARVIS carries out step by step in other apps,
+     * narrating as it goes. Returns at once, so JARVIS can say it's on it.
+     */
+    fun startLive(job: String, hard: Boolean): String {
+        val s = settings.value
+        if (job.isBlank()) return "What should I do?"
+        if (!s.liveAgent) return "Live mode is off. Turn it on in Settings, under Live agent."
+        val eyes = JarvisAccessibility.instance ?: return "I need Screen access to work in your apps. Turn on JARVIS under Settings, Accessibility."
+        stopLive(quiet = true)
+        val useAstra = s.openaiKey.isNotBlank() && (s.astraUse == "always" || (s.astraUse == "hard" && hard))
+        val astra = if (useAstra) com.jithish.jarvis.core.AstraPlanner(s.openaiKey, baseUrl = astraBase) else null
+        val planner = astra ?: com.jithish.jarvis.core.BrainPlanner(brain) { null }
+        if (astra == null && s.brain().routes().isEmpty()) return "I need a brain key first: a free Groq key in Settings, or your OpenJarvis server."
+        val who = s.addressAs.ifBlank { "sir" }
+        fun bar(text: String) = eyes.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {})
+        val agent = com.jithish.jarvis.core.LiveAgent(
+            planner = planner,
+            observe = { picture ->
+                val view = withContext(Dispatchers.Main) { eyes.snapshot() }
+                if (!picture) view else {
+                    capturing = true
+                    eyes.liveBarVisible(false)
+                    withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false) }
+                    delay(200)
+                    val bmp = runCatching { eyes.capture() }.getOrNull()
+                    capturing = false
+                    eyes.liveBarVisible(true)
+                    withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true) }
+                    view.copy(image = bmp?.let { jpegDataUri(it, 1024) })
+                }
+            },
+            act = { step, view ->
+                when (step) {
+                    is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { delay(1500) }
+                    else -> eyes.agentAct(step, view)
+                }
+            },
+            confirm = { question ->
+                eyes.showLiveBar(question, true, onStop = {}, onYes = { answerConfirm(true) }, onNo = { answerConfirm(false) })
+                val yes = confirm(question, "JARVIS is working in your apps.", "Yes")
+                bar(if (yes) "Going ahead" else "Stopped")
+                yes
+            },
+            narrate = { line -> scope.launch { if (!speaker.isSpeaking) { configureVoice(); speaker.speak(line) }; _state.update { it.copy(reply = line) } } },
+            onStep = { n, what -> android.util.Log.i("JarvisLive", "step $n: $what"); bar("JARVIS · step $n · $what") },
+            addressAs = who,
+            maxSteps = s.liveMaxSteps.coerceIn(5, 60),
+            pictures = astra != null,
+        )
+        live = agent
+        bar("JARVIS · ${if (astra != null) "Astra" else "working"} · $job")
+        android.util.Log.i("JarvisLive", "start${if (astra != null) " astra" else ""}: $job")
+        liveJob = scope.launch {
+            // Step out of JARVIS's own voice screen so the agent sees the owner's apps.
+            withContext(Dispatchers.Main) { com.jithish.jarvis.ui.VoiceActivity.current?.finish() }
+            delay(1200) // let JARVIS say it's on it first
+            val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) }
+            astra?.let { a -> val spent = (a.dollars() * 1_000_000).toLong(); if (spent > 0) settings.update { it.copy(astraSpentMicros = it.astraSpentMicros + spent) } }
+            if (live === agent) { live = null; liveJob = null }
+            eyes.hideLiveBar()
+            val line = outcome.spoken(who)
+            android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
+            if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
+                configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line)
+            }
+        }
+        return if (astra != null) "On it, $who. This one goes to Astra." else "On it, $who."
+    }
+
+    /** Stops the live job at once (the Stop button, "stop", or a tap on the reactor). */
+    fun stopLive(quiet: Boolean = false) {
+        val a = live ?: return
+        a.stop()
+        live = null
+        liveJob?.cancel(); liveJob = null
+        _state.value.confirm?.answer?.complete(false)
+        JarvisAccessibility.instance?.hideLiveBar()
+        android.util.Log.i("JarvisLive", "stopped")
+        if (!quiet) scope.launch { speaker.stop(); configureVoice(); speaker.speak("Stopped, ${settings.value.addressAs.ifBlank { "sir" }}.") }
     }
 
     suspend fun welcomeHomeText(): String {

@@ -195,6 +195,16 @@ data class AppSettings(
     val reminders: String = "[]",
     /** Guide mode: point at what to tap instead of doing it. */
     val guideMode: Boolean = false,
+    // 1.0.0: live agent
+    /** JARVIS may carry out jobs in other apps step by step (needs Screen access). */
+    val liveAgent: Boolean = true,
+    /** The owner's OpenAI API key, for GPT-6.3 Astra on hard jobs. Paid by them per use. */
+    val openaiKey: String = "",
+    /** When to use Astra: "hard" (only jobs JARVIS judges hard), "always", or "never". */
+    val astraUse: String = "hard",
+    val liveMaxSteps: Int = 25,
+    /** Astra spending so far in this app, in millionths of a dollar. */
+    val astraSpentMicros: Long = 0,
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

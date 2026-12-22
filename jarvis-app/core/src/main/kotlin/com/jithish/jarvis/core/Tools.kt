@@ -46,6 +46,8 @@ object Tools {
     const val REMINDER = "set_reminder"
     const val WEB_LOOKUP = "web_lookup"
     const val GUIDE = "guide_me"
+    // 1.0.0
+    const val LIVE = "do_on_phone"
 
     /** Words on a button that mean the tap sends, pays or deletes something. */
     private val riskyWords = listOf(
@@ -133,6 +135,9 @@ object Tools {
             add(fn(SCREEN_SENSE, "Look at what's on the phone's screen right now (its text and a picture of it) to answer a question about it, like \"what's this?\" or \"is this a good deal?\".",
                 "question" to "What the owner wants to know about the screen"))
             add(fn(READ_SCREEN, "Read the text on the phone's screen right now."))
+            add(fn(LIVE, "Live mode: carry out a job on the phone yourself, step by step across apps, while the owner watches and talks. Use it for anything that takes several taps in apps, e.g. \"message Ravi on WhatsApp that I'm running late\", \"turn on the hotspot\", \"add milk to my shopping list in Keep\", \"find tomorrow's 7 am train on IRCTC\". It asks the owner before anything that sends, pays, buys, deletes or posts.",
+                "job" to "The whole job in the owner's words, with every detail they gave", "hard" to "true for a long or tricky job that needs the stronger paid brain (Astra), if the owner set one up",
+                required = listOf("job"), booleans = setOf("hard")))
             add(fn(GUIDE, "Guide mode: when the owner asks how to do something on the phone, point at the next thing to tap by highlighting it on screen with a short instruction, instead of doing it for them. Read the screen first to know what's there.",
                 "target" to "The visible text of the button or item to tap next", "instruction" to "A short instruction to show, e.g. Tap Settings"))
             add(fn(TRANSLATE_SCREEN, "Get the screen's text so you can translate it; then answer with only the translation.",

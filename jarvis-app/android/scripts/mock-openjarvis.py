@@ -2,10 +2,25 @@
 """A stand-in OpenJarvis server for the emulator test: /v1/models, streamed
 /v1/chat/completions and /v1/audio/speech (raw 24 kHz PCM), like `jarvis serve`
 plus a Kokoro-style voice server. Usage: mock-openjarvis.py <port>"""
-import json, math, struct, sys, time
+import json, math, re, struct, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REPLY = "Good evening, sir. The OpenJarvis brain on your computer is answering, and the voice server is speaking."
+
+def agent_move(turn):
+    """1.0.0: a stand-in for the live agent's brain. Job 'open the Display settings':
+    open Settings, tap Display, then done. Any other job just keeps scrolling."""
+    if "Display settings" not in turn:
+        return {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+    if 'tapped "Display' in turn:
+        return {"action": "done", "summary": "The Display settings are open, sir."}
+    if "App in front: com.android.settings" not in turn:
+        return {"say": "Opening Settings", "action": "open_app", "app": "Settings"}
+    m = re.search(r'\[(\d+)\] [^\n]*"Display', turn)
+    if m:
+        return {"say": "Here we are", "action": "tap", "id": int(m.group(1))}
+    return {"action": "scroll", "direction": "down"}
+
 
 class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
@@ -23,12 +38,32 @@ class H(BaseHTTPRequestHandler):
         if self.path == "/v1/chat/completions":
             req = json.loads(raw or b"{}")
             sys.stdout.write("mock: chat model=%s stream=%s\n" % (req.get("model"), req.get("stream"))); sys.stdout.flush()
+            msgs = req.get("messages", [])
+            if msgs and "operating the owner's Android phone" in str(msgs[0].get("content", "")):
+                last = msgs[-1].get("content", "")
+                if isinstance(last, list): last = " ".join(p.get("text", "") for p in last if isinstance(p, dict))
+                reply = json.dumps(agent_move(last))
+                sys.stdout.write("mock: agent -> %s\n" % reply); sys.stdout.flush()
+                self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
+                chunk = {"choices": [{"index": 0, "delta": {"content": reply}, "finish_reason": None}]}
+                self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode())
+                self.wfile.write(("data: " + json.dumps({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}) + "\n\ndata: [DONE]\n\n").encode()); self.wfile.flush()
+                return
             self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
             for w in REPLY.split(" "):
                 chunk = {"choices": [{"index": 0, "delta": {"content": w + " "}, "finish_reason": None}]}
                 self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode()); self.wfile.flush(); time.sleep(0.03)
             done = {"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}
             self.wfile.write(("data: " + json.dumps(done) + "\n\ndata: [DONE]\n\n").encode()); self.wfile.flush()
+        elif self.path == "/v1/responses":
+            req = json.loads(raw or b"{}")
+            content = req["input"][0]["content"]
+            turn = " ".join(c.get("text", "") for c in content if c.get("type") == "input_text")
+            has_image = any(c.get("type") == "input_image" for c in content)
+            reply = json.dumps(agent_move(turn))
+            sys.stdout.write("mock: astra model=%s image=%s -> %s\n" % (req.get("model"), has_image, reply)); sys.stdout.flush()
+            body = json.dumps({"output": [{"type": "message", "content": [{"type": "output_text", "text": reply}]}], "usage": {"input_tokens": 3000, "output_tokens": 200}}).encode()
+            self.send_response(200); self.send_header("Content-Type", "application/json"); self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
         elif self.path == "/v1/audio/speech":
             req = json.loads(raw or b"{}")
             sys.stdout.write("mock: speech voice=%s format=%s text=%r\n" % (req.get("voice"), req.get("response_format"), req.get("input", "")[:40])); sys.stdout.flush()

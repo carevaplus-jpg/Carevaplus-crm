@@ -139,6 +139,34 @@ shot 19-workbench-engine
 send "--es ask 'close the workshop'"; sleep 3
 shot 20-workbench-closed
 
+# 10. 1.0.0: the live agent does a job in another app (free brain), then the same with Astra.
+adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility
+adb shell settings put secure accessibility_enabled 1
+sleep 4
+adb shell input keyevent 3; sleep 2
+send "--es live 'open the Display settings'"; sleep 3
+shot 21-live-start
+wait_log "JarvisLive: step 1" 30
+sleep 4; shot 22-live-working
+wait_log "JarvisLive: end: Finished" 60
+shot 23-live-done
+expect "Brightness|Display|Dark theme"
+adb shell input keyevent 3; sleep 2
+send "--es astrabase 'http://10.0.2.2:8000/v1'"; sleep 1
+send "--es live 'open the Display settings' --ez hard true"; sleep 3
+wait_log "JarvisLive: start astra" 20
+grep -q "mock: astra" "$OUT/mock-server.txt" && echo "astra was asked" || miss "astra request"
+wait_log "JarvisLive: end: Finished" 60
+shot 24-astra-done
+# Stop in the middle of a job.
+adb shell input keyevent 3; sleep 2
+send "--es live 'scroll through the settings forever'"; sleep 5
+shot 25-live-stop-bar
+find_tap "Stop"; sleep 2
+wait_log "JarvisLive: stopped" 10
+shot 26-after-stop
+adb logcat -d | grep -E "JarvisLive" > "$OUT/live-log.txt" || true
+
 # Crashes and logs.
 adb logcat -d > "$OUT/logcat.txt"
 grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|Caused)" "$OUT/logcat.txt" | head -40 > "$OUT/errors.txt" || true

@@ -39,7 +39,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         Tools.CALL, Tools.MESSAGE, Tools.NOTIFICATIONS, Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN,
         Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET, Tools.CALENDAR,
         Tools.REMEMBER_PERSON, Tools.RECALL, Tools.SCREEN_SENSE, Tools.PC,
-        Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE, Tools.GUIDE,
+        Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE, Tools.GUIDE, Tools.LIVE,
     )
 
     override suspend fun run(call: ToolCall): String {
@@ -81,6 +81,8 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             // 0.9.0
             Tools.REMINDER -> engine.setReminder(call.str("text").orEmpty(), call.str("when").orEmpty(), call.int("minutes_from_now"))
             Tools.WEB_LOOKUP -> engine.webLookup(call.str("question").orEmpty())
+            // 1.0.0
+            Tools.LIVE -> engine.startLive(call.str("job").orEmpty(), call.bool("hard") ?: (call.str("hard") == "true"))
             Tools.GUIDE -> JarvisAccessibility.instance?.highlight(call.str("target").orEmpty(), call.str("instruction").orEmpty()) ?: SCREEN_OFF
             else -> "I can't do that yet."
         }

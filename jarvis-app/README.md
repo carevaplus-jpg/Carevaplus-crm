@@ -4,6 +4,27 @@ A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil an
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
 
+## New in 1.0.0: live agent, like a phone version of Skydive
+
+- **JARVIS works your apps while you talk.** Ask for a job ("message Ravi on WhatsApp that I'm
+  running late", "turn on the hotspot", "add milk to my list in Keep") and JARVIS does it step
+  by step: it reads the screen, taps, types, scrolls and opens apps, then looks again, until the
+  job is done. It says short updates as it goes and flashes a ring where it's about to tap.
+- **You stay in charge.** A bar at the bottom shows each step with Stop. "Hey Jarvis, stop" stops
+  it too, and anything else you say mid-job ("no, the other Ravi") is passed to it. It always
+  asks (bar buttons or a spoken yes) before a tap that sends, pays, buys, orders, deletes, posts,
+  shares, calls, books or installs, and before pressing enter after typing. It never types into
+  password boxes, card numbers or codes. It gives up after 25 steps or when the screen stops
+  changing.
+- **Free brain by default.** Jobs use your free keys (Groq, Cerebras...) or your OpenJarvis
+  server, reading the screen as a numbered list.
+- **GPT-6.3 Astra for hard jobs (optional, paid).** Add an OpenAI API key and JARVIS sends hard
+  jobs (or every job) to OpenAI's GPT-6.3 Astra through the Responses API, with a low-detail
+  picture of the screen as well. Launch price $8 per million tokens in and $40 out, roughly
+  2 to 6 US cents a step. Settings shows a running estimate. An API key is billed separately
+  from a ChatGPT plan.
+- Built from scratch for JARVIS; no code from Skydive, Joyride or Open Skydive is used.
+
 ## New in 0.9.0: the workbench, reminders and a desk window
 
 - **Hologram workbench.** "Open the workshop" (or the WORKBENCH chip on the voice screen) shows a
