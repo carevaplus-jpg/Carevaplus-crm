@@ -1,8 +1,8 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-1.0.0.apk",
-  "sha256": "1e161498ee105a65533fd8a82e08fae8ff4425ca6b06e2778a41160ea23a3c1f",
-  "size": 79637820,
-  "notes": "Live agent: JARVIS works your apps step by step while you talk, with Stop at any time. Optional GPT-6.3 Astra for hard jobs with your own OpenAI key."
+  "versionCode": 12,
+  "versionName": "1.1.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-1.1.0.apk",
+  "sha256": "1ee4696607c940a2d03b25ce4acfe13433263992817f050f2717c39e24c3c1e0",
+  "size": 79727088,
+  "notes": "Live sessions (JARVIS listens while it works), instant stop and go back, air gestures on the hologram, photos and floor plans into 3D, and a TV that sets itself up."
 }
