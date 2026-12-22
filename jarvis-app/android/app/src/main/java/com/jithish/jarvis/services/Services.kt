@@ -397,6 +397,8 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 0.9.0 test hooks: ring a reminder now; point live answers at a stand-in server.
             // 1.0.0 test hooks: start a live job; point Astra at a stand-in server.
             intent.hasExtra("live") -> e.startLive(intent.getStringExtra("live").orEmpty(), intent.getBooleanExtra("hard", false))
+            intent.hasExtra("session") -> if (intent.getBooleanExtra("session", true)) e.startLiveSession() else e.endLiveSession()
+            intent.hasExtra("heard") -> e.submit(intent.getStringExtra("heard").orEmpty())
             intent.hasExtra("astrabase") -> { e.astraBase = intent.getStringExtra("astrabase").orEmpty(); e.settings.update { it.copy(openaiKey = "test-key") } }
             intent.hasExtra("ring") -> com.jithish.jarvis.engine.ReminderAlarms.list().lastOrNull()?.let { com.jithish.jarvis.engine.ReminderAlarms.ring(context, it.id) }
             intent.hasExtra("webbase") -> e.webLookupBase = intent.getStringExtra("webbase").orEmpty()
@@ -665,7 +667,7 @@ class JarvisAccessibility : AccessibilityService() {
      * A slim bar at the bottom of the screen while JARVIS works in other apps: what it's doing,
      * and Stop. When it needs a yes, the bar shows the question with Yes and No.
      */
-    fun showLiveBar(text: String, question: Boolean, onStop: () -> Unit, onYes: () -> Unit, onNo: () -> Unit) {
+    fun showLiveBar(text: String, question: Boolean, onStop: () -> Unit, onYes: () -> Unit, onNo: () -> Unit, stopLabel: String = "Stop", onTalk: (() -> Unit)? = null) {
         android.os.Handler(mainLooper).post {
             val dp = resources.displayMetrics.density
             fun pill(label: String, fill: Int, click: () -> Unit) = TextView(this).apply {
@@ -700,7 +702,11 @@ class JarvisAccessibility : AccessibilityService() {
                 liveButtons?.addView(android.view.View(this).apply { minimumWidth = (10 * dp).toInt() })
                 liveButtons?.addView(pill("Yes", Color.rgb(31, 168, 214), onYes))
             } else {
-                liveButtons?.addView(pill("Stop", Color.rgb(200, 60, 60), onStop))
+                onTalk?.let { talk ->
+                    liveButtons?.addView(pill("Talk", Color.argb(60, 82, 216, 255), talk))
+                    liveButtons?.addView(android.view.View(this).apply { minimumWidth = (10 * dp).toInt() })
+                }
+                liveButtons?.addView(pill(stopLabel, Color.rgb(200, 60, 60), onStop))
             }
         }
     }
@@ -880,6 +886,22 @@ class NotificationReader : NotificationListenerService() {
 }
 
 /** Quick Settings tile: one tap from anywhere to talk. */
+/** 1.1.0: a Quick Settings tile that starts or ends a live session: JARVIS listens while it works. */
+class LiveTile : TileService() {
+    override fun onStartListening() { refresh() }
+    override fun onClick() {
+        JarvisApp.engine.toggleLiveSession()
+        refresh()
+    }
+    private fun refresh() {
+        qsTile?.apply {
+            state = if (JarvisApp.engine.liveSessionOn) android.service.quicksettings.Tile.STATE_ACTIVE else android.service.quicksettings.Tile.STATE_INACTIVE
+            label = "JARVIS Live"
+            updateTile()
+        }
+    }
+}
+
 class TalkTile : TileService() {
     override fun onClick() {
         val intent = Intent(this, MainActivity::class.java)

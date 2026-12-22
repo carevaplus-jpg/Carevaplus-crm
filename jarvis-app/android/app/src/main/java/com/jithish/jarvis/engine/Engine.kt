@@ -296,8 +296,12 @@ class Engine(private val context: Context) {
         scope.launch(Dispatchers.IO) { runCatching { brain.warm() } }
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
             override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
-            override fun onPartial(text: String) { _state.update { it.copy(heard = text) } }
+            override fun onPartial(text: String) {
+                _state.update { it.copy(heard = text) }
+                if (liveSessionOn && live == null) sessionBar()
+            }
             override fun onFinal(text: String) {
+                sessionErrors = 0
                 val sink = textSink
                 textSink = null
                 if (sink != null) { _state.update { it.copy(phase = Phase.Idle, status = "", level = 0f) }; sink(text) } else submit(text)
@@ -305,7 +309,7 @@ class Engine(private val context: Context) {
             override fun onError(message: String, code: Int) {
                 textSink = null
                 // If Android won't let JARVIS listen from behind another app, open the voice screen and try again.
-                if (glowWake && !activityVisible && !voiceScreenVisible && code in listOf(
+                if (glowWake && !liveSessionOn && !activityVisible && !voiceScreenVisible && code in listOf(
                         android.speech.SpeechRecognizer.ERROR_AUDIO, android.speech.SpeechRecognizer.ERROR_CLIENT,
                         android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, -1)) {
                     glowWake = false
@@ -315,6 +319,7 @@ class Engine(private val context: Context) {
                 }
                 // A follow-up that hears nothing just goes quiet; no need to say so.
                 val silent = quietListen && (code == android.speech.SpeechRecognizer.ERROR_NO_MATCH || code == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+                if (liveSessionOn) { if (silent) sessionErrors = 0 else sessionErrors++ }
                 _state.update { it.copy(phase = Phase.Idle, status = if (silent) "" else message, level = 0f) }
             }
         })
@@ -564,6 +569,9 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
+        // 1.1.0: reflexes act at once during a live session or job.
+        if (reflex(clean)) return
+        if (liveSessionOn) touchSession()
         // 1.0.0: while a live job runs, "stop" stops it and anything else is passed to it.
         live?.let { agent ->
             if (Regex("""^(jarvis[, ]*)?(stop|cancel|wait|stop it|that's enough|enough|abort|never ?mind)\b""", RegexOption.IGNORE_CASE).containsMatchIn(clean)) { stopLive(); return }
@@ -1017,7 +1025,8 @@ class Engine(private val context: Context) {
         stopLive(quiet = true)
         val useAstra = s.openaiKey.isNotBlank() && (s.astraUse == "always" || (s.astraUse == "hard" && hard))
         val astra = if (useAstra) com.jithish.jarvis.core.AstraPlanner(s.openaiKey, baseUrl = astraBase) else null
-        val planner = astra ?: com.jithish.jarvis.core.BrainPlanner(brain) { null }
+        val freeEyes = s.brain().visionRoutes()
+        val planner = astra ?: com.jithish.jarvis.core.BrainPlanner(brain) { freeEyes }
         if (astra == null && s.brain().routes().isEmpty()) return "I need a brain key first: a free Groq key in Settings, or your OpenJarvis server."
         val who = s.addressAs.ifBlank { "sir" }
         // Always the current Screen access service: Android can restart it in the middle of a job.
@@ -1026,7 +1035,7 @@ class Engine(private val context: Context) {
             throw com.jithish.jarvis.core.AgentProblem("Screen access was switched off")
         }
         fun eyesNow() = JarvisAccessibility.instance
-        fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}) }
+        fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null) }
         val agent = com.jithish.jarvis.core.LiveAgent(
             planner = planner,
             observe = { picture ->
@@ -1034,7 +1043,9 @@ class Engine(private val context: Context) {
                 var view = withContext(Dispatchers.Main) { eyes.snapshot() }
                 // Between screens the app window can be briefly empty: look again.
                 repeat(4) { if (view.nodes.isEmpty() || view.app.isBlank()) { delay(400); view = withContext(Dispatchers.Main) { currentEyes().snapshot() } } }
-                if (!picture) view else {
+                // 1.1.0: when an app shows little text (a game, a map, a web page), look at a picture too.
+                val wantPicture = picture || (astra == null && freeEyes.isNotEmpty() && view.nodes.count { it.label.isNotBlank() } < 4)
+                if (!wantPicture) view else {
                     capturing = true
                     eyes.liveBarVisible(false)
                     withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false) }
@@ -1058,7 +1069,16 @@ class Engine(private val context: Context) {
                 bar(if (yes) "Going ahead" else "Stopped")
                 yes
             },
-            narrate = { line -> scope.launch { if (!speaker.isSpeaking) { configureVoice(); speaker.speak(line) }; _state.update { it.copy(reply = line) } } },
+            narrate = { line ->
+                scope.launch {
+                    _state.update { it.copy(reply = line) }
+                    val st = _state.value
+                    // Never talk over the owner: while they're speaking, the update only goes on the bar.
+                    if (st.phase == Phase.Listening && st.heard.isNotBlank()) return@launch
+                    if (st.phase == Phase.Listening) { listener.stop(); _state.update { it.copy(phase = Phase.Idle, level = 0f) } }
+                    if (!speaker.isSpeaking) { configureVoice(); speaker.speak(line) }
+                }
+            },
             onStep = { n, what -> android.util.Log.i("JarvisLive", "step $n: $what"); bar("JARVIS · step $n · $what") },
             addressAs = who,
             maxSteps = s.liveMaxSteps.coerceIn(5, 60),
@@ -1074,7 +1094,7 @@ class Engine(private val context: Context) {
             val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) }
             astra?.let { a -> val spent = (a.dollars() * 1_000_000).toLong(); if (spent > 0) settings.update { it.copy(astraSpentMicros = it.astraSpentMicros + spent) } }
             if (live === agent) { live = null; liveJob = null }
-            eyesNow()?.hideLiveBar()
+            if (liveSessionOn) { lastLiveLog = agent.log; touchSession(); sessionBar() } else { lastLiveLog = agent.log; eyesNow()?.hideLiveBar() }
             val line = outcome.spoken(who)
             android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
             if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
@@ -1084,6 +1104,101 @@ class Engine(private val context: Context) {
         return if (astra != null) "On it, $who. This one goes to Astra." else "On it, $who."
     }
 
+    // ---------- 1.1.0: live session, like Skydive on a Mac ----------
+
+    /** True while JARVIS keeps listening and acting, with no wake word needed between requests. */
+    @Volatile var liveSessionOn = false; private set
+    private var sessionJob: Job? = null
+    @Volatile private var sessionLastActivity = 0L
+    @Volatile private var sessionErrors = 0
+    private var lastLiveLog: List<String> = emptyList()
+
+    private fun touchSession() { sessionLastActivity = System.currentTimeMillis() }
+
+    private fun sessionBar() {
+        val heard = _state.value.heard
+        JarvisAccessibility.instance?.showLiveBar(
+            if (live != null) "JARVIS · working" else "JARVIS Live · listening${if (heard.isNotBlank()) ": $heard" else ""}",
+            false, onStop = { endLiveSession() }, onYes = {}, onNo = {}, stopLabel = "End", onTalk = { startListening(quiet = true) },
+        )
+    }
+
+    fun toggleLiveSession() { if (liveSessionOn) endLiveSession() else startLiveSession() }
+
+    /**
+     * Starts a live session: JARVIS listens all the time, does jobs in your apps while you keep
+     * talking, reacts to "stop", "hold on" and "go back" at once, and ends after 10 quiet minutes.
+     */
+    fun startLiveSession(): Boolean {
+        if (!hasMicPermission()) { notice("Live sessions need the microphone. Open JARVIS and allow it."); return false }
+        if (liveSessionOn) return true
+        liveSessionOn = true
+        sessionErrors = 0
+        touchSession()
+        android.util.Log.i("JarvisLive", "session start")
+        sessionBar()
+        scope.launch { configureVoice(); speaker.speak("Live, ${settings.value.addressAs.ifBlank { "sir" }}. I'm listening.") }
+        sessionJob?.cancel()
+        sessionJob = scope.launch {
+            var idleSince = 0L
+            while (liveSessionOn) {
+                delay(300)
+                if (live == null && System.currentTimeMillis() - sessionLastActivity > 10 * 60_000) { endLiveSession(); break }
+                if (sessionErrors >= 6) { notice("I couldn't keep listening, so I ended the live session."); endLiveSession(quiet = true); break }
+                val st = _state.value
+                val free = st.phase == Phase.Idle && !speaker.isSpeaking && st.confirm == null && !wakeMicOpen && turnJob?.isActive != true
+                if (!free) { idleSince = 0L; continue }
+                if (idleSince == 0L) { idleSince = System.currentTimeMillis(); continue }
+                if (System.currentTimeMillis() - idleSince < 500) continue
+                idleSince = 0L
+                startListening(quiet = true)
+                if (live == null) sessionBar()
+            }
+        }
+        return true
+    }
+
+    fun endLiveSession(quiet: Boolean = false) {
+        if (!liveSessionOn) return
+        liveSessionOn = false
+        sessionJob?.cancel(); sessionJob = null
+        stopLive(quiet = true)
+        listener.stop()
+        _state.update { it.copy(phase = Phase.Idle, level = 0f) }
+        JarvisAccessibility.instance?.hideLiveBar()
+        android.util.Log.i("JarvisLive", "session end")
+        if (!quiet) scope.launch { configureVoice(); speaker.speak("Ending the live session, ${settings.value.addressAs.ifBlank { "sir" }}.") }
+    }
+
+    /** Reflexes: short commands handled on the phone at once, with no brain in the way. */
+    private fun reflex(text: String): Boolean {
+        val r = com.jithish.jarvis.core.Reflex.parse(text) ?: return false
+        val agent = live
+        if (!liveSessionOn && agent == null) return false
+        val who = settings.value.addressAs.ifBlank { "sir" }
+        touchSession()
+        fun say(line: String) { scope.launch { configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line) } }
+        android.util.Log.i("JarvisLive", "reflex ${r::class.simpleName}")
+        when (r) {
+            com.jithish.jarvis.core.Reflex.EndSession -> if (liveSessionOn) endLiveSession() else { stopLive(); }
+            com.jithish.jarvis.core.Reflex.Stop -> if (agent != null) stopLive() else say("Standing by, $who.")
+            com.jithish.jarvis.core.Reflex.Pause -> if (agent != null) { agent.pause(); say("Holding, $who.") } else say("Standing by, $who.")
+            com.jithish.jarvis.core.Reflex.Resume -> if (agent != null) { agent.resume(); say("Carrying on.") } else say("Nothing to carry on with, $who.")
+            com.jithish.jarvis.core.Reflex.Recap -> say(com.jithish.jarvis.core.Reflex.recap(agent?.log ?: lastLiveLog, who))
+            is com.jithish.jarvis.core.Reflex.Do -> {
+                val eyes = JarvisAccessibility.instance ?: run { say("I need Screen access for that."); return true }
+                scope.launch {
+                    val view = withContext(Dispatchers.Main) { eyes.snapshot() }
+                    eyes.agentAct(r.step, view)
+                    agent?.tell("The owner just had me ${r.step.short()} myself; carry on from the new screen.")
+                }
+                _state.update { it.copy(reply = r.reply, phase = Phase.Idle) }
+                sounds.play(Sounds.Cue.Yes)
+            }
+        }
+        return true
+    }
+
     /** Stops the live job at once (the Stop button, "stop", or a tap on the reactor). */
     fun stopLive(quiet: Boolean = false) {
         val a = live ?: return
@@ -1091,7 +1206,8 @@ class Engine(private val context: Context) {
         live = null
         liveJob?.cancel(); liveJob = null
         _state.value.confirm?.answer?.complete(false)
-        JarvisAccessibility.instance?.hideLiveBar()
+        lastLiveLog = a.log
+        if (liveSessionOn) sessionBar() else JarvisAccessibility.instance?.hideLiveBar()
         android.util.Log.i("JarvisLive", "stopped")
         if (!quiet) scope.launch { speaker.stop(); configureVoice(); speaker.speak("Stopped, ${settings.value.addressAs.ifBlank { "sir" }}.") }
     }

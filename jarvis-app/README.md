@@ -4,6 +4,18 @@ A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil an
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
 
+## New in 1.1.0: live sessions, like Skydive on a Mac
+
+- **Live session.** Turn on the "JARVIS Live" Quick Settings tile (or say "start a live
+  session") and JARVIS listens all the time: just talk, no wake word between requests. It keeps
+  listening while it works in your apps, so you can add "no, the other Ravi" mid-job. Updates
+  are spoken only when you're not talking; while you talk they go on the bar. The session ends
+  when you say "that's all", tap End, or after 10 quiet minutes.
+- **Reflexes.** "Stop", "hold on", "carry on", "go back", "go home", "scroll down/up" and "what
+  did you do?" act at once on the phone, with no wait for the brain.
+- **Eyes on the free brain.** When an app shows little text (a game, a map, a web page), JARVIS
+  also sends a picture of the screen to your free vision model.
+
 ## New in 1.0.0: live agent, like a phone version of Skydive
 
 - **JARVIS works your apps while you talk.** Ask for a job ("message Ravi on WhatsApp that I'm

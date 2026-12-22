@@ -165,6 +165,27 @@ shot 25-live-stop-bar
 send "--es ask 'stop'"; sleep 2
 wait_log "JarvisLive: stopped" 10
 shot 26-after-stop
+# 11. 1.1.0: a live session: listening all the time, reflexes mid-job, recap, end.
+adb shell input keyevent 3; sleep 2
+send "--ez session true"; sleep 4
+wait_log "JarvisLive: session start" 10
+shot 27-session-bar
+send "--es live 'scroll through the settings forever'"; sleep 4
+send "--es heard 'hold on'"; sleep 2
+wait_log "JarvisLive: reflex Pause" 10
+shot 28-session-paused
+send "--es heard 'carry on'"; sleep 3
+wait_log "JarvisLive: reflex Resume" 10
+send "--es heard 'stop'"; sleep 2
+wait_log "JarvisLive: reflex Stop" 10
+send "--es heard 'what did you do'"; sleep 3
+wait_log "JarvisLive: reflex Recap" 10
+shot 29-session-recap
+send "--es heard 'go home'"; sleep 2
+wait_log "JarvisLive: reflex Do" 10
+send "--es heard 'that.s all'"; sleep 3
+wait_log "JarvisLive: session end" 10
+shot 30-session-ended
 adb logcat -d | grep -E "JarvisLive" > "$OUT/live-log.txt" || true
 
 # Crashes and logs.

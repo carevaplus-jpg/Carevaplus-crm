@@ -189,11 +189,15 @@ fun interface AgentPlanner {
 
 class AgentProblem(message: String) : Exception(message)
 
-/** The free brain: whatever routes the owner set up (Groq, Cerebras, OpenJarvis...), text only unless [seeing]. */
-class BrainPlanner(private val brain: Brain, private val routes: () -> List<Route>?) : AgentPlanner {
+/**
+ * The free brain: whatever routes the owner set up (Groq, Cerebras, OpenJarvis...). A step that
+ * comes with a picture goes to [seeing] routes (free vision models) when there are any.
+ */
+class BrainPlanner(private val brain: Brain, private val seeing: () -> List<Route> = { emptyList() }) : AgentPlanner {
     override suspend fun next(system: String, turn: String, image: String?): String {
-        val msgs = listOf(Msg.system(system), Msg("user", turn, images = listOfNotNull(image)))
-        return when (val r = brain.complete(msgs, emptyList(), {}, temperature = 0.2, only = routes())) {
+        val vision = if (image != null) seeing().takeIf { it.isNotEmpty() } else null
+        val msgs = listOf(Msg.system(system), Msg("user", turn, images = if (vision != null) listOf(image!!) else emptyList()))
+        return when (val r = brain.complete(msgs, emptyList(), {}, temperature = 0.2, only = vision)) {
             is BrainResult.Ok -> r.text
             is BrainResult.AllBusy -> throw AgentProblem("every free brain is busy just now")
             BrainResult.NoKeys -> throw AgentProblem("no brain key is set up")
@@ -310,8 +314,17 @@ class LiveAgent(
 ) {
     @Volatile var stopped = false
         private set
+    @Volatile var paused = false
+        private set
 
-    fun stop() { stopped = true }
+    fun stop() { stopped = true; paused = false }
+    /** "Hold on": finishes the step in hand, then waits until [resume] or [stop]. */
+    fun pause() { paused = true }
+    fun resume() { paused = false }
+
+    /** What was done, one line per step, for "what did you do?". */
+    val log: List<String> get() = steps.toList()
+    private val steps = java.util.concurrent.CopyOnWriteArrayList<String>()
 
     /** Extra words from the owner while the job runs ("no, the other Ravi"). */
     private val notes = java.util.concurrent.ConcurrentLinkedQueue<String>()
@@ -325,6 +338,7 @@ class LiveAgent(
         var note = ""
         val system = AgentPrompt.system(addressAs)
         for (n in 1..maxSteps) {
+            while (paused && !stopped) kotlinx.coroutines.delay(200)
             if (stopped) return AgentOutcome.Stopped(n - 1)
             val view = observe(pictures)
             val print = view.fingerprint()
@@ -359,7 +373,57 @@ class LiveAgent(
             }
             val result = runCatching { act(move.step, view) }.getOrElse { "That didn't work: ${it.message}" }
             history += "${move.step.short(view)} -> $result"
+            steps += "${move.step.short(view)}: $result"
         }
         return AgentOutcome.Failed("it took more than $maxSteps steps", maxSteps)
+    }
+}
+
+/**
+ * 1.1.0: reflexes. Short commands that need no thinking act at once, even in the middle of a
+ * job, like a person reacting: stop, hold on, carry on, go back, go home, scroll.
+ */
+sealed class Reflex {
+    data object Stop : Reflex()
+    data object Pause : Reflex()
+    data object Resume : Reflex()
+    data class Do(val step: AgentStep, val reply: String) : Reflex()
+    data object Recap : Reflex()
+    data object EndSession : Reflex()
+
+    companion object {
+        private val lead = """^(?:(?:hey\s+)?jarvis[,.!]?\s*)?(?:please\s+)?"""
+        private fun r(body: String) = Regex(lead + "(?:" + body + ")[.!]*\\s*(?:please)?[.!]*$", RegexOption.IGNORE_CASE)
+        private val stop = r("""stop|stop it|stop that|cancel|cancel it|abort|enough|that's enough|never ?mind|forget it""")
+        private val pause = r("""wait|hold on|hold it|pause|one (?:sec|second|moment)|hang on""")
+        private val resume = r("""continue|carry on|go on|go ahead|resume|keep going|okay go""")
+        private val back = r("""(?:go )?back|go to the previous (?:page|screen)""")
+        private val home = r("""(?:go )?home|home screen|go to (?:the )?home(?: screen)?""")
+        private val down = r("""scroll(?: down)?|scroll down a bit|down|next page""")
+        private val up = r("""scroll up|up|go up""")
+        private val recap = r("""what did you (?:do|just do)|what have you done|recap|what happened""")
+        private val end = r("""that's all|that is all|end (?:the )?(?:live )?session|stop listening|goodbye|bye|thanks,? that's all|we're done""")
+
+        fun parse(text: String): Reflex? {
+            val t = text.trim()
+            if (t.isEmpty() || t.length > 60) return null
+            return when {
+                end.matches(t) -> EndSession
+                stop.matches(t) -> Stop
+                pause.matches(t) -> Pause
+                resume.matches(t) -> Resume
+                recap.matches(t) -> Recap
+                back.matches(t) -> Do(AgentStep.Back, "Back.")
+                home.matches(t) -> Do(AgentStep.Home, "Home.")
+                up.matches(t) -> Do(AgentStep.Scroll(false), "Up.")
+                down.matches(t) -> Do(AgentStep.Scroll(true), "Down.")
+                else -> null
+            }
+        }
+
+        /** A spoken recap of a job's steps, short enough to listen to. */
+        fun recap(log: List<String>, addressAs: String): String =
+            if (log.isEmpty()) "Nothing yet, $addressAs."
+            else "I " + log.takeLast(5).joinToString(", then ") { it.substringBefore(':').replaceFirst("tap", "tapped").replaceFirst("type", "typed").replaceFirst("open ", "opened ").replaceFirst("scroll", "scrolled").replaceFirst("go back", "went back").replaceFirst("go home", "went home") } + "."
     }
 }
