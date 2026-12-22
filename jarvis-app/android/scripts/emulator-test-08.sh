@@ -6,6 +6,7 @@ set -u
 APK=$1; OUT=$2; PKG=com.jithish.jarvis
 HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"
+OUT=$(cd "$OUT" && pwd)
 fail=0
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; dump; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null; }
@@ -200,7 +201,7 @@ adb logcat -d | grep -E "JarvisLive" > "$OUT/live-log.txt" || true
 # 13. 1.2.0: an update that finishes even when Settings is left mid-download (the 1.0 bug:
 # the card stayed on "Downloading 100%" and "Working on it"). The test APK itself is offered.
 mkdir -p /tmp/upd && cp "$APK" /tmp/upd/app.apk
-( cd /tmp/upd && python3 -m http.server 8001 > "$OUT/update-server.txt" 2>&1 ) &
+python3 -m http.server 8001 --directory /tmp/upd > "$OUT/update-server.txt" 2>&1 &
 UPD=$!
 sleep 1
 SHA=$(sha256sum /tmp/upd/app.apk | cut -d' ' -f1); SIZE=$(stat -c %s /tmp/upd/app.apk)
@@ -237,7 +238,6 @@ send "--es tvdo home"; sleep 4
 wait_log "JarvisTv: tv said: Going to the TV's home screen" 10
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2
 adb shell input swipe $X $Y $X $Y 1200; sleep 3
-scroll_to "Find and pair my TV"
 shot 36-tv-setup
 adb logcat -d | grep -E "JarvisTv" > "$OUT/tv-log.txt" || true
 grep -q "IRCC0000000000000006" "$OUT/simple-ip-mock.txt" || miss "Simple IP stand-in got the Home key"
