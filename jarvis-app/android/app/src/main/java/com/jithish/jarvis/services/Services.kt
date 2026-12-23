@@ -423,6 +423,8 @@ class BootReceiver : android.content.BroadcastReceiver() {
         if (JarvisApp.engine.settings.value.wakeEnabled) WakeScreen.postRestartNote(context)
         // 0.9.0: reminders survive a restart or an update.
         runCatching { com.jithish.jarvis.engine.ReminderAlarms.rescheduleAll(context) }
+        // 1.3.0: the new version comes back by itself when the owner was watching the update.
+        if (a == Intent.ACTION_MY_PACKAGE_REPLACED) JarvisApp.engine.afterUpgrade()
     }
 }
 

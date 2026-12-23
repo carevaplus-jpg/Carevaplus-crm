@@ -35,6 +35,7 @@ import com.jithish.jarvis.core.PrivacyFilter
 import com.jithish.jarvis.core.QuickCommands
 import com.jithish.jarvis.core.SenseEvent
 import com.jithish.jarvis.core.Turn
+import com.jithish.jarvis.core.UpgradeShow
 import com.jithish.jarvis.core.Butler
 import com.jithish.jarvis.core.Briefing
 import com.jithish.jarvis.core.HeadsUp
@@ -114,6 +115,8 @@ sealed class UiEvent {
     data class Scroll(val down: Boolean) : UiEvent()
     /** 0.9.0: open or close the hologram workbench. */
     data class Workbench(val open: Boolean) : UiEvent()
+    /** 1.3.0: open the upgrade chamber, on the real update or its preview. */
+    data class Upgrade(val preview: Boolean) : UiEvent()
 }
 
 data class UiState(
@@ -485,6 +488,58 @@ class Engine(private val context: Context) {
         }
     }
 
+    // ---------- 1.3.0: the upgrade chamber ----------
+
+    /** Opens the chamber; the real one also starts looking for an update. Works from other apps too. */
+    fun openUpgrade(preview: Boolean) {
+        if (activityVisible) {
+            _events.tryEmit(UiEvent.Upgrade(preview))
+            if (!preview) updater.start(auto = false)
+        } else runCatching {
+            context.startActivity(Intent(context, MainActivity::class.java).putExtra(if (preview) MainActivity.EXTRA_UPGRADE_PREVIEW else MainActivity.EXTRA_UPDATE, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
+    }
+
+    /** Shows the chamber without starting anything. */
+    fun openUpgradeScreen(preview: Boolean) { _events.tryEmit(UiEvent.Upgrade(preview)) }
+
+    /** The version that has just taken over, once; null on every other opening. [from] is blank when it isn't known (before 1.3.0). */
+    data class Arrival(val from: String, val to: String)
+
+    fun takeArrival(): Arrival? = runCatching {
+        val p = context.packageManager.getPackageInfo(context.packageName, 0)
+        val code = updater.installedCode
+        val seen = store.get(SEEN_CODE_KEY)?.toIntOrNull()
+        val from = store.get(SEEN_NAME_KEY).orEmpty()
+        val fresh = UpgradeShow.justUpgraded(seen, code, p.firstInstallTime, p.lastUpdateTime)
+        if (seen != code) { store.put(SEEN_CODE_KEY, code.toString()); store.put(SEEN_NAME_KEY, updater.installedName) }
+        if (!fresh) return null
+        updater.clearNote()
+        android.util.Log.i(Updater.TAG, "arrived: ${from.ifBlank { "?" }} -> ${updater.installedName}")
+        Arrival(from, updater.installedName)
+    }.getOrNull()
+
+    /** Said as the new version wakes, unless the phone is on silent. */
+    fun sayArrival(version: String) {
+        if (settings.value.speakReplies) sayAnnouncement("Upgrade complete, ${settings.value.addressAs.ifBlank { "sir" }}. Version ${version.removeSuffix(".0")} is online.")
+    }
+
+    /** The chamber's sounds and taps, only while it's on screen. */
+    fun upgradeCue(cue: Sounds.Cue) { sounds.enabled = settings.value.sounds; sounds.play(cue) }
+
+    /** Remembers that the owner is watching this update, so JARVIS may come back by itself afterwards. */
+    fun upgradeWatched() = store.put(WATCHED_KEY, System.currentTimeMillis().toString())
+
+    /** Called once Android has swapped the app: comes back to the front if the owner was watching, else leaves a note. */
+    fun afterUpgrade() {
+        val at = store.get(WATCHED_KEY)?.toLongOrNull() ?: 0L
+        store.put(WATCHED_KEY, "0")
+        if (System.currentTimeMillis() - at < 10 * 60_000 && android.provider.Settings.canDrawOverlays(context))
+            runCatching { context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        if (!settings.value.wakeEnabled) updater.note("JARVIS ${updater.installedName} is online", "Tap to see it wake up.", check = false)
+    }
+
     suspend fun refreshTelemetry(forceWeather: Boolean = false) {
         if (forceWeather) sensors.weather(settings.value.weatherPlace, force = true)
         _telemetry.value = withContext(Dispatchers.IO) { sensors.snapshot() }
@@ -603,6 +658,18 @@ class Engine(private val context: Context) {
                 val t = withContext(Dispatchers.Main) { workbenchCommand(c) }
                 onText(t)
                 Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", "workbench")
+            }
+            return
+        }
+        // 1.3.0: "update yourself" and "show me the upgrade screen".
+        UpgradeShow.voice(clean)?.let { v ->
+            runTurn(clean) { onText, _ ->
+                val preview = v == UpgradeShow.Voice.Preview
+                withContext(Dispatchers.Main) { openUpgrade(preview) }
+                val who = settings.value.addressAs.ifBlank { "sir" }
+                val t = if (preview) "Here's how an upgrade looks, $who." else "Looking for a newer version, $who."
+                onText(t)
+                Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", "upgrade")
             }
             return
         }
@@ -1944,6 +2011,9 @@ class Engine(private val context: Context) {
         private const val BRIEF_KEY = "last_briefing_day"
         private const val EVENING_KEY = "last_evening_day"
         private const val UPDATE_KEY = "last_update_check"
+        private const val SEEN_CODE_KEY = "seen_version_code"
+        private const val SEEN_NAME_KEY = "seen_version_name"
+        private const val WATCHED_KEY = "update_watched_at"
         /** Tools after which a conversation naturally carries on. */
         private val TALK_TOOLS = setOf(
             Tools.BRIEFING, Tools.WEATHER, Tools.CALENDAR, Tools.DEVICE, Tools.NOTIFICATIONS,

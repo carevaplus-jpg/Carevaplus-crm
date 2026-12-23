@@ -710,40 +710,41 @@ private fun WakeTestPanel(engine: Engine) {
     }
 }
 
+/** 1.3.0: the way into the upgrade chamber, with the core in miniature showing where an update is. */
 @Composable
 private fun UpdateCard(engine: Engine) {
     val s by engine.settings.flow.collectAsState()
     val u by engine.updater.state.collectAsState()
     val context = LocalContext.current
+    val view = remember(u) { engine.updater.view(u).let { if (it.stage == com.jithish.jarvis.core.UpgradeStage.Idle) it.copy(stage = com.jithish.jarvis.core.UpgradeStage.Current) else it } }
     GlassCard {
-        Text("JARVIS ${engine.updater.installedName}", color = J.text, style = MaterialTheme.typography.titleMedium)
-        Text(u.status.ifBlank { "I look for a new version every few hours, download it on Wi-Fi and install it while I'm idle." }, color = J.text2, fontSize = 13.sp)
-        if (u.progress in 0f..1f) { Spacer(Modifier.height(6.dp)); Meter(u.progress, null, J.cyan) }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            UpgradeCoreMini(view, 92.dp)
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f)) {
+                Text("JARVIS ${engine.updater.installedName}", color = J.text, style = MaterialTheme.typography.titleMedium)
+                Text(u.status.ifBlank { "I look for a new version every few hours, download it on Wi-Fi and install it while I'm idle." }, color = J.text2, fontSize = 13.sp)
+            }
+        }
         u.available?.notes?.takeIf { it.isNotBlank() && u.available!!.versionCode > engine.updater.installedCode }?.let {
-            Spacer(Modifier.height(6.dp)); Text("New in ${u.available!!.versionName}: $it", color = J.text3, fontSize = 12.sp)
+            Spacer(Modifier.height(6.dp)); Text("New in ${u.available!!.versionName}: $it", color = J.text2, fontSize = 12.sp)
         }
         ToggleRow("Update by itself", "The first update asks you to tap Update once. After that, newer Android phones let me update quietly.", s.autoUpdate) { v -> engine.settings.update { it.copy(autoUpdate = v) } }
         if (android.os.Build.VERSION.SDK_INT >= 26 && !context.packageManager.canRequestPackageInstalls()) {
             Text("Allow updates", color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick {
                 context.open(Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:${context.packageName}")))
-            })
-            Spacer(Modifier.height(8.dp))
+            }.padding(vertical = 10.dp))
         }
-        // 1.2.0: the button always says what a tap does next, and the work runs outside this screen.
-        val confirm = u.confirm
+        // The button always says what a tap does next, and the work runs outside this screen.
         val label = when {
-            u.busy -> "Working on it"
-            confirm != null || u.ready -> "Install now"
+            u.busy -> "Watch the upgrade"
             u.failed -> "Try again"
+            u.confirm != null || u.ready -> "Install now"
             else -> "Check for updates now"
         }
-        Text(label, color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick {
-            when {
-                u.busy -> Unit
-                confirm != null -> if (runCatching { context.startActivity(confirm) }.isFailure) engine.updater.start(auto = false)
-                else -> engine.updater.start(auto = false)
-            }
-        })
+        Spacer(Modifier.height(8.dp))
+        BigButton(label, Modifier.fillMaxWidth()) { engine.openUpgradeScreen(preview = false); engine.updater.act() }
+        Text("Preview the upgrade screen", color = J.cyan, fontSize = 14.sp, modifier = Modifier.plainClick { engine.openUpgradeScreen(preview = true) }.padding(top = 14.dp, bottom = 6.dp))
     }
 }
 

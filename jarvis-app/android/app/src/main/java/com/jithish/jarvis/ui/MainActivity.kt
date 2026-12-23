@@ -87,12 +87,13 @@ class MainActivity : ComponentActivity() {
     private val engine: Engine get() = JarvisApp.engine
     private val listenRequest = mutableStateOf(0)
     private val workbenchRequest = mutableStateOf(0)
+    private val upgradeRequest = mutableStateOf(0 to false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         handle(intent)
-        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value, workbenchRequest.value) } }
+        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value, workbenchRequest.value, upgradeRequest.value) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -118,6 +119,11 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra(EXTRA_UPDATE, false) == true) {
             intent.removeExtra(EXTRA_UPDATE)
             engine.updater.start(auto = false)
+            upgradeRequest.value = (upgradeRequest.value.first + 1) to false
+        }
+        if (intent?.getBooleanExtra(EXTRA_UPGRADE_PREVIEW, false) == true) {
+            intent.removeExtra(EXTRA_UPGRADE_PREVIEW)
+            upgradeRequest.value = (upgradeRequest.value.first + 1) to true
         }
         if (intent?.getBooleanExtra(EXTRA_WORKBENCH, false) == true) {
             intent.removeExtra(EXTRA_WORKBENCH)
@@ -128,13 +134,13 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench" }
+    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview" }
 }
 
 enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench }
 
 @Composable
-fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0) {
+fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, upgradeRequest: Pair<Int, Boolean> = 0 to false) {
     val state by engine.state.collectAsState()
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     val context = LocalContext.current
@@ -146,6 +152,12 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0) {
         if (engine.hasMicPermission()) engine.talk() else micLauncher.launch(Manifest.permission.RECORD_AUDIO)
     }
     LaunchedEffect(listenRequest) { if (listenRequest > 0) { screen = Screen.Home; talk() } }
+    // 1.3.0: the upgrade chamber lies over whatever screen is open: the real update, its preview, or the new version waking.
+    var upgrade by remember { mutableStateOf(UpgradeShown.None) }
+    val arrival = remember { engine.takeArrival() }
+    LaunchedEffect(Unit) { if (arrival != null && listenRequest == 0 && upgrade == UpgradeShown.None) { BootState.played = true; upgrade = UpgradeShown.Arrived } }
+    LaunchedEffect(upgradeRequest) { if (upgradeRequest.first > 0) upgrade = if (upgradeRequest.second) UpgradeShown.Preview else UpgradeShown.Real }
+    LaunchedEffect(listenRequest) { if (listenRequest > 0) upgrade = UpgradeShown.None }
     LaunchedEffect(workbenchRequest) { if (workbenchRequest > 0) screen = Screen.Workbench }
     // 0.5.0: one tap on the home banner switches "Hey Jarvis" on, asking for the microphone if needed.
     val wakeMicLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -175,6 +187,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0) {
             when (e) {
                 is UiEvent.OpenVision -> { visionQuestion = e.question; visionAuto = e.auto; screen = Screen.Vision }
                 is UiEvent.Scroll -> chatScroll.animateScrollBy(if (e.down) 420f else -420f)
+                is UiEvent.Upgrade -> upgrade = if (e.preview) UpgradeShown.Preview else UpgradeShown.Real
                 is UiEvent.Workbench -> screen = if (e.open) Screen.Workbench else Screen.Home
             }
         }
@@ -238,11 +251,81 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0) {
                 ),
             ) { BootState.played = true; booting = false }
         }
+        val upd by engine.updater.state.collectAsState()
+        val working = upd.stage in setOf(com.jithish.jarvis.core.UpgradeStage.Download, com.jithish.jarvis.core.UpgradeStage.Verify, com.jithish.jarvis.core.UpgradeStage.Install, com.jithish.jarvis.core.UpgradeStage.Tap)
+        if (working && upgrade == UpgradeShown.None && screen != Screen.Settings) {
+            Box(Modifier.fillMaxSize().safeDrawingPadding().padding(top = 58.dp), contentAlignment = Alignment.TopCenter) {
+                UpgradeChip(engine.updater.view(upd)) { upgrade = UpgradeShown.Real }
+            }
+        }
+        AnimatedVisibility(upgrade != UpgradeShown.None, enter = fadeIn(tween(350)) + scaleIn(tween(450), initialScale = 1.06f), exit = fadeOut(tween(260)) + scaleOut(tween(300), targetScale = 1.04f)) {
+            // Keeps drawing the same thing while it fades out.
+            var last by remember { mutableStateOf(upgrade) }
+            if (upgrade != UpgradeShown.None) last = upgrade
+            UpgradeScreen(engine, last, arrival, onClose = { upgrade = UpgradeShown.None })
+        }
         if (state.sense.isNotBlank()) {
             Box(Modifier.fillMaxSize().safeDrawingPadding().padding(top = 64.dp), contentAlignment = Alignment.TopCenter) {
                 Pill(state.sense) {}
             }
         }
+    }
+}
+
+enum class UpgradeShown { None, Real, Preview, Arrived }
+
+/** 1.3.0: the upgrade chamber with JARVIS behind it: the live update, a preview, or the new version waking. */
+@Composable
+fun UpgradeScreen(engine: Engine, shown: UpgradeShown, arrival: Engine.Arrival?, onClose: () -> Unit) {
+    val u by engine.updater.state.collectAsState()
+    var run by remember { mutableStateOf(0) }
+    var ms by remember(shown, run) { mutableStateOf(0L) }
+    if (shown == UpgradeShown.Preview) LaunchedEffect(run) {
+        var t0 = 0L
+        while (ms < com.jithish.jarvis.core.UpgradeShow.PREVIEW_MS) androidx.compose.runtime.withFrameMillis { if (t0 == 0L) t0 = it; ms = it - t0 }
+    }
+    val view = when (shown) {
+        UpgradeShown.Preview -> com.jithish.jarvis.core.UpgradeShow.preview(ms, engine.updater.installedName)
+        UpgradeShown.Arrived -> com.jithish.jarvis.core.UpgradeView(com.jithish.jarvis.core.UpgradeStage.Online, 1f, arrival?.from.orEmpty(), arrival?.to ?: engine.updater.installedName)
+        else -> engine.updater.view(u)
+    }
+    val stage = view.stage
+    // The screen stays on while the update works, and each step has its sound.
+    val androidView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(Unit) { androidView.keepScreenOn = true; onDispose { androidView.keepScreenOn = false } }
+    LaunchedEffect(stage) {
+        when (stage) {
+            com.jithish.jarvis.core.UpgradeStage.Online -> {
+                kotlinx.coroutines.delay(520); engine.upgradeCue(com.jithish.jarvis.engine.Sounds.Cue.Online)
+                if (shown == UpgradeShown.Arrived) { kotlinx.coroutines.delay(1100); engine.sayArrival(view.to) }
+            }
+            com.jithish.jarvis.core.UpgradeStage.Failed -> engine.upgradeCue(com.jithish.jarvis.engine.Sounds.Cue.Error)
+            com.jithish.jarvis.core.UpgradeStage.Idle, com.jithish.jarvis.core.UpgradeStage.Current -> {}
+            else -> engine.upgradeCue(com.jithish.jarvis.engine.Sounds.Cue.Step)
+        }
+    }
+    val action = when {
+        stage == com.jithish.jarvis.core.UpgradeStage.Online -> if (shown == UpgradeShown.Preview) "Play again" else "Continue"
+        shown == UpgradeShown.Preview || u.busy -> null
+        u.failed -> "Try again"
+        u.confirm != null || u.ready -> "Install now"
+        else -> "Check for updates"
+    }
+    BackHandler { onClose() }
+    // Nothing under the chamber can be tapped by accident.
+    Box(Modifier.fillMaxSize().background(Color(0xFF020409)).plainClick {}) {
+        UpgradeChamber(
+            view, com.jithish.jarvis.core.WhatsNew.lines, action,
+            onAction = {
+                when {
+                    stage == com.jithish.jarvis.core.UpgradeStage.Online && shown == UpgradeShown.Preview -> run++
+                    stage == com.jithish.jarvis.core.UpgradeStage.Online -> onClose()
+                    else -> engine.updater.act()
+                }
+            },
+            onClose = onClose, inset = Modifier.safeDrawingPadding(),
+            second = if (stage == com.jithish.jarvis.core.UpgradeStage.Online && shown == UpgradeShown.Preview) "Close" else null, onSecond = onClose,
+        )
     }
 }
 

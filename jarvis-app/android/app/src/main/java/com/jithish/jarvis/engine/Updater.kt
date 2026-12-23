@@ -12,8 +12,11 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import com.jithish.jarvis.JarvisApp
+import com.jithish.jarvis.core.SpeedMeter
 import com.jithish.jarvis.core.UpdateInfo
 import com.jithish.jarvis.core.Updates
+import com.jithish.jarvis.core.UpgradeStage
+import com.jithish.jarvis.core.UpgradeView
 import com.jithish.jarvis.ui.MainActivity
 import android.util.Log
 import kotlinx.coroutines.CancellationException
@@ -42,11 +45,20 @@ class Updater(private val context: Context) {
     /**
      * [ready]: a checked APK is waiting to be installed. [confirm]: Android's own "Update?" screen,
      * kept so the owner can open it again with Install now. [failed]: the last try stopped, so the
-     * button says Try again.
+     * button says Try again. 1.3.0: [stage] and the numbers are what the upgrade chamber draws.
      */
     data class State(
         val status: String = "", val available: UpdateInfo? = null, val progress: Float = -1f, val busy: Boolean = false,
         val ready: Boolean = false, val confirm: Intent? = null, val failed: Boolean = false,
+        val stage: UpgradeStage = UpgradeStage.Idle, val stoppedAt: UpgradeStage? = null,
+        val got: Long = 0, val total: Long = 0, val bytesPerSec: Long = 0,
+    )
+
+    /** What the upgrade chamber shows for [s]. */
+    fun view(s: State): UpgradeView = UpgradeView(
+        stage = s.stage, progress = s.progress.coerceIn(0f, 1f), from = installedName, to = s.available?.versionName ?: installedName,
+        got = s.got, total = s.total, bytesPerSec = s.bytesPerSec, fingerprint = s.available?.sha256.orEmpty(),
+        status = s.status, notes = s.available?.notes.orEmpty(), stoppedAt = s.stoppedAt,
     )
 
     val state = MutableStateFlow(State())
@@ -61,6 +73,9 @@ class Updater(private val context: Context) {
     @Volatile private var job: Job? = null
     @Volatile private var installStartedAt = 0L
 
+    /** 1.3.0: true while the owner has JARVIS open on an update they started, so the short steps are shown long enough to see. */
+    @Volatile private var watched = false
+
     /** Test hook: an update offered without the feed (emulator test only). */
     @Volatile var testInfo: UpdateInfo? = null
 
@@ -68,6 +83,15 @@ class Updater(private val context: Context) {
     fun start(auto: Boolean) {
         if (job?.isActive == true) return
         job = scope.launch { check(auto) }
+    }
+
+    /** 1.3.0: the one button: open Android's waiting install screen, or start (again). Never does nothing while idle. */
+    fun act() {
+        val s = state.value
+        if (s.busy) return
+        val confirm = s.confirm
+        if (confirm != null && !s.failed && runCatching { context.startActivity(confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
+        start(auto = false)
     }
 
     val installedCode: Int get() = runCatching {
@@ -97,13 +121,16 @@ class Updater(private val context: Context) {
     }
 
     private suspend fun run(auto: Boolean): String {
-        state.value = state.value.copy(busy = true, failed = false, confirm = null, status = "Checking for updates")
+        watched = !auto && JarvisApp.engine.activityVisible
+        state.value = state.value.copy(busy = true, failed = false, confirm = null, progress = -1f, stage = UpgradeStage.Scan, stoppedAt = null, status = "Checking for updates")
+        val since = System.currentTimeMillis()
         val info = testInfo ?: withContext(Dispatchers.IO) { runCatching { get(Updates.FEED) }.getOrNull()?.let(Updates::parse) }
+        if (watched) delay((1_800 - (System.currentTimeMillis() - since)).coerceAtLeast(0))
         if (info == null) return fail("I couldn't reach the update file. Tap Try again, or I'll try later.")
-        if (testInfo == null && !Updates.isNewer(info, installedCode)) return done("You have the newest JARVIS, version $installedName.", null)
+        if (testInfo == null && !Updates.isNewer(info, installedCode)) return done("You have the newest JARVIS, version $installedName.", null, stage = UpgradeStage.Current)
         state.value = state.value.copy(available = info)
         val file = apkFile(info)
-        if (!(file.exists() && withContext(Dispatchers.IO) { sha256(file) } == info.sha256)) {
+        if (!(file.exists() && withContext(Dispatchers.IO) { verify(file, info) })) {
             file.delete()
             if (auto && !unmetered()) {
                 note("JARVIS ${info.versionName} is ready", "Tap to download it (${info.sizeBytes / 1_000_000} MB) and update.")
@@ -111,39 +138,42 @@ class Updater(private val context: Context) {
             }
             val problem = withContext(Dispatchers.IO) { download(info, file) }
             if (problem != null) return fail("The download of ${info.versionName} didn't finish: $problem. Tap Try again.", info)
+            // Read back from the phone's own storage, so what gets installed is what was checked.
+            if (!withContext(Dispatchers.IO) { verify(file, info) }) { file.delete(); return fail("The saved file didn't match its fingerprint. Tap Try again.", info) }
         }
-        state.value = state.value.copy(progress = -1f, ready = true, status = "Downloaded and checked. Handing ${info.versionName} to Android")
+        state.value = state.value.copy(progress = 0f, stage = UpgradeStage.Install, ready = true, status = "Downloaded and checked. Handing ${info.versionName} to Android")
+        if (watched) JarvisApp.engine.upgradeWatched()
         val problem = withContext(Dispatchers.IO) { install(file) }
         if (problem != null) return fail("Android wouldn't start the update: $problem. Tap Try again.", info, ready = true)
         installStartedAt = System.currentTimeMillis()
-        val waiting = done("Installing JARVIS ${info.versionName}. When Android asks, tap Update.", info, ready = true)
+        val waiting = done("Installing JARVIS ${info.versionName}. When Android asks, tap Update.", info, ready = true, stage = UpgradeStage.Install, progress = 1f)
         // If Android says nothing (some phones hide or block the prompt), don't leave the card hanging.
         scope.launch {
             val started = installStartedAt
             delay(45_000)
             val s = state.value
             if (installStartedAt == started && !s.busy && s.confirm == null && !s.failed && s.status == waiting)
-                done("Android hasn't shown the install screen. Tap Install now to try again.", info, ready = true)
+                done("Android hasn't shown the install screen. Tap Install now to try again.", info, ready = true, stage = UpgradeStage.Tap)
         }
         return waiting
     }
 
-    private fun done(text: String, info: UpdateInfo? = state.value.available, ready: Boolean = false): String {
+    private fun done(text: String, info: UpdateInfo? = state.value.available, ready: Boolean = false, stage: UpgradeStage = UpgradeStage.Idle, progress: Float = -1f): String {
         Log.i(TAG, text)
-        state.value = State(status = text, available = info, ready = ready)
+        state.value = State(status = text, available = info, ready = ready, stage = stage, progress = progress)
         return text
     }
 
     private fun fail(text: String, info: UpdateInfo? = state.value.available, ready: Boolean = false): String {
         Log.w(TAG, text)
-        state.value = State(status = text, available = info, ready = ready, failed = true)
+        state.value = State(status = text, available = info, ready = ready, failed = true, stage = UpgradeStage.Failed, stoppedAt = state.value.stage, progress = state.value.progress)
         return text
     }
 
     /** Called by [UpdateReceiver] when Android wants the owner's tap. */
     fun needsTap(confirm: Intent, opened: Boolean) {
         Log.i(TAG, "confirm screen ${if (opened) "opened" else "waiting"}")
-        state.value = state.value.copy(busy = false, ready = true, failed = false, confirm = confirm,
+        state.value = state.value.copy(busy = false, ready = true, failed = false, confirm = confirm, stage = UpgradeStage.Tap, progress = -1f,
             status = if (opened) "Tap Update on Android's screen. If you missed it, tap Install now." else "Ready to install. Tap Install now, then Update.")
     }
 
@@ -173,13 +203,20 @@ class Updater(private val context: Context) {
         }
         val total = c.contentLengthLong.takeIf { it > 0 } ?: info.sizeBytes
         val digest = MessageDigest.getInstance("SHA-256")
+        val speed = SpeedMeter(); val t0 = System.currentTimeMillis()
+        state.value = state.value.copy(stage = UpgradeStage.Download, progress = 0f, got = 0, total = total, bytesPerSec = 0, status = "Downloading ${info.versionName}")
+        var shownAt = 0L
         c.inputStream.use { input ->
             part.outputStream().use { out ->
                 val buf = ByteArray(64 * 1024); var got = 0L
                 while (true) {
                     val n = input.read(buf); if (n < 0) break
                     out.write(buf, 0, n); digest.update(buf, 0, n); got += n
-                    if (total > 0) state.value = state.value.copy(progress = got.toFloat() / total, status = "Downloading ${info.versionName}: ${got * 100 / total}%")
+                    val now = System.currentTimeMillis()
+                    if (total > 0 && (now - shownAt > 60 || got >= total)) {
+                        shownAt = now
+                        state.value = state.value.copy(progress = (got.toFloat() / total).coerceAtMost(1f), got = got, bytesPerSec = speed.mark(now - t0, got), status = "Downloading ${info.versionName}: ${got * 100 / total}%")
+                    }
                 }
             }
         }
@@ -190,11 +227,27 @@ class Updater(private val context: Context) {
         null
     }.getOrElse { it.message ?: "the connection dropped" }
 
-    private fun sha256(file: File): String {
+    /** Reads the saved file from end to end and compares its SHA-256 with the one in the update file. */
+    private fun verify(file: File, info: UpdateInfo): Boolean = runCatching {
+        val size = file.length().coerceAtLeast(1); val t0 = System.currentTimeMillis(); val pace = if (watched) 2_000L else 0L
+        state.value = state.value.copy(stage = UpgradeStage.Verify, progress = 0f, got = size, total = size, bytesPerSec = 0, status = "Checking the file's fingerprint")
         val d = MessageDigest.getInstance("SHA-256")
-        file.inputStream().use { i -> val b = ByteArray(64 * 1024); while (true) { val n = i.read(b); if (n < 0) break; d.update(b, 0, n) } }
-        return d.digest().joinToString("") { "%02x".format(it) }
-    }
+        file.inputStream().use { i ->
+            val b = ByteArray(512 * 1024); var got = 0L
+            while (true) {
+                val n = i.read(b); if (n < 0) break
+                d.update(b, 0, n); got += n
+                val p = got.toFloat() / size
+                // While the owner is watching, the check takes two seconds instead of a blink.
+                val early = (pace * p).toLong() - (System.currentTimeMillis() - t0)
+                if (early > 0) Thread.sleep(early)
+                state.value = state.value.copy(progress = p.coerceAtMost(1f))
+            }
+        }
+        val same = d.digest().joinToString("") { "%02x".format(it) } == info.sha256
+        if (same && watched) Thread.sleep(500)
+        same
+    }.getOrDefault(false)
 
     /** Hands the APK to Android's installer. Returns what went wrong, or null. After the first update, Android 12 and newer can update JARVIS without asking. */
     private fun install(file: File): String? = runCatching<String?> {
@@ -210,7 +263,20 @@ class Updater(private val context: Context) {
         val id = installer.createSession(params)
         try {
             installer.openSession(id).use { session ->
-                session.openWrite("base.apk", 0, file.length()).use { out -> file.inputStream().use { it.copyTo(out, 256 * 1024) }; session.fsync(out) }
+                session.openWrite("base.apk", 0, file.length()).use { out ->
+                    val size = file.length().coerceAtLeast(1); val t0 = System.currentTimeMillis(); val pace = if (watched) 1_600L else 0L
+                    file.inputStream().use { i ->
+                        val b = ByteArray(512 * 1024); var got = 0L
+                        while (true) {
+                            val n = i.read(b); if (n < 0) break
+                            out.write(b, 0, n); got += n
+                            val p = got.toFloat() / size; val early = (pace * p).toLong() - (System.currentTimeMillis() - t0)
+                            if (early > 0) Thread.sleep(early)
+                            state.value = state.value.copy(progress = p.coerceAtMost(1f))
+                        }
+                    }
+                    session.fsync(out)
+                }
                 val result = Intent(context, UpdateReceiver::class.java).setPackage(context.packageName)
                 val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
                 session.commit(PendingIntent.getBroadcast(context, id, result, flags).intentSender)
@@ -222,14 +288,17 @@ class Updater(private val context: Context) {
         null
     }.getOrElse { it.message ?: it.javaClass.simpleName }
 
-    fun note(title: String, text: String) = runCatching {
+    /** [check]: tapping the note also starts the update; otherwise it only opens JARVIS. */
+    fun note(title: String, text: String, check: Boolean = true) = runCatching {
         val nm = context.getSystemService(NotificationManager::class.java)
         if (nm.getNotificationChannel(CHANNEL) == null) nm.createNotificationChannel(NotificationChannel(CHANNEL, "JARVIS updates", NotificationManager.IMPORTANCE_DEFAULT))
-        val open = PendingIntent.getActivity(context, 11, Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_UPDATE, true)
+        val open = PendingIntent.getActivity(context, 11, Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_UPDATE, check)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         nm.notify(NOTE_ID, Notification.Builder(context, CHANNEL).setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile)
             .setContentTitle(title).setContentText(text).setContentIntent(open).setAutoCancel(true).build())
     }
+
+    fun clearNote() = runCatching { context.getSystemService(NotificationManager::class.java).cancel(NOTE_ID) }
 
     companion object {
         const val CHANNEL = "jarvis_updates"
@@ -252,7 +321,7 @@ class UpdateReceiver : BroadcastReceiver() {
                 @Suppress("DEPRECATION")
                 val confirm = (if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java) else intent.getParcelableExtra(Intent.EXTRA_INTENT))
                 if (confirm == null) {
-                    u.state.value = u.state.value.copy(busy = false, failed = true, ready = true, status = "Android didn't send its install screen. Tap Try again.")
+                    u.state.value = u.state.value.copy(busy = false, failed = true, ready = true, stage = UpgradeStage.Failed, stoppedAt = UpgradeStage.Install, status = "Android didn't send its install screen. Tap Try again.")
                     return
                 }
                 confirm.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -260,8 +329,10 @@ class UpdateReceiver : BroadcastReceiver() {
                 u.needsTap(confirm, opened)
                 if (!opened) u.note("A new JARVIS is ready to install", "Tap, then tap Install now and Update.")
             }
-            PackageInstaller.STATUS_SUCCESS -> u.state.value = Updater.State(status = "Updated.")
-            else -> u.state.value = u.state.value.copy(busy = false, progress = -1f, confirm = null, failed = true, ready = true,
+            PackageInstaller.STATUS_SUCCESS -> u.state.value = Updater.State(status = "Updated.", stage = UpgradeStage.Online)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> u.state.value = u.state.value.copy(busy = false, progress = -1f, confirm = null, failed = true, ready = true, stage = UpgradeStage.Failed, stoppedAt = UpgradeStage.Install,
+                status = "Android's install screen was closed, so nothing changed. Tap Try again when you're ready.")
+            else -> u.state.value = u.state.value.copy(busy = false, progress = -1f, confirm = null, failed = true, ready = true, stage = UpgradeStage.Failed, stoppedAt = UpgradeStage.Install,
                 status = "The update didn't install: ${intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE) ?: "Android stopped it"}. Tap Try again.")
         }
     }
