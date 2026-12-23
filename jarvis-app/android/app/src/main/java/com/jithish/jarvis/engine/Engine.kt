@@ -1788,7 +1788,19 @@ class Engine(private val context: Context) {
     fun openStudio(pick: Boolean, kind: com.jithish.jarvis.core.StudioKind? = null) {
         _studioView.value = StudioPose(); _studioAsk.value = StudioAsk(pick, kind)
         if (activityVisible) _events.tryEmit(UiEvent.Studio)
-        else runCatching { context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_STUDIO, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+        else {
+            val go = Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_STUDIO, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            runCatching { context.startActivity(go) }
+            // Android can refuse to open a screen from the background without a word; then there's a note to tap.
+            scope.launch {
+                delay(2_500); if (_studioAsk.value == null) return@launch
+                val nm = context.getSystemService(android.app.NotificationManager::class.java)
+                nm.createNotificationChannel(android.app.NotificationChannel("jarvis_studio", "3D studio", android.app.NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+                val open = android.app.PendingIntent.getActivity(context, 13, go, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+                runCatching { nm.notify(1208, android.app.Notification.Builder(context, "jarvis_studio").setSmallIcon(android.R.drawable.ic_menu_gallery).setContentTitle("3D studio").setContentText("Tap to choose your picture").setContentIntent(open).setAutoCancel(true).build()) }
+                android.util.Log.i("JarvisStudio", "opened by a note instead")
+            }
+        }
     }
 
     fun studioShow(solid: Boolean? = null, apart: Boolean? = null) = _studioView.update { it.copy(solid = solid ?: it.solid, apart = apart ?: it.apart) }

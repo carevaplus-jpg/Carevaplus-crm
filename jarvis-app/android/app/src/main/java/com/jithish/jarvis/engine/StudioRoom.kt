@@ -71,6 +71,8 @@ data class StudioNote(val id: String, val name: String, val kind: String, val wa
 
 data class StudioState(
     val busy: String? = null, val progress: Float = 0f, val problem: String? = null, val note: StudioNote? = null, val solid: Solid? = null,
+    /** The ground floor alone, for walking about in a plan that has more floors. */
+    val inside: Solid? = null,
     /** Goes up each time another model comes on stage, so it is shown being built. */
     val shows: Int = 0, val shelf: List<StudioNote> = emptyList(),
 )
@@ -152,7 +154,7 @@ class StudioRoom(private val context: Context, private val say: (String) -> Unit
         return (2..99).map { "$base $it" }.first { it !in taken }
     }
 
-    private fun show(note: StudioNote, solid: Solid) = _state.update { s -> s.copy(busy = null, problem = null, note = note, solid = solid, shows = s.shows + 1, shelf = (listOf(note) + s.shelf.filter { it.id != note.id }).take(KEEP)) }
+    private fun show(note: StudioNote, solid: Solid, inside: Solid? = null) = _state.update { s -> s.copy(busy = null, problem = null, note = note, solid = solid, inside = inside, shows = s.shows + 1, shelf = (listOf(note) + s.shelf.filter { it.id != note.id }).take(KEEP)) }
 
     /** Runs one job at a time; whatever goes wrong becomes words on the screen. */
     private fun run(first: String, work: suspend () -> Unit) {
@@ -179,6 +181,10 @@ class StudioRoom(private val context: Context, private val say: (String) -> Unit
         say(why)
     }
 
+    /** You walk on the ground floor, so the floors above are left out while you are inside. */
+    private fun ground(image: ColorImage, kind: StudioKind, look: StudioLook): Solid? =
+        if (kind != StudioKind.PLAN || look.floors < 2) null else (Studio.build(image, kind, StudioLook(look.walls, 1, look.depth, look.paint), null) as? StudioResult.Ok)?.let { Solid(it.mesh, null) }
+
     private fun step(what: String, at: Float) = _state.update { it.copy(busy = what, progress = at) }
 
     // ---------- changing ----------
@@ -190,8 +196,8 @@ class StudioRoom(private val context: Context, private val say: (String) -> Unit
         job?.cancel()
         job = scope.launch {
             val r = Studio.build(s.image, kind, look, s.depth) as? StudioResult.Ok ?: return@launch
-            val solid = Solid(r.mesh, sheet(s.image, s.picture, kind))
-            _state.update { if (it.note?.id == next.id) it.copy(solid = solid) else it }
+            val solid = Solid(r.mesh, sheet(s.image, s.picture, kind)); val inside = ground(s.image, kind, look)
+            _state.update { if (it.note?.id == next.id) it.copy(solid = solid, inside = inside) else it }
             Log.i(TAG, "changed: walls ${look.walls} floors ${look.floors} depth ${look.depth} paint ${Integer.toHexString(look.paint)}")
             runCatching { File(File(home, next.id), "note.json").writeText(JarvisJson.encodeToString(StudioNote.serializer(), next)) }
         }
@@ -221,7 +227,7 @@ class StudioRoom(private val context: Context, private val say: (String) -> Unit
         val full = BitmapFactory.decodeFile(File(dir, "picture.png").path)?.copy(Bitmap.Config.ARGB_8888, false) ?: throw FileNotFoundException()
         val depth = File(dir, "depth").takeIf { it.exists() }?.readBytes()?.let { b -> val side = Math.sqrt((b.size - 2).toDouble()).toInt(); DepthMap(side, side, FloatArray(side * side) { (b[it + 2].toInt() and 255) / 255f }, b[1].toInt() == 1) }
         val image = pixels(scaled(full, 480)); source = Source(image, full, depth); step("Building it in 3D", 0.6f)
-        when (val r = Studio.build(image, kind, n.look(), depth)) { is StudioResult.Ok -> show(n, Solid(r.mesh, sheet(image, full, kind))); is StudioResult.No -> fail(r.why, n) }
+        when (val r = Studio.build(image, kind, n.look(), depth)) { is StudioResult.Ok -> show(n, Solid(r.mesh, sheet(image, full, kind)), ground(image, kind, n.look())); is StudioResult.No -> fail(r.why, n) }
     }
 
     fun remove(id: String) {

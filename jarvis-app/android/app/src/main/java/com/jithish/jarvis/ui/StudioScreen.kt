@@ -108,7 +108,7 @@ fun StudioScreen(engine: Engine, state: UiState, onBench: () -> Unit, onExit: ()
         )
     }
     Box(Modifier.fillMaxSize().semantics { contentDescription = "3D studio" }) {
-        StudioDeck(face, acts, Modifier.safeDrawingPadding(), { id, m -> Thumb(engine, id, m) }) { s.solid?.let { ModelStage(engine, s, it, view.solid) } }
+        StudioDeck(face, acts, Modifier.safeDrawingPadding(), { id, m -> Thumb(engine, id, m) }) { (if (view.walking) s.inside ?: s.solid else s.solid)?.let { ModelStage(engine, s, it, view.solid) } }
         state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
     }
 }

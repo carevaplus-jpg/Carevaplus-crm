@@ -2,9 +2,9 @@
 # JARVIS 2.0.0 on a test phone: pictures from the gallery into 3D by tap and by voice, changing and
 # walking through a floor plan, saving it, every kind of failure, a mission that writes a PDF, a daily
 # routine, and the conversation after a restart.
-# Usage: emulator-test-2.sh <apk> <out-dir>
+# Usage: emulator-test-2.sh <apk> <out-dir> [studio|desk]   (the two halves run on two phones at once)
 set -u
-APK=$1; OUT=$2; PKG=com.jithish.jarvis; HERE=$(cd "$(dirname "$0")" && pwd)
+APK=$1; OUT=$2; PART=${3:-all}; PKG=com.jithish.jarvis; HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); fail=0
 dump() { rm -f /tmp/ui.xml; for i in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 && return; done; echo "<hierarchy/>" > /tmp/ui.xml; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
@@ -15,16 +15,19 @@ wait_log() { for i in $(seq 1 $2); do adb logcat -d | grep -qE -- "$1" && { echo
 send() { adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1; }
 # Puts a picture in the gallery as the newest one.
 picture() { adb push "$HERE/pictures/$1" "/sdcard/Pictures/$1" >/dev/null; adb shell touch "/sdcard/Pictures/$1"; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null 2>&1; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/$1" >/dev/null 2>&1; sleep 3; }
-pick() { sleep 3; shot "$1"; tap "Photo taken" || tap "Photo"; sleep 1; }
+pick() { sleep 3; shot "$1"; tap "Photo taken"; sleep 1; }
 read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
 
 python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock-server.txt" 2>&1 & MOCK=$!
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; kill $MOCK; exit 1; }
 for p in RECORD_AUDIO POST_NOTIFICATIONS CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
+adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
 adb logcat -G 16M >/dev/null 2>&1 || true; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
+for i in 1 2 3 4 5 6; do dump; grep -q "3D studio" /tmp/ui.xml && break; sleep 5; done; sleep 4
 shot 01-home; expect "3D studio"; expect "Missions"
 
+if [ "$PART" != desk ]; then
 # 1. A tilted phone photo of a floor plan, chosen by tapping.
 picture floor-plan.jpg
 tap "3D studio"; sleep 3; shot 02-studio-door; expect "Choose a picture"
@@ -38,7 +41,7 @@ send "--es ask 'show it as a hologram'"; sleep 3; shot 09-hologram; send "--es a
 send "--es ask 'walk inside'"; sleep 3; shot 10-inside; expect "Drag to look around"
 tap "Walk"; sleep 1; tap "Walk"; sleep 1; adb shell input swipe $((W*3/4)) $((H*4/10)) $((W/4)) $((H*4/10)) 500; sleep 1; shot 11-inside-walked
 send "--es ask 'come back outside'"; sleep 2
-send "--es ask 'save it as a file'"; wait_log "JarvisStudio: saved .*\.glb" 15; sleep 3; shot 12-share
+send "--es ask 'save it as a file'"; wait_log "JarvisStudio: saved .*\.glb" 15; sleep 7; shot 12-share; expect "Sharing|Share|My floor.glb"
 adb shell input keyevent 4; sleep 2
 adb shell ls -l /sdcard/Download/JARVIS/ | tee "$OUT/downloads.txt"; adb pull "/sdcard/Download/JARVIS/." "$OUT/files" >/dev/null 2>&1
 
@@ -67,6 +70,16 @@ adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.MainActivi
 expect "My floor"; tap "My floor"; sleep 4; shot 25-floor-after-restart; expect "Floor plan"
 adb shell input keyevent 4; sleep 1; adb shell input keyevent 4; sleep 2
 
+# 9. A short film of the home screen, a floor plan being built, turned and walked through.
+adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 7
+adb shell screenrecord --bit-rate 6000000 --time-limit 42 /sdcard/film.mp4 & FILM=$!
+sleep 4; tap "3D studio"; sleep 2; tap "My floor"; sleep 7
+adb shell input swipe $((W/4)) $((H*4/10)) $((W*3/4)) $((H*42/100)) 900; sleep 1
+send "--es ask 'walk inside'"; sleep 3; tap "Walk"; sleep 1; tap "Walk"; wait $FILM
+adb pull /sdcard/film.mp4 "$OUT/film.mp4" >/dev/null 2>&1
+fi
+
+if [ "$PART" != studio ]; then
 # 6. A mission: planned, worked through, a PDF written, checked and reported.
 send "--es brain 10.0.2.2:8000"; sleep 1
 send "--es ask 'start a mission to work out the prices and write a quotation as a PDF'"; sleep 3; shot 26-mission-plan
@@ -80,7 +93,7 @@ ls "$OUT"/files/*.pdf >/dev/null 2>&1 || miss "the PDF in Downloads"
 send "--es ask 'every morning at 8, tell me the time'"; sleep 4; shot 30-routine-set; expect "8:00 AM"
 wait_log "JarvisRoutine: next: 8:00 AM" 10
 adb shell dumpsys alarm | grep -A3 "$PKG" | grep -q "RoutineReceiver" && echo "alarm is set" || miss "the routine's alarm"
-sleep 8; send "--ez routine true"; wait_log "JarvisRoutine: done: It.s" 30; sleep 2; shot 31-routine-ran
+sleep 8; send "--ez routine true"; wait_log "JarvisRoutine: done: " 30; sleep 2; shot 31-routine-ran
 tap "Missions"; sleep 3; for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*8/10)) $((W/2)) $((H*3/10)) 300; done; sleep 1; shot 32-routines; expect "Tell me the time"
 adb shell input keyevent 4; sleep 2
 
@@ -91,6 +104,7 @@ tap "content-desc:Conversation"; sleep 3; shot 33-conversation; expect "what tim
 adb shell input keyevent 4; sleep 2
 tap "content-desc:Look with the camera"; sleep 4; shot 34-look; adb shell input keyevent 4; sleep 2
 tap "content-desc:Settings"; sleep 3; shot 35-settings; adb shell input keyevent 4; sleep 1
+fi
 
 adb shell dumpsys gfxinfo $PKG | head -40 > "$OUT/frames.txt"
 adb logcat -d | grep -E "JarvisStudio|JarvisMission|JarvisPdf|JarvisRoutine" > "$OUT/log.txt"

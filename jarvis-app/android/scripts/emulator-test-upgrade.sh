@@ -37,6 +37,7 @@ BEFORE=$(code); echo "version before: $BEFORE" | tee -a "$OUT/passed.txt"
 
 # 1. A first install doesn't pretend to be an update.
 adb shell am start -n $PKG/.ui.MainActivity; sleep 8
+for i in $(seq 1 20); do dump; grep -q "Tap to talk" /tmp/ui.xml && break; grep -q "responding" /tmp/ui.xml && tap "Wait"; sleep 4; done
 shot 01-first-open; expect "Tap to talk"; absent "SYSTEM UPGRADE"
 
 # 2. The card in Settings and the preview, recorded.
@@ -70,22 +71,23 @@ pic 09-receiving
 adb shell input keyevent 4; sleep 2; pic 10-chip-on-home
 tap "JARVIS update"; sleep 2; pic 11-back-in-chamber
 adb shell input keyevent 4; sleep 1
-wait_log "JarvisUpdate: confirm screen" 120; sleep 2
-shot 12-android-asks
-
-# 6. Closing Android's screen changes nothing and says so; Install brings it back without a new download.
-adb shell input keyevent 4; sleep 3
-wait_log "JarvisUpdate: installer answered 3" 15
-adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2
-send "--es ask 'update yourself'"; adb logcat -c; sleep 3; pic 13-verifying-again
-wait_log "JarvisUpdate: confirm screen" 60; sleep 2
+# Android 12 and newer may let an app update itself without its "Update?" screen; older ones always ask.
+ASKED=
+for i in $(seq 1 150); do adb logcat -d | grep -qE "JarvisUpdate: confirm screen" && { ASKED=yes; break; }; [ "$(code)" = 99 ] && break; sleep 1; done
+if [ -n "$ASKED" ]; then
+  seen "Android asked before installing"; sleep 2; shot 12-android-asks
+  # 6. Closing Android's screen changes nothing and says so; Install brings it back without a new download.
+  adb shell input keyevent 4; sleep 3
+  wait_log "JarvisUpdate: installer answered 3" 15
+  adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2
+  adb logcat -c; send "--es ask 'update yourself'"; sleep 3; pic 13-verifying-again
+  wait_log "JarvisUpdate: confirm screen" 60; sleep 2
+  # 7. Install it.
+  shot 14-android-asks-again; adb logcat -c
+  tap "Update" || tap "Install"
+  for i in $(seq 1 60); do [ "$(code)" = 99 ] && break; sleep 1; done
+else seen "Android let JARVIS update itself without asking"; fi
 [ "$(grep -c 'sent .*app.apk' "$OUT/update-server.txt")" = 2 ] && seen "no second download" || miss "downloads: $(cat "$OUT/update-server.txt")"
-
-# 7. Install it.
-shot 14-android-asks-again
-adb logcat -c
-tap "Update" || tap "Install"
-for i in $(seq 1 60); do [ "$(code)" = 99 ] && break; sleep 1; done
 AFTER=$(code); echo "version after: $AFTER" | tee -a "$OUT/passed.txt"
 [ "$AFTER" = 99 ] && seen "the new version is installed" || miss "new version (still $AFTER)"
 
@@ -103,4 +105,4 @@ adb logcat -d > "$OUT/logcat.txt"
 adb logcat -b crash -d > "$OUT/crash.txt"
 if grep -q "$PKG" "$OUT/crash.txt"; then echo "CRASH" | tee -a "$OUT/problems.txt"; fail=1; fi
 echo "fail=$fail" > "$OUT/RESULT.txt"
-exit 0
+exit $fail

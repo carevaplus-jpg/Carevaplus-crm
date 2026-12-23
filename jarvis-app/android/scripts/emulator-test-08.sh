@@ -227,4 +227,4 @@ grep -E "JarvisVoice|JarvisAnnounce|JarvisReminder|cloud voice" "$OUT/logcat.txt
 if grep -q "FATAL EXCEPTION" "$OUT/logcat.txt"; then echo "CRASH" | tee -a "$OUT/problems.txt"; fail=1; fi
 kill $MOCK 2>/dev/null
 echo "fail=$fail" > "$OUT/RESULT.txt"
-exit 0
+exit $fail

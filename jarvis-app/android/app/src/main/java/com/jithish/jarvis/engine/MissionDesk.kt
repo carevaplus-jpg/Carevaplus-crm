@@ -37,7 +37,8 @@ class MissionDesk(private val context: Context, private val store: SecureStore, 
     val running: Mission? get() = _list.value.firstOrNull { it.running }
 
     /** Starts it, or says why not. */
-    fun start(goal: String): String {
+    fun start(asked: String): String {
+        val goal = asked.trim().replaceFirstChar { it.uppercase() }
         running?.let { return "I'm still on a mission: ${it.goal}. Say \"stop the mission\" first, or wait for it." }
         val id = System.currentTimeMillis()
         _list.update { (listOf(Mission(id, goal)) + it).take(12) }

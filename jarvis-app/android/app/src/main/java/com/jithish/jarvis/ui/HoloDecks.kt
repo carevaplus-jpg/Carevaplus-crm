@@ -128,15 +128,16 @@ fun HomeDeck(
             // The core is drawn in this space.
             Spacer(Modifier.height(tall * (if (short) 0.455f else 0.50f) - 30.dp))
             Text(v.word.uppercase(), color = v.tint, fontSize = 11.5.sp, letterSpacing = 3.5.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.height(18.dp))
-            Box(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp), contentAlignment = Alignment.TopCenter) {
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp), contentAlignment = Alignment.TopCenter) {
+                val space = maxHeight
                 val shown by animateFloatAsState(if (v.caption.isNotBlank()) 1f else 0f, tween(if (v.caption.isNotBlank()) 250 else 600), label = "caption")
                 var last by remember { mutableStateOf("") }; if (v.caption.isNotBlank()) last = v.caption
                 Text(if (v.hearing) "\u201C$last\u201D" else last, color = if (v.hearing) lerp(v.tint, Color.White, 0.6f) else J.text, fontSize = if (short || last.length > 90) 16.5.sp else 20.sp, lineHeight = if (short || last.length > 90) 22.sp else 27.sp, textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light, modifier = Modifier.alpha(shown))
-                if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty()) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Tap to talk, or try", color = J.text2, fontSize = 13.sp)
                     Spacer(Modifier.height(10.dp))
-                    v.hints.chunked(2).take(if (short) 1 else 2).forEach { pair -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { pair.forEach { h -> HoloChip(h, tint = v.tint) { onHint(h) } } } }
+                    v.hints.chunked(2).take(if (space < 126.dp) 1 else 2).forEach { pair -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { pair.forEach { h -> HoloChip(h, tint = v.tint) { onHint(h) } } } }
                 }
             }
             v.mission?.let { m -> MissionStrip(m, onMission); Spacer(Modifier.height(10.dp)) }
