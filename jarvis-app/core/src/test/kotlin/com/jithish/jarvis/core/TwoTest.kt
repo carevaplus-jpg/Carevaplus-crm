@@ -108,6 +108,12 @@ class TwoTest {
 
     private fun route(n: String) = Route("p$n", n, "https://$n", "k", n)
 
+    @Test fun ownComputerGetsLonger() = runTest {
+        val mine = route("mine").copy(baseUrl = "http://192.168.1.20:8000/v1"); val cloud = route("cloud"); var asked = false
+        val brain = Brain({ r, _, _ -> if (r == cloud) asked = true else delay(9_000); TransportResult.Ok(r.providerId, emptyList(), "stop") }, { listOf(mine, cloud) }) { currentMs() }
+        assertTrue(brain.complete(listOf(Msg.user("hi")), emptyList(), {}) is BrainResult.Ok); assertTrue(!asked)
+    }
+
     @Test fun slowBrainIsOvertaken() = runTest {
         val slow = route("slow"); val fast = route("fast"); val said = StringBuilder(); var cancelled = false
         val brain = Brain({ r, _, onText -> if (r == slow) { try { delay(20_000) } catch (e: kotlinx.coroutines.CancellationException) { cancelled = true; throw e }; TransportResult.Ok("late", emptyList(), "stop") } else { delay(300); onText("Hel"); delay(100); onText("lo"); TransportResult.Ok("Hello", emptyList(), "stop") } }, { listOf(slow, fast) }) { testTimeSource.markNow().let { currentMs() } }

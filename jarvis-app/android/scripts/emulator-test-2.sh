@@ -41,7 +41,7 @@ send "--es ask 'show it as a hologram'"; sleep 3; shot 09-hologram; send "--es a
 send "--es ask 'walk inside'"; sleep 3; shot 10-inside; expect "Drag to look around"
 tap "Walk"; sleep 1; tap "Walk"; sleep 1; adb shell input swipe $((W*3/4)) $((H*4/10)) $((W/4)) $((H*4/10)) 500; sleep 1; shot 11-inside-walked
 send "--es ask 'come back outside'"; sleep 2
-send "--es ask 'save it as a file'"; wait_log "JarvisStudio: saved .*\.glb" 15; sleep 7; shot 12-share; expect "Sharing|Share|My floor.glb"
+send "--es ask 'save it as a file'"; wait_log "JarvisStudio: saved .*\.glb" 15; sleep 7; shot 12-share; expect "My floor.glb"
 adb shell input keyevent 4; sleep 2
 adb shell ls -l /sdcard/Download/JARVIS/ | tee "$OUT/downloads.txt"; adb pull "/sdcard/Download/JARVIS/." "$OUT/files" >/dev/null 2>&1
 

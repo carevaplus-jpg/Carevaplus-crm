@@ -42,7 +42,13 @@ object Shelf {
         context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(s.uri, s.mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess || share(context, s)
 
-    fun share(context: Context, s: Saved): Boolean = runCatching {
+    fun share(context: Context, saved: Saved): Boolean = runCatching {
+        // A copy under its own name, so the app that gets it shows "My floor.glb" and not a number.
+        val s = runCatching {
+            val f = File(File(context.cacheDir, "share").apply { mkdirs() }, saved.name.replace('/', ' '))
+            context.contentResolver.openInputStream(saved.uri)!!.use { i -> f.outputStream().use { i.copyTo(it) } }
+            saved.copy(uri = FileProvider.getUriForFile(context, context.packageName + ".files", f))
+        }.getOrDefault(saved)
         val send = Intent(Intent.ACTION_SEND).setType(s.mime).putExtra(Intent.EXTRA_STREAM, s.uri).putExtra(Intent.EXTRA_TITLE, s.name).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         send.clipData = android.content.ClipData.newRawUri(s.name, s.uri)
         context.startActivity(Intent.createChooser(send, s.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION))

@@ -77,7 +77,7 @@ class Brain(
 
     /**
      * 2.0.0: asks the first brain, and when it hasn't said a word within [slow] ms, asks the next one
-     * too. Whichever speaks first gives the whole answer; the others are cancelled.
+     * too (the owner's own computer gets six times as long). Whichever speaks first gives the whole answer; the others are cancelled.
      */
     private suspend fun race(
         messages: List<Msg>, tools: List<JsonObject>, temperature: Double, waiting: ArrayDeque<Route>, slow: Long, reasons: MutableList<String>, onText: (String) -> Unit,
@@ -102,7 +102,7 @@ class Brain(
         try {
             while (true) {
                 if (running.isEmpty()) ask(waiting.removeFirstOrNull() ?: return@coroutineScope null)
-                val n = if (speaker == null && waiting.isNotEmpty() && running.size < 3) withTimeoutOrNull(slow) { news.receive() } else news.receive()
+                val n = if (speaker == null && waiting.isNotEmpty() && running.size < 3) withTimeoutOrNull(if (running.keys.any { it.own }) slow * 6 else slow) { news.receive() } else news.receive()
                 when (n) {
                     null -> ask(waiting.removeFirst())
                     is News.Words -> { if (speaker == null && n.route in running) picks(n.route); if (speaker == n.route) onText(n.piece) }

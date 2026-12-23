@@ -53,6 +53,9 @@ data class Route(
 ) {
     val key: String get() = "$providerId/$model"
 
+    /** The owner's own computer: slower to start than the big clouds, and chosen on purpose, so it gets longer. */
+    val own: Boolean get() = baseUrl.startsWith("http://") || baseUrl.contains(".ts.net")
+
     /** gpt-oss models answer faster with little hidden reasoning; only Groq takes this setting. */
     val reasoningEffort: String? get() = if (providerId == "groq" && model.contains("gpt-oss")) "low" else null
 }
