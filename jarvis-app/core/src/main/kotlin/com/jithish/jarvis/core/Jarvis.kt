@@ -1,5 +1,7 @@
 package com.jithish.jarvis.core
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -214,10 +216,14 @@ class Jarvis(
                     }
                     val assistant = Msg("assistant", said.ifBlank { null }, calls)
                     messages += assistant; newMessages += assistant
-                    for (c in calls) {
-                        onStatus(statusFor(c))
+                    // 2.0.0: when everything asked for is only looked up, it's all looked up at once.
+                    val together = calls.size > 1 && calls.all { it.name in Tools.LOOKUPS }
+                    if (together) onStatus("Looking things up")
+                    val ahead = if (!together) null else kotlinx.coroutines.coroutineScope { calls.map { c -> async { runTool(c) } }.awaitAll() }
+                    for ((n, c) in calls.withIndex()) {
+                        if (!together) onStatus(statusFor(c))
                         lastTool = c.name
-                        val out = runCatching { tools.run(c) }.getOrElse { "Failed: ${it.message}" }
+                        val out = ahead?.get(n) ?: runTool(c)
                         val toolMsg = Msg("tool", out.take(6000), toolCallId = c.id)
                         messages += toolMsg; newMessages += toolMsg
                     }
@@ -231,6 +237,8 @@ class Jarvis(
         newMessages += Msg.assistant(reply)
         return Turn(reply, newMessages, source, lastTool)
     }
+
+    private suspend fun runTool(c: ToolCall): String = try { tools.run(c) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { "Failed: ${e.message}" }
 
     private suspend fun fallbackOffline(
         system: String, history: List<Msg>, text: String, user: Msg,
@@ -323,11 +331,16 @@ class Jarvis(
         Tools.SCREEN_SENSE -> "Looking at your screen"
         Tools.TV -> "On the TV"
         Tools.PC -> "On your computer"
+        Tools.MISSION -> "Planning the mission"
+        Tools.STUDIO -> "Opening the 3D studio"
+        Tools.ROUTINE -> "Setting the routine"
+        Tools.PDF -> "Writing the document"
+        Tools.WEB_LOOKUP -> "Looking it up"
         else -> "Working on it"
     }
 
     companion object {
-        const val MAX_STEPS = 5
+        const val MAX_STEPS = 8
         const val MAX_HISTORY = 16
         private val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
         private val fullFmt = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, h:mm a", Locale.ENGLISH)

@@ -88,12 +88,13 @@ class MainActivity : ComponentActivity() {
     private val listenRequest = mutableStateOf(0)
     private val workbenchRequest = mutableStateOf(0)
     private val upgradeRequest = mutableStateOf(0 to false)
+    private val screenRequest = mutableStateOf<Pair<Int, Screen>>(0 to Screen.Home)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         handle(intent)
-        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value, workbenchRequest.value, upgradeRequest.value) } }
+        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value, workbenchRequest.value, upgradeRequest.value, screenRequest.value) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -129,18 +130,19 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(EXTRA_WORKBENCH)
             workbenchRequest.value++
         }
+        for ((extra, to) in listOf(EXTRA_STUDIO to Screen.Studio, EXTRA_MISSIONS to Screen.Missions)) if (intent?.getBooleanExtra(extra, false) == true) { intent.removeExtra(extra); screenRequest.value = (screenRequest.value.first + 1) to to }
         if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true || intent?.action == Intent.ACTION_ASSIST) {
             listenRequest.value++
         }
     }
 
-    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview" }
+    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_STUDIO = "studio"; const val EXTRA_MISSIONS = "missions"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview" }
 }
 
-enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench }
+enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench, Studio, Missions }
 
 @Composable
-fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, upgradeRequest: Pair<Int, Boolean> = 0 to false) {
+fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, upgradeRequest: Pair<Int, Boolean> = 0 to false, screenRequest: Pair<Int, Screen> = 0 to Screen.Home) {
     val state by engine.state.collectAsState()
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     val context = LocalContext.current
@@ -158,6 +160,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
     LaunchedEffect(Unit) { if (arrival != null && listenRequest == 0 && upgrade == UpgradeShown.None) { BootState.played = true; upgrade = UpgradeShown.Arrived } }
     LaunchedEffect(upgradeRequest) { if (upgradeRequest.first > 0) upgrade = if (upgradeRequest.second) UpgradeShown.Preview else UpgradeShown.Real }
     LaunchedEffect(listenRequest) { if (listenRequest > 0) upgrade = UpgradeShown.None }
+    LaunchedEffect(screenRequest) { if (screenRequest.first > 0) screen = screenRequest.second }
     LaunchedEffect(workbenchRequest) { if (workbenchRequest > 0) screen = Screen.Workbench }
     // 0.5.0: one tap on the home banner switches "Hey Jarvis" on, asking for the microphone if needed.
     val wakeMicLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -177,7 +180,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
         ) notifLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
-    BackHandler(enabled = screen != Screen.Home) { screen = if (screen == Screen.Memory) Screen.Settings else Screen.Home }
+    BackHandler(enabled = screen != Screen.Home) { screen = when (screen) { Screen.Memory -> Screen.Settings; Screen.Workbench -> Screen.Studio; else -> Screen.Home } }
 
     var visionQuestion by rememberSaveable { mutableStateOf("") }
     var visionAuto by remember { mutableStateOf(false) }
@@ -188,17 +191,20 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 is UiEvent.OpenVision -> { visionQuestion = e.question; visionAuto = e.auto; screen = Screen.Vision }
                 is UiEvent.Scroll -> chatScroll.animateScrollBy(if (e.down) 420f else -420f)
                 is UiEvent.Upgrade -> upgrade = if (e.preview) UpgradeShown.Preview else UpgradeShown.Real
+                UiEvent.Studio -> screen = Screen.Studio
+                UiEvent.Missions -> screen = Screen.Missions
                 is UiEvent.Workbench -> screen = if (e.open) Screen.Workbench else Screen.Home
             }
         }
     }
     val settingsNow by engine.settings.flow.collectAsState()
     // Hands and eyes run only on the main screens, never on top of the camera screen.
-    val sensesOn = (settingsNow.gestures || settingsNow.eyeControl) && screen in setOf(Screen.Home, Screen.Chat, Screen.Hologram, Screen.Workbench)
+    val sensesOn = (settingsNow.gestures || settingsNow.eyeControl) && screen in setOf(Screen.Home, Screen.Chat, Screen.Hologram, Screen.Workbench, Screen.Studio)
 
     val backdrop: @Composable (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) -> Unit = { inner ->
-        if (settingsNow.homeLook == "glass") GlassWallpaper(accent = if (state.phase == Phase.Thinking) J.violet else Color(0xFFFF9A3D), content = inner)
-        else AuroraBackground(accent = if (state.phase == Phase.Thinking) J.violet else J.cyan, content = inner)
+        // Full-screen pictures bring their own room.
+        if (screen in setOf(Screen.Studio, Screen.Missions, Screen.Vision) || (screen == Screen.Home && settingsNow.homeLook == "voice")) Box(Modifier.fillMaxSize().background(Color(0xFF020409)), content = inner)
+        else HoloRoom(if (state.phase == Phase.Thinking) J.violet else J.cyan, content = inner)
     }
     backdrop {
         AnimatedContent(
@@ -211,7 +217,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
         ) { s ->
             when (s) {
                 Screen.Home -> if (settingsNow.homeLook == "voice") {
-                    VoiceHome(engine, state, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings }, onWorkbench = { screen = Screen.Workbench })
+                    VoiceHome(engine, state, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings }, onStudio = { screen = Screen.Studio }, onMissions = { screen = Screen.Missions }, onLook = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision })
                 } else if (settingsNow.homeLook == "glass") {
                     GlassHome(engine, state, talk, onChat = { screen = Screen.Chat }, onSettings = { screen = Screen.Settings },
                         onVision = { visionQuestion = ""; visionAuto = false; screen = Screen.Vision }, onHologram = { screen = Screen.Hologram }, onEnableWake = enableWake)
@@ -225,7 +231,9 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 Screen.Chat -> ChatScreen(engine, state, onBack = { screen = Screen.Home })
                 Screen.Vision -> VisionScreen(engine, visionQuestion, visionAuto, onBack = { screen = Screen.Home })
                 Screen.Hologram -> HologramMode(engine, state, onExit = { screen = Screen.Home }, talk = talk)
-                Screen.Workbench -> Workbench(engine, state, onExit = { screen = Screen.Home })
+                Screen.Workbench -> Workbench(engine, state, onStudio = { engine.openStudio(true) }, onExit = { screen = Screen.Home })
+                Screen.Studio -> StudioScreen(engine, state, onBench = { screen = Screen.Workbench }, onExit = { screen = Screen.Home })
+                Screen.Missions -> MissionsScreen(engine, state, talk, onBack = { screen = Screen.Home })
                 Screen.Settings -> SettingsScreen(engine, onBack = { screen = Screen.Home }, onMemory = { screen = Screen.Memory })
                 Screen.Memory -> MemoryScreen(engine, onBack = { screen = Screen.Settings })
             }
@@ -464,8 +472,10 @@ fun HomeScreen(
 
 @Composable
 fun ConfirmOverlay(title: String, detail: String, yes: String, onYes: () -> Unit, onNo: () -> Unit) {
-    Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).plainClick {}, contentAlignment = Alignment.BottomCenter) {
-        Column(Modifier.fillMaxWidth().safeDrawingPadding().padding(16.dp).glass(RoundedCornerShape(28.dp), strong = true).padding(22.dp)) {
+    Box(Modifier.fillMaxSize().background(Color(0xB3020409)).plainClick {}, contentAlignment = Alignment.BottomCenter) {
+        Column(Modifier.fillMaxWidth().safeDrawingPadding().padding(16.dp).glass(RoundedCornerShape(26.dp), strong = true).padding(22.dp)) {
+            Text("YOUR WORD FIRST", color = J.cyan, fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
             Text(title, color = J.text, style = MaterialTheme.typography.headlineSmall)
             if (detail.isNotBlank()) {
                 Spacer(Modifier.height(8.dp))
@@ -482,17 +492,31 @@ fun ConfirmOverlay(title: String, detail: String, yes: String, onYes: () -> Unit
     }
 }
 
+/** 2.0.0: missions and daily routines, joined to the engine. */
 @Composable
-fun BigButton(label: String, modifier: Modifier = Modifier, filled: Boolean = true, color: Color = J.cyan, onClick: () -> Unit) {
-    Box(
-        modifier.height(52.dp).clip(RoundedCornerShape(26.dp))
-            .then(if (filled) Modifier.background(color) else Modifier.glass(RoundedCornerShape(26.dp)))
-            .springClick(onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = if (filled) Color(0xFF00131C) else J.text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+fun MissionsScreen(engine: Engine, state: UiState, talk: () -> Unit, onBack: () -> Unit) {
+    val list by engine.missions.list.collectAsState(); val s by engine.settings.flow.collectAsState(); val context = LocalContext.current
+    val routines = remember(s.dailyRoutines) { com.jithish.jarvis.engine.RoutineAlarms.list() }
+    var asking by remember { mutableStateOf(0) }
+    fun listen(kind: Int, then: (String) -> Unit) { if (!engine.hasMicPermission()) { talk(); return }; asking = kind; engine.listenForText { h -> asking = 0; then(h) } }
+    Box(Modifier.fillMaxSize()) {
+        MissionDeck(list, routines, Modifier.safeDrawingPadding().imePadding(), onBack,
+            onStart = { listen(1) { h -> engine.submitTyped("mission: $h") } }, onExample = { engine.submitTyped("mission: $it") }, onStop = { engine.missions.stop() }, onForget = { engine.missions.forget(it) },
+            onRoutine = { id, on -> com.jithish.jarvis.engine.RoutineAlarms.set(context, id, on) }, onRemoveRoutine = { com.jithish.jarvis.engine.RoutineAlarms.remove(context, it) },
+            onAddRoutine = { listen(2) { h -> if (com.jithish.jarvis.core.DailyRoutines.parse(h, 1) != null) engine.submitTyped(h) else engine.notice("Say when and what, like \"every day at 8, tell me the weather\".") } })
+        val line = if (state.phase == Phase.Listening && asking > 0) state.heard.ifBlank { if (asking == 1) "Tell me the job" else "Say when and what, like every day at 8, tell me the weather" } else state.notice
+        if (line != null) Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
+            Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), strong = true).plainClick { engine.dismissNotice() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (state.phase == Phase.Listening) { HoloRing(state.level, J.violet, 34.dp, spinning = true); Spacer(Modifier.width(12.dp)) }
+                Text(line, color = J.text, fontSize = 15.sp)
+            }
+        }
+        state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
     }
 }
+
+@Composable
+fun BigButton(label: String, modifier: Modifier = Modifier, filled: Boolean = true, color: Color = J.cyan, onClick: () -> Unit) = HoloButton(label, modifier, color, filled, onClick = onClick)
 
 @Composable
 fun Pill(label: String, onClick: () -> Unit) {

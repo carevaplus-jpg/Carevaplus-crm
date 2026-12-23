@@ -121,13 +121,21 @@ fun VisionScreen(engine: Engine, question: String, autoCapture: Boolean, onBack:
         Box(Modifier.fillMaxWidth().height(140.dp).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.75f), Color.Transparent))))
         Box(Modifier.fillMaxWidth().height(380.dp).align(Alignment.BottomCenter).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))))
         // HUD frame corners.
-        Box(Modifier.fillMaxSize().padding(42.dp).border(1.dp, J.cyan.copy(alpha = 0.35f), RoundedCornerShape(28.dp)))
+        val clock = frameClock(calm = !busy && state.status != "Looking"); val seeing = busy || state.status == "Looking"
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val t = clock.value; val w = size.width; val h = size.height; val c = androidx.compose.ui.geometry.Offset(w / 2, h * 0.40f); val r = w * 0.36f; val tint = if (seeing) J.violet else J.cyan
+            // A viewfinder that locks on, a turning ring, and a band of light while it reads.
+            brackets(tint, c, r / 2.42f, t)
+            for (k in 0..2) drawArc(tint.copy(alpha = 0.5f), t * (if (seeing) 120f else 16f) + k * 120f, 40f, false, androidx.compose.ui.geometry.Offset(c.x - r * 0.72f, c.y - r * 0.72f), androidx.compose.ui.geometry.Size(r * 1.44f, r * 1.44f), style = androidx.compose.ui.graphics.drawscope.Stroke(3f))
+            drawCircle(tint.copy(alpha = 0.9f), 3.5f, c)
+            if (seeing) { val y = c.y - r + 2 * r * (0.5f + 0.5f * kotlin.math.sin(t * 3f)); drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, tint.copy(alpha = 0.45f), Color.Transparent), y - 40f, y + 40f), androidx.compose.ui.geometry.Offset(c.x - r, y - 40f), androidx.compose.ui.geometry.Size(r * 2, 80f)) }
+        }
 
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RoundButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack)
                 Spacer(Modifier.width(12.dp))
-                Text("JARVIS VISION", color = J.text, letterSpacing = 3.sp, fontSize = 14.sp)
+                Text("JARVIS vision", color = J.text, letterSpacing = 1.2.sp, fontSize = 20.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Light)
             }
             Spacer(Modifier.weight(1f))
             val answer = when {

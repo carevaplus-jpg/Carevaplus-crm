@@ -397,7 +397,10 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 0.9.0 test hooks: ring a reminder now; point live answers at a stand-in server.
             // 1.0.0 test hooks: start a live job; point Astra at a stand-in server.
             intent.hasExtra("live") -> e.startLive(intent.getStringExtra("live").orEmpty(), intent.getBooleanExtra("hard", false))
-            intent.hasExtra("testplan") -> e.importTestPlan()
+            // 2.0.0 test hooks: which brain to use; run the first daily routine now; let go of the app's memory of the screen.
+            intent.hasExtra("brain") -> e.useOpenJarvis(intent.getStringExtra("brain").orEmpty(), "qwen3:8b")
+            intent.hasExtra("routine") -> com.jithish.jarvis.engine.RoutineAlarms.list().firstOrNull()?.let { e.runRoutine(it) }
+            intent.hasExtra("testplan") -> e.studio.sample()
             intent.hasExtra("tvsetup") -> { e.settings.update { it.copy(tvAddress = intent.getStringExtra("tvsetup").orEmpty(), tvCode = "", tvLink = "", tvGtvPin = "", tvSimpleIp = false) }
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { e.setupTv() } }
             intent.hasExtra("tvdo") -> kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { android.util.Log.i("JarvisTv", "tv said: " + e.tvTool(intent.getStringExtra("tvdo").orEmpty(), intent.getStringExtra("tvvalue").orEmpty())) }
@@ -423,6 +426,7 @@ class BootReceiver : android.content.BroadcastReceiver() {
         if (JarvisApp.engine.settings.value.wakeEnabled) WakeScreen.postRestartNote(context)
         // 0.9.0: reminders survive a restart or an update.
         runCatching { com.jithish.jarvis.engine.ReminderAlarms.rescheduleAll(context) }
+        runCatching { com.jithish.jarvis.engine.RoutineAlarms.rescheduleAll(context) }
         // 1.3.0: the new version comes back by itself when the owner was watching the update.
         if (a == Intent.ACTION_MY_PACKAGE_REPLACED) JarvisApp.engine.afterUpgrade()
     }

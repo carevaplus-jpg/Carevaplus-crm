@@ -16,6 +16,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -27,7 +28,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -44,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import com.jithish.jarvis.JarvisApp
 import com.jithish.jarvis.core.Reminder
 import com.jithish.jarvis.core.Reminders
-import com.jithish.jarvis.ui.Orb
 
 /**
  * 0.9.0: reminders that ring like an alarm. JARVIS keeps them in its encrypted settings and
@@ -193,7 +193,9 @@ class ReminderActivity : ComponentActivity() {
         id = intent.getLongExtra(ReminderAlarms.EXTRA_ID, -1)
         val r = ReminderAlarms.list().firstOrNull { it.id == id }
         if (r == null) { finish(); return }
-        setContent { RingScreen(r.text, onDone = { ReminderAlarms.remove(this, id); finish() }, onSnooze = { snooze() }) }
+        val at = android.text.format.DateFormat.getTimeFormat(this).format(java.util.Date())
+        enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
+        setContent { com.jithish.jarvis.ui.RingDeck(r.text, at, "Snooze ${ReminderAlarms.SNOOZE_MIN} min", Modifier.safeDrawingPadding(), onDone = { ReminderAlarms.remove(this, id); finish() }, onSnooze = { snooze() }) }
     }
 
     private fun snooze() {
@@ -208,33 +210,4 @@ class ReminderActivity : ComponentActivity() {
     }
 
     companion object { @Volatile var current: ReminderActivity? = null }
-}
-
-@Composable
-private fun RingScreen(text: String, onDone: () -> Unit, onSnooze: () -> Unit) {
-    Box(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF02060C), Color(0xFF061420), Color(0xFF02060C)))),
-        contentAlignment = Alignment.Center,
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(28.dp)) {
-            Text("REMINDER", color = Color(0xFF52D8FF), fontSize = 13.sp, letterSpacing = 4.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(28.dp))
-            Orb(Phase.Speaking, 0.4f, size = 170.dp)
-            Spacer(Modifier.height(28.dp))
-            Text(text.replaceFirstChar { it.uppercase() }, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center, lineHeight = 32.sp)
-            Spacer(Modifier.height(48.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Pill("Snooze ${ReminderAlarms.SNOOZE_MIN} min", Color(0x22FFFFFF), onSnooze)
-                Pill("Done", Color(0xFF1FA8D6), onDone)
-            }
-        }
-    }
-}
-
-@Composable
-private fun Pill(label: String, fill: Color, onClick: () -> Unit) {
-    Box(
-        Modifier.clip(RoundedCornerShape(28.dp)).background(fill).border(1.dp, Color(0x5552D8FF), RoundedCornerShape(28.dp))
-            .clickable(onClick = onClick).padding(horizontal = 26.dp, vertical = 16.dp),
-    ) { Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Medium) }
 }

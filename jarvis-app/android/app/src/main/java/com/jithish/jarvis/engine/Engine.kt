@@ -117,6 +117,9 @@ sealed class UiEvent {
     data class Workbench(val open: Boolean) : UiEvent()
     /** 1.3.0: open the upgrade chamber, on the real update or its preview. */
     data class Upgrade(val preview: Boolean) : UiEvent()
+    /** 2.0.0: open the 3D studio or the missions page. */
+    data object Studio : UiEvent()
+    data object Missions : UiEvent()
 }
 
 data class UiState(
@@ -243,7 +246,9 @@ class Engine(private val context: Context) {
     private val _voiceLevel = MutableStateFlow(0f)
     /** How loud JARVIS's voice is right now (0 to 1), so the HUD moves with the real sound. */
     val voiceLevel: StateFlow<Float> = _voiceLevel.asStateFlow()
-    private var history = mutableListOf<Msg>()
+    private var talk = com.jithish.jarvis.core.Talk.fromJson(store.get(TALK_KEY), System.currentTimeMillis())
+    private var history = com.jithish.jarvis.core.Talk.history(talk).toMutableList()
+    private fun forgetTalk() { talk = emptyList(); store.put(TALK_KEY, null) }
     private var turnJob: Job? = null
     private var lineId = 0L
     private var followUp = false
@@ -652,6 +657,11 @@ class Engine(private val context: Context) {
             scope.launch { configureVoice(); speaker.speak("Noted, ${settings.value.addressAs.ifBlank { "sir" }}.") }
             return
         }
+        // 2.0.0: the 3D studio, missions and daily routines are understood on the phone, with no brain needed.
+        com.jithish.jarvis.core.StudioCommand.parse(clean, studioOpen && activityVisible)?.let { c -> onPhone(clean, "studio") { studioCommand(c) }; return }
+        if (Regex("""\b(?:stop|cancel|end)\b.*\bmission\b""", RegexOption.IGNORE_CASE).containsMatchIn(clean)) { onPhone(clean, "mission") { if (missions.stop()) "Mission stopped." else "There's no mission running." }; return }
+        com.jithish.jarvis.core.MissionRunner.asked(clean)?.let { job -> onPhone(clean, Tools.MISSION) { startMission(job) }; return }
+        com.jithish.jarvis.core.DailyRoutines.parse(clean, System.currentTimeMillis())?.let { d -> onPhone(clean, Tools.ROUTINE) { RoutineAlarms.add(context, d) }; return }
         // 0.9.0: the hologram workbench: "open the workshop", and inside it "take it apart", "zoom in", "next".
         WorkshopCommand.parse(clean, workbenchOpen && activityVisible)?.let { c ->
             runTurn(clean) { onText, _ ->
@@ -721,6 +731,13 @@ class Engine(private val context: Context) {
         runTurn(clean) { onText, onStatus -> jarvis.handle(clean, history.toList(), onText, onStatus) }
     }
 
+    /** A turn worked out on the phone, without the brain. */
+    private fun onPhone(clean: String, tool: String, work: () -> String) = runTurn(clean) { onText, _ ->
+        val t = withContext(Dispatchers.Main) { work() }
+        if (t.isNotBlank()) onText(t)
+        Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", tool)
+    }
+
     /** Answers a question about a camera photo (a data: URI). */
     fun see(question: String, imageDataUri: String) {
         listener.stop(); cancelTurn(); speaker.stop()
@@ -756,7 +773,13 @@ class Engine(private val context: Context) {
                 life.recordExchange(clean, turn.reply, private = PrivacyFilter(s.privateWords).reason(clean) != null)
                 saveLife()
             }
-            addLine(false, turn.reply, if (turn.source == "phone") "on your phone" else turn.source)
+            val from = if (turn.source == "phone") "on your phone" else turn.source
+            // 2.0.0: the conversation is kept, encrypted, so a restart doesn't wipe it. Private exchanges never are.
+            if (s.lifeMemory && !turn.failed && clean != "Hey Jarvis" && turn.reply.isNotBlank() && PrivacyFilter(s.privateWords).reason(clean) == null) {
+                talk = com.jithish.jarvis.core.Talk.add(talk, clean, turn.reply, from, System.currentTimeMillis()); val now = talk
+                scope.launch(Dispatchers.IO) { store.put(TALK_KEY, com.jithish.jarvis.core.Talk.toJson(now)) }
+            }
+            addLine(false, turn.reply, from)
             _state.update { it.copy(reply = turn.reply, status = "") }
             if (turn.lastTool == Tools.TRANSLATE_SCREEN) JarvisAccessibility.instance?.showBubble(turn.reply)
             if (turn.failed) sounds.play(Sounds.Cue.Error)
@@ -812,7 +835,7 @@ class Engine(private val context: Context) {
         }
         val result = withTimeoutOrNull(20_000) { answer.await() } ?: false
         listener.stop()
-        _state.update { it.copy(confirm = null, status = if (result) "Okay" else "Cancelled", phase = Phase.Thinking) }
+        _state.update { it.copy(confirm = null, status = if (turnJob?.isActive != true) "" else if (result) "Okay" else "Cancelled", phase = if (turnJob?.isActive == true) Phase.Thinking else Phase.Idle) }
         result
     }
 
@@ -848,7 +871,7 @@ class Engine(private val context: Context) {
 
     fun forgetFact(id: Long) { memory.remove(id); saveMemory() }
 
-    fun forgetEverything() { memory.clear(); history.clear(); life.clear(); saveMemory(); saveLife() }
+    fun forgetEverything() { forgetTalk(); clearConversation(); memory.clear(); history.clear(); life.clear(); saveMemory(); saveLife() }
 
     private fun saveMemory() {
         store.put(MEMORY_KEY, memory.toJson())
@@ -867,7 +890,7 @@ class Engine(private val context: Context) {
     }
 
     fun forgetPerson(name: String) { life.forgetPerson(name); saveLife() }
-    fun forgetConversations() { life.forgetConversations(); saveLife() }
+    fun forgetConversations() { forgetTalk(); life.forgetConversations(); saveLife() }
     fun forgetRoutines() { life.clearRoutines(); saveLife() }
     fun muteRoutine(key: String) { life.muteHabit(key); saveLife() }
 
@@ -888,6 +911,7 @@ class Engine(private val context: Context) {
     // ---------- Helpers ----------
 
     fun clearConversation() {
+        forgetTalk()
         history.clear()
         _state.update { it.copy(lines = emptyList(), reply = "", heard = "") }
     }
@@ -1746,68 +1770,140 @@ class Engine(private val context: Context) {
         }
     }
 
-    // ---------- 1.1.0: your own holograms and hands in the air ----------
+    // ---------- 2.0.0: 3D studio, missions, routines and documents ----------
 
-    private val customModels = java.util.concurrent.CopyOnWriteArrayList<com.jithish.jarvis.core.Model>()
-    fun allModels(): List<com.jithish.jarvis.core.Model> = customModels.toList() + Workshop.all
+    val studio = StudioRoom(context) { line -> scope.launch(Dispatchers.Main) { tell(line) } }
+    @Volatile var studioOpen = false
 
-    /** "make my floor 3D": the workbench opens the photo picker for this kind ("plan", "photo", "auto"). */
-    private val _importAsk = MutableStateFlow<String?>(null)
-    val importAsk: StateFlow<String?> = _importAsk.asStateFlow()
-    fun importAsked() { _importAsk.value = null }
+    /** How the open model is looked at. */
+    data class StudioPose(val solid: Boolean = true, val apart: Boolean = false, val walking: Boolean = false, val x: Float = 0f, val z: Float = 0f, val look: Float = 0f, val tilt: Float = 0f)
+    data class StudioAsk(val pick: Boolean, val kind: com.jithish.jarvis.core.StudioKind?, val n: Long = System.nanoTime())
+    private val _studioView = MutableStateFlow(StudioPose())
+    val studioView: StateFlow<StudioPose> = _studioView.asStateFlow()
+    private val _studioAsk = MutableStateFlow<StudioAsk?>(null)
+    val studioAsk: StateFlow<StudioAsk?> = _studioAsk.asStateFlow()
+    fun studioAsked() { _studioAsk.value = null }
 
-    /** Builds a hologram from a picture the owner picked, and puts it on the table. */
-    suspend fun importPicture(uri: android.net.Uri, kind: String): String = withContext(Dispatchers.Default) {
-        val bmp = runCatching {
-            val src = android.graphics.ImageDecoder.createSource(context.contentResolver, uri)
-            android.graphics.ImageDecoder.decodeBitmap(src) { d, info, _ ->
-                val scale = 200f / maxOf(info.size.width, info.size.height)
-                if (scale < 1f) d.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
-                d.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
-            }
-        }.getOrNull() ?: return@withContext "I couldn't open that picture."
-        val model = com.jithish.jarvis.core.Holo3D.build(grayOf(bmp), kind)
-        customModels.add(0, model)
-        while (customModels.size > 3) customModels.removeAt(customModels.size - 1)
-        withContext(Dispatchers.Main) {
-            _workbench.value = WorkbenchView(modelId = model.id, resets = _workbench.value.resets + 1)
-            _events.tryEmit(UiEvent.Workbench(true))
+    /** Opens the studio, from any app; with [pick] the owner's pictures open straight away. */
+    fun openStudio(pick: Boolean, kind: com.jithish.jarvis.core.StudioKind? = null) {
+        _studioView.value = StudioPose(); _studioAsk.value = StudioAsk(pick, kind)
+        if (activityVisible) _events.tryEmit(UiEvent.Studio)
+        else runCatching { context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_STUDIO, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+    }
+
+    fun studioShow(solid: Boolean? = null, apart: Boolean? = null) = _studioView.update { it.copy(solid = solid ?: it.solid, apart = apart ?: it.apart) }
+
+    fun studioWalk(on: Boolean): Boolean {
+        val plan = studio.state.value.solid?.mesh?.plan
+        if (!on) { _studioView.update { it.copy(walking = false) }; return true }
+        val s = (plan ?: return false).start(); _studioView.update { it.copy(walking = true, apart = false, x = s[0], z = s[1], look = s[2], tilt = 0f) }
+        return true
+    }
+
+    fun studioTurn(dx: Float, dy: Float) = _studioView.update { it.copy(look = it.look + dx, tilt = (it.tilt + dy).coerceIn(-0.5f, 0.5f)) }
+
+    /** One step along the way you're facing; walls stop you, and you slide along them. */
+    fun studioStep(way: Float) = _studioView.update { v ->
+        val plan = studio.state.value.solid?.mesh?.plan ?: return@update v
+        var x = v.x; var z = v.z; val dx = kotlin.math.sin(v.look) * way * 0.02f; val dz = -kotlin.math.cos(v.look) * way * 0.02f; val near = 0.045f
+        fun free(a: Float, b: Float) = !plan.solid(a - near, b) && !plan.solid(a + near, b) && !plan.solid(a, b - near) && !plan.solid(a, b + near) && kotlin.math.abs(a) < 1.5f && kotlin.math.abs(b) < 1.5f
+        repeat(9) { if (free(x + dx, z)) x += dx; if (free(x, z + dz)) z += dz }
+        v.copy(x = x, z = z)
+    }
+
+    private fun studioCommand(c: com.jithish.jarvis.core.StudioCommand): String {
+        val who = settings.value.addressAs.ifBlank { "sir" }; val open = studio.state.value
+        return when (c) {
+            is com.jithish.jarvis.core.StudioCommand.Make -> { openStudio(true, c.kind); "Of course, $who. Choose the picture${if (c.kind == com.jithish.jarvis.core.StudioKind.PLAN) " of your floor plan" else ""} and I'll build it." }
+            com.jithish.jarvis.core.StudioCommand.Open -> { openStudio(false); "The 3D studio, $who." }
+            is com.jithish.jarvis.core.StudioCommand.Change -> { val n = open.note; if (n == null || open.solid == null) "Open a model first, then I can change it." else { studio.change(c.look(n.look())); c.said } }
+            is com.jithish.jarvis.core.StudioCommand.Walk -> if (studioWalk(c.on)) (if (c.on) "You're inside. Tap to walk, and drag to look around." else "Back outside.") else "I can only walk inside a floor plan. Open one first."
+            is com.jithish.jarvis.core.StudioCommand.Apart -> { studioShow(apart = c.on); if (c.on) "Taking it apart." else "Back together." }
+            is com.jithish.jarvis.core.StudioCommand.Hologram -> { studioShow(solid = !c.on); if (c.on) "As a hologram." else "Solid again." }
+            com.jithish.jarvis.core.StudioCommand.Save -> { scope.launch { studio.save()?.let { f -> made(f); if (activityVisible) Shelf.share(context, f) else tell("Saved ${f.name} in Downloads.") } }; "Saving it as a 3D file." }
         }
-        val who = settings.value.addressAs.ifBlank { "sir" }
-        val line = if (model.parts.first().label == "WALLS") "Here's your floor in 3D, $who: ${model.parts.first().edges.size / 12} wall sections. Pinch to turn it." else "Here it is in 3D, $who. Pinch to turn it, or say take it apart."
-        withContext(Dispatchers.Main) { configureVoice(); _state.update { it.copy(reply = line) }; speaker.speak(line) }
-        android.util.Log.i("JarvisHolo", "imported ${model.name}: ${model.edgeCount} lines")
-        line
     }
 
-    private fun grayOf(bmp: android.graphics.Bitmap): com.jithish.jarvis.core.GrayImage {
-        val w = bmp.width; val h = bmp.height
-        val px = IntArray(w * h); bmp.getPixels(px, 0, w, 0, 0, w, h)
-        return com.jithish.jarvis.core.GrayImage(w, h, FloatArray(w * h) { i ->
-            val c = px[i]; ((c shr 16 and 255) * 0.299f + (c shr 8 and 255) * 0.587f + (c and 255) * 0.114f) / 255f
-        })
+    /** Says a line that isn't an answer to anything, and shows it. */
+    fun tell(line: String) {
+        if (_state.value.phase != Phase.Idle && _state.value.phase != Phase.Speaking) { _state.update { it.copy(notice = line) }; return }
+        configureVoice(); _state.update { it.copy(reply = line, notice = null) }
+        if (settings.value.speakReplies) speaker.speak(Speakable.of(line))
     }
 
-    /** For the emulator test: a built-in floor plan, as if picked from the gallery. */
-    fun importTestPlan() {
-        val w = 120; val h = 90
-        val v = FloatArray(w * h) { 1f }
-        fun dark(x: Int, y: Int) { v[y * w + x] = 0.05f }
-        for (x in 8..111) { dark(x, 8); dark(x, 9); dark(x, 81); dark(x, 82) }
-        for (y in 8..82) { dark(8, y); dark(9, y); dark(111, y); dark(110, y); dark(60, y); dark(61, y) }
-        for (x in 61..111) { dark(x, 45); dark(x, 46) }
-        val model = com.jithish.jarvis.core.Holo3D.build(com.jithish.jarvis.core.GrayImage(w, h, v), "auto", "Test floor")
-        customModels.add(0, model)
-        _workbench.value = WorkbenchView(modelId = model.id, resets = _workbench.value.resets + 1)
-        _events.tryEmit(UiEvent.Workbench(true))
-        android.util.Log.i("JarvisHolo", "imported ${model.name}: ${model.parts.joinToString { it.label }}")
+    /** The last file JARVIS made, offered on the home screen until it's opened or put away. */
+    private val _file = MutableStateFlow<Shelf.Saved?>(null)
+    val file: StateFlow<Shelf.Saved?> = _file.asStateFlow()
+    fun made(f: Shelf.Saved?) { _file.value = f }
+
+    fun makePdf(call: ToolCall): String = runCatching {
+        val p = com.jithish.jarvis.core.Paper.of(call, settings.value.ownerName, java.time.ZonedDateTime.now())
+        if (p.body.isEmpty() && p.rows.isEmpty()) return "There was nothing to write in it yet. What should it say?"
+        val f = Shelf.save(context, p.fileName + ".pdf", "application/pdf", PdfMaker.make(p)); made(f)
+        android.util.Log.i("JarvisPdf", "made ${f.name}: ${f.bytes} bytes")
+        "Saved \"${f.name}\" in the phone's Downloads, in the JARVIS folder." + if (p.rows.isNotEmpty()) " The total is ${p.money(p.total)}." else ""
+    }.getOrElse { android.util.Log.w("JarvisPdf", "failed", it); "I couldn't save the PDF: ${it.message ?: it.javaClass.simpleName}." }
+
+    val missions = MissionDesk(context, store, com.jithish.jarvis.core.MissionRunner(brain, toolRunner, { Tools.specs(JarvisAccessibility.instance != null, true, pcSet(settings.value)) }, { q -> jarvis.systemPrompt(q) })) { m ->
+        scope.launch(Dispatchers.Main) {
+            missionNote(m)
+            // Waits for a gap, so it never talks over a conversation.
+            var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking) && waited < 60_000) { delay(500); waited += 500 }
+            addLine(false, m.report, "mission"); tell(m.report)
+        }
     }
+
+    fun startMission(job: String): String {
+        val s = settings.value
+        if (s.keepPrivateOnPhone) PrivacyFilter(s.privateWords).reason(job)?.let { return "That looks private (it $it), so I didn't send it to the cloud. Missions need my cloud brain." }
+        val said = missions.start(job); if (activityVisible) _events.tryEmit(UiEvent.Missions); return said
+    }
+
+    private fun missionNote(m: com.jithish.jarvis.core.Mission) {
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(android.app.NotificationChannel("jarvis_missions", "Missions", android.app.NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null) })
+        val open = android.app.PendingIntent.getActivity(context, 12, Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_MISSIONS, true), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+        if (!activityVisible) runCatching { nm.notify(1207, android.app.Notification.Builder(context, "jarvis_missions").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(m.goal).setContentText(m.report).setStyle(android.app.Notification.BigTextStyle().bigText(m.report)).setContentIntent(open).setAutoCancel(true).build()) }
+    }
+
+    fun routineTool(call: ToolCall): String {
+        val all = RoutineAlarms.list()
+        return when (call.str("action").orEmpty().lowercase().take(4)) {
+            "list" -> if (all.isEmpty()) "There are no daily routines." else all.joinToString("; ") { "${it.when_} at ${it.clock}: ${it.ask}${if (it.on) "" else " (off)"}" }
+            "remo", "dele" -> { val w = call.str("ask").orEmpty().lowercase().split(Regex("\\W+")).filter { it.length > 3 }; val hit = all.filter { r -> w.isNotEmpty() && w.any { r.ask.lowercase().contains(it) } }
+                when (hit.size) { 0 -> "I couldn't find that routine."; 1 -> { RoutineAlarms.remove(context, hit[0].id); "Removed: ${hit[0].ask}." }; else -> "Which one? " + hit.joinToString("; ") { "${it.clock}: ${it.ask}" } } }
+            else -> com.jithish.jarvis.core.DailyRoutines.parse("${call.str("days").orEmpty().ifBlank { "every day" }.let { d -> if (Regex("every|weekday|weekend", RegexOption.IGNORE_CASE).containsMatchIn(d)) d.replace(Regex("^(weekdays|weekends)", RegexOption.IGNORE_CASE), "on $1") else "every $d" }} at ${call.str("time").orEmpty()}, ${call.str("ask").orEmpty()}", System.currentTimeMillis())?.let { RoutineAlarms.add(context, it) } ?: "Tell me the time and what to do, like every day at 8, tell me the weather."
+        }
+    }
+
+    /** A routine's time has come: do it, leave a note, and say it aloud unless the phone is on silent or in a call. */
+    fun runRoutine(r: com.jithish.jarvis.core.DailyRoutine) {
+        android.util.Log.i("JarvisRoutine", "running: ${r.ask}")
+        val awake = context.getSystemService(android.os.PowerManager::class.java).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "jarvis:routine").apply { acquire(120_000) }
+        scope.launch {
+            try {
+                val plain = Regex("""^remind me\s*(?:to|that|about)?\s*(.+)$""", RegexOption.IGNORE_CASE).find(r.ask)?.groupValues?.get(1)
+                val text = if (plain != null) reminderLine(plain) else withContext(Dispatchers.Default) { withTimeoutOrNull(90_000) { jarvis.handle(r.ask, emptyList(), {}, {}).reply } ?: "I couldn't finish \"${r.ask}\" in time." }
+                RoutineAlarms.note(context, r, text); addLine(false, text, "routine, ${r.clock}")
+                val am = context.getSystemService(android.media.AudioManager::class.java)
+                if (am.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL && am.mode == android.media.AudioManager.MODE_NORMAL) {
+                    var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking) && waited < 30_000) { delay(500); waited += 500 }
+                    tell(text); var spoke = 0; while (spoke < 40_000 && (speaker.isSpeaking || spoke < 1500)) { delay(500); spoke += 500 }
+                }
+                android.util.Log.i("JarvisRoutine", "done: ${text.take(80)}")
+            } finally { runCatching { awake.release() } }
+        }
+    }
+
+    // ---------- 1.1.0: hands in the air ----------
+
+    fun allModels(): List<com.jithish.jarvis.core.Model> = Workshop.all
 
     private val air = com.jithish.jarvis.core.AirHands()
 
     /** Hands from the camera: pinch to grab the hologram, move to turn it, two hands to zoom. */
     fun onAirHands(hands: List<com.jithish.jarvis.core.HandPose>) {
-        if (!workbenchOpen) return
+        if (!workbenchOpen && !studioOpen) return
         val moves = air.feed(hands)
         if (moves.isEmpty()) return
         scope.launch(Dispatchers.Main) {
@@ -1844,13 +1940,8 @@ class Engine(private val context: Context) {
             context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_WORKBENCH, true)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
         }
-        if (c is WorkshopCommand.Import) _importAsk.value = c.kind
-        if ((c is WorkshopCommand.Import) && !activityVisible) runCatching {
-            context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_WORKBENCH, true)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
-        }
         when (c) {
-            is WorkshopCommand.Import -> _events.tryEmit(UiEvent.Workbench(true))
+            is WorkshopCommand.Import -> openStudio(pick = true, kind = when (c.kind) { "plan" -> com.jithish.jarvis.core.StudioKind.PLAN; "photo" -> com.jithish.jarvis.core.StudioKind.PHOTO; else -> null })
             WorkshopCommand.Open, is WorkshopCommand.Show -> _events.tryEmit(UiEvent.Workbench(true))
             WorkshopCommand.Close -> _events.tryEmit(UiEvent.Workbench(false))
             else -> {}
@@ -1860,6 +1951,11 @@ class Engine(private val context: Context) {
     }
 
     fun onMotion(m: Motion) {
+        if (studioOpen && activityVisible) {
+            sounds.play(Sounds.Cue.Gesture)
+            if (m == Motion.Wave) studioShow(apart = !studioView.value.apart) else studioShow(solid = !studioView.value.solid)
+            return
+        }
         // 0.9.0: in the workbench, a wave pulls the model apart or puts it back, a swipe changes the model.
         if (workbenchOpen && activityVisible) {
             sounds.play(Sounds.Cue.Gesture)
@@ -1976,6 +2072,7 @@ class Engine(private val context: Context) {
     }
 
     init {
+        talk.forEach { addLine(it.user, it.text, it.note) }
         // Show the newest look (0.5 Liquid Glass) once after updating; they can switch back in Settings.
         if (!settings.value.lookUpgraded05) settings.update { it.copy(homeLook = "glass", lookUpgraded03 = true, lookUpgraded04 = true, lookUpgraded05 = true) }
         watch()
@@ -2006,6 +2103,7 @@ class Engine(private val context: Context) {
     companion object {
         private const val MEMORY_KEY = "memory_v1"
         private const val LIFE_KEY = "life_v1"
+        private const val TALK_KEY = "talk_v1"
         private const val BDAY_KEY = "last_birthday_day"
         private const val NIGHT_KEY = "last_night_nudge"
         private const val BRIEF_KEY = "last_briefing_day"

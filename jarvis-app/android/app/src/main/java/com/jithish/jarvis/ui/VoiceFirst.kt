@@ -77,17 +77,15 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /**
- * 0.8.0: voice-first JARVIS. One reactor on a dark screen and nothing else to press: tap
- * anywhere to talk or to cut in, double-tap for the conversation, hold for Settings.
+ * 2.0.0: the home screen: JARVIS's living core, and a dock to the 3D studio, missions, the camera and
+ * the conversation. Tap anywhere to talk or to cut in, double-tap for the conversation, hold for Settings.
  */
 @Composable
-fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: () -> Unit, onWorkbench: (() -> Unit)? = null) {
-    val voice by engine.voiceLevel.collectAsState()
-    val mood by engine.mood.collectAsState()
-    val s by engine.settings.flow.collectAsState()
-    val packs by engine.voicePacks.state.collectAsState()
+fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: () -> Unit, onStudio: (() -> Unit)? = null, onMissions: () -> Unit = {}, onLook: () -> Unit = {}) {
+    val context = LocalContext.current
+    val voice by engine.voiceLevel.collectAsState(); val mood by engine.mood.collectAsState(); val s by engine.settings.flow.collectAsState(); val packs by engine.voicePacks.state.collectAsState()
+    val missions by engine.missions.list.collectAsState(); val file by engine.file.collectAsState()
     val talking = voice > 0.015f
-    val level = if (talking) voice else state.level
     val tap: () -> Unit = {
         when {
             state.confirm != null -> {}
@@ -96,78 +94,42 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             else -> { engine.stopAll(); engine.startListening() }
         }
     }
-    // What shows under the reactor: the words being heard, then the answer, then nothing.
+    // What shows under the core: the words being heard, then the answer, then nothing.
     var shownReply by remember { mutableStateOf("") }
     LaunchedEffect(state.reply, state.phase, talking) {
         if (state.reply.isNotBlank()) shownReply = state.reply
         if (state.phase == Phase.Idle && !talking) { delay(9000); shownReply = "" }
     }
-    val accent = when {
-        state.guarded -> J.amber
-        state.phase == Phase.Thinking -> J.violet
-        state.phase == Phase.Listening -> Color(0xFF7FE7FF)
-        else -> Color(0xFF000000 or mood.accent.toLong())
-    }
-    Box(
-        Modifier.fillMaxSize().background(Color(0xFF020409))
-            .pointerInput(state.phase, talking, state.confirm) {
-                detectTapGestures(onTap = { tap() }, onDoubleTap = { onChat() }, onLongPress = { onSettings() })
-            }
-            .semantics { contentDescription = "JARVIS voice screen. Tap to talk." },
-    ) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 26.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            // A quiet header: name and where the thinking happens.
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 380
-                Text("J.A.R.V.I.S.", color = J.text.copy(alpha = 0.55f), fontSize = if (narrow) 11.sp else 12.sp, letterSpacing = if (narrow) 2.sp else 4.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
-                Spacer(Modifier.weight(1f))
-                // 0.9.0: the hologram workbench.
-                if (onWorkbench != null) Text("WORKBENCH", color = Color(0xFF52FFC8).copy(alpha = 0.8f), fontSize = 11.sp, letterSpacing = if (narrow) 1.sp else 2.sp, maxLines = 1, softWrap = false,
-                    modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(Color(0xFF52FFC8).copy(alpha = 0.08f)).springClick(onWorkbench).padding(horizontal = 10.dp, vertical = 6.dp))
-                Spacer(Modifier.width(if (narrow) 6.dp else 10.dp))
-                Text(brainLabel(s), color = J.text3, fontSize = if (narrow) 10.sp else 11.sp, letterSpacing = if (narrow) 0.sp else 1.sp, maxLines = 1, softWrap = false)
-            }
-            Spacer(Modifier.weight(1f))
-            Reactor(level = level, phase = state.phase, talking = talking, accent = accent, size = 270)
-            Spacer(Modifier.height(30.dp))
-            val phaseWord = when {
-                state.confirm != null -> ""
-                state.phase == Phase.Listening -> "Listening"
-                state.phase == Phase.Thinking -> state.status.ifBlank { "Thinking" }
-                talking -> ""
-                // A problem worth knowing, like "I didn't catch that."
-                else -> state.status
-            }
-            Text(phaseWord.uppercase(), color = accent.copy(alpha = 0.8f), fontSize = 11.sp, letterSpacing = 3.sp, modifier = Modifier.height(16.dp))
-            Spacer(Modifier.height(10.dp))
-            Box(Modifier.fillMaxWidth().height(120.dp), contentAlignment = Alignment.TopCenter) {
-                val heard = state.heard
-                // While JARVIS waits for a follow-up, its last answer stays on screen until you speak.
-                val hearing = state.phase == Phase.Listening && heard.isNotBlank()
-                val line = if (hearing) heard else shownReply
-                val shown by animateFloatAsState(if (line.isNotBlank()) 1f else 0f, tween(if (line.isNotBlank()) 250 else 600), label = "caption")
-                var lastLine by remember { mutableStateOf("") }
-                if (line.isNotBlank()) lastLine = line
-                Box(Modifier.alpha(shown)) {
-                    Text(
-                        if (hearing) "\u201C$lastLine\u201D" else lastLine,
-                        color = if (hearing) J.text2 else if (state.phase == Phase.Listening) J.text.copy(alpha = 0.6f) else J.text, fontSize = if (hearing) 18.sp else 20.sp,
-                        lineHeight = 27.sp, textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light,
-                    )
-                }
-            }
-            Spacer(Modifier.weight(1f))
+    val holo = when { talking -> HoloMood.Speaking; state.phase == Phase.Listening -> HoloMood.Listening; state.phase == Phase.Thinking -> HoloMood.Thinking; state.phase == Phase.Speaking -> HoloMood.Speaking; else -> HoloMood.Calm }
+    val now by androidx.compose.runtime.produceState(java.util.Date()) { while (true) { value = java.util.Date(); delay(10_000) } }
+    val hearing = state.phase == Phase.Listening && state.heard.isNotBlank()
+    val look = HomeLook(
+        mood = holo, level = if (talking) voice else state.level,
+        tint = if (state.guarded) J.amber else moodTint(holo, androidx.compose.ui.graphics.lerp(J.cyan, Color(0xFF000000 or mood.accent.toLong()), 0.35f)),
+        brain = brainLabel(s), caption = if (hearing) state.heard else shownReply, hearing = hearing,
+        word = when { state.confirm != null -> ""; state.phase == Phase.Listening -> "Listening"; state.phase == Phase.Thinking -> state.status.ifBlank { "Thinking" }; talking -> ""; else -> state.status },
+        clock = android.text.format.DateFormat.getTimeFormat(context).format(now), day = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.ENGLISH).format(now),
+        notice = state.notice, hints = if (onStudio == null) emptyList() else listOf("Make my floor 3D", "Brief me", "Start a mission", "What can you do?"),
+        mission = missions.firstOrNull { it.running }, file = if (onStudio == null) null else file?.name,
+    )
+    Box(Modifier.fillMaxSize().semantics { contentDescription = "JARVIS voice screen. Tap to talk." }) {
+        HomeDeck(
+            look, Modifier.safeDrawingPadding(),
+            left = listOf(DockItem("3D studio", JIcons.Cube) { onStudio?.invoke() }, DockItem("Missions", JIcons.Flag, onClick = onMissions)),
+            right = listOf(DockItem("Look", JIcons.Eye, "Look with the camera", onLook), DockItem("Chat", JIcons.Chat, "Conversation", onChat)),
+            onTalk = { if (holo == HoloMood.Calm) tap() else engine.stopAll() }, onSettings = onSettings,
+            onHint = { h -> if (h == "Start a mission") onMissions() else engine.submitTyped(h) }, onMission = onMissions,
+            onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null,
+            touch = Modifier.pointerInput(state.phase, talking, state.confirm) { detectTapGestures(onTap = { tap() }, onDoubleTap = { onChat() }, onLongPress = { onSettings() }) },
+        ) {
             // The one thing worth asking for: JARVIS's own voice.
             if (VoiceEngine.of(s.voiceEngine) == VoiceEngine.NEURAL && engine.voicePacks.choice() == null) {
                 VoiceDownloadPill(packs.downloadingId != null, packs.progress) {
                     engine.settings.update { it.copy(neuralVoice = VoicePacks.choiceId(VoicePacks.studio, VoicePacks.studio.speakers.first())) }
                     engine.voicePacks.download(VoicePacks.studio)
                 }
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
             }
-            state.notice?.let { Text(it, color = J.amber, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(bottom = 10.dp)) }
-            Text("Tap to talk  ·  double-tap for the conversation  ·  hold for settings", color = J.text3.copy(alpha = 0.7f), fontSize = 11.sp, textAlign = TextAlign.Center,
-                modifier = Modifier.padding(bottom = 18.dp))
         }
         state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
     }
@@ -206,60 +168,6 @@ private fun VoiceDownloadPill(downloading: Boolean, progress: Float, onDownload:
     }
 }
 
-/**
- * An original arc-reactor style orb: a breathing core, three rings that turn at their own
- * pace, and a ring of ticks. Listening brightens it with your voice, thinking spins it up,
- * speaking makes the core pulse with JARVIS's own voice.
- */
-@Composable
-fun Reactor(level: Float, phase: Phase, talking: Boolean, accent: Color, size: Int) {
-    val t = rememberInfiniteTransition(label = "reactor")
-    val spin by t.animateFloat(0f, 360f, infiniteRepeatable(tween(16000, easing = LinearEasing)), label = "spin")
-    val breathe by t.animateFloat(0f, 1f, infiniteRepeatable(tween(4200), RepeatMode.Reverse), label = "breathe")
-    val speedUp by animateFloatAsState(if (phase == Phase.Thinking) 3.2f else if (phase == Phase.Listening) 1.6f else 1f, tween(700), label = "speed")
-    val lv by animateFloatAsState(level.coerceIn(0f, 1f), tween(90), label = "level")
-    val color by androidx.compose.animation.animateColorAsState(accent, tween(600), label = "colour")
-    Canvas(Modifier.size(size.dp)) {
-        val c = Offset(this.size.width / 2, this.size.height / 2)
-        val r = this.size.minDimension / 2
-        // Soft halo.
-        drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.22f + 0.25f * lv), Color.Transparent), c, r), r, c)
-        // Core.
-        val core = r * (0.20f + 0.035f * breathe + 0.12f * lv)
-        drawCircle(Brush.radialGradient(listOf(Color.White, color.copy(alpha = 0.95f), color.copy(alpha = 0f)), c, core * 1.9f), core * 1.9f, c)
-        drawCircle(Color.White.copy(alpha = 0.92f), core * 0.55f, c)
-        // Rings.
-        val rings = listOf(0.46f to 1f, 0.62f to -0.6f, 0.78f to 0.35f)
-        rings.forEachIndexed { i, (rr, dir) ->
-            val radius = r * rr
-            val angle = spin * dir * speedUp + i * 40f
-            rotate(angle, c) {
-                val segs = 3 + i * 2
-                val sweep = 360f / segs
-                for (k in 0 until segs) {
-                    drawArc(
-                        color.copy(alpha = 0.35f + 0.4f * lv + 0.1f * i), startAngle = k * sweep, sweepAngle = sweep * (0.55f + 0.2f * lv),
-                        useCenter = false, topLeft = Offset(c.x - radius, c.y - radius), size = Size(radius * 2, radius * 2),
-                        style = Stroke(width = (3.2f - i * 0.7f).dp.toPx() + 3.dp.toPx() * lv, cap = StrokeCap.Round), blendMode = BlendMode.Plus,
-                    )
-                }
-            }
-        }
-        // Ticks round the edge, lifting with the sound.
-        val ticks = 60
-        for (k in 0 until ticks) {
-            val a = (k * 360f / ticks + spin * 0.15f) * (PI / 180f).toFloat()
-            val wave = (0.5f + 0.5f * sin(k * 0.7f + spin * 0.05f)) * lv
-            val inner = r * 0.88f
-            val outer = r * (0.92f + 0.07f * wave)
-            drawLine(
-                color.copy(alpha = 0.25f + 0.5f * wave), Offset(c.x + inner * cos(a), c.y + inner * sin(a)), Offset(c.x + outer * cos(a), c.y + outer * sin(a)),
-                strokeWidth = 1.4.dp.toPx(), cap = StrokeCap.Round,
-            )
-        }
-    }
-}
-
 /** 0.8.0 settings: voice-first JARVIS, the voice itself, the OpenJarvis brain, announcements and files. */
 @Composable
 fun VoiceFirstSettings(engine: Engine) {
@@ -277,7 +185,7 @@ fun VoiceFirstSettings(engine: Engine) {
     Column {
         SectionTitle("Voice-first JARVIS")
         GlassCard {
-            ToggleRow("Voice screen", "Just the reactor on a dark screen. Tap anywhere to talk or cut in, double-tap for the conversation, hold for Settings.", s.homeLook == "voice") { v ->
+            ToggleRow("Voice screen", "My living core and the dock. Tap anywhere to talk or cut in, double-tap for the conversation, hold for Settings.", s.homeLook == "voice") { v ->
                 engine.settings.update { it.copy(homeLook = if (v) "voice" else "glass") }
             }
             ToggleRow("Quick turn-taking", "I answer as soon as you pause, and start speaking after the first few words are ready.", s.quickTurns) { v -> engine.settings.update { it.copy(quickTurns = v) } }

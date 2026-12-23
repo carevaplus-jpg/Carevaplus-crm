@@ -1,5 +1,12 @@
 package com.jithish.jarvis.core
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -23,6 +30,8 @@ sealed class BrainResult {
 class Brain(
     private val transport: ChatTransport,
     private val routes: () -> List<Route>,
+    /** How long a brain may stay silent before the next one is asked as well. */
+    private val patienceMs: Long = 2600,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val restingUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -51,36 +60,70 @@ class Brain(
     ): BrainResult {
         val all = only ?: routes()
         if (all.isEmpty()) return BrainResult.NoKeys
-        val reasons = mutableListOf<String>()
-        for (route in all) {
-            val until = restingUntil[route.key] ?: 0
-            if (until > now()) { reasons += "${route.label}: ${lastProblem[route.key]}"; continue }
-            var streamed = false
-            val result = transport.send(route, body(route, messages, tools, temperature)) { piece ->
-                streamed = true
-                onText(piece)
-            }
-            when (result) {
-                is TransportResult.Ok -> {
-                    if (result.text.isBlank() && result.toolCalls.isEmpty()) {
-                        rest(route, 20_000, "empty reply"); reasons += "${route.label}: empty reply"; continue
-                    }
-                    lastProblem.remove(route.key)
-                    return BrainResult.Ok(result.text, result.toolCalls, route)
-                }
-                is TransportResult.Fail -> {
-                    val why = describe(result)
-                    rest(route, restFor(result), why)
-                    reasons += "${route.label}: $why"
-                    // Words already spoken can't be taken back, so keep what came through.
-                    if (streamed && result.textSoFar.isNotBlank()) {
-                        return BrainResult.Ok(result.textSoFar, emptyList(), route)
-                    }
-                }
+        val reasons = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val waiting = ArrayDeque<Route>()
+        for (route in all) if ((restingUntil[route.key] ?: 0) > now()) reasons += "${route.label}: ${lastProblem[route.key]}" else waiting += route
+        val slow = if (messages.any { it.images.isNotEmpty() }) patienceMs * 3 else patienceMs
+        val answer = race(messages, tools, temperature, waiting, slow, reasons, onText)
+        if (answer != null) return answer
+        val next = all.mapNotNull { restingUntil[it.key] }.minOrNull() ?: now()
+        return BrainResult.AllBusy(next, reasons.toList())
+    }
+
+    private sealed class News {
+        data class Words(val route: Route, val piece: String) : News()
+        data class End(val route: Route, val result: TransportResult) : News()
+    }
+
+    /**
+     * 2.0.0: asks the first brain, and when it hasn't said a word within [slow] ms, asks the next one
+     * too. Whichever speaks first gives the whole answer; the others are cancelled.
+     */
+    private suspend fun race(
+        messages: List<Msg>, tools: List<JsonObject>, temperature: Double, waiting: ArrayDeque<Route>, slow: Long, reasons: MutableList<String>, onText: (String) -> Unit,
+    ): BrainResult.Ok? = coroutineScope {
+        val news = Channel<News>(Channel.UNLIMITED)
+        val running = LinkedHashMap<Route, Job>()
+        var speaker: Route? = null
+        val stop = SupervisorJob(coroutineContext[Job])
+        fun ask(route: Route) {
+            running[route] = launch(stop) {
+                val r = try { transport.send(route, body(route, messages, tools, temperature)) { news.trySend(News.Words(route, it)) } }
+                    catch (e: CancellationException) { throw e } catch (e: Exception) { TransportResult.Fail(-1, e.message ?: "Network error") }
+                news.trySend(News.End(route, r))
             }
         }
-        val next = all.mapNotNull { restingUntil[it.key] }.minOrNull() ?: now()
-        return BrainResult.AllBusy(next, reasons)
+        /** This brain answers; an earlier one that was too slow goes to the back for a while. */
+        fun picks(route: Route) {
+            speaker = route
+            for ((r, job) in running) if (r != route) { job.cancel(); rest(r, 60_000, "slow just now") }
+            running.keys.retainAll { it == route }
+        }
+        try {
+            while (true) {
+                if (running.isEmpty()) ask(waiting.removeFirstOrNull() ?: return@coroutineScope null)
+                val n = if (speaker == null && waiting.isNotEmpty() && running.size < 3) withTimeoutOrNull(slow) { news.receive() } else news.receive()
+                when (n) {
+                    null -> ask(waiting.removeFirst())
+                    is News.Words -> { if (speaker == null && n.route in running) picks(n.route); if (speaker == n.route) onText(n.piece) }
+                    is News.End -> {
+                        if (n.route !in running) continue
+                        running.remove(n.route)
+                        when (val r = n.result) {
+                            is TransportResult.Ok -> if (r.text.isBlank() && r.toolCalls.isEmpty()) { rest(n.route, 20_000, "empty reply"); reasons += "${n.route.label}: empty reply"; speaker = null }
+                                else { if (speaker == null) picks(n.route); lastProblem.remove(n.route.key); return@coroutineScope BrainResult.Ok(r.text, r.toolCalls, n.route) }
+                            is TransportResult.Fail -> {
+                                val why = describe(r); rest(n.route, restFor(r), why); reasons += "${n.route.label}: $why"
+                                // Words already spoken can't be taken back, so keep what came through.
+                                if (speaker == n.route && r.textSoFar.isNotBlank()) return@coroutineScope BrainResult.Ok(r.textSoFar, emptyList(), n.route)
+                                if (speaker == n.route) speaker = null
+                            }
+                        }
+                    }
+                }
+            }
+            @Suppress("UNREACHABLE_CODE") null
+        } finally { stop.cancel() }
     }
 
     private fun rest(route: Route, millis: Long, why: String) {

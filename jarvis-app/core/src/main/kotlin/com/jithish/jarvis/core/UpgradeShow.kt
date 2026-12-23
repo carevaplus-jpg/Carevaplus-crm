@@ -123,10 +123,10 @@ object UpgradeShow {
 /** What the new version tells the owner as it wakes. Change these with every version. */
 object WhatsNew {
     val lines = listOf(
-        "Upgrades now build me in light, step by step",
-        "Real speed, size and fingerprint as I work",
-        "Say \"Jarvis, update yourself\" to start one",
-        "I come back by myself and tell you I'm online",
+        "3D studio: your photo, floor plan or logo in solid 3D",
+        "Missions: I plan a big job, do it and check it",
+        "Daily routines, and documents saved as PDF",
+        "I switch brains when one is slow, and I remember our talk",
     )
 }
 

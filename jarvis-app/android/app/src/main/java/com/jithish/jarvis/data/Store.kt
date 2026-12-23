@@ -214,6 +214,9 @@ data class AppSettings(
     val liveMaxSteps: Int = 25,
     /** Astra spending so far in this app, in millionths of a dollar. */
     val astraSpentMicros: Long = 0,
+    // 2.0.0
+    /** What JARVIS does by itself at set times, as JSON (see core DailyRoutines). */
+    val dailyRoutines: String = "[]",
 ) {
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 

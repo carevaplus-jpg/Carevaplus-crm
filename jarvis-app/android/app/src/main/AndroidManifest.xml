@@ -114,6 +114,7 @@
             android:turnScreenOn="true"
             android:theme="@style/Theme.Jarvis" />
         <receiver android:name=".engine.ReminderReceiver" android:exported="false" />
+        <receiver android:name=".engine.RoutineReceiver" android:exported="false" />
 
         <receiver
             android:name=".services.BootReceiver"

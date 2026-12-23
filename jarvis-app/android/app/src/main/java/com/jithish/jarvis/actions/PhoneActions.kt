@@ -84,6 +84,11 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             // 1.0.0
             Tools.LIVE -> engine.startLive(call.str("job").orEmpty(), call.bool("hard") ?: (call.str("hard") == "true"))
             Tools.GUIDE -> JarvisAccessibility.instance?.highlight(call.str("target").orEmpty(), call.str("instruction").orEmpty()) ?: SCREEN_OFF
+            // 2.0.0
+            Tools.MISSION -> engine.startMission(call.str("job").orEmpty())
+            Tools.STUDIO -> withContext(Dispatchers.Main) { engine.openStudio(true, when (call.str("kind").orEmpty().lowercase().trim()) { "plan", "floor plan", "floor" -> com.jithish.jarvis.core.StudioKind.PLAN; "logo", "shape", "drawing" -> com.jithish.jarvis.core.StudioKind.SHAPE; "photo" -> com.jithish.jarvis.core.StudioKind.PHOTO; else -> null }); "The 3D studio is open and the owner is choosing a picture. Tell them to pick it and you'll build it." }
+            Tools.ROUTINE -> engine.routineTool(call)
+            Tools.PDF -> engine.makePdf(call)
             else -> "I can't do that yet."
         }
     }

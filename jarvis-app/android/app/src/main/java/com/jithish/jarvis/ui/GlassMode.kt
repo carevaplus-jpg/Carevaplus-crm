@@ -459,7 +459,7 @@ fun GlassVoiceScreen(engine: Engine, onClose: () -> Unit, onOpenApp: () -> Unit)
             if (System.currentTimeMillis() - quietSince > 9_000) { onClose(); break }
         }
     }
-    GlassWallpaper(Blue) {
+    HoloRoom(Blue) {
         Column(Modifier.fillMaxSize().safeDrawingPadding().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("JARVIS", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)

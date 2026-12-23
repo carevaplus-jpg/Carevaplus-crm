@@ -60,7 +60,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jithish.jarvis.core.Hologram3D
-import kotlinx.coroutines.launch
 import com.jithish.jarvis.core.P3
 import com.jithish.jarvis.core.Workshop
 import com.jithish.jarvis.core.WorkshopCommand
@@ -82,22 +81,12 @@ private val HoloBlue = Color(0xFF4FD8FF)
  * "zoom in", "show the jet engine").
  */
 @Composable
-fun Workbench(engine: Engine, state: UiState, onExit: () -> Unit) {
+fun Workbench(engine: Engine, state: UiState, onStudio: () -> Unit, onExit: () -> Unit) {
     val view by engine.workbench.collectAsState()
     val voice by engine.voiceLevel.collectAsState()
     DisposableEffect(Unit) { engine.workbenchOpen = true; onDispose { engine.workbenchOpen = false } }
     val model = remember(view.modelId) { engine.allModels().let { all -> all.firstOrNull { it.id == view.modelId } ?: all.first() } }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    // 1.1.0: pick a photo to turn into a hologram.
-    var importKind by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf("auto") }
-    val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null) scope.launch { engine.importPicture(uri, importKind) }
-    }
-    val ask by engine.importAsk.collectAsState()
-    LaunchedEffect(ask) {
-        ask?.let { k -> importKind = k; engine.importAsked(); picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly)) }
-    }
     // 1.1.0: hands in the air. When hand control is off in Settings, the HANDS chip starts the camera here.
     val s by engine.settings.flow.collectAsState()
     var hands by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
@@ -233,10 +222,8 @@ fun Workbench(engine: Engine, state: UiState, onExit: () -> Unit) {
             if (caption.isNotBlank()) Text(caption.takeLast(140), color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp))
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("IMPORT", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Holo).springClick {
-                        importKind = "auto"; picker.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
-                    }.padding(horizontal = 12.dp, vertical = 7.dp))
+                Text("3D STUDIO", color = Color.Black, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Holo).springClick(onStudio).padding(horizontal = 12.dp, vertical = 7.dp))
                 Text(if (airOn) "HANDS ON" else "HANDS", color = if (airOn) Color.Black else Holo, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(if (airOn) Holo else Holo.copy(alpha = 0.10f)).springClick {
                         if (s.gestures) engine.notice("Air gestures are on: pinch in the air to grab, two hands to zoom.")
@@ -256,7 +243,7 @@ fun Workbench(engine: Engine, state: UiState, onExit: () -> Unit) {
                     state.phase == Phase.Listening -> "LISTENING"
                     view.grabbed -> "GRABBED · move your hand to turn · two hands to zoom"
                     airOn -> "Pinch in the air to grab · two hands to zoom · or say \"make my floor 3D\""
-                    else -> "Drag to turn · pinch to zoom · double-tap to pull apart · IMPORT turns a photo into 3D"
+                    else -> "Drag to turn · pinch to zoom · double-tap to pull apart · 3D STUDIO turns a photo into 3D"
                 },
                 color = J.text3, fontSize = 10.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
             )

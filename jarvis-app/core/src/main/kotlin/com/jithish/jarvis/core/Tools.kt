@@ -48,6 +48,14 @@ object Tools {
     const val GUIDE = "guide_me"
     // 1.0.0
     const val LIVE = "do_on_phone"
+    // 2.0.0
+    const val MISSION = "start_mission"
+    const val STUDIO = "make_3d"
+    const val ROUTINE = "daily_routine"
+    const val PDF = "make_pdf"
+
+    /** Tools that only look something up, so several can run at the same time. */
+    val LOOKUPS = setOf(NOTIFICATIONS, DEVICE, BRIEFING, WEATHER, CALENDAR, RECALL, FIND_FILES, READ_FILE, WEB_LOOKUP)
 
     /** Words on a button that mean the tap sends, pays or deletes something. */
     private val riskyWords = listOf(
@@ -131,6 +139,18 @@ object Tools {
             "name" to "The file name exactly as find_files gave it"))
         add(fn(OPEN_FILE, "Open a file found with find_files in its app on the phone.",
             "name" to "The file name exactly as find_files gave it"))
+        // 2.0.0
+        add(fn(MISSION, "Start a mission: for a big job with three or more different parts (for example research, then compare, then write a PDF). It is planned, worked through step by step on its own screen and checked. Not for a single question or action.",
+            "job" to "The whole job in the owner's words, with every detail they gave"))
+        add(fn(STUDIO, "Open the 3D studio, which turns the owner's photo, floor plan or logo into a solid 3D model. Use it whenever they want a picture, house, floor, room, logo or design in 3D.",
+            "kind" to "photo, plan, logo or auto", required = emptyList()))
+        add(fn(ROUTINE, "Set, list or remove something JARVIS does by itself at the same time every day or on chosen days.",
+            "action" to "add, list or remove", "time" to "For add: 24-hour time, e.g. 08:00", "days" to "For add: every day, weekdays, weekends, or day names", "ask" to "For add: what to do or say at that time, as an instruction. For remove: words from the routine",
+            required = listOf("action")))
+        add(fn(PDF, "Write a document and save it as a PDF in the phone's Downloads: a letter, notes, a quotation or an invoice. Sums are worked out for you; never add them up yourself. Use only facts and prices the owner gave.",
+            "title" to "Title, e.g. Quotation for website", "kind" to "letter, notes, quotation or invoice", "to" to "Who it is for", "from" to "Who it is from, if the owner said", "text" to "The body text, paragraphs separated by new lines",
+            "items" to "For a quotation or invoice: one item a line as: name | quantity | price each", "currency" to "Currency sign, default ₹", "tax_percent" to "Tax percent, only if the owner gave one", "discount" to "Discount amount, only if given", "closing" to "Closing line or terms", "number" to "Document number, only if given",
+            required = listOf("title", "text")))
         if (screenAccess) {
             add(fn(SCREEN_SENSE, "Look at what's on the phone's screen right now (its text and a picture of it) to answer a question about it, like \"what's this?\" or \"is this a good deal?\".",
                 "question" to "What the owner wants to know about the screen"))

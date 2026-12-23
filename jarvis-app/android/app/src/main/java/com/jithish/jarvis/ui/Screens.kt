@@ -80,18 +80,10 @@ import com.jithish.jarvis.services.WakeService
 import kotlinx.coroutines.launch
 
 @Composable
-private fun Header(title: String, onBack: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        RoundButton(Icons.AutoMirrored.Filled.ArrowBack, "Back", onBack)
-        Spacer(Modifier.width(14.dp))
-        Text(title, color = J.text, style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp))
-    }
-}
+private fun Header(title: String, sub: String = "", onBack: () -> Unit) = HoloTop(title, sub, onBack)
 
 @Composable
-internal fun SectionTitle(text: String) {
-    Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = J.text2, modifier = Modifier.padding(start = 6.dp, top = 22.dp, bottom = 8.dp))
-}
+internal fun SectionTitle(text: String) = HoloSection(text)
 
 @Composable
 internal fun Field(label: String, value: String, onChange: (String) -> Unit, secret: Boolean = false, placeholder: String = "") {
@@ -130,14 +122,21 @@ internal fun ToggleRow(title: String, subtitle: String, checked: Boolean, onChan
 
 @Composable
 internal fun Segmented(options: List<String>, selected: Int, onSelect: (Int) -> Unit) {
-    Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(4.dp)) {
-        options.forEachIndexed { i, o ->
-            Box(
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
-                    .then(if (i == selected) Modifier.glass(RoundedCornerShape(12.dp), strong = true) else Modifier)
-                    .springClick { onSelect(i) }.padding(vertical = 10.dp),
-                contentAlignment = Alignment.Center,
-            ) { Text(o, color = if (i == selected) J.text else J.text2, fontSize = 14.sp, fontWeight = FontWeight.Medium) }
+    // Long lists of choices take two rows, so no name is cut on a narrow phone.
+    val per = if (options.size > 4 || (options.size == 4 && options.sumOf { it.length } > 26)) (options.size + 1) / 2 else options.size
+    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(4.dp)) {
+        options.withIndex().chunked(per).forEach { row ->
+            Row(Modifier.fillMaxWidth()) {
+                row.forEach { (i, o) ->
+                    Box(
+                        Modifier.weight(1f).heightIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+                            .then(if (i == selected) Modifier.background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(J.cyan, androidx.compose.ui.graphics.lerp(J.cyan, Color.White, 0.3f)))) else Modifier)
+                            .springClick { onSelect(i) }.padding(horizontal = 6.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center,
+                    ) { Text(o, color = if (i == selected) Color(0xFF00131C) else J.text2, fontSize = 13.5.sp, fontWeight = if (i == selected) FontWeight.SemiBold else FontWeight.Medium, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2) }
+                }
+                repeat(per - row.size) { Spacer(Modifier.weight(1f)) }
+            }
         }
     }
 }
@@ -183,7 +182,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 18.dp),
         contentPadding = PaddingValues(bottom = 40.dp),
     ) {
-        item { Header("Settings", onBack) }
+        item { Header("Settings", "JARVIS ${engine.updater.installedName}", onBack) }
 
         // ---------- 0.8.0: voice-first ----------
         item { VoiceFirstSettings(engine) }
@@ -305,7 +304,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 Segmented(listOf("Voice", "Glass", "God", "HUD", "Holo", "Orb"), when (s.homeLook) { "voice" -> 0; "god" -> 2; "hud" -> 3; "hologram" -> 4; "orb" -> 5; else -> 1 }) { i ->
                     engine.settings.update { it.copy(homeLook = when (i) { 0 -> "voice"; 2 -> "god"; 3 -> "hud"; 4 -> "hologram"; 5 -> "orb"; else -> "glass" }) }
                 }
-                Text("Voice is just the reactor: tap anywhere to talk. Glass is the Apple-style Liquid Glass look. God is the full-screen reactor.", color = J.text3, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+                Text("Voice is the new home: my living core with the dock to the 3D studio, missions, the camera and the conversation.", color = J.text3, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
                 ToggleRow("Hand gestures", "Thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory sign = camera. Uses the front camera while JARVIS is open; nothing leaves the phone.", s.gestures) { v ->
                     engine.settings.update { it.copy(gestures = v) }
                     if (v && !context.granted(Manifest.permission.CAMERA)) askPermission.launch(Manifest.permission.CAMERA)
@@ -492,7 +491,7 @@ fun MemoryScreen(engine: Engine, onBack: () -> Unit) {
     val facts = remember(version) { engine.memory.all.reversed() }
     var confirmWipe by remember { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 18.dp), contentPadding = PaddingValues(bottom = 40.dp)) {
-        item { Header("Memory", onBack) }
+        item { Header("Memory", "Encrypted on this phone", onBack) }
         item {
             Text(
                 "Things you told me to keep. I use them to help you better. They're encrypted on this phone, and only the ones a question needs are sent with it.",
@@ -528,19 +527,22 @@ fun MemoryScreen(engine: Engine, onBack: () -> Unit) {
 @Composable
 fun ChatScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
     val list = rememberLazyListState()
-    LaunchedEffect(state.lines.size) { if (state.lines.isNotEmpty()) list.animateScrollToItem(state.lines.size) }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { Header("Conversation", onBack) }
-            if (state.lines.isNotEmpty()) Text("Clear", color = J.cyan, modifier = Modifier.plainClick { engine.clearConversation() })
+    var typed by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf("") }
+    val busy = state.phase == com.jithish.jarvis.engine.Phase.Thinking
+    LaunchedEffect(state.lines.size, busy) { if (state.lines.isNotEmpty()) list.animateScrollToItem(state.lines.size) }
+    val send = { if (typed.isNotBlank()) { engine.submitTyped(typed); typed = "" } }
+    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 18.dp)) {
+        HoloTop("Conversation", "Kept on this phone for a week, encrypted", onBack) {
+            if (state.lines.isNotEmpty()) Text("Clear", color = J.cyan, modifier = Modifier.plainClick { engine.clearConversation() }.padding(12.dp))
         }
-        LazyColumn(Modifier.fillMaxSize(), state = list, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
-            if (state.lines.isEmpty()) item { Text("Nothing yet. This conversation stays on the phone and clears when JARVIS restarts.", color = J.text2) }
+        LazyColumn(Modifier.fillMaxWidth().weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {
+            if (state.lines.isEmpty()) item { Text("Nothing yet. Say something, or type below.", color = J.text2) }
             items(state.lines, key = { it.id }) { line ->
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = if (line.fromUser) Arrangement.End else Arrangement.Start) {
+                    val shape = if (line.fromUser) RoundedCornerShape(20.dp, 20.dp, 5.dp, 20.dp) else RoundedCornerShape(20.dp, 20.dp, 20.dp, 5.dp)
                     Column(
                         Modifier.widthIn(max = 300.dp)
-                            .then(if (line.fromUser) Modifier.clip(RoundedCornerShape(20.dp)).background(J.cyan.copy(alpha = 0.18f)) else Modifier.glass(RoundedCornerShape(20.dp)))
+                            .then(if (line.fromUser) Modifier.clip(shape).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF1C6E9C), Color(0xFF17446F)))) else Modifier.glass(shape))
                             .padding(horizontal = 14.dp, vertical = 10.dp),
                     ) {
                         Text(line.text, color = J.text, style = MaterialTheme.typography.bodyLarge)
@@ -548,10 +550,18 @@ fun ChatScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
                     }
                 }
             }
+            if (busy) item { Row(verticalAlignment = Alignment.CenterVertically) { HoloRing(0.35f, J.violet, 30.dp, spinning = true); Spacer(Modifier.width(10.dp)); Text(state.status.ifBlank { "Thinking" }, color = J.text2, fontSize = 14.sp) } }
+        }
+        Row(Modifier.fillMaxWidth().padding(bottom = 12.dp, top = 6.dp).glass(RoundedCornerShape(26.dp), strong = true).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextField(typed, { typed = it }, Modifier.weight(1f), placeholder = { Text("Type to JARVIS", color = J.text2) }, maxLines = 4,
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(imeAction = androidx.compose.ui.text.input.ImeAction.Send), keyboardActions = androidx.compose.foundation.text.KeyboardActions(onSend = { send() }),
+                colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent, focusedTextColor = J.text, unfocusedTextColor = J.text, cursorColor = J.cyan))
+            HoloIconButton(if (typed.isNotBlank()) JIcons.Send else if (state.phase == com.jithish.jarvis.engine.Phase.Idle) JIcons.Mic else JIcons.Stop, if (typed.isNotBlank()) "Send" else if (state.phase == com.jithish.jarvis.engine.Phase.Idle) "Talk" else "Stop",
+                { if (typed.isNotBlank()) send() else if (state.phase == com.jithish.jarvis.engine.Phase.Idle) engine.talk() else engine.stopAll() }, lit = true)
         }
     }
+    state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
 }
-
 
 @Composable
 private fun OfflineCard(engine: Engine) {

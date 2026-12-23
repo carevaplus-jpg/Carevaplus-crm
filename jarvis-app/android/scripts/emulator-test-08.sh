@@ -190,12 +190,13 @@ shot 30-session-ended
 # 12. 1.1.0: a floor plan turned into a 3D hologram on the workbench.
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3
 send "--ez testplan true"; sleep 5
-wait_log "JarvisHolo: imported Test floor" 10
-expect "TEST FLOOR"
+adb shell am start -n $PKG/.ui.MainActivity --ez studio true >/dev/null; sleep 4
+wait_log "JarvisStudio: built PLAN" 10
+expect "Sample house"
 shot 31-floor-3d
 send "--es ask 'take it apart'"; sleep 4
 shot 32-floor-apart
-send "--es ask 'close the workshop'"; sleep 2
+adb shell input keyevent 4; sleep 2; adb shell input keyevent 4; sleep 2
 adb logcat -d | grep -E "JarvisLive" > "$OUT/live-log.txt" || true
 
 # 13. Updates have their own test since 1.3.0: emulator-test-upgrade.sh.

@@ -59,8 +59,8 @@ object J {
     val teal = Color(0xFF2EE6C5)
     val amber = Color(0xFFFFB547)
     val text = Color(0xFFF2F5FA)
-    val text2 = Color(0xFF9AA4B2)
-    val text3 = Color(0xFF5E6878)
+    val text2 = Color(0xFFA9B6C6)
+    val text3 = Color(0xFF8593A6)
     val glass = Color.White.copy(alpha = 0.055f)
     val glassStrong = Color.White.copy(alpha = 0.09f)
     val line = Color.White.copy(alpha = 0.11f)
@@ -88,41 +88,19 @@ fun JarvisTheme(content: @Composable () -> Unit) {
 }
 
 /**
- * 0.5.0 Liquid Glass panel, in the style of iOS 26: a clear body that lets the colours behind
- * show through, a bright specular highlight across the top, a light rim that is brightest on
- * the upper edge and a faint inner glow at the bottom, like light bending through glass.
- * Drawn in code; no Apple artwork.
+ * 2.0.0: a panel of holographic glass: deep blue you can see the room through, lit along its top edge,
+ * with a rim of light that fades down its sides. Every card, button and box in JARVIS is made of it.
  */
-fun Modifier.glass(shape: Shape = RoundedCornerShape(26.dp), strong: Boolean = false): Modifier =
+fun Modifier.glass(shape: Shape = RoundedCornerShape(22.dp), strong: Boolean = false): Modifier =
     this.clip(shape)
-        .background(
-            Brush.verticalGradient(
-                if (strong) listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.10f))
-                else listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.055f)),
-            ),
-        )
+        .background(Brush.verticalGradient(if (strong) listOf(Color(0xE6173450), Color(0xE60B1C2E)) else listOf(Color(0xC70F2236), Color(0xBF081420))))
         .drawWithContent {
-            // Specular highlight: a soft sheen across the upper part of the glass.
-            drawRect(
-                Brush.radialGradient(
-                    listOf(Color.White.copy(alpha = if (strong) 0.20f else 0.14f), Color.Transparent),
-                    Offset(size.width * 0.28f, -size.height * 0.15f), maxOf(size.width, size.height) * 0.75f,
-                ),
-            )
-            // Light gathering along the bottom edge, as in thick glass.
-            drawRect(
-                Brush.verticalGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.06f)), size.height * 0.7f, size.height),
-            )
+            drawRect(Brush.radialGradient(listOf(J.cyan.copy(alpha = if (strong) 0.20f else 0.11f), Color.Transparent), Offset(size.width * 0.22f, 0f), maxOf(size.width * 0.8f, 1f)))
+            // The lit edge along the top.
+            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (strong) 0.55f else 0.32f), Color.Transparent), 0f, size.width * 0.75f), size = androidx.compose.ui.geometry.Size(size.width, 1.2.dp.toPx()))
             drawContent()
         }
-        .border(
-            1.dp,
-            Brush.linearGradient(
-                listOf(Color.White.copy(alpha = 0.62f), Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.32f)),
-                start = Offset.Zero, end = Offset.Infinite,
-            ),
-            shape,
-        )
+        .border(1.dp, Brush.linearGradient(listOf(J.cyan.copy(alpha = if (strong) 0.75f else 0.46f), J.cyan.copy(alpha = 0.12f), J.cyan.copy(alpha = 0.08f), J.blue.copy(alpha = 0.34f)), start = Offset.Zero, end = Offset.Infinite), shape)
 
 /**
  * Click with a springy squash, like buttons in iOS: the item shrinks a little while pressed and
@@ -144,52 +122,6 @@ fun GlassCard(modifier: Modifier = Modifier, padding: Dp = 18.dp, content: @Comp
 fun Modifier.plainClick(onClick: () -> Unit): Modifier = this.then(
     Modifier.clickable(interactionSource = MutableInteractionSource(), indication = null, onClick = onClick),
 )
-
-/**
- * 0.5.0: a vivid, slowly moving wallpaper of soft colour so the Liquid Glass has something to
- * bend: deep blue, violet, magenta and a warm orange, blurred where the phone supports it.
- */
-@Composable
-fun GlassWallpaper(accent: Color, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val t = rememberInfiniteTransition(label = "wallpaper")
-    val a by t.animateFloat(0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(30_000, easing = LinearEasing)), label = "a")
-    Box(modifier.fillMaxSize().background(Color(0xFF05060C))) {
-        Canvas(Modifier.fillMaxSize().then(if (android.os.Build.VERSION.SDK_INT >= 31) Modifier.blur(48.dp) else Modifier)) {
-            val w = size.width; val h = size.height
-            fun blob(cx: Float, cy: Float, r: Float, c: Color, alpha: Float) =
-                drawCircle(Brush.radialGradient(listOf(c.copy(alpha = alpha), c.copy(alpha = alpha * 0.35f), Color.Transparent), Offset(cx, cy), r), r, Offset(cx, cy))
-            blob(w * (0.15f + 0.12f * cos(a)), h * (0.12f + 0.05f * sin(a * 2)), w * 0.85f, Color(0xFF2F6BFF), 0.55f)
-            blob(w * (0.95f + 0.08f * sin(a)), h * (0.35f + 0.08f * cos(a)), w * 0.75f, Color(0xFF9B4DFF), 0.45f)
-            blob(w * (0.1f + 0.1f * sin(a * 0.7f)), h * (0.62f + 0.06f * cos(a * 1.3f)), w * 0.7f, Color(0xFFFF4FA3), 0.32f)
-            blob(w * (0.75f + 0.12f * cos(a * 0.6f)), h * (0.95f + 0.03f * sin(a)), w * 0.9f, accent, 0.38f)
-        }
-        // Darken toward the middle so white text stays easy to read.
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.38f), Color.Black.copy(alpha = 0.18f)))))
-        content()
-    }
-}
-
-/** Deep space background with slow aurora lights drifting behind the glass. */
-@Composable
-fun AuroraBackground(accent: Color, modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val t = rememberInfiniteTransition(label = "aurora")
-    val a by t.animateFloat(0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(26_000, easing = LinearEasing)), label = "a")
-    val pulse by t.animateFloat(0.85f, 1.1f, infiniteRepeatable(tween(7_000), RepeatMode.Reverse), label = "p")
-    Box(modifier.fillMaxSize().background(J.bg)) {
-        Canvas(Modifier.fillMaxSize()) {
-            val w = size.width; val h = size.height
-            fun blob(cx: Float, cy: Float, r: Float, c: Color, alpha: Float) {
-                drawCircle(Brush.radialGradient(listOf(c.copy(alpha = alpha), Color.Transparent), Offset(cx, cy), r), r, Offset(cx, cy))
-            }
-            blob(w * (0.2f + 0.12f * cos(a)), h * (0.18f + 0.06f * sin(a * 2)), w * 0.75f * pulse, J.blue, 0.22f)
-            blob(w * (0.85f + 0.1f * sin(a)), h * (0.45f + 0.08f * cos(a)), w * 0.7f, J.violet, 0.16f)
-            blob(w * (0.4f + 0.15f * sin(a * 0.5f)), h * (0.92f + 0.04f * cos(a)), w * 0.8f, accent, 0.13f)
-            // Vignette
-            drawRect(Brush.radialGradient(listOf(Color.Transparent, J.bg.copy(alpha = 0.85f)), Offset(w / 2, h * 0.42f), maxOf(w, h) * 0.9f))
-        }
-        content()
-    }
-}
 
 /** A few hand-drawn icons, so the app doesn't need the big icon library. */
 object JIcons {
@@ -238,6 +170,29 @@ object JIcons {
 }
 
 val JIcons.Eye: ImageVector get() = eyeIcon
+val JIcons.Back: ImageVector get() = backIcon
+val JIcons.Tune: ImageVector get() = tuneIcon
+val JIcons.Flag: ImageVector get() = flagIcon
+val JIcons.Page: ImageVector get() = pageIcon
+val JIcons.Picture: ImageVector get() = pictureIcon
+val JIcons.Share: ImageVector get() = shareIcon
+val JIcons.Plus: ImageVector get() = plusIcon
+val JIcons.Send: ImageVector get() = sendIcon
+
+/** An icon drawn in one pen: [draw] says where it goes. */
+private fun line(name: String, draw: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit): ImageVector = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
+    path(stroke = SolidColor(Color.White), strokeLineWidth = 1.7f, strokeLineJoin = StrokeJoin.Round, strokeLineCap = StrokeCap.Round, pathBuilder = draw)
+}.build()
+
+private fun androidx.compose.ui.graphics.vector.PathBuilder.dot(x: Float, y: Float, r: Float) { moveTo(x - r, y); arcTo(r, r, 0f, true, true, x + r, y); arcTo(r, r, 0f, true, true, x - r, y); close() }
+private val backIcon by lazy { line("back") { moveTo(14.5f, 5.5f); lineTo(8f, 12f); lineTo(14.5f, 18.5f) } }
+private val tuneIcon by lazy { line("tune") { moveTo(4f, 7f); lineTo(12.5f, 7f); moveTo(17.5f, 7f); lineTo(20f, 7f); dot(15f, 7f, 2.3f); moveTo(4f, 17f); lineTo(6.5f, 17f); moveTo(11.5f, 17f); lineTo(20f, 17f); dot(9f, 17f, 2.3f) } }
+private val flagIcon by lazy { line("mission") { dot(12f, 12f, 8.5f); dot(12f, 12f, 3.6f); moveTo(12f, 1.8f); lineTo(12f, 5f); moveTo(12f, 19f); lineTo(12f, 22.2f); moveTo(1.8f, 12f); lineTo(5f, 12f); moveTo(19f, 12f); lineTo(22.2f, 12f) } }
+private val pageIcon by lazy { line("page") { moveTo(6f, 3.5f); lineTo(14f, 3.5f); lineTo(18.5f, 8f); lineTo(18.5f, 20.5f); lineTo(6f, 20.5f); close(); moveTo(14f, 3.5f); lineTo(14f, 8f); lineTo(18.5f, 8f); moveTo(9f, 12.5f); lineTo(15.5f, 12.5f); moveTo(9f, 16f); lineTo(13.5f, 16f) } }
+private val pictureIcon by lazy { line("picture") { moveTo(4f, 5f); lineTo(20f, 5f); lineTo(20f, 19f); lineTo(4f, 19f); close(); moveTo(4f, 16f); lineTo(9f, 11f); lineTo(13f, 15f); lineTo(15.5f, 12.5f); lineTo(20f, 17f); dot(15.5f, 8.7f, 1.2f) } }
+private val shareIcon by lazy { line("share") { moveTo(12f, 15f); lineTo(12f, 3.5f); moveTo(8f, 7f); lineTo(12f, 3.5f); lineTo(16f, 7f); moveTo(7f, 11f); lineTo(5f, 11f); lineTo(5f, 20.5f); lineTo(19f, 20.5f); lineTo(19f, 11f); lineTo(17f, 11f) } }
+private val sendIcon by lazy { line("send") { moveTo(12f, 19.5f); lineTo(12f, 5f); moveTo(6f, 11f); lineTo(12f, 5f); lineTo(18f, 11f) } }
+private val plusIcon by lazy { line("new") { moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f) } }
 val JIcons.Cube: ImageVector get() = cubeIcon
 val JIcons.Hand: ImageVector get() = handIcon
 val JIcons.Keyboard: ImageVector get() = keyboardIcon

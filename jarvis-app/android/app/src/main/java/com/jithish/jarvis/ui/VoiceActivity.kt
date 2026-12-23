@@ -24,7 +24,7 @@ class VoiceActivity : ComponentActivity() {
         setShowWhenLocked(true)
         setTurnScreenOn(true)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        enableEdgeToEdge()
+        enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         setContent {
             JarvisTheme {
                 if (engine.settings.value.homeLook == "voice") VoiceLockScreen(engine, onClose = { close() }, onOpenApp = { openApp() })
