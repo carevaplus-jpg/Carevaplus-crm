@@ -8,6 +8,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"
 OUT=$(cd "$OUT" && pwd)
 fail=0
+# A phone that dies mid-test must end the test, not hang it.
+ADB=$(command -v adb); adb() { timeout 90 "$ADB" "$@"; }
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; dump; cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null; }
 miss() { echo "MISSING: $1" | tee -a "$OUT/problems.txt"; fail=1; }
@@ -39,6 +41,7 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CAMERA; do adb shell pm g
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
 adb logcat -G 16M >/dev/null 2>&1 || true
 adb logcat -c
+("$ADB" logcat -v time | grep --line-buffered -E "Jarvis|FATAL|AndroidRuntime|Emulat|SurfaceFlinger|lowmemory|lmkd|Watchdog" > "$OUT/live-logcat.txt") &
 adb shell am start -n $PKG/.ui.MainActivity; sleep 8
 
 # 1. The voice-first screen is what opens after the update.
@@ -166,6 +169,7 @@ shot 25-live-stop-bar
 send "--es ask 'stop'"; sleep 2
 wait_log "JarvisLive: stopped" 10
 shot 26-after-stop
+"$ADB" get-state >/dev/null 2>&1 || { echo "THE TEST PHONE DIED" | tee -a "$OUT/problems.txt"; echo "fail=1" > "$OUT/RESULT.txt"; exit 1; }
 # 11. 1.1.0: a live session: listening all the time, reflexes mid-job, recap, end.
 adb shell input keyevent 3; sleep 2
 send "--ez session true"; sleep 4
@@ -187,6 +191,7 @@ wait_log "JarvisLive: reflex Do" 10
 send "--es heard 'thats all'"; sleep 3
 wait_log "JarvisLive: session end" 10
 shot 30-session-ended
+"$ADB" get-state >/dev/null 2>&1 || { echo "THE TEST PHONE DIED" | tee -a "$OUT/problems.txt"; echo "fail=1" > "$OUT/RESULT.txt"; exit 1; }
 # 12. 1.1.0: a floor plan turned into a 3D hologram on the workbench.
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3
 send "--ez testplan true"; sleep 5

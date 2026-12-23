@@ -41,8 +41,6 @@ class OrbView(context: Context) : View(context) {
     var guarded = false
     /** A dark disc behind the light, so the orb reads on a white page too. */
     var backed = true
-    /** Fewer pictures a second, for a small orb that only shows JARVIS is at work. */
-    var calm = false
 
     private val density = resources.displayMetrics.density
     private var t = 0f
@@ -51,6 +49,9 @@ class OrbView(context: Context) : View(context) {
     private var target = 1f
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
+    private val dots = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val sheets = Array(4) { FloatArray(POINTS * 2) }
+    private val count = IntArray(4)
     private val rect = RectF()
     private var running = false
     private var lastFrame = 0L
@@ -67,12 +68,14 @@ class OrbView(context: Context) : View(context) {
             smooth = if (lv > smooth) smooth + (lv - smooth) * 0.5f else smooth * 0.88f + lv * 0.12f
             invalidate()
             // It's always there over other apps, so it stays light: 30 pictures a second with the voice, 15 at rest.
-            if (running) postOnAnimationDelayed({ if (running) Choreographer.getInstance().postFrameCallback(this) }, if (calm || (phase == Phase.Idle && smooth < 0.01f)) 50 else 17)
+            if (running) postOnAnimationDelayed({ if (running) Choreographer.getInstance().postFrameCallback(this) }, if (phase == Phase.Idle && smooth < 0.01f) 50 else 17)
         }
     }
 
     fun start() { if (!running) { running = true; lastFrame = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
     fun stop() { running = false }
+    /** For an orb that stands still: shows it whole, and turned a little further each time. */
+    fun step() { shown = 1f; t += 0.35f; invalidate() }
     fun fade(on: Boolean) { target = if (on) 1f else 0f }
 
     override fun onDetachedFromWindow() { running = false; super.onDetachedFromWindow() }
@@ -116,17 +119,24 @@ class OrbView(context: Context) : View(context) {
 
         val turn = t * when (phase) { Phase.Thinking -> 2.6f; Phase.Listening -> 1.2f; Phase.Speaking -> 0.9f; else -> 0.35f }
         val tilt = 0.42f
-        paint.shader = null
+        // The points go to the screen in four sheets, far to near, so a picture takes four drawings and not ninety.
+        count.fill(0)
         for (k in 0 until POINTS) {
             val yy = 1f - 2f * (k + 0.5f) / POINTS
             val rad = kotlin.math.sqrt(1f - yy * yy)
             val a = k * 2.399963f + turn
             val x = rad * cos(a); val z = rad * sin(a)
-            val y2 = yy * cos(tilt) - z * sin(tilt); val z2 = yy * sin(tilt) + z * cos(tilt)
-            val near = (z2 + 1f) / 2f
+            val y2 = yy * cos(tilt) - z * sin(tilt); val near = (yy * sin(tilt) + z * cos(tilt) + 1f) / 2f
             val out = r * (0.92f + 0.10f * smooth * sin(a * 3f + t * 9f))
-            paint.color = argb(alpha * (0.18f + 0.82f * near * near), if (near > 0.82f) lighter(color) else color)
-            c.drawCircle(cx + x * out, cy + y2 * out, (0.5f + 0.95f * near) * density * (r / (24f * density)).coerceIn(0.6f, 1.4f), paint)
+            val q = (near * 4).toInt().coerceIn(0, 3); val i = count[q]; count[q] = i + 2
+            sheets[q][i] = cx + x * out; sheets[q][i + 1] = cy + y2 * out
+        }
+        dots.strokeCap = Paint.Cap.ROUND
+        for (q in 0..3) {
+            val near = 0.2f + 0.26f * q
+            dots.color = argb(alpha * (0.18f + 0.82f * near * near), if (q == 3) lighter(color) else color)
+            dots.strokeWidth = 2f * (0.5f + 0.95f * near) * density * (r / (24f * density)).coerceIn(0.6f, 1.4f)
+            c.drawPoints(sheets[q], 0, count[q], dots)
         }
 
         // The heart.

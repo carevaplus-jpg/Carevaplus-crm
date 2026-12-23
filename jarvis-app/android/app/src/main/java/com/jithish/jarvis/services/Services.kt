@@ -673,6 +673,7 @@ class JarvisAccessibility : AccessibilityService() {
 
     private var liveBar: android.widget.LinearLayout? = null
     private var liveText: TextView? = null
+    private var liveCore: OrbView? = null
     private var liveButtons: android.widget.LinearLayout? = null
 
     /**
@@ -699,7 +700,7 @@ class JarvisAccessibility : AccessibilityService() {
                 val t = TextView(this).apply { setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); maxLines = 3 }
                 val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = Gravity.END; setPadding(0, (8 * dp).toInt(), 0, 0) }
                 val top = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                val core = OrbView(this).apply { phase = com.jithish.jarvis.engine.Phase.Thinking; backed = false; calm = true; start() }
+                val core = OrbView(this).apply { phase = com.jithish.jarvis.engine.Phase.Thinking; backed = false }
                 top.addView(core, android.widget.LinearLayout.LayoutParams((46 * dp).toInt(), (46 * dp).toInt()).apply { rightMargin = (10 * dp).toInt(); leftMargin = (-6 * dp).toInt() })
                 top.addView(t, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 bar.addView(top); bar.addView(row)
@@ -710,9 +711,9 @@ class JarvisAccessibility : AccessibilityService() {
                     PixelFormat.TRANSLUCENT,
                 ).apply { gravity = Gravity.BOTTOM; y = (24 * dp).toInt(); horizontalMargin = 0.03f }
                 if (runCatching { wm.addView(bar, lp) }.isFailure) return@post
-                liveBar = bar; liveText = t; liveButtons = row
+                liveBar = bar; liveText = t; liveCore = core; liveButtons = row
             }
-            liveText?.text = text
+            liveText?.text = text; liveCore?.step()
             liveButtons?.removeAllViews()
             if (question) {
                 liveButtons?.addView(pill("No", Color.argb(60, 255, 255, 255), onNo))
@@ -731,7 +732,7 @@ class JarvisAccessibility : AccessibilityService() {
     fun hideLiveBar() {
         android.os.Handler(mainLooper).post {
             liveBar?.let { v -> runCatching { getSystemService(WindowManager::class.java).removeView(v) } }
-            liveBar = null; liveText = null; liveButtons = null
+            liveBar = null; liveText = null; liveCore = null; liveButtons = null
         }
     }
 
