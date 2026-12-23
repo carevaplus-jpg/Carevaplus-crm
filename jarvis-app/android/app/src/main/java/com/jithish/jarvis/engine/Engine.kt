@@ -2085,6 +2085,8 @@ class Engine(private val context: Context) {
         // 0.8.0: voice-first JARVIS with the butler manner, once after updating; both can be switched back in Settings.
         homeWatch()
         if (!settings.value.upgraded08) settings.update { it.copy(homeLook = "voice", persona = "butler", quickTurns = true, upgraded08 = true) }
+        // 2.0.0: the new home for everyone, once; the other looks are still in Settings.
+        if (!settings.value.upgraded20) settings.update { it.copy(homeLook = "voice", upgraded20 = true) }
         runCatching {
             androidx.core.content.ContextCompat.registerReceiver(context, object : android.content.BroadcastReceiver() {
                 override fun onReceive(c: android.content.Context, i: Intent) {

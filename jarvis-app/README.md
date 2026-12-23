@@ -1,8 +1,25 @@
-# JARVIS 0.8.0
+# JARVIS 2.0.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 2.0.0: 3D studio, missions, routines, and a new look on every screen
+
+- **3D studio.** One tap from the home screen, or "make my floor 3D". Choose a picture or take one. A floor plan
+  (a scan, a sketch, a blueprint or a tilted phone photo) becomes solid walls and floors you can walk inside; a photo
+  gets real depth, read on the phone; a logo is raised into a solid. It always ends in a model or says what was wrong
+  with the picture and what to try. Change it by hand or by talking ("taller walls", "add another floor", "make the
+  walls blue", "walk inside", "take it apart"). Saves as a .glb file in Downloads/JARVIS that other 3D apps open.
+- **Missions.** Give JARVIS a big job. It writes a plan, works through the steps with its tools, checks the result and
+  reports, and you can watch or stop it.
+- **Daily routines.** "Every morning at 8, tell me the weather and my day." It runs at that time and speaks up.
+- **PDF documents.** Letters, notes and quotations with sums worked out, saved in Downloads/JARVIS and ready to share.
+- **A stronger engine.** When a brain is slow or fails, another one is asked at the same time and the first answer
+  wins. Look-ups that don't depend on each other run together. The conversation is kept when JARVIS restarts.
+- **The new look.** A living 3D core, deep glass and light on every screen, the reminder, the floating orb and the
+  live bar. Updates build the core in light, step by step; Android's own "Update?" question can't be restyled.
+- Tested on the emulator with a stand-in brain. Speed, the camera and air pinch need a real phone.
 
 ## New in 1.2.0: updates that finish, and TVs without Sony's web control
 
@@ -190,5 +207,6 @@ What a phone can't do: there are no suits, house systems or real projected holog
 
 Hands and eyes: [MediaPipe](https://ai.google.dev/edge/mediapipe) models by Google (Apache 2.0).
 Offline brain: [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) and Qwen2.5 models (Apache 2.0).
+Depth in photos: [MiDaS v2.1 small](https://github.com/isl-org/MiDaS) by Intel ISL (MIT).
 Wake word: [openWakeWord](https://github.com/dscripka/openWakeWord) by David Scripka. Code Apache 2.0;
 pre-trained models CC BY-NC-SA 4.0 (non-commercial).

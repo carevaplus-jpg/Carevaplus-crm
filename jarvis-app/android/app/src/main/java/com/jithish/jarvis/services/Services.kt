@@ -685,7 +685,8 @@ class JarvisAccessibility : AccessibilityService() {
             fun pill(label: String, fill: Int, click: () -> Unit) = TextView(this).apply {
                 setText(label); setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
                 setPadding((16 * dp).toInt(), (9 * dp).toInt(), (16 * dp).toInt(), (9 * dp).toInt())
-                background = GradientDrawable().apply { cornerRadius = 20 * dp; setColor(fill) }
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                background = GradientDrawable().apply { cornerRadius = 20 * dp; setColor(fill); setStroke((1 * dp).toInt(), Color.argb(110, 160, 230, 255)) }
                 setOnClickListener { click() }
             }
             if (liveBar == null) {
@@ -693,11 +694,15 @@ class JarvisAccessibility : AccessibilityService() {
                 val bar = android.widget.LinearLayout(this).apply {
                     orientation = android.widget.LinearLayout.VERTICAL
                     setPadding((16 * dp).toInt(), (12 * dp).toInt(), (12 * dp).toInt(), (12 * dp).toInt())
-                    background = GradientDrawable().apply { cornerRadius = 26 * dp; setColor(Color.argb(240, 8, 12, 22)); setStroke((1 * dp).toInt(), Color.argb(140, 82, 216, 255)) }
+                    background = HoloPanel(dp, 26f)
                 }
                 val t = TextView(this).apply { setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); maxLines = 3 }
                 val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = Gravity.END; setPadding(0, (8 * dp).toInt(), 0, 0) }
-                bar.addView(t); bar.addView(row)
+                val top = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                val core = OrbView(this).apply { phase = com.jithish.jarvis.engine.Phase.Thinking; backed = false; start() }
+                top.addView(core, android.widget.LinearLayout.LayoutParams((46 * dp).toInt(), (46 * dp).toInt()).apply { rightMargin = (10 * dp).toInt(); leftMargin = (-6 * dp).toInt() })
+                top.addView(t, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+                bar.addView(top); bar.addView(row)
                 val lp = WindowManager.LayoutParams(
                     WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT,
                     WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
@@ -783,11 +788,7 @@ class JarvisAccessibility : AccessibilityService() {
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                 setLineSpacing(0f, 1.15f)
                 setPadding((18 * dp).toInt(), (14 * dp).toInt(), (18 * dp).toInt(), (14 * dp).toInt())
-                background = GradientDrawable().apply {
-                    cornerRadius = 22 * dp
-                    setColor(Color.argb(235, 12, 16, 28))
-                    setStroke((1 * dp).toInt(), Color.argb(120, 79, 209, 255))
-                }
+                background = HoloPanel(dp, 22f)
                 maxLines = 14
                 setOnClickListener { removeBubble() }
             }

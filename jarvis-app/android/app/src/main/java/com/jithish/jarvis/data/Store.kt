@@ -191,6 +191,7 @@ data class AppSettings(
     /** Play short acknowledgements ("Yes, sir?") from ready-made sound, with no delay. */
     val instantAcks: Boolean = true,
     val upgraded08: Boolean = false,
+    val upgraded20: Boolean = false,
     /** Two quick claps wake JARVIS (while "Hey Jarvis" is on). */
     val clapWake: Boolean = true,
     /** "Daddy's home": a welcome when you get home or say "I'm home". */
