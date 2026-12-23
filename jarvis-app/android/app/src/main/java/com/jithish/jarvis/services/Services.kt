@@ -699,7 +699,7 @@ class JarvisAccessibility : AccessibilityService() {
                 val t = TextView(this).apply { setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); maxLines = 3 }
                 val row = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = Gravity.END; setPadding(0, (8 * dp).toInt(), 0, 0) }
                 val top = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                val core = OrbView(this).apply { phase = com.jithish.jarvis.engine.Phase.Thinking; backed = false; start() }
+                val core = OrbView(this).apply { phase = com.jithish.jarvis.engine.Phase.Thinking; backed = false; calm = true; start() }
                 top.addView(core, android.widget.LinearLayout.LayoutParams((46 * dp).toInt(), (46 * dp).toInt()).apply { rightMargin = (10 * dp).toInt(); leftMargin = (-6 * dp).toInt() })
                 top.addView(t, android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
                 bar.addView(top); bar.addView(row)

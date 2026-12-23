@@ -41,6 +41,8 @@ class OrbView(context: Context) : View(context) {
     var guarded = false
     /** A dark disc behind the light, so the orb reads on a white page too. */
     var backed = true
+    /** Fewer pictures a second, for a small orb that only shows JARVIS is at work. */
+    var calm = false
 
     private val density = resources.displayMetrics.density
     private var t = 0f
@@ -64,11 +66,8 @@ class OrbView(context: Context) : View(context) {
             val lv = level.coerceIn(0f, 1f)
             smooth = if (lv > smooth) smooth + (lv - smooth) * 0.5f else smooth * 0.88f + lv * 0.12f
             invalidate()
-            // Idle, the orb only needs about 30 frames a second; it saves battery.
-            if (running) {
-                if (phase == Phase.Idle && smooth < 0.01f) postOnAnimationDelayed({ Choreographer.getInstance().postFrameCallback(this) }, 16)
-                else Choreographer.getInstance().postFrameCallback(this)
-            }
+            // It's always there over other apps, so it stays light: 30 pictures a second with the voice, 15 at rest.
+            if (running) postOnAnimationDelayed({ if (running) Choreographer.getInstance().postFrameCallback(this) }, if (calm || (phase == Phase.Idle && smooth < 0.01f)) 50 else 17)
         }
     }
 

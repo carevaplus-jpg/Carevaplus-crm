@@ -196,7 +196,7 @@ fun VoiceFirstSettings(engine: Engine) {
             ToggleRow("Butler manner", "Calm, precise, dry British wit, \"sir\" now and then. Off: the friendly manner.", s.persona != "friend") { v -> engine.settings.update { it.copy(persona = if (v) "butler" else "friend") } }
         }
 
-        SectionTitle("Live agent (1.0)")
+        SectionTitle("Live agent")
         GlassCard {
             Text("Ask for a job, like \"message Ravi on WhatsApp that I'm running late\" or \"turn on the hotspot\", and I do it in your apps step by step while you watch, saying what I'm doing. A bar at the bottom shows each step with Stop; \"Hey Jarvis, stop\" works too. I always ask before anything that sends, pays, buys, deletes, posts or calls, and I never type passwords. Needs Screen access.", color = J.text3, fontSize = 12.sp)
             ToggleRow("Live agent", "Let me carry out jobs in your apps.", s.liveAgent) { v -> engine.settings.update { it.copy(liveAgent = v) } }
@@ -243,7 +243,7 @@ fun VoiceFirstSettings(engine: Engine) {
             }
         }
 
-        SectionTitle("Reminders, web and guide (0.9)")
+        SectionTitle("Reminders and web")
         GlassCard {
             Text("Say \"remind me at 6 pm to call Ravi\" or \"remind me in 20 minutes to take the medicine\". It rings like an alarm, I say what it's for, and you tap Done or Snooze.", color = J.text3, fontSize = 12.sp)
             val reminders = remember(s.reminders) { com.jithish.jarvis.engine.ReminderAlarms.list() }

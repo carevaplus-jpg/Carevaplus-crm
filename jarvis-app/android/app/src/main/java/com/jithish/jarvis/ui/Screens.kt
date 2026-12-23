@@ -534,7 +534,7 @@ fun ChatScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
     LaunchedEffect(state.lines.size, busy) { if (state.lines.isNotEmpty()) list.animateScrollToItem(state.lines.size) }
     val send = { if (typed.isNotBlank()) { engine.submitTyped(typed); typed = "" } }
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().padding(horizontal = 18.dp)) {
-        HoloTop("Conversation", "Kept on this phone for a week, encrypted", onBack) {
+        HoloTop("Conversation", "Kept a week, on this phone only", onBack) {
             if (state.lines.isNotEmpty()) Text("Clear", color = J.cyan, modifier = Modifier.plainClick { engine.clearConversation() }.padding(12.dp))
         }
         LazyColumn(Modifier.fillMaxWidth().weight(1f), state = list, verticalArrangement = Arrangement.spacedBy(10.dp), contentPadding = PaddingValues(vertical = 10.dp)) {

@@ -211,12 +211,12 @@ data class DockItem(val label: String, val icon: ImageVector, val description: S
 @Composable
 fun HoloDock(left: List<DockItem>, right: List<DockItem>, talking: Boolean, tint: Color, talkIcon: ImageVector, onTalk: () -> Unit, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(92.dp), contentAlignment = Alignment.BottomCenter) {
-        Row(Modifier.fillMaxWidth().height(70.dp).glass(RoundedCornerShape(24.dp)), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(70.dp).glass(RoundedCornerShape(24.dp)).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             @Composable fun RowScope.door(d: DockItem) = Column(Modifier.weight(1f).fillMaxHeight().springClick(d.onClick).semantics { contentDescription = d.description }, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                 Icon(d.icon, null, tint = lerp(tint, Color.White, 0.5f), modifier = Modifier.size(23.dp))
-                Text(d.label, color = J.text2, fontSize = 11.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 5.dp))
+                Text(d.label, color = J.text2, fontSize = 10.5.sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(top = 5.dp))
             }
-            left.forEach { door(it) }; Spacer(Modifier.width(78.dp)); right.forEach { door(it) }
+            left.forEach { door(it) }; Spacer(Modifier.width(76.dp)); right.forEach { door(it) }
         }
         val clock = frameClock(calm = !talking)
         Box(Modifier.align(Alignment.TopCenter).size(76.dp).springClick(onTalk).semantics { contentDescription = if (talking) "Stop" else "Talk" }, contentAlignment = Alignment.Center) {
