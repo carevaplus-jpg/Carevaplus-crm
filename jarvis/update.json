@@ -1,8 +1,8 @@
 {
-  "versionCode": 13,
-  "versionName": "1.2.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-1.2.0.apk",
-  "sha256": "2e798d90d9da0669919cc8f17de55abfe5106d027706da25945286ed275ffdb4",
-  "size": 79832156,
-  "notes": "Updates now finish even if you leave Settings, and your TV can connect through Sony's Simple IP control or the Google TV remote (type or say the code on the TV)."
+  "versionCode": 14,
+  "versionName": "2.0.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-2.0.0.apk",
+  "sha256": "1da54ab026210ec7ee0e63af0b9ba81660a03837c2574081f9b23bf515d61c9f",
+  "size": 97903442,
+  "notes": "3D studio turns a photo, floor plan or logo into 3D. Missions, daily routines and PDF documents. A stronger engine, and a new look on every screen."
 }
