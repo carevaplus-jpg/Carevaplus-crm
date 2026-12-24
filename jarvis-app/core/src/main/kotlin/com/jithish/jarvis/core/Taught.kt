@@ -318,6 +318,8 @@ class Replay(
     private val yes = JobYes(rules)
     // The owner showed every step themselves, so sending what they showed needs no second word.
     private val owner = "send " + job.name
+    /** 3.2.0: things it pressed that changed nothing on the screen, so "done" isn't said as if they had. */
+    val quiet = mutableListOf<String>()
 
     suspend fun run(from: Int = 0): JobEnd {
         var i = from
@@ -342,6 +344,8 @@ class Replay(
                     yes.question(step, view, owner)?.let { q -> if (!confirm(q)) return if (stopped) JobEnd.Stopped else JobEnd.Refused; if (stopped) return JobEnd.Stopped; yes.given(step, view) }
                     if (Regex("didn't|there's no", RegexOption.IGNORE_CASE).containsMatchIn(act(step, view))) return lost(i)
                     settle()
+                    // Not pressed again: a second tap could undo the first. It's said at the end instead.
+                    if (step is AgentStep.Tap && !stopped && !moved(view)) quiet += mark.label.ifBlank { s.line() }
                 }
             }
             i++
@@ -350,6 +354,10 @@ class Replay(
     }
 
     private suspend fun settle() { var print = 0; repeat(6) { delay(tick / 2); val p = observe().fingerprint(); if (p == print) return; print = p } }
+
+    /** Whether the screen is any different from [before]; a slow page gets a moment. */
+    private suspend fun moved(before: ScreenView): Boolean { val was = print(before); repeat(4) { if (stopped || print(observe()) != was) return true; delay(tick) }; return false }
+    private fun print(v: ScreenView) = v.app + v.nodes.joinToString("|") { "${it.label},${it.checked},${it.top}" }
 
     /** Waits for it, then scrolls down and up a little to find it. */
     private suspend fun look(mark: Mark, at: Int): Pair<ScreenView, UiNode>? {

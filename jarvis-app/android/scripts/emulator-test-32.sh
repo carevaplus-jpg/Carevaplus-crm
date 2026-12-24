@@ -35,7 +35,7 @@ n=0; for who in "Ravi Kumar:5550123" "Ravi Shankar:5550188"; do n=$((n+1))
   adb shell "content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'${who%%:*}'"
   adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${who##*:} --bind data2:i:2
 done
-adb shell cmd alarm set-timezone Asia/Kolkata; adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome
+adb shell cmd alarm set-timezone Asia/Kolkata; adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run --disable-features=PaintPreviewShowOnStartup' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome
 
 # The test phone's own launcher sometimes stalls; its dialog would cover the app. JARVIS's own crashes are still read from the log.
 adb shell settings put global hide_error_dialogs 1

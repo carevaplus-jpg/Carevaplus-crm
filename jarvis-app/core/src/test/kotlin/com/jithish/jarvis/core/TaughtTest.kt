@@ -113,6 +113,13 @@ class TaughtTest {
         for (start in listOf(false, true)) { var on = start; val end = Replay(job, emptyMap(), { page(on) }, { 1080 to 2400 }, { s, _ -> if (s is AgentStep.Tap && s.id == 2) on = !on; "Tapped" }, { true }, { true }, tick = 1).run(); assertEquals(JobEnd.Done, end); assertTrue(on) }
     }
 
+    @Test fun aTapThatDoesNothingIsOwnedUpTo() = runTest {
+        // A frozen page takes the taps and doesn't react. Each is pressed once, and "done" isn't said as if it worked.
+        var taps = 0; fun page(live: Boolean) = ScreenView("com.shop", listOf(UiNode(1, if (live && taps > 0) "Basket opened" else "1 soap", "", "", 0, 100, 900, 160), UiNode(2, "Open basket", "", "button", 0, 200, 900, 300, true)))
+        val job = Watcher().run { screen("com.shop", "Shop", listOf("1 soap", "Open basket")); tap("com.shop", Mark("", "Open basket", "button")); finish("the basket", 1)!! }
+        for (live in listOf(true, false)) { taps = 0; val r = Replay(job, emptyMap(), { page(live) }, { 1080 to 2400 }, { s, _ -> if (s is AgentStep.Tap) taps++; "Tapped" }, { true }, { true }, tick = 1); assertEquals(JobEnd.Done, r.run()); assertEquals(1, taps); assertEquals(if (live) emptyList() else listOf("Open basket"), r.quiet) }
+    }
+
     @Test fun anAppStartsAfreshWhileBeingShown() {
         var t = 100_000L; val w = Watcher(now = { t }); w.screen("com.app", "App", listOf("Chat with Ravi", "Video call")); assertNull(w.justOpened())
         w.finish("y", 2); val z = Watcher(now = { t }); z.tap("com.launcher3", Mark("", "App")); t += 700; z.screen("com.app", "App", listOf("Chat with Ravi", "Video call")); assertEquals("com.app", z.justOpened()); w.afresh()

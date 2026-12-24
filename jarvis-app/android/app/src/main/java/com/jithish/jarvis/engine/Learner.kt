@@ -342,7 +342,7 @@ class Learner(private val e: Engine, private val context: Context, private val s
             if (running === r) { running = null; runJob = null; resting() }
             log("end ${end::class.simpleName}")
             when (end) {
-                JobEnd.Done -> { p.hide(); jobs.ran(job.id, true); save(JOBS); e.tell("Done, $who: ${job.name.replaceFirstChar(Char::lowercase)}.") }
+                JobEnd.Done -> { p.hide(); jobs.ran(job.id, true); save(JOBS); e.tell(if (r.quiet.isEmpty()) "Done, $who: ${job.name.replaceFirstChar(Char::lowercase)}." else "I did every step, $who, but nothing on the screen changed when I tapped ${r.quiet.take(2).joinToString(" and ") { "\"$it\"" }}. Have a look before you count on it.") }
                 JobEnd.Stopped -> p.hide()
                 JobEnd.Refused -> { p.hide(); e.tell("Okay, I stopped there. Nothing was paid or deleted.") }
                 is JobEnd.Yours -> { paused = Paused(job, values, end.next, now()); p.show("Your part: ${end.what.removePrefix("type your ").take(40)}", false, "Carry on" to { resume() }, "×" to { paused = null; p.hide() }); e.tell(if (end.what.endsWith(".")) end.what else "Your part now: ${end.what}. Then tap Carry on.") }

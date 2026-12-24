@@ -31,7 +31,7 @@ android {
         cmake { path = file("src/main/cpp/CMakeLists.txt") }
     }
     defaultConfig {
-        externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_shared") } }
+        externalNativeBuild { cmake { arguments += listOf("-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_shared") + if (project.hasProperty("jarvis.ccache")) listOf("-DCMAKE_C_COMPILER_LAUNCHER=ccache", "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache") else emptyList() } }
     }
 
     buildTypes {
