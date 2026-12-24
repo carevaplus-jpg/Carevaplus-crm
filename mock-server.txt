@@ -1,0 +1,140 @@
+mock: speech voice=bm_george format=pcm text='Good evening, sir. Every system is runni'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Sir, a WhatsApp from Ravi.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Welcome home, sir.'
+mock: speech voice=bm_george format=pcm text='Good morning.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Nothing urgent came in while you were ou'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text="It's 6:23 AM, Thursday 24 December."
+mock: speech voice=bm_george format=pcm text='Good morning, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Battery at 100 percent and charging.'
+mock: speech voice=bm_george format=pcm text='Nothing on your calendar for the rest of'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Reminder set for 6:26 AM today: call Rav'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='It will ring like an alarm.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Pardon the interruption, sir. You asked '
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Workbench up, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='This is the quad drone.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Taking the quad drone apart:'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='11 parts.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Bringing up the jet engine.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Closing the workbench.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"say": "Opening Settings", "action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Opening Settings'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 14}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Here we are'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The Display settings are open, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: astra model=gpt-6.3-astra image=True -> {"say": "Opening Settings", "action": "open_app", "app": "Settings"}
+mock: "POST /v1/responses HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Opening Settings'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: astra model=gpt-6.3-astra image=True -> {"say": "Here we are", "action": "tap", "id": 2}
+mock: "POST /v1/responses HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Here we are'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: astra model=gpt-6.3-astra image=True -> {"say": "Opening Settings", "action": "open_app", "app": "Settings"}
+mock: "POST /v1/responses HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Opening Settings'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Stopped, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text="Live, sir. I'm listening."
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Holding, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Carrying on.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Stopped, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='I scrolled down, then scrolled down, the'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Ending the live session, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text="Here's your floor in 3D, with 3 rooms. S"
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Taking it apart.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
