@@ -311,7 +311,7 @@ fun VoiceFirstSettings(engine: Engine) {
 
         SectionTitle("Across the whole phone")
         GlassCard {
-            Text("With these on, you can say things like \"find my Kojiba invoice\", \"read my notes file\", or \"open WhatsApp and scroll to Ravi\". Paying and deleting for good still wait for one quick yes.", color = J.text3, fontSize = 12.sp)
+            Text("With these on, you can say things like \"find my power bill\", \"read my notes file\", or \"open WhatsApp and scroll to Ravi\". Paying and deleting for good still wait for one quick yes.", color = J.text3, fontSize = 12.sp)
             key(tick) {
                 val files = Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager()
                 PermissionRow("Files on this phone", "To find and read your documents and downloads. They stay on the phone.", files) {

@@ -110,16 +110,16 @@ class EightTest {
     @Test fun findsFiles() {
         val now = 1_800_000_000_000L
         val files = listOf(
-            PhoneFile("Kojiba invoice December.pdf", "/Download/a.pdf", 1, now - 86_400_000L, "application/pdf"),
-            PhoneFile("kojiba label.png", "/Pictures/b.png", 1, now - 3 * 86_400_000L, "image/png"),
+            PhoneFile("Holiday invoice December.pdf", "/Download/a.pdf", 1, now - 86_400_000L, "application/pdf"),
+            PhoneFile("holiday label.png", "/Pictures/b.png", 1, now - 3 * 86_400_000L, "image/png"),
             PhoneFile("notes.txt", "/Documents/notes.txt", 1, now, "text/plain"),
         )
-        val r = FileFinder.rank(files, "find my Kojiba invoice")
-        assertEquals("Kojiba invoice December.pdf", r.first().name)
+        val r = FileFinder.rank(files, "find my Holiday invoice")
+        assertEquals("Holiday invoice December.pdf", r.first().name)
         assertEquals(2, r.size)
-        assertEquals(listOf("kojiba label.png"), FileFinder.rank(files, "kojiba", kind = "png").map { it.name })
+        assertEquals(listOf("holiday label.png"), FileFinder.rank(files, "holiday", kind = "png").map { it.name })
         assertTrue(FileFinder.isText("notes.txt")); assertFalse(FileFinder.isText("a.pdf"))
-        assertEquals("1. notes.txt (today); 2. Kojiba invoice December.pdf (yesterday)", FileFinder.describe(listOf(files[2], files[0]), now))
+        assertEquals("1. notes.txt (today); 2. Holiday invoice December.pdf (yesterday)", FileFinder.describe(listOf(files[2], files[0]), now))
     }
 }
 

@@ -123,10 +123,10 @@ object UpgradeShow {
 /** What the new version tells the owner as it wakes. Change these with every version. */
 object WhatsNew {
     val lines = listOf(
-        "3D studio: your photo, floor plan or logo in solid 3D",
-        "Missions: I plan a big job, do it and check it",
-        "Daily routines, and documents saved as PDF",
-        "I switch brains when one is slow, and I remember our talk",
+        "I do what you say. One quick yes only for paying and deleting for good",
+        "A new TV remote inside me, with a one-tap test that says what's wrong",
+        "Your apps, connected: calendar, Gemini, Canva, Figma and more",
+        "I get to know you, and you can see and change all of it",
     )
 }
 

@@ -127,7 +127,7 @@ object Tools {
         add(fn(WEB_LOOKUP, "Look up live, current information on the web and get a short answer: news, scores, prices, weather elsewhere, opening hours, recent events, facts that change. Prefer this over guessing.",
             "question" to "What to find out, as a full question"))
         add(fn(FIND_FILES, "Find the owner's files on the phone (documents, downloads, photos) by words in their name. Returns a numbered list, newest first.",
-            "query" to "Words from the file name, e.g. Kojiba invoice", "kind" to "Optional file type, e.g. pdf, jpg, xlsx",
+            "query" to "Words from the file name, e.g. power bill", "kind" to "Optional file type, e.g. pdf, jpg, xlsx",
             required = listOf("query")))
         add(fn(READ_FILE, "Read a file found with find_files so you can answer about it: text files are read directly; photos and PDFs (up to 3 pages) are read by the vision brain.",
             "name" to "The file name exactly as find_files gave it"))

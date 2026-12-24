@@ -518,7 +518,9 @@ fun MissionsScreen(engine: Engine, state: UiState, talk: () -> Unit, onBack: () 
         MissionDeck(list, routines, Modifier.safeDrawingPadding().imePadding(), onBack,
             onStart = { listen(1) { h -> engine.submitTyped("mission: $h") } }, onExample = { engine.submitTyped("mission: $it") }, onStop = { engine.missions.stop() }, onForget = { engine.missions.forget(it) },
             onRoutine = { id, on -> com.jithish.jarvis.engine.RoutineAlarms.set(context, id, on) }, onRemoveRoutine = { com.jithish.jarvis.engine.RoutineAlarms.remove(context, it) },
-            onAddRoutine = { listen(2) { h -> if (com.jithish.jarvis.core.DailyRoutines.parse(h, 1) != null) engine.submitTyped(h) else engine.notice("Say when and what, like \"every day at 8, tell me the weather\".") } })
+            onAddRoutine = { listen(2) { h -> if (com.jithish.jarvis.core.DailyRoutines.parse(h, 1) != null) engine.submitTyped(h) else engine.notice("Say when and what, like \"every day at 8, tell me the weather\".") } },
+            laters = remember(s.laters) { com.jithish.jarvis.engine.LaterAlarms.list().map { Triple(it.id, com.jithish.jarvis.core.Reminders.spoken(java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.systemDefault()), java.time.ZonedDateTime.now()).replaceFirstChar { c -> c.uppercase() }, it.ask.replaceFirstChar { c -> c.uppercase() }) } },
+            onRemoveLater = { com.jithish.jarvis.engine.LaterAlarms.remove(context, it) })
         val line = if (state.phase == Phase.Listening && asking > 0) state.heard.ifBlank { if (asking == 1) "Tell me the job" else "Say when and what, like every day at 8, tell me the weather" } else state.notice
         if (line != null) Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
             Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), strong = true).plainClick { engine.dismissNotice() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {

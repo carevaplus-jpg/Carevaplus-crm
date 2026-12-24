@@ -403,6 +403,8 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("testplan") -> e.studio.sample()
             intent.hasExtra("tvsetup") -> { e.settings.update { it.copy(tvAddress = intent.getStringExtra("tvsetup").orEmpty(), tvCode = "", tvLink = "", tvGtvPin = "", tvSimpleIp = false) }
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { e.tv.setUp() } }
+            // 3.0.0: as if the router had given the TV another address since.
+            intent.hasExtra("tvaddr") -> e.settings.update { it.copy(tvAddress = intent.getStringExtra("tvaddr").orEmpty()) }
             intent.hasExtra("tvdo") -> kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { android.util.Log.i("JarvisTv", "tv said: " + e.tvTool(intent.getStringExtra("tvdo").orEmpty(), intent.getStringExtra("tvvalue").orEmpty())) }
             intent.hasExtra("updatetest") -> e.updater.testInfo = com.jithish.jarvis.core.UpdateInfo(99, "9.9.9-test", intent.getStringExtra("updatetest").orEmpty(),
                 intent.getStringExtra("updatesha").orEmpty(), intent.getLongExtra("updatesize", 0L), "Test update")

@@ -177,7 +177,7 @@ private fun missionWord(s: MissionStage) = when (s) { MissionStage.Planning -> "
 @Composable
 fun MissionDeck(
     missions: List<Mission>, routines: List<DailyRoutine>, inset: Modifier, onBack: () -> Unit, onStart: () -> Unit, onExample: (String) -> Unit, onStop: () -> Unit, onForget: (Long) -> Unit,
-    onRoutine: (Long, Boolean) -> Unit, onRemoveRoutine: (Long) -> Unit, onAddRoutine: () -> Unit,
+    onRoutine: (Long, Boolean) -> Unit, onRemoveRoutine: (Long) -> Unit, onAddRoutine: () -> Unit, laters: List<Triple<Long, String, String>> = emptyList(), onRemoveLater: (Long) -> Unit = {},
 ) {
     HoloRoom(J.violet) {
         Column(Modifier.fillMaxSize().then(inset).padding(horizontal = 18.dp).verticalScroll(rememberScrollState())) {
@@ -185,13 +185,18 @@ fun MissionDeck(
             val live = missions.firstOrNull { it.running }
             if (live != null) MissionCard(live, onStop, null, first = true)
             else Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(18.dp)) {
-                Text("Give me a big job. I plan it, do it step by step and check it, and I ask before any call or message.", color = J.text, fontSize = 15.sp, lineHeight = 21.sp)
+                Text("Give me a big job. I plan it, do it step by step and check it.", color = J.text, fontSize = 15.sp, lineHeight = 21.sp)
                 Spacer(Modifier.height(14.dp)); HoloButton("Tell me the job", Modifier.fillMaxWidth(), J.violet, icon = JIcons.Mic, onClick = onStart)
                 Spacer(Modifier.height(12.dp)); Text("Or try one of these", color = J.text2, fontSize = 12.5.sp); Spacer(Modifier.height(8.dp))
                 for (e in listOf("Compare three phones under \u20B920,000 and save it as a PDF", "Plan my day from my calendar, the weather and my messages")) Text(e, color = lerp(J.violet, Color.White, 0.5f), fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.fillMaxWidth().springClick { onExample(e) }.padding(vertical = 9.dp))
             }
             val past = missions.filterNot { it.running }
             if (past.isNotEmpty()) { HoloSection("Finished", J.violet); past.forEachIndexed { i, m -> HoloRise(i) { MissionCard(m, null, { onForget(m.id) }, first = i == 0 && live == null) }; Spacer(Modifier.height(10.dp)) } }
+            if (laters.isNotEmpty()) { HoloSection("Coming up", J.cyan); Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
+                laters.forEach { (id, at, ask) -> Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) { Text(at, color = J.cyan, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold); Text(ask, color = J.text, fontSize = 15.sp, lineHeight = 20.sp) }
+                    Box(Modifier.size(44.dp).springClick { onRemoveLater(id) }.semantics { contentDescription = "Don't do: $ask" }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) }
+                } } } }
             HoloSection("Daily routines", J.teal)
             Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
                 if (routines.isEmpty()) Text("Nothing yet. Say \u201Cevery morning at 8, tell me the weather and my day\u201D.", color = J.text2, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(vertical = 6.dp))

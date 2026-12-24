@@ -34,6 +34,19 @@ def mission_move(msgs):
     return "", ("make_pdf", {"title": "Quotation for website and apps", "kind": "quotation", "to": "Test Customer", "from": "Test Studio", "text": "Dear customer,\nThank you for asking. Here is what we discussed.", "items": "Website | 1 | 2999\nPhone app with offline mode and two languages | 2 | 15000.50", "tax_percent": "18", "discount": "1000", "closing": "Valid for 15 days."})
 
 
+def core_move(msgs, tools):
+    """3.0.0: a brain that first makes an excuse, then does it when JARVIS insists; and one that wants to delete."""
+    names = [t.get("function", {}).get("name", "") for t in tools or []]
+    asks = [str(m.get("content", "")) for m in msgs if m.get("role") == "user" and "Note from the phone" not in str(m.get("content", ""))]
+    ask = asks[-1] if asks else ""
+    if "Stickies" not in ask: return None
+    sys.stdout.write("mock: core tools=%s\n" % ",".join(names)); sys.stdout.flush()
+    if msgs[-1].get("role") == "tool": return "Done: " + str(msgs[-1].get("content", ""))[:120], None
+    if "delete" in ask.lower(): return "", ("stickies__delete_note", {"title": "milk"})
+    if not any("nothing has been done yet" in str(m.get("content", "")) for m in msgs): return "I'm afraid I can't do that, sir.", None
+    return "", ("stickies__add_note", {"text": "buy milk"})
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stdout.write("mock: " + (fmt % args) + "\n"); sys.stdout.flush()
@@ -62,7 +75,7 @@ class H(BaseHTTPRequestHandler):
                 self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode())
                 self.wfile.write(("data: " + json.dumps({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}) + "\n\ndata: [DONE]\n\n").encode()); self.wfile.flush()
                 return
-            two = mission_move(msgs)
+            two = mission_move(msgs) or core_move(msgs, req.get("tools"))
             if two is not None:
                 text, call = two
                 delta = {"content": text}
