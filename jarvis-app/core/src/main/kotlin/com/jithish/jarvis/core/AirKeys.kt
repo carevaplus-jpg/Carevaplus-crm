@@ -266,3 +266,20 @@ class AirShow(private val typist: AirTypist, text: String, private val shake: Fl
     }
     private companion object { val PINCH = floatArrayOf(0.62f, 0.4f, 0.2f, 0.16f, 0.2f, 0.5f, 0.8f); val TAP = floatArrayOf(-0.80f, -0.55f, -0.42f, -0.40f, -0.62f, -0.85f, -0.95f) }
 }
+
+/** A file kept as it is (not squeezed) inside a bundle of models. The bundle is a zip whose parts are padded, which Android's own zip reader won't step through. */
+object Bundled {
+    fun find(b: ByteArray, name: String): IntRange? {
+        fun u2(i: Int) = (b[i].toInt() and 255) or ((b[i + 1].toInt() and 255) shl 8)
+        fun u4(i: Int) = u2(i) or (u2(i + 2) shl 16)
+        var end = b.size - 22; while (end >= 0 && u4(end) != 0x06054b50) end--
+        if (end < 0) return null
+        var i = u4(end + 16); repeat(u2(end + 10)) {
+            if (i < 0 || i + 46 > b.size || u4(i) != 0x02014b50) return null
+            val n = u2(i + 28); val head = u4(i + 42); val size = u4(i + 24)
+            if (String(b, i + 46, n) == name) { if (u2(i + 10) != 0 || head + 30 > b.size) return null; val from = head + 30 + u2(head + 26) + u2(head + 28); return if (from + size <= b.size) from until from + size else null }
+            i += 46 + n + u2(i + 30) + u2(i + 32)
+        }
+        return null
+    }
+}

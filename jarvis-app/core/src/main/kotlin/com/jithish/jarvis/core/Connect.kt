@@ -78,7 +78,7 @@ object Apps {
         AppCard("figma", "Figma", listOf(Way.KEY, Way.HAND), "Reads your files, exports pictures of designs, reads and writes comments.", listOf("In Figma on the web, open your account menu, Settings, Security.", "Under Personal access tokens, tap Generate new token. Allow file content, file metadata, current user, and comments (read and write).", "Copy it and paste it here. Once is enough."), "Nothing extra. A free or view-only seat gets about 20 file reads a month.",
             "https://www.figma.com/settings", "Access token", listOf("com.figma.mirror"), honest = "Figma has no sign-in for a personal app like this, only this token. Without it, JARVIS just opens Figma for you.", uses = "The Figma account you have", start = "Open Figma's page"),
         AppCard("elevenlabs", "ElevenLabs", listOf(Way.KEY, Way.SIGN_IN), "Turns text into a voice recording saved on your phone, lists your voices, and says how many credits are left.", listOf("Tap Sign in.", "Sign in on ElevenLabs' own page and allow JARVIS."), "Nothing extra. Recordings use the credits you already get each month.", "https://elevenlabs.io/app/settings/api-keys",
-            uses = "The credits in your ElevenLabs plan", start = "Sign in", honest = "JARVIS's own speaking voice still needs a key, because the sign-in doesn't cover live speech.",
+            uses = "The credits in your ElevenLabs plan", start = "Continue with ElevenLabs", honest = "JARVIS's own speaking voice still needs a key, because the sign-in doesn't cover live speech.",
             keySteps = listOf("Only for JARVIS's own speaking voice.", "On elevenlabs.io, open API Keys, tap Create Key, and paste it here.")),
         AppCard("canva", "Canva", listOf(Way.SIGN_IN, Way.APP), "Finds your designs, makes and edits new ones, and exports them.", listOf("Nothing, if the Canva app is on this phone and signed in."), "Nothing extra", "https://www.canva.com/developers/apps", "Client ID and secret", listOf("com.canva.editor"), uses = "Your Canva account, in the Canva app", start = "Try it",
             keySteps = listOf("A direct line that doesn't need the screen. Free, but it takes a few minutes on a computer, and Canva may want to review it first.", "On the Canva developer page, tap Create an app and choose Anyone on Canva.", "Open Outside Canva, turn on Canva MCP, and add this redirect: $RETURN", "Generate a secret, then paste the client ID and the secret here and tap Sign in.")),
@@ -473,5 +473,15 @@ class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private va
             AppTool("calendar", "create_event", "Add an event to the owner's calendar.", props("title" to "What it is", "start" to "Start, $T", "end" to "End, $T (default one hour)", "place" to "Where", "note" to "Notes", need = 2)),
             AppTool("calendar", "update_event", "Move or change an event in the owner's calendar.", props("event" to "Words from its title", "day" to "The day it's on now, like 2026-12-22", "start" to "New start, $T", "end" to "New end", "title" to "New title", "place" to "New place", need = 1)),
             AppTool("calendar", "delete_event", "Remove an event from the owner's calendar.", props("event" to "Words from its title", "day" to "The day it's on, like 2026-12-22", need = 1)))
+    }
+}
+
+/** 3.2.0: "ask Claude to write a poem": straight to that app with the owner's own words, no brain needed to pass them on. */
+object AskApp {
+    private val ask = Regex("""^(?:(?:hey )?jarvis[,.!]?\s*)?(?:please |can you |could you )?ask (claude|gemini|chat ?gpt) (?:(to|about|for|if|whether) )?(.{3,1500}?)[\s.]*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+    fun parse(text: String): Pair<String, String>? {
+        val m = ask.matchEntire(text.trim()) ?: return null; val q = m.groupValues[3].trim(); val id = m.groupValues[1].lowercase().replace(" ", "")
+        val whole = when (m.groupValues[2].lowercase()) { "about" -> "Tell me about $q"; "for" -> "Give me $q"; "if", "whether" -> "Is it true that $q?"; else -> q.replaceFirstChar { it.uppercase() } }
+        return id to whole
     }
 }

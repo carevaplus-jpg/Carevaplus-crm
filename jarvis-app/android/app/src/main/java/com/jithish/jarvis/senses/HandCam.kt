@@ -31,9 +31,9 @@ import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarkerResult
 import com.jithish.jarvis.core.AirHand
+import com.jithish.jarvis.core.Bundled
 import java.nio.ByteBuffer
 import java.util.concurrent.Executors
-import java.util.zip.ZipInputStream
 
 /**
  * 3.2.0: the front camera for the air keyboard. It only wants where the finger joints are, as often and
@@ -144,9 +144,9 @@ class HandCam(private val context: Context, private val onHands: (List<AirHand>,
         fun hands(r: HandLandmarkerResult, wide: Float) = r.landmarks().filter { it.size >= 21 }.map { lm -> AirHand.of(wide) { i -> lm[i].x() to lm[i].y() } }
 
         /** The hand reader is already in the app, inside the model for hand shapes. */
-        fun model(c: Context): ByteBuffer = ZipInputStream(c.assets.open(Senses.GESTURE_MODEL)).use { z ->
-            while (true) { val e = z.nextEntry ?: error("no hand model"); if (e.name == "hand_landmarker.task") break }
-            val b = z.readBytes(); ByteBuffer.allocateDirect(b.size).put(b).apply { rewind() }
+        fun model(c: Context): ByteBuffer {
+            val all = c.assets.open(Senses.GESTURE_MODEL).use { it.readBytes() }; val at = Bundled.find(all, "hand_landmarker.task") ?: error("no hand model")
+            return ByteBuffer.allocateDirect(at.last - at.first + 1).put(all, at.first, at.last - at.first + 1).apply { rewind() }
         }
 
         /** For the test phone: reads one picture from a file and says what it saw. */

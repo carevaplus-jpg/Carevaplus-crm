@@ -278,7 +278,7 @@ class Stage(private val eyes: JarvisAccessibility) {
         val b = box?.let { RectF(it).apply { offset(-here[0].toFloat(), -here[1].toFloat()) } }
         if (ink.mark == InkMark.WRITE || b == null) {
             val wide = (w - 56 * dp).toInt(); val size = when { ink.text.length < 24 -> 40f; ink.text.length < 70 -> 31f; else -> 24f }; val tall = g.height(ink.text, wide, size)
-            val top = when { b != null -> if (b.bottom + tall + 30 * dp < h * 0.86f) b.bottom + 14 * dp else (b.top - tall - 14 * dp).coerceAtLeast(60 * dp); ink.where == "top" -> 92 * dp; ink.where == "bottom" -> h * 0.8f - tall; else -> (h - tall) * 0.42f }
+            val top = when { b != null -> if (b.bottom + tall + 30 * dp < h * 0.86f) b.bottom + 14 * dp else (b.top - tall - 14 * dp).coerceAtLeast(60 * dp); ink.where == "top" -> 92 * dp; ink.where == "bottom" -> h * 0.89f - tall; else -> (h - tall) * 0.42f }
             glide(28 * dp + here[0], top + size * dp + here[1]); g.write(ink.text, 28 * dp, top, wide, size, false, ::pen)
         } else {
             val path = when (ink.mark) { InkMark.CIRCLE -> ring(b, w); InkMark.BOX -> frame(b); InkMark.UNDERLINE -> under(b); InkMark.TICK -> tick(b, w); else -> dart(b, w, h) }

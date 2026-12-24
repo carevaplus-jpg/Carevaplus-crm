@@ -51,4 +51,8 @@ class AirKeysTest {
     @Test fun words() { for (t in listOf("open the air keyboard", "Jarvis, air keyboard", "type in the air", "show digital keyboard", "air keyboard open pannu")) assertTrue(AirTalk.opens(t), t); for (t in listOf("close the keyboard", "hide air keyboard", "stop typing")) assertTrue(AirTalk.shuts(t), t); for (t in listOf("buy a keyboard", "what is an air keyboard", "open the air conditioner app")) assertFalse(AirTalk.opens(t), t) }
     @Test fun glides() { val g = Glide(); g.to(0f, 8f); var v = 0f; repeat(8) { v = g.to(1f, 8f) }; assertTrue(v > 0.94f && v <= 1f); assertTrue(abs(g.to(1f, 100f) - 1f) < 0.01f) }
     @Test fun theShowTypes() { val out = StringBuilder(); val t = AirTypist(press = { k, _ -> out.append(if (k.id == AirBoard.SPACE) " " else k.id) }); val show = AirShow(t, "hello sir"); var now = 0L; while (!show.over && now < 60_000) { now += 33; t.feed(listOf(show.next(now)), now) }; assertEquals("hello sir", out.toString()); assertTrue(now < 12_000, "took $now ms") }
+    @Test fun findsTheHandModel() {
+        val b = java.io.File("../android/app/src/main/assets/senses/gesture_recognizer.task").readBytes(); val r = Bundled.find(b, "hand_landmarker.task")!!
+        assertEquals(7819105, r.last - r.first + 1); assertEquals("PK", String(b, r.first, 200).let { it.substring(it.indexOf("PK")).take(2) }); assertNull(Bundled.find(b, "nothing.task")); assertNull(Bundled.find(ByteArray(40), "x"))
+    }
 }

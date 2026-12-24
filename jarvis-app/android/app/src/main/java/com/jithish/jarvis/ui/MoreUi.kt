@@ -69,5 +69,5 @@ fun RepliesScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
 internal fun moreDoors(engine: Engine): List<DockItem> {
     val v by engine.learner.version.collectAsState(); val s by engine.settings.flow.collectAsState()
     val n = remember(v, s.followUps) { if (s.followUps) engine.learner.waiting.open().size else 0 }
-    return listOf(DockItem("Taught", ShownIcon, "What you've taught me") { engine.show(UiEvent.Taught) }, DockItem("Business", BarsIcon, "My business") { engine.show(UiEvent.Business) }, DockItem(if (n == 0) "Replies" else "Replies $n", JIcons.Chat, "Replies") { engine.show(UiEvent.Replies) }, DockItem("Translate", TalkIcon, "Live translator") { engine.show(UiEvent.Interpret) }, DockItem("Air keys", KeysIcon, "Air keyboard") { engine.openAir() })
+    return listOf(DockItem("Air keys", KeysIcon, "Air keyboard") { engine.openAir() }, DockItem("Taught", ShownIcon, "What you've taught me") { engine.show(UiEvent.Taught) }, DockItem("Business", BarsIcon, "My business") { engine.show(UiEvent.Business) }, DockItem(if (n == 0) "Replies" else "Replies $n", JIcons.Chat, "Replies") { engine.show(UiEvent.Replies) }, DockItem("Translate", TalkIcon, "Live translator") { engine.show(UiEvent.Interpret) })
 }

@@ -341,7 +341,7 @@ class Jarvis(
         }
         val reply = when {
             noKeys && tried.isNotBlank() -> tried.substringAfter(": ").removePrefix("Failed: ").replaceFirstChar { it.uppercase() }
-            noKeys -> "I need a free key before I can think in the cloud. Open Settings, tap Get free key next to Groq, and paste it in."
+            noKeys -> "I need a brain before I can think. Under Connections, tap Continue with ChatGPT, or add a free Groq key in Settings."
             else -> {
                 val mins = ((readyAt - System.currentTimeMillis()) / 60_000).coerceAtLeast(1)
                 val wait = if (mins >= 90) "about ${(mins + 30) / 60} hours" else "about $mins minutes"

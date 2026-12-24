@@ -82,7 +82,7 @@ adb shell input keyevent 3; access; adb logcat -c; send "--es live 'scroll throu
 
 # 5. Writing and drawing on the screen.
 adb shell am force-stop com.android.settings; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; access; adb logcat -c; film ink 40
-ask "circle Display"; wait_log "JarvisStage: drew circle" 10; sleep 1; shot 30-circle
+ask "circle Notifications"; wait_log "JarvisStage: drew circle" 10; sleep 1; shot 30-circle
 ask "write buy milk at six at the bottom of the screen"; wait_log "JarvisStage: drew write" 10; sleep 2; shot 31-write
 ask "draw an arrow to Battery"; wait_log "JarvisStage: drew arrow" 10; sleep 1; shot 32-arrow
 ask "underline Storage"; wait_log "JarvisStage: drew underline" 10; sleep 1; shot 33-underline

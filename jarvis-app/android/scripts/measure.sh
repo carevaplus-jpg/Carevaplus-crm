@@ -18,7 +18,7 @@ round() { local name=$1 apk=$2
   adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12
   adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE $PKG/androidx.profileinstaller.ProfileInstallReceiver >/dev/null; sleep 4
   adb shell cmd package compile -m speed-profile -f $PKG | tail -1 >> "$OUT/raw.txt"
-  opens 3 >/dev/null; put "$name open_ms $(opens 9)"
+  opens 3 >/dev/null; adb logcat -c; put "$name open_ms $(opens 9)"; adb logcat -d -s JarvisStart | grep JarvisStart: | cut -c40- | tail -4 >> "$OUT/raw.txt"
   adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; adb shell settings put secure accessibility_enabled 1; sleep 3
   send "--es brain 10.0.2.2:8000"; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12
   # At rest on its own home page, then behind the phone's home screen.
@@ -26,7 +26,7 @@ round() { local name=$1 apk=$2
   adb shell input keyevent 3; sleep 8; a=$(ticks); sleep 45; b=$(ticks); put "$name rest_cpu_pct $(awk "BEGIN{printf \"%.2f\", ($b-$a)/45}")"
   put "$name rest_mem_kb $(adb shell dumpsys meminfo $PKG | grep -m1 -E "TOTAL PSS|TOTAL" | grep -oE "[0-9]+" | head -1)"
   for i in 1 2 3 4 5; do adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 2; adb logcat -c; t=$(date +%s%3N); send "--es live 'open the Display settings'"
-    for k in $(seq 1 240); do adb logcat -d -s JarvisLive | grep -q "end: Finished" && break; sleep 0.1; done; echo $(( $(date +%s%3N) - t )); sleep 3; done | tee -a "$OUT/raw.txt" | median > /tmp/job; put "$name job_ms $(cat /tmp/job)"
+    for k in $(seq 1 240); do adb logcat -d -s JarvisLive | grep -q "end: Finished" && break; sleep 0.1; done; echo $(( $(date +%s%3N) - t )); adb logcat -d -s JarvisLive | grep looked | cut -c40- >> "$OUT/raw.txt"; sleep 3; done | tee -a "$OUT/raw.txt" | median > /tmp/job; put "$name job_ms $(cat /tmp/job)"
 }
 # Both signed alike, so the new one can go over the old one, as on the owner's phone.
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); rm -f /tmp/m.p12; keytool -genkeypair -keystore /tmp/m.p12 -storetype PKCS12 -storepass testtest -keypass testtest -alias t -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test" 2>/dev/null

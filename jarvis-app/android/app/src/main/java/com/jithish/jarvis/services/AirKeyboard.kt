@@ -134,7 +134,7 @@ class AirKeyboard(private val context: Context, private val engine: Engine) {
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON, PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.BOTTOM; title = "JARVIS air keyboard"; if (Build.VERSION.SDK_INT >= 30) setFitInsetsTypes(0)
             // As many pictures a second as the screen can show, while it's up.
-            if (Build.VERSION.SDK_INT >= 30) c.display?.supportedModes?.filter { m -> c.display?.mode?.let { it.physicalWidth == m.physicalWidth && it.physicalHeight == m.physicalHeight } == true }?.maxByOrNull { it.refreshRate }?.let { preferredDisplayModeId = it.modeId }
+            c.getSystemService(android.hardware.display.DisplayManager::class.java).getDisplay(android.view.Display.DEFAULT_DISPLAY)?.let { d -> d.supportedModes.filter { it.physicalWidth == d.mode.physicalWidth && it.physicalHeight == d.mode.physicalHeight }.maxByOrNull { it.refreshRate }?.let { preferredDisplayModeId = it.modeId } }
         }
         if (runCatching { wm.addView(v, lp) }.isFailure) { open = false; board = null; engine.notice("The keyboard couldn't be shown here."); return }
         eyes?.let { e ->

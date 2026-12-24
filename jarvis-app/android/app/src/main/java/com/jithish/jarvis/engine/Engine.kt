@@ -708,6 +708,16 @@ class Engine(private val context: Context) {
         com.jithish.jarvis.core.InkTalk.parse(clean, JarvisAccessibility.instance?.stage?.written == true)?.let { o ->
             if (JarvisAccessibility.instance != null) { runTurn(clean) { onText, _ -> val t = ink(o); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.INK, failed = com.jithish.jarvis.core.ToolTalk.failed(t)) }; return }
         }
+        com.jithish.jarvis.core.AskApp.parse(clean)?.let { (id, q) ->
+            val way = apps.desk.way(id)
+            if (way == com.jithish.jarvis.core.Way.HAND || way == com.jithish.jarvis.core.Way.PLAN || way == null && routes().isEmpty()) {
+                runTurn(clean) { onText, _ ->
+                    val t = if (way == null) "I can't reach ${apps.desk.name(id)} yet: ${apps.desk.check(id).line.replaceFirstChar(Char::lowercase)}" else apps.desk.run(ToolCall("ask", "${id}__ask", kotlinx.serialization.json.buildJsonObject { put("question", kotlinx.serialization.json.JsonPrimitive(q)) }.toString()))
+                    onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", "${id}__ask", failed = com.jithish.jarvis.core.ToolTalk.failed(t))
+                }
+                return
+            }
+        }
         if (com.jithish.jarvis.core.AirTalk.opens(clean)) { onPhone(clean, "air") { airKeys.open() }; return }
         if (airKeys.open && com.jithish.jarvis.core.AirTalk.shuts(clean)) { airKeys.close(); onPhone(clean, "air") { "Keyboard away." }; return }
         if (com.jithish.jarvis.core.Interpret.asked(clean)) { onPhone(clean, "interpret") { openInterpreter(); "Of course, ${settings.value.addressAs.ifBlank { "sir" }}. Tap your side and speak." }; return }

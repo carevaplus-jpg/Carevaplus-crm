@@ -144,3 +144,12 @@ class ConnectTest {
         assertTrue(BrainSettings(keys = mapOf("gemini" to "k")).visionRoutes().isNotEmpty())
     }
 }
+
+class AskAppTest {
+    @kotlin.test.Test fun passesTheOwnersWordsOn() {
+        kotlin.test.assertEquals("claude" to "Write a poem about rain", AskApp.parse("ask Claude to write a poem about rain"))
+        kotlin.test.assertEquals("chatgpt" to "Tell me about the moon", AskApp.parse("Jarvis, ask chat gpt about the moon."))
+        kotlin.test.assertEquals("gemini" to "Give me a caption for my soap", AskApp.parse("please ask gemini for a caption for my soap"))
+        for (t in listOf("ask Ravi to call me", "ask Claude", "what is Claude")) kotlin.test.assertNull(AskApp.parse(t))
+    }
+}

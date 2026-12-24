@@ -94,7 +94,8 @@ class AppDock(
     }
     fun planFull() = _planFace.value.week.full(settings.value.planCap, System.currentTimeMillis())
 
-    override fun planReady() = settings.value.planReady
+    /** Signed in is enough to ask OpenAI which models the plan has; JARVIS thinks with it once one is known. */
+    override fun planReady() = settings.value.let { it.planSignedIn && it.planOn }
     override suspend fun planCheck(): AppCheck = try {
         val l = learnModels()
         if (l.isEmpty()) AppCheck(false, "You're signed in, but your plan offers no model for other apps.")
