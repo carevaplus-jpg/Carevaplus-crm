@@ -32,7 +32,7 @@ object Reminders {
      * like "in 10 minutes", "at 6 pm", "tomorrow at 7". Always in the future, or null.
      */
     fun whenFrom(text: String, minutes: Int?, now: ZonedDateTime): ZonedDateTime? {
-        if (minutes != null && minutes > 0) return now.plusMinutes(minutes.toLong()).withSecond(0).withNano(0)
+        if (minutes != null && minutes > 0) return now.plusMinutes(minutes.toLong()).withNano(0)
         val t = text.trim()
         runCatching { LocalDateTime.parse(t.take(16)) }.getOrNull()?.let { return it.atZone(now.zone).takeIf { z -> z.isAfter(now) } }
         inMinutes.find(t)?.let { m ->
@@ -40,7 +40,7 @@ object Reminders {
             val n = if (raw == "half an") 30 else raw.toIntOrNull() ?: words[raw] ?: 1
             val unit = m.groupValues[2].lowercase()
             val mins = if (unit.startsWith("h")) (if (raw == "half an") 30 else n * 60) else n
-            return now.plusMinutes(mins.toLong()).withSecond(0).withNano(0)
+            return now.plusMinutes(mins.toLong()).withNano(0)
         }
         atTime.find(t)?.let { m ->
             var h = m.groupValues[1].toInt()

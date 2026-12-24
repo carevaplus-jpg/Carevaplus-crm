@@ -59,11 +59,11 @@ expect "It.s [0-9]"
 # 3. Settings by holding the screen.
 adb shell input swipe $X $Y $X $Y 1200; sleep 3
 shot 03-settings
-expect "Voice-first JARVIS"
-expect "Quick turn-taking"
-expect "Instant replies"
-expect "Double clap to wake"
-expect "Welcome home"
+scroll_to "Voice-first JARVIS"
+scroll_to "Quick turn-taking"
+scroll_to "Instant replies"
+scroll_to "Double clap to wake"
+scroll_to "Welcome home"
 scroll_to "Butler manner"
 scroll_to "The voice"; shot 04-voice-settings
 find_tap "ElevenLabs"; sleep 1; scroll_to "Voice ID"; expect "Voice ID"; shot 04b-elevenlabs

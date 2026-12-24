@@ -43,7 +43,7 @@ object QuickCommands {
         """^(?:please\s+)?(?:set\s+|start\s+)?(?:an?\s+)?timer\s+(?:for\s+)?(\d+)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)$""",
         RegexOption.IGNORE_CASE,
     )
-    private val time = Regex("""^(?:what(?:'s| is)\s+the\s+time|what\s+time\s+is\s+it|time\s+(?:please|now))\??$""", RegexOption.IGNORE_CASE)
+    private val time = Regex("""^(?:(?:what(?:'s| is)\s+the\s+time|tell\s+me\s+(?:the\s+time|what\s+time\s+it\s+is)|what\s+time\s+is\s+it|time\s+(?:please|now)))\??$""", RegexOption.IGNORE_CASE)
 
     private val briefing = Regex(
         """^(?:(?:give me\s+)?(?:a\s+|the\s+|my\s+)?status(?:\s+report|\s+update)?|brief\s+me|(?:morning\s+)?briefing|how(?:'s| is)\s+my\s+day(?:\s+looking)?|what(?:'s| is)\s+(?:on\s+)?(?:my\s+day|today)|good\s+morning(?:\s+jarvis)?|daily\s+briefing)$""",

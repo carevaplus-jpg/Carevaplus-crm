@@ -37,7 +37,7 @@ BEFORE=$(code); echo "version before: $BEFORE" | tee -a "$OUT/passed.txt"
 
 # 1. A first install doesn't pretend to be an update.
 adb shell am start -n $PKG/.ui.MainActivity; sleep 8
-for i in $(seq 1 20); do dump; grep -q "Tap to talk" /tmp/ui.xml && break; grep -q "responding" /tmp/ui.xml && tap "Wait"; sleep 4; done
+for i in $(seq 1 20); do dump; if grep -q "responding" /tmp/ui.xml; then tap "Wait"; elif grep -q "Tap to talk" /tmp/ui.xml; then break; fi; sleep 4; done
 shot 01-first-open; expect "Tap to talk"; absent "SYSTEM UPGRADE"
 
 # 2. The card in Settings and the preview, recorded.
@@ -92,11 +92,11 @@ AFTER=$(code); echo "version after: $AFTER" | tee -a "$OUT/passed.txt"
 [ "$AFTER" = 99 ] && seen "the new version is installed" || miss "new version (still $AFTER)"
 
 # 8. JARVIS comes back by itself and wakes as the new version, once.
-if wait_log "JarvisUpdate: arrived: 2.0.0 -> 9.9.9" 40; then seen "came back by itself"; fi
+if wait_log "JarvisUpdate: arrived: [0-9.]+ -> 9.9.9" 40; then seen "came back by itself"; fi
 pic 15-waking; sleep 1; pic 16-waking; sleep 4
 shot 17-online; expect "JARVIS 9.9.9"; expect "Continue"
 wait_log "JarvisAnnounce" 5
-tap "Continue"; sleep 2; shot 18-home; expect "Tap to talk"
+tap "Continue"; sleep 4; shot 18-home; expect "Tap to talk"
 adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 6
 shot 19-next-open; absent "SYSTEM UPGRADE"
 
