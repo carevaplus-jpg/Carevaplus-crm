@@ -24,8 +24,9 @@ privately. The code in this folder is under the MIT licence; see `NOTICE.md` for
   The pictures are read on the phone and never kept or sent, and the camera is off the moment the keys close.
 - **Live translator.** Put the phone between two people: Tamil on one side, English on the other, spoken aloud, with numbers
   checked twice. What's said goes to your online brain and isn't kept.
-- **Lighter.** Measured against 3.1 on the same test phone, `scripts/measure.sh`: about a seventh of the processor while it
-  rests, 15 MB less memory, a 26 MB smaller app.
+- **Lighter.** Measured against 3.1 on the same emulator with `scripts/measure.sh`: about a seventh of the processor while it
+  rests, 12 MB less memory, a 26 MB smaller app. Opening and jobs take about as long as before. The light adds three seconds
+  to a job on an emulator, which draws it without a graphics chip; how much on a real phone hasn't been measured.
 - Tested on emulators with stand-ins for OpenAI and ElevenLabs. The first real sign-ins need the real phone and accounts.
 
 
