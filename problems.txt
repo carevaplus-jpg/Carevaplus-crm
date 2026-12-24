@@ -1,0 +1,20 @@
+MISSING: tap target '3D studio'
+MISSING: Choose a picture
+MISSING: tap target 'Choose a picture'
+MISSING: tap target 'Photo taken'
+MISSING: log: JarvisStudio: built PLAN: .* [2-9] rooms
+MISSING: Floor plan
+MISSING: tap target 'More: Walls'
+MISSING: tap target 'More: Floors'
+MISSING: log: changed: walls 1.25 floors 2
+MISSING: log: changed: .*paint ff4f8df0
+MISSING: Drag to look around
+MISSING: tap target 'Walk'
+MISSING: tap target 'Walk'
+MISSING: log: JarvisStudio: saved .*\.glb
+MISSING: My floor.glb
+MISSING: My floor
+MISSING: tap target 'My floor'
+MISSING: tap target 'My floor'
+MISSING: tap target 'Walk'
+MISSING: tap target 'Walk'

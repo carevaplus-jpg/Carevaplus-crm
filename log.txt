@@ -1,0 +1,7 @@
+12-24 06:24:15.227  6881  6881 I JarvisStudio: opened by a note instead
+12-24 06:26:53.086  6881  6901 I JarvisStudio: depth read in 7581 ms
+12-24 06:26:53.622  6881  6901 I JarvisStudio: built PHOTO: 7922 corners, 15120 faces, 0 rooms, depth read
+12-24 06:27:36.598  6881  6900 I JarvisStudio: built SHAPE: 10744 corners, 5372 faces, 0 rooms
+12-24 06:28:03.151  6881  6900 I JarvisStudio: no model: I couldn't find walls in that picture. A straight, bright photo of the whole plan works best.
+12-24 06:28:30.391  6881  7743 I JarvisStudio: depth read in 6189 ms
+12-24 06:28:30.653  6881  7743 I JarvisStudio: no model: That picture looks empty to me, one plain colour. Choose another one.
