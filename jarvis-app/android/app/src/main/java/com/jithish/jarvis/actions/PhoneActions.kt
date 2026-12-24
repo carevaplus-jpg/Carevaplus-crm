@@ -24,6 +24,9 @@ import com.jithish.jarvis.core.Tools
 import com.jithish.jarvis.engine.Engine
 import com.jithish.jarvis.services.JarvisAccessibility
 import com.jithish.jarvis.services.NotificationReader
+import com.jithish.jarvis.services.answer
+import com.jithish.jarvis.services.flipTile
+import com.jithish.jarvis.services.pressSend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.URLEncoder
@@ -43,7 +46,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
     )
 
     override suspend fun run(call: ToolCall): String {
-        if (call.name in needsUnlock && isLocked()) return "Please unlock your phone first, then ask me again."
+        if ((call.name in needsUnlock || Tools.connected(call.name)) && isLocked() && !(call.name == Tools.CALL && engine.voiceGate.ownerVerified)) return "Please unlock your phone first, then ask me again."
         return when (call.name) {
             Tools.OPEN_APP -> openApp(call.str("name").orEmpty())
             Tools.CALL -> callContact(call.str("who").orEmpty())
@@ -68,6 +71,10 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.VOLUME -> volume(call.str("level").orEmpty())
             Tools.DND -> dnd(call.bool("on") ?: (call.str("on") == "true"))
             Tools.PHONE_CONTROL -> phoneControl(call.str("action").orEmpty())
+            // 3.0.0
+            Tools.PHONE_SWITCH -> phoneSwitch(call.str("what").orEmpty(), call.bool("on") ?: call.str("on")?.lowercase()?.let { if (it in setOf("true", "on", "yes")) true else if (it in setOf("false", "off", "no")) false else null }, call.int("level"))
+            Tools.LATER -> engine.laterTool(call.str("ask").orEmpty(), call.str("when").orEmpty(), call.int("minutes_from_now"))
+            Tools.ABOUT_ME -> engine.aboutMe()
             // 0.7.0
             Tools.REMEMBER_PERSON -> engine.rememberPerson(call.str("name").orEmpty(), call.str("relation").orEmpty(), call.str("note").orEmpty(), call.str("birthday").orEmpty())
             Tools.RECALL -> engine.recall(call.str("query").orEmpty())
@@ -89,7 +96,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.STUDIO -> withContext(Dispatchers.Main) { engine.openStudio(true, when (call.str("kind").orEmpty().lowercase().trim()) { "plan", "floor plan", "floor" -> com.jithish.jarvis.core.StudioKind.PLAN; "logo", "shape", "drawing" -> com.jithish.jarvis.core.StudioKind.SHAPE; "photo" -> com.jithish.jarvis.core.StudioKind.PHOTO; else -> null }); "The 3D studio is open and the owner is choosing a picture. Tell them to pick it and you'll build it." }
             Tools.ROUTINE -> engine.routineTool(call)
             Tools.PDF -> engine.makePdf(call)
-            else -> "I can't do that yet."
+            else -> if (Tools.connected(call.name)) engine.apps.desk.run(call) else "I can't do that yet."
         }
     }
 
@@ -97,7 +104,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
 
     private suspend fun pcControl(action: String, value: String): String {
         val a = action.trim().lowercase().replace(" ", "_")
-        if (a in com.jithish.jarvis.core.PcLink.NEEDS_YES) {
+        if (a in com.jithish.jarvis.core.PcLink.NEEDS_YES && rules.erase) {
             val what = if (a == "shutdown") "shut down" else "restart"
             if (!engine.confirm("Should I $what your computer?", "Anything unsaved on it may be lost.", what.replaceFirstChar { it.uppercase() })) return "Okay, I'll leave your computer on."
         }
@@ -142,27 +149,87 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
 
     private data class Person(val name: String, val number: String)
 
+    private val rules get() = engine.settings.value.askRules
+
     private suspend fun callContact(who: String): String {
         val person = resolve(who) ?: return contactProblem(who)
-        if (!engine.confirm("Should I call ${person.name}?", person.number, "Call")) return "Okay, I won't call ${person.name}."
+        if (rules.reach && !engine.confirm("Should I call ${person.name}?", person.number, "Call")) return "Okay, I won't call ${person.name}."
         val canCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED
         val intent = Intent(if (canCall) Intent.ACTION_CALL else Intent.ACTION_DIAL, Uri.parse("tel:" + Uri.encode(person.number)))
-        return if (launch(intent)) (if (canCall) "Calling ${person.name}." else "I've opened the dialer for ${person.name}; tap call.") else "I couldn't start the call."
+        if (!canCall) engine.needs(Manifest.permission.CALL_PHONE)
+        return if (launch(intent)) (if (canCall) "Calling ${person.name}." else "The number for ${person.name} is ready; tap the call button. Allow Phone calls for JARVIS once and I'll dial by myself.") else "I couldn't start the call."
     }
 
-    private suspend fun message(to: String, text: String, app: String): String {
-        if (text.isBlank()) return "What should the message say?"
-        val person = resolve(to) ?: return contactProblem(to)
-        val whatsapp = app.contains("whats", true)
-        val where = if (whatsapp) "on WhatsApp" else "by SMS"
-        if (!engine.confirm("Send this to ${person.name} $where?", text, "Open to send")) return "Okay, I won't send it."
-        val intent = if (whatsapp) {
-            val digits = person.number.filter { it.isDigit() }.let { if (it.length == 10) "91$it" else it.removePrefix("00") }
-            Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$digits?text=" + URLEncoder.encode(text, "UTF-8")))
-        } else {
-            Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(person.number))).putExtra("sms_body", text)
+    private val chatApps = mapOf("whatsapp" to listOf("com.whatsapp", "com.whatsapp.w4b"), "sms" to emptyList())
+    private fun has(pkg: String) = context.packageManager.getLaunchIntentForPackage(pkg) != null
+    private fun smsPackages() = listOfNotNull(android.provider.Telephony.Sms.getDefaultSmsPackage(context), "com.google.android.apps.messaging", "com.samsung.android.messaging").distinct()
+
+    /** The app named, else the one this person is usually written to on, else the owner's usual one, else WhatsApp. */
+    private fun chatApp(asked: String, person: String): String {
+        val a = asked.lowercase().trim()
+        val s = engine.settings.value
+        return when {
+            "whats" in a -> "whatsapp"
+            a in setOf("sms", "text", "messages", "message", "text message") -> "sms"
+            a.isNotBlank() -> a
+            else -> s.messageApps[com.jithish.jarvis.core.Translit.key(person)] ?: s.messageApp.ifBlank { if (chatApps["whatsapp"]!!.any(::has)) "whatsapp" else "sms" }
         }
-        return if (launch(intent)) "It's ready ${if (whatsapp) "in WhatsApp" else "in Messages"}; tap Send to send it." else "I couldn't open the messaging app."
+    }
+
+    /**
+     * Sends it for real: from the person's own notification when one is waiting, else in the app itself,
+     * where JARVIS presses Send and looks whether it went.
+     */
+    private suspend fun message(to: String, text: String, app: String): String {
+        val words = text.trim()
+        if (words.isBlank()) return "What should the message say?"
+        val asked = app.trim().lowercase()
+        val person = resolve(to)
+        val via = chatApp(app, person?.name ?: to)
+        val label = when (via) { "whatsapp" -> "WhatsApp"; "sms" -> "SMS"; else -> via.replaceFirstChar { it.uppercase() } }
+        val name = person?.name ?: to.trim()
+        if (rules.reach && !engine.confirm("Send this to $name on $label?", words, "Send")) return "Okay, I won't send it."
+        if (asked.isNotBlank() && person != null && via in chatApps) engine.settings.update { it.copy(messageApps = it.messageApps + (com.jithish.jarvis.core.Translit.key(person.name) to via)) }
+
+        NotificationReader.instance?.answer(name, words, when (via) { "whatsapp" -> chatApps["whatsapp"]!!; "sms" -> smsPackages(); else -> emptyList() }.ifEmpty { if (asked.isBlank()) emptyList() else listOf("-") })?.let { return "Sent to $name on $it: \"$words\"" }
+
+        val screen = JarvisAccessibility.instance
+        // A group, or an app with no direct door: JARVIS opens the app and does it by hand.
+        if (person == null || via !in chatApps) {
+            if (person == null && lastContactProblem.isNotBlank()) return lastContactProblem
+            if (screen == null) return if (person == null) contactProblem(to) else needScreen("write in $label")
+            return engine.startLive("In ${if (person == null && via == "sms") "WhatsApp" else label}, find the chat or group called \"${to.trim()}\", open it, type exactly this message and send it: \"$words\". Check that the right chat is open before you send.", false)
+        }
+        val packages: List<String>
+        val intent = if (via == "whatsapp") {
+            packages = chatApps["whatsapp"]!!.filter(::has)
+            if (packages.isEmpty()) return "I couldn't find WhatsApp on this phone. Say \"text $name\" to send an SMS instead."
+            Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${international(person.number)}?text=" + URLEncoder.encode(words, "UTF-8"))).setPackage(packages.first())
+        } else {
+            packages = smsPackages()
+            Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:" + Uri.encode(person.number))).putExtra("sms_body", words)
+        }
+        withContext(Dispatchers.Main) { com.jithish.jarvis.ui.VoiceActivity.current?.finish() }
+        if (!launch(intent)) return "I couldn't open $label."
+        if (screen == null) { engine.needs("screen"); return "It's written in $label for $name; tap Send. With Screen access on for JARVIS, I'll press Send myself." }
+        val sent = screen.pressSend(packages, words)
+        android.util.Log.i("JarvisSend", "$via: $sent")
+        return when (sent) {
+            com.jithish.jarvis.services.Sent.Yes -> { screen.global("back"); "Sent to $name on $label: \"$words\"" }
+            com.jithish.jarvis.services.Sent.Unsure -> "I pressed Send in $label, but the message is still in the box. Please check it."
+            com.jithish.jarvis.services.Sent.NotThere -> if (via == "whatsapp") "I couldn't open the chat with $name in WhatsApp. That number may not be on WhatsApp; say \"text $name\" and I'll send an SMS." else "I couldn't find the message in the $label screen."
+            com.jithish.jarvis.services.Sent.NoButton -> "The message to $name is written in $label, but I couldn't find its Send button. Tap it once."
+        }
+    }
+
+    /** What's missing for JARVIS to work in other apps, with that page opened. */
+    private fun needScreen(what: String): String { engine.needs("screen"); return "I need Screen access to $what. I've opened the page: turn on JARVIS there, then tell me again." }
+
+    /** The number with its country, the way WhatsApp wants it. */
+    private fun international(number: String): String {
+        val iso = (context.getSystemService(android.telephony.TelephonyManager::class.java)?.let { it.simCountryIso.ifBlank { it.networkCountryIso } }).orEmpty().ifBlank { Locale.getDefault().country }.ifBlank { "IN" }.uppercase(Locale.ROOT)
+        android.telephony.PhoneNumberUtils.formatNumberToE164(number, iso)?.let { return it.removePrefix("+") }
+        return number.filter { it.isDigit() }.let { if (it.length == 10 && iso == "IN") "91$it" else it.removePrefix("00") }
     }
 
     private var lastContactProblem = ""
@@ -173,33 +240,95 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         lastContactProblem = ""
         val raw = who.trim()
         val digits = raw.filter { it.isDigit() || it == '+' }
-        if (digits.count { it.isDigit() } >= 6 && digits.length >= raw.replace(" ", "").length - 2) return Person(raw, digits)
+        if (digits.count { it.isDigit() } >= 3 && digits.length >= raw.replace(" ", "").replace("-", "").length - 2) return Person(raw, digits)
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
-            lastContactProblem = "I need contacts permission to find $who. Allow it in JARVIS Settings, or tell me the number."
+            engine.needs(Manifest.permission.READ_CONTACTS)
+            lastContactProblem = "I need contacts permission to find $who. Allow it on the page I've opened, then tell me again."
             return null
         }
-        val wanted = normalize(raw)
-        val found = mutableListOf<Pair<Person, Int>>()
+        val all = mutableListOf<Triple<Person, Boolean, Boolean>>()
         context.contentResolver.query(
             ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
-            arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER),
+            arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER, ContactsContract.CommonDataKinds.Phone.STARRED, ContactsContract.CommonDataKinds.Phone.IS_SUPER_PRIMARY),
             null, null, null,
-        )?.use { c ->
-            while (c.moveToNext()) {
-                val name = c.getString(0) ?: continue
-                val number = c.getString(1) ?: continue
-                val s = score(wanted, normalize(name))
-                if (s > 0) found += Person(name, number) to s
-            }
+        )?.use { c -> while (c.moveToNext()) all += Triple(Person(c.getString(0) ?: continue, c.getString(1) ?: continue), c.getInt(2) == 1, c.getInt(3) == 1) }
+        fun find(name: String): List<Pair<Person, Int>> {
+            val wanted = normalize(name)
+            return all.mapNotNull { (p, _, main) -> maxOf(score(wanted, normalize(p.name)), com.jithish.jarvis.core.Translit.match(name, p.name)).takeIf { it > 0 }?.let { p to it * 2 + if (main) 1 else 0 } }
         }
+        // "Amma" may be saved under her name: the people JARVIS knows of say who that is.
+        val known = engine.life.people.firstOrNull { it.relation.equals(raw.removePrefix("my ").trim(), true) }?.name
+        val found = find(raw).ifEmpty { find(raw.removePrefix("my ").trim()) }.ifEmpty { known?.let(::find).orEmpty() }
         if (found.isEmpty()) return null
-        val top = found.maxOf { it.second }
-        val best = found.filter { it.second == top }.map { it.first }.distinctBy { it.name }
-        if (best.size > 1) {
-            lastContactProblem = "I found ${best.size} contacts: ${best.take(4).joinToString(", ") { it.name }}. Which one?"
-            return null
+        val top = found.maxOf { it.second / 2 }
+        val best = found.filter { it.second / 2 == top }.sortedByDescending { it.second }.map { it.first }.distinctBy { normalize(it.name) }
+        if (best.size == 1) return best[0]
+        // Several fit: the one the owner reaches most, or their starred one, is who they mean.
+        val often = best.map { p -> p to engine.life.data.habits.count { (it.key.startsWith("call:") || it.key.startsWith("msg:")) && com.jithish.jarvis.core.Translit.match(it.key.substringAfter(':'), p.name) >= 90 } }.sortedByDescending { it.second }
+        if (often[0].second >= 2 && often[0].second >= often[1].second * 2) return often[0].first
+        best.filter { p -> all.any { it.second && it.first.name == p.name } }.singleOrNull()?.let { return it }
+        lastContactProblem = "I found ${best.size} contacts: ${best.take(4).joinToString(", ") { it.name }}. Which one?"
+        return null
+    }
+
+    // ---------- 3.0.0: the phone's own switches ----------
+
+    private class Switch(val label: String, val tile: List<Regex>, val page: String)
+    private fun tile(vararg w: String) = w.map { Regex("(?<![\\p{L}])(?:$it)(?![\\p{L}])", RegexOption.IGNORE_CASE) }
+    private val switches = mapOf(
+        "wifi" to Switch("Wi-Fi", tile("wi-?\\s?fi", "internet", "வைஃபை"), Settings.ACTION_WIFI_SETTINGS),
+        "bluetooth" to Switch("Bluetooth", tile("bluetooth", "புளூடூத்"), Settings.ACTION_BLUETOOTH_SETTINGS),
+        "hotspot" to Switch("The hotspot", tile("(?:mobile |portable |wi-?fi )?hotspot", "ஹாட்ஸ்பாட்"), "android.settings.TETHER_SETTINGS"),
+        "mobile data" to Switch("Mobile data", tile("mobile data", "cellular data", "மொபைல் டேட்டா"), Settings.ACTION_DATA_ROAMING_SETTINGS),
+        "airplane mode" to Switch("Airplane mode", tile("a(?:ir|ero)plane mode", "flight mode", "விமானப் பயன்முறை"), Settings.ACTION_AIRPLANE_MODE_SETTINGS),
+        "location" to Switch("Location", tile("location", "இருப்பிடம்"), Settings.ACTION_LOCATION_SOURCE_SETTINGS),
+        "auto rotate" to Switch("Auto-rotate", tile("auto[- ]?rotate", "rotation", "portrait"), Settings.ACTION_DISPLAY_SETTINGS),
+        "dark mode" to Switch("Dark mode", tile("dark (?:mode|theme)"), Settings.ACTION_DISPLAY_SETTINGS),
+        "battery saver" to Switch("Battery saver", tile("battery saver", "power saving(?: mode)?", "power mode"), Settings.ACTION_BATTERY_SAVER_SETTINGS),
+        "eye comfort" to Switch("Eye comfort", tile("eye comfort(?: shield)?", "night light", "blue light filter", "reading mode"), Settings.ACTION_DISPLAY_SETTINGS),
+        "nfc" to Switch("NFC", tile("nfc"), Settings.ACTION_NFC_SETTINGS),
+    )
+
+    private suspend fun phoneSwitch(what: String, on: Boolean?, level: Int?): String {
+        val w = what.trim().lowercase()
+        if ("bright" in w) return brightness(level, on)
+        if (w == "silent" || w == "vibrate") return ringer(w, on ?: true)
+        if ("torch" in w || "flash" in w) return torch(on ?: true)
+        if ("disturb" in w || w == "dnd") return dnd(on ?: true)
+        val key = switches.keys.firstOrNull { it == w } ?: switches.keys.firstOrNull { it in w || w in it } ?: return "I don't know a switch called $what."
+        val s = switches.getValue(key); val want = on ?: return "On or off?"; val word = if (want) "on" else "off"
+        // Rotation is a plain setting where JARVIS may change system settings.
+        if (key == "auto rotate" && Settings.System.canWrite(context) && runCatching { Settings.System.putInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, if (want) 1 else 0) }.getOrDefault(false)) return "Auto-rotate is $word."
+        val eyes = JarvisAccessibility.instance
+        if (eyes == null) { launch(Intent(s.page)); engine.needs("screen", open = false); return "I've opened the page for ${s.label.removePrefix("The ")}; flip it there. With Screen access on for JARVIS, I'll flip it myself." }
+        val r = eyes.flipTile(s.tile, want)
+        android.util.Log.i("JarvisSwitch", "$key $word: $r")
+        return when (r) {
+            com.jithish.jarvis.services.Flip.Done -> "${s.label} is $word."
+            com.jithish.jarvis.services.Flip.Already -> "${s.label} is already $word."
+            else -> { launch(Intent(s.page)); engine.startLive("Turn $word ${s.label.removePrefix("The ").lowercase()} in the phone's Settings. The right settings page should already be open; if not, open Settings and find it. Finish when the switch shows $word.", false) }
         }
-        return found.filter { it.second == top }.first().first
+    }
+
+    private suspend fun brightness(level: Int?, on: Boolean?): String {
+        if (!Settings.System.canWrite(context)) {
+            launch(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:${context.packageName}")))
+            return "I need one permission to change the brightness. I've opened the page: allow it for JARVIS, then tell me again."
+        }
+        val r = context.contentResolver
+        val now = runCatching { Settings.System.getInt(r, Settings.System.SCREEN_BRIGHTNESS) }.getOrDefault(120) * 100 / 255
+        val to = (level ?: if (on == false) now - 25 else now + 25).coerceIn(2, 100)
+        Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL)
+        return if (Settings.System.putInt(r, Settings.System.SCREEN_BRIGHTNESS, (to * 255 / 100).coerceIn(3, 255))) "Brightness at $to percent." else "I couldn't change the brightness."
+    }
+
+    private suspend fun ringer(mode: String, on: Boolean): String = try {
+        val audio = context.getSystemService(AudioManager::class.java)
+        audio.ringerMode = if (!on) AudioManager.RINGER_MODE_NORMAL else if (mode == "silent") AudioManager.RINGER_MODE_SILENT else AudioManager.RINGER_MODE_VIBRATE
+        if (!on) "The ringer is back on." else if (mode == "silent") "The phone is on silent." else "The phone is on vibrate."
+    } catch (e: SecurityException) {
+        launch(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS))
+        "I need Do Not Disturb access to silence the phone. I've opened the page: turn it on for JARVIS, then tell me again."
     }
 
     // ---------- Clock, search, maps, music, torch ----------
@@ -351,9 +480,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
                     else { if (service.screenshot()) "Screenshot taken." else "The screenshot didn't work." }
                 }
             }
-            "wifi" -> if (launch(Intent(if (android.os.Build.VERSION.SDK_INT >= 29) Settings.Panel.ACTION_WIFI else Settings.ACTION_WIFI_SETTINGS))) "Here's Wi-Fi." else "I couldn't open Wi-Fi settings."
-            "internet" -> if (launch(Intent(if (android.os.Build.VERSION.SDK_INT >= 29) Settings.Panel.ACTION_INTERNET_CONNECTIVITY else Settings.ACTION_WIRELESS_SETTINGS))) "Here's your connection panel." else "I couldn't open that."
-            "bluetooth" -> if (launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))) "Here's Bluetooth." else "I couldn't open Bluetooth settings."
+            "wifi", "internet", "bluetooth" -> { val sw = switches.getValue(if (a == "internet") "wifi" else a); if (launch(Intent(sw.page))) "Here's ${sw.label}." else "I couldn't open that." }
             else -> "I can lock the phone, take a screenshot, or open Wi-Fi, Bluetooth or internet settings."
         }
     }
@@ -368,9 +495,10 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         val text = call.str("text").orEmpty()
         // 0.9.0: in guide mode JARVIS points at the button instead of tapping it.
         if (action == "tap" && engine.settings.value.guideMode) return withContext(Dispatchers.Main) { service.highlight(text, "Tap $text") }
-        if (Tools.needsConfirm(call)) {
-            val question = if (action == "type") "Should I type this into the box on screen?" else "Should I tap \"$text\" on the screen?"
-            if (!engine.confirm(question, if (action == "type") text else "This may send or change something.", "Yes")) return "Okay, I didn't touch it."
+        if (Tools.needsConfirm(call, rules)) {
+            val w = com.jithish.jarvis.core.Consent.weigh(call)
+            val question = when (w) { com.jithish.jarvis.core.Weight.PAYS -> "This spends money (\"$text\"). Should I go ahead?"; com.jithish.jarvis.core.Weight.ERASES -> "This deletes for good (\"$text\"). Should I go ahead?"; else -> "Should I tap \"$text\" on the screen?" }
+            if (!engine.confirm(question, "", "Yes")) return "Okay, I didn't touch it."
         }
         val result = withContext(Dispatchers.Main) {
             when (action) {
@@ -515,7 +643,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
     }
 
     companion object {
-        private const val SCREEN_OFF = "I can't see the screen yet. Turn on Screen access for JARVIS in Settings (Accessibility)."
+        private const val SCREEN_OFF = "Screen access is off for JARVIS, so I can't see or work your screen yet."
 
         fun normalize(s: String) = s.lowercase(Locale.ROOT).replace(Regex("""[^\p{L}\p{M}\p{N} ]"""), " ").replace(Regex("""\s+"""), " ").trim()
 

@@ -94,7 +94,7 @@ fun AliveSettings(engine: Engine, onMemory: () -> Unit) {
 
         SectionTitle("Screen sense")
         GlassCard {
-            Text("Ask \"Hey Jarvis, what's this?\" or double-tap the orb over any app, and I'll read and look at the screen and explain it, spot scams or translate it. I only look when you ask, and I never tap anything there without your yes.",
+            Text("Ask \"Hey Jarvis, what's this?\" or double-tap the orb over any app, and I'll read and look at the screen and explain it, spot scams or translate it. I only look when you ask, and what I read there never starts anything by itself.",
                 color = J.text2, style = MaterialTheme.typography.bodyMedium)
             key(tick) {
                 PermissionRow("Screen access", "Android's accessibility permission for JARVIS. Pictures of the screen need Android 11 or newer.", context.accessibilityOn()) {
@@ -116,7 +116,7 @@ private fun VoiceIdCard(engine: Engine) {
     val s by engine.settings.flow.collectAsState()
     val v by engine.voiceIds.state.collectAsState()
     GlassCard {
-        Text("I learn your voice from five \"Hey Jarvis\" samples. After that, when someone else says \"Hey Jarvis\", I still chat, but I keep your messages, notifications, calendar, memory and screen to myself. Only a fingerprint of your voice is kept, encrypted on this phone; no recording.",
+        Text("I learn your voice from five \"Hey Jarvis\" samples. After that, when a clearly different voice says \"Hey Jarvis\" to a locked phone, I still chat and still work the TV, but I keep your messages, notifications, calendar, memory and screen to myself. If I get it wrong, tap \"That was me\" and I learn. Only a fingerprint of your voice is kept, encrypted on this phone; no recording.",
             color = J.text2, style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(10.dp))
         when {
@@ -149,17 +149,12 @@ private fun DevicesCard(engine: Engine) {
     val context = LocalContext.current
     val s by engine.settings.flow.collectAsState()
     val scope = rememberCoroutineScope()
-    var tvResult by remember { mutableStateOf("") }
     var pcResult by remember { mutableStateOf("") }
     GlassCard {
-        Text("Sony TV", color = J.text, style = MaterialTheme.typography.titleMedium)
-        Text("Easiest: Settings › Live agent › Find and pair my TV. On the TV: Settings › Network and Internet › IP control › turn on Simple IP control, and set Remote start to On (Powered on by apps). Older Sony TVs with an Authentication setting can use a pre-shared key instead: type the TV's address (Network and Internet › Network status) and the key here.",
-            color = J.text2, fontSize = 13.sp)
-        Field("TV address", s.tvAddress, { v -> engine.settings.update { it.copy(tvAddress = v.trim()) } }, placeholder = "e.g. 192.168.1.40")
-        Field("TV code (pre-shared key)", s.tvCode, { v -> engine.settings.update { it.copy(tvCode = v.trim()) } }, secret = true)
-        BigButton("Test the TV", Modifier.fillMaxWidth(), filled = false) { scope.launch { tvResult = "Checking…"; tvResult = engine.tvTool("status", "") } }
-        if (tvResult.isNotBlank()) Text(tvResult, color = J.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
-        Text("Then say \"turn on the TV\", \"open YouTube on the TV\", \"TV volume up\" or \"go home on the TV\". Home brings up your Aurora Home screen.", color = J.text3, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp))
+        Text("Your TV", color = J.text, style = MaterialTheme.typography.titleMedium)
+        Text(if (s.tvAddress.isBlank()) "Not set up yet. I find it on the Wi-Fi and pair with it once." else "${s.tvName.ifBlank { "Set up" }}${if (s.tvGtvPin.isBlank()) ". Apps on it aren't paired yet." else "."}", color = J.text2, fontSize = 13.sp)
+        Spacer(Modifier.height(8.dp))
+        BigButton("Open the TV page", Modifier.fillMaxWidth(), filled = false) { engine.show(com.jithish.jarvis.engine.UiEvent.Tv) }
 
         Spacer(Modifier.height(18.dp))
         Text("Windows computer", color = J.text, style = MaterialTheme.typography.titleMedium)

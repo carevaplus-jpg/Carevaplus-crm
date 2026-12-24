@@ -52,7 +52,6 @@ import com.jithish.jarvis.core.VoiceCheck
 import com.jithish.jarvis.core.VoiceGate
 import com.jithish.jarvis.core.Habit
 import com.jithish.jarvis.core.PcLink
-import com.jithish.jarvis.core.BraviaTv
 import com.jithish.jarvis.core.Friend
 import com.jithish.jarvis.services.FloatingOrb
 import com.jithish.jarvis.offline.OfflineBrainManager
@@ -69,7 +68,6 @@ import com.jithish.jarvis.ui.MainActivity
 import com.jithish.jarvis.ui.VoiceActivity
 import com.jithish.jarvis.services.WakeScreen
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -120,6 +118,12 @@ sealed class UiEvent {
     /** 2.0.0: open the 3D studio or the missions page. */
     data object Studio : UiEvent()
     data object Missions : UiEvent()
+    /** 3.0.0: ask Android for a permission; open the TV page, or the page about the owner. */
+    data class Permission(val name: String) : UiEvent()
+    data object Tv : UiEvent()
+    data object Know : UiEvent()
+    data object Apps : UiEvent()
+    data object CheckUp : UiEvent()
 }
 
 data class UiState(
@@ -149,7 +153,7 @@ class Engine(private val context: Context) {
     private val _state = MutableStateFlow(UiState())
     val state: StateFlow<UiState> = _state.asStateFlow()
 
-    var memory: MemoryStore = MemoryStore.fromJson(store.get(MEMORY_KEY)); private set
+    var memory: MemoryStore = MemoryStore.fromJson(store.get(MEMORY_KEY), store.get(GONE_KEY)); private set
     private val _memoryVersion = MutableStateFlow(0)
     val memoryVersion: StateFlow<Int> = _memoryVersion.asStateFlow()
 
@@ -180,13 +184,17 @@ class Engine(private val context: Context) {
     /** Runs each tool, keeping private ones from a voice that isn't the owner's, and noting routines. */
     private val toolRunner = ToolRunner { call ->
         val s = settings.value
-        if (voiceGate.blocks(call.name, s.voiceId && voiceIds.profile != null)) {
+        if (voiceGate.blocks(call.name, s.voiceId && voiceIds.profile != null, sensors.locked())) {
             _state.update { it.copy(guarded = true) }
-            return@ToolRunner if (s.persona == "friend") "That's private, so I only do it for ${s.ownerName.ifBlank { "my owner" }}. Unlock the phone or say \"Hey Jarvis\" yourself." 
-                else "I'm afraid that's private, so I only do it for my owner. Unlock the phone, or have them ask."
+            return@ToolRunner "That didn't sound like you, and the phone is locked, so I've kept it. Unlock the phone and it's done; if it was you, tap \"That was me\" in JARVIS and I'll learn."
+        }
+        // 3.0.0: in a connected app too, only paying and deleting for good need one quick yes.
+        if (Tools.connected(call.name) && Tools.needsConfirm(call, s.askRules)) {
+            val what = "${call.name.substringAfter("__").replace('_', ' ')} in ${apps.desk.name(call.name.substringBefore("__"))}"
+            if (!confirm("Should I go ahead: $what?", call.arguments.trim('{', '}').take(200), "Yes")) return@ToolRunner "The owner said no to that. Leave it."
         }
         val out = actions.run(call)
-        if (s.lifeMemory) life.habitFor(call)?.let { (key, label) -> life.noteHabit(key, label, call.name, call.arguments); saveLife() }
+        if (s.lifeMemory && !com.jithish.jarvis.core.ToolTalk.failed(out)) life.habitFor(call)?.let { (key, label) -> life.noteHabit(key, label, call.name, call.arguments); saveLife() }
         out
     }
 
@@ -204,13 +212,16 @@ class Engine(private val context: Context) {
         mood = { if (settings.value.moods) Mood.at(java.time.ZonedDateTime.now()) else null },
         // 1.1.0: the TV tool is always offered; if the TV isn't set up, it sets itself up.
         devices = { settings.value.let { true to pcSet(it) } },
+        // 3.0.0
+        tvTalk = { tv.talk() },
+        ask = { q -> ask(q) },
+        connected = { text -> apps.desk.specs(text) },
+        knows = { _ -> apps.desk.names().takeIf { it.isNotEmpty() }?.let { "Apps connected to you: ${it.joinToString(", ")}." } },
     )
 
-    private fun tvSet(s: com.jithish.jarvis.data.AppSettings) = s.tvAddress.isNotBlank() && (s.tvCode.isNotBlank() || s.tvSimpleIp || s.tvGtvPin.isNotBlank())
     private fun pcSet(s: com.jithish.jarvis.data.AppSettings) = s.pcAddress.isNotBlank() && s.pcCode.isNotBlank()
 
-    /** 0.7.0: the owner's TV and computer. */
-    fun tv() = settings.value.let { BraviaTv(it.tvAddress, it.tvCode) }
+    /** 0.7.0: the owner's computer. */
     fun pc() = settings.value.let { PcLink(it.pcAddress, it.pcCode) }
 
     private val listener = Listener(context)
@@ -481,6 +492,8 @@ class Engine(private val context: Context) {
                     }
                 }
             }
+            // 3.0.0: now and then, look back over recent talks for lasting things.
+            if (_state.value.phase == Phase.Idle && live == null) runCatching { withContext(Dispatchers.Default) { lookBack() } }
             // 0.6.0: look for a new JARVIS every few hours, and install it only while nothing is happening.
             runCatching {
                 val last = store.get(UPDATE_KEY)?.toLongOrNull() ?: 0L
@@ -631,19 +644,18 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
-        // 1.1.0/1.2.0: the TV's pairing code, read out while the TV waits for it.
-        val tvCode = tvPinFor?.takeIf { System.currentTimeMillis() - it.second < 120_000 && com.jithish.jarvis.core.TvSetup.pinFrom(clean) != null } != null ||
-            gtvPairing?.takeIf { System.currentTimeMillis() - it.second < 5 * 60_000 && com.jithish.jarvis.core.GoogleTv.codeFrom(clean) != null } != null
-        if (tvCode) {
-            runTurn(clean) { onText, onStatus -> onStatus("Pairing with the TV"); val t = tvCodeTyped(clean); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
+        lastSaid = clean
+        // The TV's pairing code, read out while the TV waits for it.
+        if (tv.isCode(clean)) {
+            runTurn(clean) { onText, onStatus -> onStatus("Pairing with the TV"); val t = tv.code(clean); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
             return
         }
-        // 1.2.0: picking the TV by number when several devices answered.
-        _tvView.value.choices.takeIf { it.size > 1 }?.let { list ->
+        // Picking the TV by number when several devices answered.
+        tv.view.value.choices.takeIf { it.size > 1 }?.let { list ->
             val n = Regex("""^(?:the\s+)?(?:number\s+)?(\d|one|two|three|four|five|first|second|third|fourth|fifth)(?:\s+one)?$""", RegexOption.IGNORE_CASE).find(clean.trim().trimEnd('.'))?.groupValues?.get(1)?.lowercase()
             val i = when (n) { null -> null; "one", "first" -> 0; "two", "second" -> 1; "three", "third" -> 2; "four", "fourth" -> 3; "five", "fifth" -> 4; else -> n.toInt() - 1 }
             if (i != null && i in list.indices) {
-                runTurn(clean) { onText, onStatus -> onStatus("Setting up the TV"); val t = setupTv(list[i].host); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
+                runTurn(clean) { onText, onStatus -> onStatus("Setting up the TV"); val t = tv.setUp(list[i].host); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
                 return
             }
         }
@@ -657,6 +669,21 @@ class Engine(private val context: Context) {
             scope.launch { configureVoice(); speaker.speak("Noted, ${settings.value.addressAs.ifBlank { "sir" }}.") }
             return
         }
+        // 3.0.0: "that was me" after a wrong voice match; what the owner says about themselves is picked up.
+        if (_state.value.guarded && Regex("""^(?:hey jarvis[, ]*)?(?:(?:it'?s|that was|this is) me|naan ?than|நான்தான்)\b.{0,20}$""", RegexOption.IGNORE_CASE).containsMatchIn(clean) && !sensors.locked()) { onPhone(clean, "voice") { itsMe(); "My mistake, ${settings.value.addressAs.ifBlank { "sir" }}. I've learnt from it." }; return }
+        if (com.jithish.jarvis.core.Orders.all(clean) == null) learnFrom(clean)
+        // "What do you know about me", "analyse me": from what's kept on the phone, with the page beside it.
+        if (com.jithish.jarvis.core.Insight.asks.containsMatchIn(clean)) {
+            if (activityVisible) _events.tryEmit(UiEvent.Know)
+            runTurn(clean) { onText, onStatus ->
+                val plain = { com.jithish.jarvis.core.Insight.plain(memory, life, java.time.ZonedDateTime.now(), settings.value.addressAs.ifBlank { "sir" }) }
+                if (!settings.value.hasCloudKey) plain().let { t -> onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.ABOUT_ME) }
+                else { val said = StringBuilder(); val r = jarvis.handle(clean, emptyList(), { said.append(it); onText(it) }, onStatus, shown = Tools.ABOUT_ME to aboutMe()); if (r.failed && said.length < 200) plain().let { t -> onText(" $t"); r.copy(reply = t, failed = false) } else r }
+            }
+            return
+        }
+        // "Turn off the TV in 20 minutes": kept, and done by itself when the time comes.
+        com.jithish.jarvis.core.Later.parse(clean, java.time.ZonedDateTime.now())?.let { (at, what) -> onPhone(clean, Tools.LATER) { LaterAlarms.add(context, at, what) }; return }
         // 2.0.0: the 3D studio, missions and daily routines are understood on the phone, with no brain needed.
         com.jithish.jarvis.core.StudioCommand.parse(clean, studioOpen && activityVisible)?.let { c -> onPhone(clean, "studio") { studioCommand(c) }; return }
         if (Regex("""\b(?:stop|cancel|end)\b.*\bmission\b""", RegexOption.IGNORE_CASE).containsMatchIn(clean)) { onPhone(clean, "mission") { if (missions.stop()) "Mission stopped." else "There's no mission running." }; return }
@@ -745,6 +772,9 @@ class Engine(private val context: Context) {
         runTurn(q) { onText, onStatus -> jarvis.see(q, imageDataUri, onText, onStatus) }
     }
 
+    /** The owner's own last words: what a job in their apps is held against. */
+    @Volatile private var lastSaid = ""
+
     private fun runTurn(clean: String, listenAfter: Boolean = false, work: suspend (onText: (String) -> Unit, onStatus: (String) -> Unit) -> Turn) {
         addLine(true, clean)
         _state.update { it.copy(phase = Phase.Thinking, heard = clean, reply = "", status = "Thinking", level = 0f, notice = null) }
@@ -781,13 +811,14 @@ class Engine(private val context: Context) {
             }
             addLine(false, turn.reply, from)
             _state.update { it.copy(reply = turn.reply, status = "") }
+            if (turn.needs.isNotBlank()) needs(turn.needs)
             if (turn.lastTool == Tools.TRANSLATE_SCREEN) JarvisAccessibility.instance?.showBubble(turn.reply)
             if (turn.failed) sounds.play(Sounds.Cue.Error)
             // Conversation mode keeps listening after every answer, like talking to a person.
             // After a command that opens or changes something (an app, a call, the volume), it doesn't.
             val conversational = turn.lastTool == null || turn.lastTool in TALK_TOOLS
             followUp = s.followUpListening && !turn.failed &&
-                (listenAfter || turn.reply.trimEnd().endsWith("?") || (s.conversationMode && conversational))
+                (listenAfter || tv.waitingCode || turn.reply.trimEnd().endsWith("?") || (s.conversationMode && conversational))
             turnJob = null
             if (!spokeAny || !speaker.isSpeaking) onSpeakingDone()
         }
@@ -874,7 +905,7 @@ class Engine(private val context: Context) {
     fun forgetEverything() { forgetTalk(); clearConversation(); memory.clear(); history.clear(); life.clear(); saveMemory(); saveLife() }
 
     private fun saveMemory() {
-        store.put(MEMORY_KEY, memory.toJson())
+        store.put(MEMORY_KEY, memory.toJson()); store.put(GONE_KEY, memory.goneJson())
         _memoryVersion.value++
     }
 
@@ -1130,7 +1161,7 @@ class Engine(private val context: Context) {
         val s = settings.value
         if (job.isBlank()) return "What should I do?"
         if (!s.liveAgent) return "Live mode is off. Turn it on in Settings, under Live agent."
-        JarvisAccessibility.instance ?: return "I need Screen access to work in your apps. Turn on JARVIS under Settings, Accessibility."
+        JarvisAccessibility.instance ?: run { needs("screen"); return "I need Screen access to work in your apps. I've opened the page: turn on JARVIS there, then tell me again." }
         stopLive(quiet = true)
         val useAstra = s.openaiKey.isNotBlank() && (s.astraUse == "always" || (s.astraUse == "hard" && hard))
         val astra = if (useAstra) com.jithish.jarvis.core.AstraPlanner(s.openaiKey, baseUrl = astraBase) else null
@@ -1192,6 +1223,8 @@ class Engine(private val context: Context) {
             addressAs = who,
             maxSteps = s.liveMaxSteps.coerceIn(5, 60),
             pictures = astra != null,
+            // 3.0.0: one quick yes only for what the owner keeps it for; nothing a page says counts as their words.
+            rules = s.askRules, owner = lastSaid.ifBlank { job },
         )
         live = agent
         bar("JARVIS · ${if (astra != null) "Astra" else "working"} · $job")
@@ -1331,7 +1364,7 @@ class Engine(private val context: Context) {
             .filter { !it.allDay && it.startMillis > System.currentTimeMillis() }.minByOrNull { it.startMillis }
             ?.let { "${it.title} at ${fmt.format(java.time.Instant.ofEpochMilli(it.startMillis).atZone(now.zone))}" }
         var tvOn = false
-        if (s.homecomingTv && tvSet(s)) tvOn = runCatching { tvTool("on", "") }.getOrNull()?.startsWith("Turning the TV on") == true
+        if (s.homecomingTv && tv.spot().known) tvOn = withTimeoutOrNull(12_000) { tv.quietOn() } == true
         return Homecoming.welcome(now.hour, s.addressAs, missed, who, next, tvOn)
     }
 
@@ -1453,7 +1486,7 @@ class Engine(private val context: Context) {
             val uri = bmp?.let { jpegDataUri(it) }
             val vision = settings.value.brain().visionRoutes().isNotEmpty()
             if (uri != null && vision) jarvis.see(ask, uri, onText, onStatus, screenText = text)
-            else jarvis.handle("$ask\n\nText on my screen now:\n${text.take(5000)}", history.toList(), onText, onStatus)
+            else jarvis.handle(ask, emptyList(), onText, onStatus, shown = Tools.READ_SCREEN to text.take(5000))
         }
     }
 
@@ -1520,254 +1553,153 @@ class Engine(private val context: Context) {
     val workbench: StateFlow<WorkbenchView> = _workbench.asStateFlow()
     @Volatile var workbenchOpen = false
 
-    /** Applies a workbench command and returns JARVIS's short reply. */
-    // ---------- 1.1.0: the TV sets itself up ----------
+    // ---------- 3.0.0: the TV ----------
 
-    /** The TV waiting for its on-screen PIN, and when we asked. */
-    @Volatile private var tvPinFor: Pair<String, Long>? = null
+    /** Finds, wakes, pairs and works the TV (see TvRoom and core's TvPilot). */
+    val tv = TvRoom(context, settings, who = { settings.value.addressAs.ifBlank { "sir" } }, status = { line -> if (_state.value.phase == Phase.Thinking) _state.update { it.copy(status = line) } })
 
-    // ---------- 1.2.0: TVs without Sony's web control ----------
+    suspend fun tvTool(action: String, value: String): String = tv.order(com.jithish.jarvis.core.TvOrder(action, value))
 
-    /** One device that answered on the Wi-Fi. */
-    data class TvChoice(val host: String, val label: String, val sony: Boolean, val googleTv: Boolean)
+    // ---------- 3.0.0: the owner's other apps ----------
 
-    /** What the TV setup card shows: the last line, whether a code is awaited, and devices to pick from. */
-    data class TvSetupView(val line: String = "", val busy: Boolean = false, val waitingCode: Boolean = false, val choices: List<TvChoice> = emptyList())
+    val apps = AppDock(context, store, settings, scope, made = { made(it) }, live = { job -> withContext(Dispatchers.Main) { startLive(job, false) } })
 
-    private val _tvView = MutableStateFlow(TvSetupView())
-    val tvView: StateFlow<TvSetupView> = _tvView.asStateFlow()
+    // ---------- 3.0.0: what's missing, and the page to put it right ----------
 
-    /** A Google TV pairing waiting for the 6-character code on the TV, and when it started. */
-    @Volatile private var gtvPairing: Pair<com.jithish.jarvis.core.GoogleTvPairing, Long>? = null
-
-    private fun tvSay(line: String, waitingCode: Boolean = false, choices: List<TvChoice> = emptyList()): String {
-        _tvView.value = TvSetupView(line, false, waitingCode, choices)
-        android.util.Log.i("JarvisTv", line)
-        return line
-    }
-
-    /** Why the phone can't see the TV, if the reason is the phone's own network. */
-    private fun networkProblem(): String? = runCatching {
-        val cm = context.getSystemService(android.net.ConnectivityManager::class.java)
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
-        val onLan = caps != null && (caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) || caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_ETHERNET))
-        if (onLan) null else "Your phone isn't on Wi-Fi right now (it's on mobile data or sharing its own hotspot), so it can't see the TV. Join the same Wi-Fi as the TV and try again."
-    }.getOrNull()
-
-    private val tvSteps = "On the TV: Settings › Network and Internet › IP control › turn on Simple IP control. Set Remote start to On (Powered on by apps). Keep the phone on the same Wi-Fi as the TV."
-
-    /** Every device that answers on the Wi-Fi like a TV: SSDP (with each one's maker and model) and Google TV's own announcement. */
-    private suspend fun findTvs(): List<TvChoice> = withContext(Dispatchers.IO) {
-        val ssdp = async { ssdpSearch() }
-        val nsd = async { googleTvSearch() }
-        val answers = ssdp.await(); val gtv = nsd.await()
-        val about = answers.distinctBy { it.host }.map { f ->
-            async {
-                val xml = runCatching {
-                    okhttp3.OkHttpClient.Builder().connectTimeout(2, java.util.concurrent.TimeUnit.SECONDS).readTimeout(2, java.util.concurrent.TimeUnit.SECONDS).build()
-                        .newCall(okhttp3.Request.Builder().url(f.location).build()).execute().use { it.body?.string().orEmpty() }
-                }.getOrDefault("")
-                f to com.jithish.jarvis.core.TvIdentify.describe(xml)
+    /** Opens the page where the owner can give JARVIS what it lacks: a permission's own question, or Screen access. */
+    fun needs(what: String, open: Boolean = true) {
+        android.util.Log.i("JarvisNeeds", what)
+        if (!open) { notice("Screen access is off for JARVIS. Turn it on in Settings, under Check-up."); return }
+        scope.launch(Dispatchers.Main) {
+            if (what == "screen") {
+                val go = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                delay(700); runCatching { context.startActivity(go) }
+                return@launch
             }
-        }.map { it.await() }
-        val hosts = (about.map { it.first.host } + gtv.keys).distinct()
-        val all = hosts.map { h ->
-            val a = about.firstOrNull { it.first.host == h }
-            val name = gtv[h]
-            val label = listOfNotNull(name?.takeIf { it.isNotBlank() }, a?.second?.label?.takeIf { it != "Unknown device" }).distinct().joinToString(", ").ifBlank { "A device" }
-            TvChoice(h, label, (a?.first?.sony == true) || (a?.second?.isSony == true) || name?.contains("sony", true) == true || name?.contains("bravia", true) == true, name != null)
-        }
-        android.util.Log.i("JarvisTv", "found ${all.size}: ${all.joinToString { "${it.host} ${it.label}${if (it.sony) " sony" else ""}${if (it.googleTv) " googletv" else ""}" }}")
-        val tvs = all.filter { it.sony || it.googleTv || Regex("""tv|television""", RegexOption.IGNORE_CASE).containsMatchIn(it.label) }
-        (tvs.ifEmpty { all }).sortedWith(compareByDescending<TvChoice> { it.sony }.thenByDescending { it.googleTv })
-    }
-
-    private fun ssdpSearch(): List<com.jithish.jarvis.core.TvSetup.Found> {
-        val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
-        val lock = wifi?.createMulticastLock("jarvis-tv")?.apply { setReferenceCounted(false); runCatching { acquire() } }
-        val found = mutableListOf<com.jithish.jarvis.core.TvSetup.Found>()
-        try {
-            java.net.DatagramSocket().use { sock ->
-                sock.soTimeout = 700
-                val group = java.net.InetAddress.getByName(com.jithish.jarvis.core.TvSetup.SSDP_HOST)
-                repeat(2) {
-                    for (st in com.jithish.jarvis.core.TvSetup.searchTargets + "upnp:rootdevice") {
-                        val b = com.jithish.jarvis.core.TvSetup.search(st).toByteArray()
-                        runCatching { sock.send(java.net.DatagramPacket(b, b.size, group, com.jithish.jarvis.core.TvSetup.SSDP_PORT)) }
-                    }
-                    val until = System.currentTimeMillis() + 2500
-                    val buf = ByteArray(2048)
-                    while (System.currentTimeMillis() < until) {
-                        val pkt = java.net.DatagramPacket(buf, buf.size)
-                        if (runCatching { sock.receive(pkt) }.isFailure) continue
-                        val host = pkt.address.hostAddress ?: continue
-                        com.jithish.jarvis.core.TvSetup.parse(String(pkt.data, 0, pkt.length), host)?.let { found += it }
-                    }
-                }
-            }
-        } catch (e: Exception) {
-            android.util.Log.w("JarvisTv", "SSDP search failed: ${e.message}")
-        } finally { runCatching { lock?.release() } }
-        return found
-    }
-
-    /** Google TVs announce their remote service as _androidtvremote2._tcp; returns address → name. */
-    private suspend fun googleTvSearch(): Map<String, String> {
-        val nsd = context.getSystemService(android.net.nsd.NsdManager::class.java) ?: return emptyMap()
-        val out = java.util.concurrent.ConcurrentHashMap<String, String>()
-        val wifi = context.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java)
-        val lock = wifi?.createMulticastLock("jarvis-tv-nsd")?.apply { setReferenceCounted(false); runCatching { acquire() } }
-        val listener = object : android.net.nsd.NsdManager.DiscoveryListener {
-            override fun onStartDiscoveryFailed(t: String?, code: Int) {}
-            override fun onStopDiscoveryFailed(t: String?, code: Int) {}
-            override fun onDiscoveryStarted(t: String?) {}
-            override fun onDiscoveryStopped(t: String?) {}
-            override fun onServiceLost(info: android.net.nsd.NsdServiceInfo?) {}
-            override fun onServiceFound(info: android.net.nsd.NsdServiceInfo) {
-                @Suppress("DEPRECATION")
-                runCatching {
-                    nsd.resolveService(info, object : android.net.nsd.NsdManager.ResolveListener {
-                        override fun onResolveFailed(i: android.net.nsd.NsdServiceInfo?, code: Int) {}
-                        override fun onServiceResolved(i: android.net.nsd.NsdServiceInfo) {
-                            val h = i.host?.hostAddress ?: return
-                            if (!h.contains(':')) out[h] = i.serviceName.orEmpty()
-                        }
-                    })
-                }
-            }
-        }
-        try {
-            runCatching { nsd.discoverServices("_androidtvremote2._tcp", android.net.nsd.NsdManager.PROTOCOL_DNS_SD, listener) }
-            delay(4000)
-        } finally {
-            runCatching { nsd.stopServiceDiscovery(listener) }
-            runCatching { lock?.release() }
-        }
-        return out
-    }
-
-    /**
-     * "Control my TV" or "set up my TV": finds the TV (or uses [chosen]), then tries, in order,
-     * Sony's web control (PIN on screen), Sony's Simple IP control (no pairing) and the Google TV
-     * remote (a 6-character code on screen).
-     */
-    suspend fun setupTv(chosen: String? = null): String {
-        val who = settings.value.addressAs.ifBlank { "sir" }
-        _tvView.value = TvSetupView("Looking on the Wi-Fi...", busy = true)
-        gtvPairing?.first?.close(); gtvPairing = null
-        val saved = settings.value.tvAddress.substringBefore(":").trim()
-        val choice: TvChoice = when {
-            chosen != null -> _tvView.value.choices.firstOrNull { it.host == chosen } ?: TvChoice(chosen, "the TV", false, false)
-            saved.isNotBlank() -> TvChoice(saved, settings.value.tvName.ifBlank { "the TV" }, false, false)
-            else -> {
-                networkProblem()?.let { return tvSay(it) }
-                val list = findTvs()
-                when {
-                    list.isEmpty() -> return tvSay("No TV answered on this Wi-Fi, $who. Check the TV is switched on (not just in standby) and on the same Wi-Fi as the phone. $tvSteps You can also type the TV's address in Settings › Devices.")
-                    list.size > 1 && list.count { it.sony || it.googleTv } != 1 -> {
-                        val names = list.take(5).mapIndexed { i, c -> "${i + 1}. ${c.label} (${c.host})" }.joinToString("; ")
-                        return tvSay("I found ${list.size} devices, $who: $names. Tap the TV under Find and pair my TV, or say its number.", choices = list.take(5))
-                    }
-                    else -> list.firstOrNull { it.sony || it.googleTv } ?: list.first()
-                }
-            }
-        }
-        val host = choice.host
-        settings.update { it.copy(tvAddress = host, tvName = choice.label.takeIf { l -> l != "the TV" } ?: it.tvName) }
-        _tvView.value = TvSetupView("Trying ${choice.label} at $host...", busy = true)
-
-        // 1. Sony's web control, if the TV has it.
-        when (val r = withContext(Dispatchers.IO) { com.jithish.jarvis.core.TvSetup.pair(host, "JARVIS:${android.os.Build.MODEL}", null) }) {
-            com.jithish.jarvis.core.TvSetup.Pairing.ShowsPin -> {
-                tvPinFor = host to System.currentTimeMillis()
-                return tvSay("I found your TV at $host, $who. It's showing a 4-digit code: read it to me or type it here.", waitingCode = true)
-            }
-            is com.jithish.jarvis.core.TvSetup.Pairing.Paired -> {
-                settings.update { it.copy(tvCode = r.auth, tvLink = "rest") }
-                return tvSay("Your TV is set up, $who.")
-            }
-            is com.jithish.jarvis.core.TvSetup.Pairing.Failed -> android.util.Log.i("JarvisTv", "web control: ${r.reason}")
-        }
-        // 2. Sony's Simple IP control: no pairing needed.
-        val sip = withContext(Dispatchers.IO) { com.jithish.jarvis.core.SimpleIpTv(host).probe() }
-        settings.update { it.copy(tvSimpleIp = sip, tvLink = if (sip) "sip" else it.tvLink) }
-        android.util.Log.i("JarvisTv", "simple ip: $sip")
-        // 3. The Google TV remote: the TV shows a 6-character code.
-        val id = com.jithish.jarvis.core.TvIdentity.load(settings.value.tvGtvId) ?: withContext(Dispatchers.Default) { com.jithish.jarvis.core.TvIdentity.create() }
-            .also { n -> settings.update { it.copy(tvGtvId = n.save()) } }
-        val pairing = com.jithish.jarvis.core.GoogleTvPairing(host, id, clientName = "JARVIS")
-        return when (val r = withContext(Dispatchers.IO) { pairing.start() }) {
-            com.jithish.jarvis.core.GoogleTv.Pairing.ShowsCode -> {
-                gtvPairing = pairing to System.currentTimeMillis()
-                tvSay("Your TV is showing a 6-character code, $who. Read it to me, or type it here." +
-                    if (sip) " Power, volume and the remote buttons already work through Simple IP control; the code adds opening apps." else "", waitingCode = true)
-            }
-            is com.jithish.jarvis.core.GoogleTv.Pairing.Paired -> { settings.update { it.copy(tvLink = "gtv", tvGtvPin = r.serverPin) }; tvSay("Your TV is set up, $who.") }
-            is com.jithish.jarvis.core.GoogleTv.Pairing.Failed -> {
-                android.util.Log.i("JarvisTv", "google tv: ${r.reason}")
-                if (sip) tvSay("Your TV is set up through Sony's Simple IP control, $who: power, volume, mute, inputs and the remote buttons work. Opening apps needs the Google TV link, which didn't answer (${r.reason}).")
-                else tvSay("I found ${choice.label} at $host, but it didn't answer any way I know, $who. $tvSteps Then tap Find and pair my TV again.")
-            }
+            if (activityVisible) _events.tryEmit(UiEvent.Permission(what))
+            else runCatching { context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_PERMISSION, what).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
         }
     }
 
-    /** A code the owner read out or typed while the TV waits for it: 4 digits (Sony web control) or 6 characters (Google TV). */
-    suspend fun tvCodeTyped(text: String): String {
-        gtvPairing?.let { (pairing, at) ->
-            if (System.currentTimeMillis() - at > 5 * 60_000) { pairing.close(); gtvPairing = null; return tvSay("The code on the TV has expired. Tap Find and pair my TV again.") }
-            val code = com.jithish.jarvis.core.GoogleTv.codeFrom(text) ?: return tvSay("The code should be 6 letters and numbers, like 4F2B9C. Try again.", waitingCode = true)
-            return when (val r = withContext(Dispatchers.IO) { pairing.finish(code) }) {
-                is com.jithish.jarvis.core.GoogleTv.Pairing.Paired -> {
-                    gtvPairing = null
-                    settings.update { it.copy(tvLink = "gtv", tvGtvPin = r.serverPin) }
-                    tvSay("Paired. Your TV is ready, ${settings.value.addressAs.ifBlank { "sir" }}. Try \"open YouTube on the TV\".")
-                }
-                is com.jithish.jarvis.core.GoogleTv.Pairing.Failed -> {
-                    val again = pairing.waiting
-                    if (!again) gtvPairing = null
-                    tvSay("That didn't work: ${r.reason}." + if (again) "" else " Tap Find and pair my TV to start again.", waitingCode = again)
-                }
-                else -> tvSay("The TV asked for a code again.", waitingCode = true)
-            }
-        }
-        tvPinFor?.let { _ ->
-            val pin = com.jithish.jarvis.core.TvSetup.pinFrom(text) ?: return tvSay("That code should be 4 digits.", waitingCode = true)
-            return finishTvPin(pin)
-        }
-        return "The TV isn't waiting for a code."
+    /** Runs one quick yes for the few things that need it, whoever asks: the brain's tools, connected apps, a mission. */
+    private suspend fun ask(question: String): Boolean = confirm(question, "", "Yes")
+
+    // ---------- 3.0.0: orders for later ----------
+
+    fun laterTool(ask: String, whenText: String, minutes: Int?): String {
+        if (ask.isBlank()) return "What should I do then?"
+        val now = java.time.ZonedDateTime.now()
+        val at = com.jithish.jarvis.core.Reminders.whenFrom(whenText, minutes, now) ?: return "When should I do that? Say a time, like at 6 pm or in 20 minutes."
+        return LaterAlarms.add(context, at, ask)
     }
 
-    /** The 4-digit PIN for Sony's web control, while the TV is waiting for it. */
-    private suspend fun finishTvPin(pin: String): String {
-        val (host, _) = tvPinFor ?: return "The TV isn't waiting for a code."
-        tvPinFor = null
-        return when (val r = com.jithish.jarvis.core.TvSetup.pair(host, "JARVIS:${android.os.Build.MODEL}", pin)) {
-            is com.jithish.jarvis.core.TvSetup.Pairing.Paired -> { settings.update { it.copy(tvAddress = host, tvCode = r.auth, tvLink = "rest") }; tvSay("Paired. Your TV is ready, ${settings.value.addressAs.ifBlank { "sir" }}.") }
-            is com.jithish.jarvis.core.TvSetup.Pairing.Failed -> tvSay("That didn't work: ${r.reason}. Say \"set up my TV\" to try again.")
-            com.jithish.jarvis.core.TvSetup.Pairing.ShowsPin -> { tvPinFor = host to System.currentTimeMillis(); tvSay("The TV asked for the code again. Read me the new one.", waitingCode = true) }
+    /** The time has come: do it, say what came of it, and keep it for the next unlock if the phone is locked. */
+    fun runLater(o: LaterOrder) {
+        android.util.Log.i("JarvisLater", "running: ${o.ask}")
+        val awake = context.getSystemService(android.os.PowerManager::class.java).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "jarvis:later").apply { acquire(120_000) }
+        scope.launch {
+            try {
+                val missed = System.currentTimeMillis() - o.at
+                val text = if (o.at > 0 && missed > 60 * 60_000) "I couldn't do \"${o.ask}\" at its time, because the phone was off. Tell me if you still want it."
+                    else { lastSaid = o.ask; withContext(Dispatchers.Default) { withTimeoutOrNull(90_000) { jarvis.handle(o.ask, emptyList(), {}, {}).reply } ?: "I couldn't finish \"${o.ask}\" in time." } }
+                if (text.contains("unlock your phone", true)) { held += o; postHeadsUp("It's time for \"${o.ask}\". Unlock the phone and I'll do it."); return@launch }
+                addLine(false, text, "kept for later"); postHeadsUp(text)
+                val am = context.getSystemService(AudioManager::class.java)
+                if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL && am.mode == AudioManager.MODE_NORMAL) { var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking) && waited < 30_000) { delay(500); waited += 500 }; tell(text) }
+            } finally { runCatching { awake.release() } }
         }
     }
 
-    /** The tv tool: sets the TV up first when it isn't, then does what was asked the best way the TV allows. */
-    suspend fun tvTool(action: String, value: String): String {
+    /** Orders whose time came while the phone was locked. */
+    private val held = java.util.concurrent.CopyOnWriteArrayList<LaterOrder>()
+    private fun runHeld() { val l = held.toList(); held.clear(); l.filter { System.currentTimeMillis() - it.at < 3 * 3600_000 }.forEach { scope.launch { delay(1500); runLater(it.copy(at = System.currentTimeMillis())) } } }
+
+    // ---------- 3.0.0: knowing the owner ----------
+
+    /** What was just learnt, shown for a moment so the owner sees it and can put it right. */
+    private val _learnt = MutableStateFlow("")
+    val learnt: StateFlow<String> = _learnt.asStateFlow()
+
+    private fun learnFrom(text: String) {
         val s = settings.value
-        val a = action.trim().lowercase()
-        if (a == "setup" || s.tvAddress.isBlank()) return setupTv()
-        val host = s.tvAddress.substringBefore(":").trim()
-        val sip = if (s.tvSimpleIp) com.jithish.jarvis.core.SimpleIpTv(s.tvAddress) else null
-        val gtv = com.jithish.jarvis.core.TvIdentity.load(s.tvGtvId)?.takeIf { s.tvLink == "gtv" && s.tvGtvPin.isNotBlank() }
-            ?.let { com.jithish.jarvis.core.GoogleTvRemote(host, it, s.tvGtvPin) }
-        // Simple IP gives exact power, inputs and volume levels; the Google TV link is a remote (power is a toggle) plus apps.
-        val exact = a in setOf("on", "power_on", "turn_on", "off", "power_off", "turn_off", "standby", "input", "source", "hdmi", "mute", "unmute", "status") ||
-            (a == "volume" && value.trim().matches(Regex("""\d{1,3}""")))
-        return when {
-            sip != null && (exact || gtv == null) -> sip.run(action, value).let { r ->
-                if (gtv != null && r.startsWith("I couldn't reach") || gtv != null && r.contains("refused the connection")) gtv.run(action, value) else r
-            }
-            gtv != null -> gtv.run(action, value)
-            s.tvLink == "rest" || s.tvCode.isNotBlank() -> tv().run(action, value)
-            else -> setupTv()
+        if (!s.learn || PrivacyFilter(s.privateWords).reason(text) != null) return
+        val said = mutableListOf<String>()
+        for (l in com.jithish.jarvis.core.Learn.from(text)) when (l) {
+            is com.jithish.jarvis.core.Learnt.About -> { val was = memory.all.size; val f = memory.add(l.text, l.kind, "told", l.subject); if (f != null && (memory.all.size != was || f.savedAt > System.currentTimeMillis() - 2000)) said += f.text }
+            is com.jithish.jarvis.core.Learnt.Person -> { life.rememberPerson(l.name, l.relation, "", l.birthday)?.let { said += LifeMemory.describe(it) } }
+            is com.jithish.jarvis.core.Learnt.Name -> if (s.ownerName != l.name) { settings.update { it.copy(ownerName = l.name) }; said += "Your name: ${l.name}" }
         }
+        // Asked for shorter or longer answers twice in a week: that's how they like them.
+        val want = com.jithish.jarvis.core.Learn.length(text)
+        if (want != 0) {
+            val now = System.currentTimeMillis(); val hits = (store.get(LENGTH_KEY).orEmpty().split(',').mapNotNull { it.toLongOrNull() }.filter { now - kotlin.math.abs(it) < 7 * 24 * 3600_000L && (it > 0) == (want > 0) } + now * want)
+            store.put(LENGTH_KEY, hits.joinToString(","))
+            if (hits.size >= 2) memory.add(if (want < 0) "Likes short answers" else "Likes answers with detail", "way", "noticed", "length")?.let { if (it.savedAt > now - 2000) said += it.text }
+        }
+        if (said.isEmpty()) return
+        saveMemory(); saveLife()
+        android.util.Log.i("JarvisKnow", "learnt ${said.size}")
+        val line = "Remembered: ${said.joinToString("; ")}"
+        _learnt.value = line
+        scope.launch { delay(6000); if (_learnt.value == line) _learnt.value = "" }
+    }
+
+    /** Looks back over recent talks for lasting things, now and then, when nothing else is going on. */
+    private suspend fun lookBack() {
+        val s = settings.value; val now = System.currentTimeMillis()
+        if (!s.learn || !s.learnFromTalks || !s.lifeMemory || !s.hasCloudKey) return
+        val last = store.get(LOOKBACK_KEY)?.toLongOrNull() ?: 0L
+        val fresh = life.data.episodes.filter { it.at > last }
+        if (fresh.size < 8 || now - last < 6 * 3600_000L) return
+        store.put(LOOKBACK_KEY, now.toString())
+        val r = brain.complete(listOf(Msg.system(com.jithish.jarvis.core.Distil.system(memory.all.map { it.text })), Msg.user(com.jithish.jarvis.core.Distil.talk(fresh))), emptyList(), {}, temperature = 0.2)
+        val found = (r as? BrainResult.Ok)?.let { com.jithish.jarvis.core.Distil.parse(it.text) }.orEmpty()
+        val was = memory.all.size
+        withContext(Dispatchers.Main) { found.forEach { memory.add(it.text, it.kind, "noticed", it.subject) }; if (memory.all.size != was) saveMemory() }
+        android.util.Log.i("JarvisKnow", "looked back: ${memory.all.size - was} new")
+    }
+
+    fun show(e: UiEvent) { _events.tryEmit(e) }
+
+    /** Something the owner says or types about themselves on the page: always kept, in their words when no pattern fits. */
+    fun tellAboutMe(text: String) {
+        val t = text.trim(); if (t.length < 3) return
+        val was = memory.all.size to life.people.size; val name = settings.value.ownerName
+        learnFrom(t)
+        if (was == memory.all.size to life.people.size && name == settings.value.ownerName) {
+            val now = System.currentTimeMillis(); if (memory.add(t.replace(Regex("^(?:jarvis[, ]+)?(?:please )?remember (?:that )?", RegexOption.IGNORE_CASE), "").replaceFirstChar { it.uppercase() })?.let { it.savedAt >= now } == true) { _learnt.value = "Remembered" }
+            saveMemory()
+        }
+    }
+
+    fun aboutMe(): String = com.jithish.jarvis.core.Insight.spoken(memory, life, java.time.ZonedDateTime.now())
+    fun editFact(id: Long, text: String) { memory.edit(id, text); saveMemory() }
+    fun confirmFact(id: Long) { memory.confirm(id); saveMemory() }
+
+    /** "That was me": the voice check got it wrong, so it learns, and everything is open again. Only on an unlocked phone. */
+    fun itsMe() { if (sensors.locked()) return; voiceIds.itsMe(); voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) } }
+
+    // ---------- 3.0.0: the check-up ----------
+
+    /** One line of the check-up, with what puts it right. */
+    data class Check(val name: String, val ok: Boolean, val line: String, /** "screen", "notifications", "overlay", "battery", "brain", "tv", "wake", or a permission's name. */ val fix: String, val must: Boolean = true)
+
+    fun checkUp(): List<Check> {
+        fun may(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
+        val s = settings.value
+        return listOf(
+            Check("Hearing you", may(Manifest.permission.RECORD_AUDIO), if (may(Manifest.permission.RECORD_AUDIO)) "The microphone is mine to use." else "Without the microphone I can't hear you.", Manifest.permission.RECORD_AUDIO),
+            Check("Thinking", s.hasCloudKey || s.offlineEnabled, if (s.hasCloudKey) "I have a brain in the cloud." else if (s.offlineEnabled) "I think on the phone only; a free cloud key makes me much quicker." else "I need one free key to think with.", "brain"),
+            Check("Working in your apps", JarvisAccessibility.instance != null, if (JarvisAccessibility.instance != null) "I can see and work any app you ask me to." else "This is the big one: without Screen access I can't send messages or do jobs in your apps.", "screen"),
+            Check("Seeing your notifications", com.jithish.jarvis.services.NotificationReader.instance != null, if (com.jithish.jarvis.services.NotificationReader.instance != null) "I can tell you who wrote, and answer them." else "Lets me tell you who wrote, and answer without opening anything.", "notifications"),
+            Check("Contacts", may(Manifest.permission.READ_CONTACTS), if (may(Manifest.permission.READ_CONTACTS)) "I know who's who." else "So \"call Amma\" finds Amma.", Manifest.permission.READ_CONTACTS),
+            Check("Calling", may(Manifest.permission.CALL_PHONE), if (may(Manifest.permission.CALL_PHONE)) "I dial by myself." else "So I can dial by myself.", Manifest.permission.CALL_PHONE),
+            Check("Coming to the front", Settings.canDrawOverlays(context), if (Settings.canDrawOverlays(context)) "I can open apps for you from anywhere." else "So I can open apps for you while another app is on screen.", "overlay"),
+            Check("Staying awake", context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName), if (context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)) "Android leaves me running." else "Android may stop me to save battery.", "battery"),
+            Check("Phone settings", Settings.System.canWrite(context), if (Settings.System.canWrite(context)) "I can set the brightness and rotation." else "For the brightness and rotation.", "write", must = false),
+            Check("Calendar", apps.calendarAllowed(), if (apps.calendarAllowed()) "I can read and write your calendar." else "To read your days and add events.", "calendar", must = false),
+            Check("Your TV", tv.spot().known && (s.tvSimpleIp || s.tvGtvPin.isNotBlank() || s.tvCode.isNotBlank()), if (tv.spot().known) s.tvName.ifBlank { "Set up." } else "Not set up yet.", "tv", must = false),
+        )
     }
 
     // ---------- 2.0.0: 3D studio, missions, routines and documents ----------
@@ -1856,7 +1788,7 @@ class Engine(private val context: Context) {
         "Saved \"${f.name}\" in the phone's Downloads, in the JARVIS folder." + if (p.rows.isNotEmpty()) " The total is ${p.money(p.total)}." else ""
     }.getOrElse { android.util.Log.w("JarvisPdf", "failed", it); "I couldn't save the PDF: ${it.message ?: it.javaClass.simpleName}." }
 
-    val missions = MissionDesk(context, store, com.jithish.jarvis.core.MissionRunner(brain, toolRunner, { Tools.specs(JarvisAccessibility.instance != null, true, pcSet(settings.value)) }, { q -> jarvis.systemPrompt(q) })) { m ->
+    val missions = MissionDesk(context, store, com.jithish.jarvis.core.MissionRunner(brain, toolRunner, { Tools.specs(JarvisAccessibility.instance != null, true, pcSet(settings.value)) + apps.desk.specs(missionGoal) }, { q -> jarvis.systemPrompt(q) }, ask = { q -> ask(q) })) { m ->
         scope.launch(Dispatchers.Main) {
             missionNote(m)
             // Waits for a gap, so it never talks over a conversation.
@@ -1865,10 +1797,11 @@ class Engine(private val context: Context) {
         }
     }
 
+    @Volatile private var missionGoal = ""
     fun startMission(job: String): String {
         val s = settings.value
         if (s.keepPrivateOnPhone) PrivacyFilter(s.privateWords).reason(job)?.let { return "That looks private (it $it), so I didn't send it to the cloud. Missions need my cloud brain." }
-        val said = missions.start(job); if (activityVisible) _events.tryEmit(UiEvent.Missions); return said
+        missionGoal = job; val said = missions.start(job); if (activityVisible) _events.tryEmit(UiEvent.Missions); return said
     }
 
     private fun missionNote(m: com.jithish.jarvis.core.Mission) {
@@ -2098,6 +2031,8 @@ class Engine(private val context: Context) {
         homeWatch()
         if (!settings.value.upgraded08) settings.update { it.copy(homeLook = "voice", persona = "butler", quickTurns = true, upgraded08 = true) }
         // 2.0.0: the new home for everyone, once; the other looks are still in Settings.
+        // 3.0.0: acting without asking is the new way of working; the one quick yes stays for paying and deleting.
+        if (!settings.value.upgraded30) settings.update { it.copy(askPay = true, askErase = true, askReach = false, liveAgent = true, learn = true, upgraded30 = true) }
         if (!settings.value.upgraded20) settings.update { it.copy(homeLook = "voice", upgraded20 = true) }
         runCatching {
             androidx.core.content.ContextCompat.registerReceiver(context, object : android.content.BroadcastReceiver() {
@@ -2105,6 +2040,7 @@ class Engine(private val context: Context) {
                     if (i.action == Intent.ACTION_USER_PRESENT) {
                         // Unlocking proves it's the owner.
                         voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
+                        runHeld()
                         nightNudge()
                         onUnlock()
                     }
@@ -2117,6 +2053,9 @@ class Engine(private val context: Context) {
     companion object {
         private const val MEMORY_KEY = "memory_v1"
         private const val LIFE_KEY = "life_v1"
+        private const val GONE_KEY = "memory_gone_v1"
+        private const val LENGTH_KEY = "answer_length_v1"
+        private const val LOOKBACK_KEY = "looked_back_at"
         private const val TALK_KEY = "talk_v1"
         private const val BDAY_KEY = "last_birthday_day"
         private const val NIGHT_KEY = "last_night_nudge"
@@ -2129,7 +2068,7 @@ class Engine(private val context: Context) {
         /** Tools after which a conversation naturally carries on. */
         private val TALK_TOOLS = setOf(
             Tools.BRIEFING, Tools.WEATHER, Tools.CALENDAR, Tools.DEVICE, Tools.NOTIFICATIONS,
-            Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN, Tools.REMEMBER, Tools.FORGET,
+            Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN, Tools.REMEMBER, Tools.FORGET, Tools.TV, Tools.ABOUT_ME,
             "workbench", Tools.WEB_LOOKUP, Tools.READ_FILE,
         )
     }

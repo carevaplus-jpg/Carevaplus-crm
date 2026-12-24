@@ -402,7 +402,7 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("routine") -> com.jithish.jarvis.engine.RoutineAlarms.list().firstOrNull()?.let { e.runRoutine(it) }
             intent.hasExtra("testplan") -> e.studio.sample()
             intent.hasExtra("tvsetup") -> { e.settings.update { it.copy(tvAddress = intent.getStringExtra("tvsetup").orEmpty(), tvCode = "", tvLink = "", tvGtvPin = "", tvSimpleIp = false) }
-                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { e.setupTv() } }
+                kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { e.tv.setUp() } }
             intent.hasExtra("tvdo") -> kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { android.util.Log.i("JarvisTv", "tv said: " + e.tvTool(intent.getStringExtra("tvdo").orEmpty(), intent.getStringExtra("tvvalue").orEmpty())) }
             intent.hasExtra("updatetest") -> e.updater.testInfo = com.jithish.jarvis.core.UpdateInfo(99, "9.9.9-test", intent.getStringExtra("updatetest").orEmpty(),
                 intent.getStringExtra("updatesha").orEmpty(), intent.getLongExtra("updatesize", 0L), "Test update")
@@ -427,6 +427,7 @@ class BootReceiver : android.content.BroadcastReceiver() {
         // 0.9.0: reminders survive a restart or an update.
         runCatching { com.jithish.jarvis.engine.ReminderAlarms.rescheduleAll(context) }
         runCatching { com.jithish.jarvis.engine.RoutineAlarms.rescheduleAll(context) }
+        runCatching { com.jithish.jarvis.engine.LaterAlarms.rescheduleAll(context) }
         // 1.3.0: the new version comes back by itself when the owner was watching the update.
         if (a == Intent.ACTION_MY_PACKAGE_REPLACED) JarvisApp.engine.afterUpgrade()
     }
@@ -634,6 +635,8 @@ class JarvisAccessibility : AccessibilityService() {
         }, null)
         if (!sent && cont.isActive) cont.resumeWith(Result.success(false))
     }
+
+    suspend fun tapAt(x: Float, y: Float): Boolean = gestureTap(x, y, 60)
 
     private suspend fun swipe(down: Boolean) {
         val m = resources.displayMetrics

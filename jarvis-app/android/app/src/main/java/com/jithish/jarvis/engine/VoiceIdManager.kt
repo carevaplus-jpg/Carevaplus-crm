@@ -142,11 +142,24 @@ class VoiceIdManager(private val context: Context, private val store: SecureStor
         val p = profile ?: return VoiceCheck.Unknown
         if (pcm == null) return VoiceCheck.Unknown
         val e = embed(pcm) ?: return VoiceCheck.Unknown
+        lastHeard = e
         val score = VoiceId.score(p, e)
         val result = VoiceId.check(p, e)
         android.util.Log.i("JarvisVoiceId", "wake voice score %.3f (needs %.3f): %s".format(score, VoiceId.threshold(p), result))
         _state.update { it.copy(lastScore = score, lastResult = result) }
         return result
+    }
+
+    /** The fingerprint of the last "Hey Jarvis", until the next one; never saved unless the owner says it was them. */
+    @Volatile private var lastHeard: FloatArray? = null
+
+    /** 3.0.0: "that was me": JARVIS learns from its mistake, so the same voice passes next time. */
+    fun itsMe(): Boolean {
+        val p = profile ?: return false; val e = lastHeard ?: return false
+        val better = VoiceId.learn(p, e); lastHeard = null; profile = better
+        store.put(KEY, JarvisJson.encodeToString(VoiceProfile.serializer(), better))
+        _state.update { it.copy(lastResult = VoiceCheck.Owner, threshold = VoiceId.threshold(better), message = "Got it. I've learnt from that one.") }
+        return true
     }
 
     /**

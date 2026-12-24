@@ -109,7 +109,7 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
         brain = brainLabel(s), caption = if (hearing) state.heard else shownReply, hearing = hearing,
         word = when { state.confirm != null -> ""; state.phase == Phase.Listening -> "Listening"; state.phase == Phase.Thinking -> state.status.ifBlank { "Thinking" }; talking -> ""; else -> state.status },
         clock = android.text.format.DateFormat.getTimeFormat(context).format(now), day = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.ENGLISH).format(now),
-        notice = state.notice, hints = if (onStudio == null) emptyList() else listOf("Make my floor 3D", "Brief me", "Start a mission", "What can you do?"),
+        notice = state.notice, hints = if (onStudio == null) emptyList() else listOf("Turn on the TV", "Brief me", "Start a mission", "What do you know about me?"),
         mission = missions.firstOrNull { it.running }, file = if (onStudio == null) null else file?.name,
     )
     Box(Modifier.fillMaxSize().semantics { contentDescription = "JARVIS voice screen. Tap to talk." }) {
@@ -119,9 +119,13 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             right = listOf(DockItem("Look", JIcons.Eye, "Look with the camera", onLook), DockItem("Chat", JIcons.Chat, "Conversation", onChat)),
             onTalk = { if (holo == HoloMood.Calm) tap() else engine.stopAll() }, onSettings = onSettings,
             onHint = { h -> if (h == "Start a mission") onMissions() else engine.submitTyped(h) }, onMission = onMissions,
-            onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null,
+            onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null, doors = if (onStudio == null) emptyList() else homeDoors(engine),
             touch = Modifier.pointerInput(state.phase, talking, state.confirm) { detectTapGestures(onTap = { tap() }, onDoubleTap = { onChat() }, onLongPress = { onSettings() }) },
         ) {
+            // 3.0.0: what was just learnt, and the way out when the voice check got it wrong.
+            val learnt by engine.learnt.collectAsState()
+            if (learnt.isNotBlank()) { HoloChip(learnt.take(60), tint = J.violet, icon = JIcons.You) { engine.show(com.jithish.jarvis.engine.UiEvent.Know) }; Spacer(Modifier.height(10.dp)) }
+            if (state.guarded && !engine.sensors.locked()) { HoloChip("That was me", true, J.amber, JIcons.You) { engine.itsMe() }; Spacer(Modifier.height(10.dp)) }
             // The one thing worth asking for: JARVIS's own voice.
             if (VoiceEngine.of(s.voiceEngine) == VoiceEngine.NEURAL && engine.voicePacks.choice() == null) {
                 VoiceDownloadPill(packs.downloadingId != null, packs.progress) {
@@ -198,40 +202,8 @@ fun VoiceFirstSettings(engine: Engine) {
 
         SectionTitle("Live agent")
         GlassCard {
-            Text("Ask for a job, like \"message Ravi on WhatsApp that I'm running late\" or \"turn on the hotspot\", and I do it in your apps step by step while you watch, saying what I'm doing. A bar at the bottom shows each step with Stop; \"Hey Jarvis, stop\" works too. I always ask before anything that sends, pays, buys, deletes, posts or calls, and I never type passwords. Needs Screen access.", color = J.text3, fontSize = 12.sp)
+            Text("Ask for a job, like \"message Ravi on WhatsApp that I'm running late\" or \"turn on the hotspot\", and I do it in your apps step by step while you watch, saying what I'm doing. A bar at the bottom shows each step with Stop; \"Hey Jarvis, stop\" works too. I ask once before paying or deleting for good (you can change that under Check-up), and I never type passwords. Needs Screen access.", color = J.text3, fontSize = 12.sp)
             ToggleRow("Live agent", "Let me carry out jobs in your apps.", s.liveAgent) { v -> engine.settings.update { it.copy(liveAgent = v) } }
-            // 1.2.0: TV setup that shows what it found, lets you pick the TV, and takes the code typed or said.
-            val tvv by engine.tvView.collectAsState()
-            var tvTyped by remember { mutableStateOf("") }
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-                Text(if (tvv.busy) "Looking for your TV..." else "Find and pair my TV", color = J.cyan, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.plainClick {
-                    if (!tvv.busy) scope.launch { engine.setupTv() }
-                })
-                if (s.tvAddress.isNotBlank() && !tvv.busy) {
-                    Spacer(Modifier.width(18.dp))
-                    Text("Forget this TV", color = J.text2, fontSize = 13.sp, modifier = Modifier.plainClick {
-                        engine.settings.update { it.copy(tvAddress = "", tvCode = "", tvLink = "", tvGtvPin = "", tvSimpleIp = false, tvName = "") }
-                    })
-                }
-            }
-            if (tvv.line.isNotBlank()) Text(tvv.line, color = J.text3, fontSize = 12.sp)
-            tvv.choices.forEachIndexed { i, c ->
-                Text("${i + 1}. ${c.label} · ${c.host}" + if (c.sony || c.googleTv) "  (looks like your TV)" else "", color = J.cyan, fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 6.dp).plainClick { scope.launch { engine.setupTv(c.host) } })
-            }
-            if (tvv.waitingCode) {
-                Field("Code on the TV", tvTyped, { tvTyped = it.uppercase().take(8) }, placeholder = "e.g. 4F2B9C")
-                Text("Pair", color = J.cyan, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.plainClick {
-                    val code = tvTyped; tvTyped = ""; scope.launch { engine.tvCodeTyped(code) }
-                })
-            }
-            if (s.tvAddress.isNotBlank() && tvv.line.isBlank()) Text("TV: ${s.tvName.ifBlank { s.tvAddress }} · " + when {
-                s.tvLink == "gtv" -> "Google TV link" + if (s.tvSimpleIp) " and Simple IP control" else ""
-                s.tvSimpleIp -> "Simple IP control"
-                s.tvLink == "rest" || s.tvCode.isNotBlank() -> "Sony web control"
-                else -> "not set up yet"
-            }, color = J.text3, fontSize = 12.sp)
-            Text("On the TV first: Settings › Network and Internet › IP control › turn on Simple IP control, and set Remote start to On (Powered on by apps). The phone must be on the same Wi-Fi as the TV.", color = J.text3, fontSize = 12.sp, modifier = Modifier.padding(top = 4.dp))
             Spacer(Modifier.height(8.dp))
             Text("Stronger brain: GPT-6.3 Astra", color = J.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text("Optional and paid by you per use: OpenAI's Astra sees a picture of the screen too. Needs an OpenAI API key (platform.openai.com › API keys), billed separately from a ChatGPT plan. Launch price \$8 per million tokens in and \$40 out, roughly 2 to 6 US cents a step. Without a key, the free brain does every job.", color = J.text3, fontSize = 12.sp)
@@ -339,7 +311,7 @@ fun VoiceFirstSettings(engine: Engine) {
 
         SectionTitle("Across the whole phone")
         GlassCard {
-            Text("With these on, you can say things like \"find my Kojiba invoice\", \"read my notes file\", or \"open WhatsApp and scroll to Ravi\". Anything that sends, pays or deletes still waits for your yes.", color = J.text3, fontSize = 12.sp)
+            Text("With these on, you can say things like \"find my Kojiba invoice\", \"read my notes file\", or \"open WhatsApp and scroll to Ravi\". Paying and deleting for good still wait for one quick yes.", color = J.text3, fontSize = 12.sp)
             key(tick) {
                 val files = Build.VERSION.SDK_INT >= 30 && android.os.Environment.isExternalStorageManager()
                 PermissionRow("Files on this phone", "To find and read your documents and downloads. They stay on the phone.", files) {

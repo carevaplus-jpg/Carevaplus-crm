@@ -105,3 +105,38 @@ class RoutineReceiver : BroadcastReceiver() {
         JarvisApp.engine.runRoutine(r)
     }
 }
+
+/** 3.0.0: an order kept for a later time ("turn off the TV in 20 minutes"), done by itself when the time comes. */
+@kotlinx.serialization.Serializable
+data class LaterOrder(val id: Long, val at: Long, val ask: String)
+
+object LaterAlarms {
+    const val EXTRA = "later_id"; private const val TAG = "JarvisLater"
+    private val shape = kotlinx.serialization.builtins.ListSerializer(LaterOrder.serializer())
+
+    fun list(): List<LaterOrder> = runCatching { com.jithish.jarvis.core.JarvisJson.decodeFromString(shape, JarvisApp.engine.settings.value.laters) }.getOrDefault(emptyList()).sortedBy { it.at }
+    private fun save(l: List<LaterOrder>) = JarvisApp.engine.settings.update { it.copy(laters = com.jithish.jarvis.core.JarvisJson.encodeToString(shape, l)) }
+
+    fun add(context: Context, at: ZonedDateTime, ask: String): String {
+        val o = LaterOrder(System.currentTimeMillis(), at.toInstant().toEpochMilli(), ask.trim().trimEnd('.'))
+        save(list() + o); schedule(context, o)
+        return "${com.jithish.jarvis.core.Reminders.spoken(at, ZonedDateTime.now()).replaceFirstChar { it.uppercase() }}: ${o.ask.replaceFirstChar { it.lowercase() }}. I'll do it by myself then."
+    }
+
+    fun take(id: Long): LaterOrder? = list().firstOrNull { it.id == id }?.also { o -> save(list().filterNot { it.id == o.id }) }
+    fun remove(context: Context, id: Long) { context.getSystemService(AlarmManager::class.java).cancel(pending(context, id)); save(list().filterNot { it.id == id }) }
+
+    /** After a restart: what was missed by a few minutes is still done; anything older is only told. */
+    fun rescheduleAll(context: Context) = list().forEach { schedule(context, it) }
+
+    private fun pending(context: Context, id: Long) = PendingIntent.getBroadcast(context, (id % Int.MAX_VALUE).toInt(), Intent(context, LaterReceiver::class.java).putExtra(EXTRA, id), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun schedule(context: Context, o: LaterOrder) {
+        val am = context.getSystemService(AlarmManager::class.java); val at = maxOf(o.at, System.currentTimeMillis() + 3000)
+        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(context, o.id)) else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(context, o.id))
+        android.util.Log.i(TAG, "set: ${o.ask}")
+    }
+}
+
+class LaterReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) { LaterAlarms.take(intent.getLongExtra(LaterAlarms.EXTRA, -1))?.let { JarvisApp.engine.runLater(it) } }
+}

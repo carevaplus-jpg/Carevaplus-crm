@@ -29,8 +29,8 @@ class ConnectTest {
         override fun calendarAllowed() = allowed
         override suspend fun events(from: Long, to: Long) = events.filter { it.end > from && it.start < to }
         override suspend fun addEvent(title: String, start: Long, end: Long, place: String, note: String): Boolean { events += DayEvent(events.size + 1L, title, start, end, false, place); return true }
-        override suspend fun changeEvent(id: Long, title: String?, start: Long?, end: Long?, place: String?): Boolean { events.replaceAll { if (it.id != id) it else it.copy(title = title ?: it.title, start = start ?: it.start, end = end ?: it.end) }; return true }
-        override suspend fun removeEvent(id: Long) = events.removeAll { it.id == id }
+        override suspend fun changeEvent(e: DayEvent, title: String?, start: Long?, end: Long?, place: String?): Boolean { events.replaceAll { if (it.id != e.id) it else it.copy(title = title ?: it.title, start = start ?: it.start, end = end ?: it.end) }; return true }
+        override suspend fun removeEvent(e: DayEvent) = events.removeAll { it.id == e.id }
         override fun zone(): java.time.ZoneId = java.time.ZoneId.of("Asia/Kolkata")
     }
 

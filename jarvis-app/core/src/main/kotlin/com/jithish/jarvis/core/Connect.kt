@@ -210,7 +210,7 @@ object ExtraApps {
 }
 
 /** An event in the phone's calendar. */
-data class DayEvent(val id: Long, val title: String, val start: Long, val end: Long, val allDay: Boolean = false, val place: String = "")
+data class DayEvent(val id: Long, val title: String, val start: Long, val end: Long, val allDay: Boolean = false, val place: String = "", /** One day of a repeating event. */ val repeats: Boolean = false)
 
 /** The phone's own side of the connections. */
 interface AppPhone {
@@ -220,8 +220,9 @@ interface AppPhone {
     fun calendarAllowed(): Boolean
     suspend fun events(from: Long, to: Long): List<DayEvent>
     suspend fun addEvent(title: String, start: Long, end: Long, place: String, note: String): Boolean
-    suspend fun changeEvent(id: Long, title: String?, start: Long?, end: Long?, place: String?): Boolean
-    suspend fun removeEvent(id: Long): Boolean
+    /** Changes this event; of a repeating one, only this day. */
+    suspend fun changeEvent(e: DayEvent, title: String?, start: Long?, end: Long?, place: String?): Boolean
+    suspend fun removeEvent(e: DayEvent): Boolean
     fun zone(): java.time.ZoneId = java.time.ZoneId.systemDefault()
 }
 
@@ -347,9 +348,9 @@ class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private va
                 val pool = phone.events(on ?: (now() - day), (on ?: (now() + 60 * day)) + day).sortedBy { it.start }
                 val hit = pool.filter { e -> words.isEmpty() || Tokens.of(e.title).let { t -> words.count { it in t } * 2 >= words.size } }
                 val one = when { hit.isEmpty() -> return "Failed: I couldn't find that event."; hit.map { it.title to it.start }.distinct().size > 1 && (words.isEmpty() || hit.map { it.title }.distinct().size > 1 || tool == "delete_event") -> return "Which one? " + hit.take(5).joinToString("; ", transform = ::said); else -> hit.first() }
-                if (tool == "delete_event") return if (phone.removeEvent(one.id)) "Removed ${said(one)}." else "Failed: that calendar doesn't let me remove it."
+                if (tool == "delete_event") return if (phone.removeEvent(one)) "Removed ${said(one)}." + (if (one.repeats) " Only that day; the other days stay." else "") else "Failed: that calendar doesn't let me remove it."
                 val start = time(a.str("start")); val end = time(a.str("end")) ?: start?.let { it + (one.end - one.start) }
-                return if (phone.changeEvent(one.id, a.str("title")?.ifBlank { null }, start, end, a.str("place")?.ifBlank { null })) "Changed: ${said(one.copy(title = a.str("title")?.ifBlank { null } ?: one.title, start = start ?: one.start, place = a.str("place") ?: one.place))}." else "Failed: that calendar doesn't let me change it."
+                return if (phone.changeEvent(one, a.str("title")?.ifBlank { null }, start, end, a.str("place")?.ifBlank { null })) "Changed: ${said(one.copy(title = a.str("title")?.ifBlank { null } ?: one.title, start = start ?: one.start, place = a.str("place") ?: one.place))}." else "Failed: that calendar doesn't let me change it."
             }
             else -> return "I can't do that in the calendar."
         }

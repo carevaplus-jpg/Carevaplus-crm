@@ -178,6 +178,11 @@ val JIcons.Picture: ImageVector get() = pictureIcon
 val JIcons.Share: ImageVector get() = shareIcon
 val JIcons.Plus: ImageVector get() = plusIcon
 val JIcons.Send: ImageVector get() = sendIcon
+val JIcons.Tv: ImageVector get() = tvIcon
+val JIcons.Link: ImageVector get() = linkIcon
+val JIcons.You: ImageVector get() = youIcon
+val JIcons.Pulse: ImageVector get() = pulseIcon
+val JIcons.Power: ImageVector get() = powerIcon
 
 /** An icon drawn in one pen: [draw] says where it goes. */
 private fun line(name: String, draw: androidx.compose.ui.graphics.vector.PathBuilder.() -> Unit): ImageVector = ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply {
@@ -193,6 +198,11 @@ private val pictureIcon by lazy { line("picture") { moveTo(4f, 5f); lineTo(20f, 
 private val shareIcon by lazy { line("share") { moveTo(12f, 15f); lineTo(12f, 3.5f); moveTo(8f, 7f); lineTo(12f, 3.5f); lineTo(16f, 7f); moveTo(7f, 11f); lineTo(5f, 11f); lineTo(5f, 20.5f); lineTo(19f, 20.5f); lineTo(19f, 11f); lineTo(17f, 11f) } }
 private val sendIcon by lazy { line("send") { moveTo(12f, 19.5f); lineTo(12f, 5f); moveTo(6f, 11f); lineTo(12f, 5f); lineTo(18f, 11f) } }
 private val plusIcon by lazy { line("new") { moveTo(12f, 5f); lineTo(12f, 19f); moveTo(5f, 12f); lineTo(19f, 12f) } }
+private val tvIcon by lazy { line("tv") { moveTo(3f, 5f); lineTo(21f, 5f); lineTo(21f, 17f); lineTo(3f, 17f); close(); moveTo(8f, 20.5f); lineTo(16f, 20.5f) } }
+private val linkIcon by lazy { line("apps") { dot(6.5f, 6.5f, 2.8f); dot(17.5f, 6.5f, 2.8f); dot(12f, 17.5f, 2.8f); moveTo(9.3f, 6.5f); lineTo(14.7f, 6.5f); moveTo(7.8f, 9f); lineTo(10.7f, 15f); moveTo(16.2f, 9f); lineTo(13.3f, 15f) } }
+private val youIcon by lazy { line("you") { dot(12f, 8f, 3.8f); moveTo(4.5f, 20f); curveTo(5.2f, 15.8f, 8.2f, 14f, 12f, 14f); curveTo(15.8f, 14f, 18.8f, 15.8f, 19.5f, 20f) } }
+private val pulseIcon by lazy { line("check-up") { moveTo(2.5f, 12f); lineTo(7f, 12f); lineTo(9.5f, 5.5f); lineTo(14f, 18.5f); lineTo(16.5f, 12f); lineTo(21.5f, 12f) } }
+private val powerIcon by lazy { line("power") { moveTo(12f, 3.5f); lineTo(12f, 11.5f); moveTo(7.4f, 6.8f); curveTo(5.5f, 8.2f, 4.5f, 10.2f, 4.5f, 12.6f); curveTo(4.5f, 16.8f, 7.8f, 20f, 12f, 20f); curveTo(16.2f, 20f, 19.5f, 16.8f, 19.5f, 12.6f); curveTo(19.5f, 10.2f, 18.5f, 8.2f, 16.6f, 6.8f) } }
 val JIcons.Cube: ImageVector get() = cubeIcon
 val JIcons.Hand: ImageVector get() = handIcon
 val JIcons.Keyboard: ImageVector get() = keyboardIcon

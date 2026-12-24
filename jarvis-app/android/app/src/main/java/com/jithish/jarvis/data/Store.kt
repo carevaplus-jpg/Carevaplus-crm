@@ -218,7 +218,30 @@ data class AppSettings(
     // 2.0.0
     /** What JARVIS does by itself at set times, as JSON (see core DailyRoutines). */
     val dailyRoutines: String = "[]",
+    // 3.0.0
+    /** What still needs one quick yes: paying, deleting for good, and (off) sending, calling and posting. */
+    val askPay: Boolean = true,
+    val askErase: Boolean = true,
+    val askReach: Boolean = false,
+    /** Pick up lasting things the owner says about themselves, and look back over talks for them. */
+    val learn: Boolean = true,
+    val learnFromTalks: Boolean = true,
+    /** The TV's network card, to wake it from deep sleep. */
+    val tvMac: String = "",
+    /** Orders kept for a later time, as JSON (see engine LaterAlarms). */
+    val laters: String = "[]",
+    /** Which app each person is usually messaged on, and the one used otherwise ("" = WhatsApp when it's there). */
+    val messageApps: Map<String, String> = emptyMap(),
+    val messageApp: String = "",
+    /** Keys for connected apps that aren't kept elsewhere, and apps switched off. */
+    val appKeys: Map<String, String> = emptyMap(),
+    val appsOff: Set<String> = emptySet(),
+    /** Services added by their address, as JSON (see core ExtraApps). */
+    val extraApps: String = "[]",
+    val upgraded30: Boolean = false,
 ) {
+    val askRules get() = com.jithish.jarvis.core.AskRules(askPay, askErase, askReach)
+
     fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
 
     val wakeThreshold: Float get() = when (wakeSensitivity) { 0 -> 0.7f; 2 -> 0.35f; else -> 0.5f }

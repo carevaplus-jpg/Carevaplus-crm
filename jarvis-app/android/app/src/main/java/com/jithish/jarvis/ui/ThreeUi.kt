@@ -1,0 +1,143 @@
+package com.jithish.jarvis.ui
+
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
+import com.jithish.jarvis.core.Apps
+import com.jithish.jarvis.core.Insight
+import com.jithish.jarvis.core.LifeMemory
+import com.jithish.jarvis.core.TvOrder
+import com.jithish.jarvis.core.Way
+import com.jithish.jarvis.engine.AppDock
+import com.jithish.jarvis.engine.Engine
+import com.jithish.jarvis.engine.Phase
+import com.jithish.jarvis.engine.UiEvent
+import com.jithish.jarvis.engine.UiState
+import kotlinx.coroutines.launch
+
+/** 3.0.0: the new pages, joined to the engine. */
+@Composable
+private fun Page(engine: Engine, state: UiState, content: @Composable (Modifier) -> Unit) = Box(Modifier.fillMaxSize()) {
+    content(Modifier.safeDrawingPadding().imePadding())
+    state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
+}
+
+@Composable
+fun TvScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
+    val s by engine.settings.flow.collectAsState(); val v by engine.tv.view.collectAsState(); val scope = rememberCoroutineScope()
+    var said by remember { mutableStateOf("") }
+    Page(engine, state) { inset ->
+        TvDeck(
+            TvFace(s.tvName, s.tvAddress.isNotBlank(), s.tvGtvPin.isNotBlank(), v.line, v.busy, v.waitingCode, v.choices, v.checks, v.checking, s.tvAddress, said),
+            TvActs(
+                find = { scope.launch { engine.tv.setUp() } }, test = { scope.launch { engine.tv.test() } },
+                pair = { scope.launch { if (engine.tv.pair() == null) engine.tv.setUp() } }, code = { c -> scope.launch { engine.tv.code(c) } },
+                choose = { h -> scope.launch { engine.tv.setUp(h) } }, press = { o: TvOrder -> scope.launch { said = "…"; said = engine.tv.order(o) } },
+                address = { at -> scope.launch { engine.tv.setUp(at) } }, forget = { engine.tv.forget(); said = "" },
+            ), inset, onBack,
+        )
+    }
+}
+
+@Composable
+fun AppsScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
+    val context = LocalContext.current; val s by engine.settings.flow.collectAsState(); val v by engine.apps.view.collectAsState(); val dock = engine.apps
+    var tick by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
+    val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { tick++; dock.check("calendar") }
+    fun allow() { if (dock.calendarAllowed()) dock.check("calendar") else askCalendar.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) }
+    val faces = remember(tick, s.appsOff, s.appKeys, s.keys, s.elevenKey, s.openaiKey, s.extraApps, v) {
+        Apps.all.map { c ->
+            val st = v[c.id]; val way = dock.desk.way(c.id); val app = Way.APP in c.ways && dock.installed(c)
+            val how = when (way) { Way.PHONE -> "This phone's calendar"; Way.KEY -> "Connected with your key"; Way.SIGN_IN -> "Signed in"; Way.APP -> "Through the ${c.name} app, on your screen"; null -> if (Way.APP in c.ways) "The ${c.name} app isn't on this phone" else "" }
+            val screenOff = way == Way.APP && com.jithish.jarvis.services.JarvisAccessibility.instance == null
+            AppFace(
+                c.id, c.name, c.can, ok = st?.check?.ok ?: if (screenOff) false else if (way == null && Way.APP in c.ways && !app) false else null, line = if (st?.busy == true) st.note else if (screenOff) "Needs Screen access: I work in the ${c.name} app itself" else st?.check?.line.orEmpty(), busy = st?.busy == true, how = if (way == null) (if (app) how else if (Way.APP in c.ways && Way.KEY !in c.ways) how else "") else how,
+                steps = c.steps, cost = c.cost, honest = c.honest, page = c.page,
+                boxes = when { c.id == "canva" -> listOf("Client ID" to s.appKeys["canva"].orEmpty(), "Client secret" to s.appKeys["canva_secret"].orEmpty()); Way.KEY in c.ways -> listOf(c.keyName to dock.key(c.id)); else -> emptyList() },
+                signIn = c.id == "canva" && s.appKeys["canva"].orEmpty().isNotBlank() && s.appKeys["canva_secret"].orEmpty().isNotBlank(), allow = Way.PHONE in c.ways && !dock.calendarAllowed(), on = c.id !in s.appsOff,
+                removable = way == Way.KEY || way == Way.SIGN_IN, tools = if (way == null) emptyList() else dock.desk.tools(c.id).map { it.name.replace('_', ' ') },
+            )
+        } + dock.extras().map { e ->
+            val st = v[e.id]; val t = dock.tools(e.id)
+            AppFace(e.id, e.name, "A service you added.", st?.check?.ok ?: if (t.isEmpty()) false else null, if (st?.busy == true) st.note else st?.check?.line.orEmpty(), st?.busy == true, if (t.isEmpty()) "" else "Connected", boxes = listOf("Key" to dock.key(e.id)), signIn = dock.key(e.id).isBlank(), on = e.id !in s.appsOff, removable = true, tools = t.map { it.name.replace('_', ' ') })
+        }
+    }
+    Page(engine, state) { inset ->
+        AppsDeck(faces, v[AppDock.ADD]?.check?.line.orEmpty(), AppActs(
+            box = { id, i, value -> dock.setKey(if (i == 1) "${id}_secret" else id, value) },
+            check = { id -> if (id == "calendar") allow() else { if (dock.desk.way(id) == Way.APP && com.jithish.jarvis.services.JarvisAccessibility.instance == null) engine.needs("screen"); dock.check(id) } },
+            signIn = { dock.signIn(it) }, allow = ::allow, page = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }, switch = { id, on -> dock.switch(id, on) }, remove = { dock.remove(it) }, add = { n, at, k -> dock.add(n, at, k) },
+        ), inset, onBack = onBack)
+    }
+}
+
+@Composable
+fun KnowScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
+    val version by engine.memoryVersion.collectAsState(); val s by engine.settings.flow.collectAsState()
+    var asking by remember { mutableStateOf(false) }
+    val face = remember(version, s.ownerName, s.learn, s.learnFromTalks) {
+        KnowFace(s.ownerName, (if (s.ownerName.isBlank()) emptyList() else listOf(com.jithish.jarvis.core.Fact(-1, "Your name: ${s.ownerName}", 0, "about"))) + engine.memory.all, engine.life.people.sortedByDescending { it.mentions }, Insight.of(engine.memory, engine.life, java.time.ZonedDateTime.now()), engine.life.data.episodes.size, s.learn, s.learnFromTalks,
+            engine.life.habits().map { it.key to "${it.label} around ${LifeMemory.hourWords(it.hour)}${if (it.weekdaysOnly) " on weekdays" else ""}" })
+    }
+    val hearing = if (asking && state.phase == Phase.Listening) state.heard.ifBlank { "I'm listening…" } else null
+    Page(engine, state) { inset ->
+        KnowDeck(face.copy(listening = hearing), KnowActs(
+            edit = { id, t -> if (id == -1L) engine.settings.update { it.copy(ownerName = t.removePrefix("Your name:").trim().take(40)) } else engine.editFact(id, t) }, right = { engine.confirmFact(it) },
+            forget = { id -> if (id == -1L) engine.settings.update { it.copy(ownerName = "") } else engine.forgetFact(id) }, person = { engine.forgetPerson(it) },
+            tell = { if (engine.hasMicPermission()) { asking = true; engine.listenForText { h -> asking = false; engine.tellAboutMe(h) } } else engine.needs(Manifest.permission.RECORD_AUDIO) }, add = { engine.tellAboutMe(it) },
+            learn = { on -> engine.settings.update { it.copy(learn = on) } }, talks = { on -> engine.settings.update { it.copy(learnFromTalks = on) } }, routine = { engine.muteRoutine(it) }, chats = { engine.forgetConversations() }, all = { engine.forgetEverything() },
+        ), inset, onBack)
+    }
+}
+
+@Composable
+fun CheckScreen(engine: Engine, state: UiState, onBack: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit) {
+    val context = LocalContext.current; val s by engine.settings.flow.collectAsState(); val scope = rememberCoroutineScope()
+    var tick by remember { mutableIntStateOf(0) }; var brain by remember { mutableStateOf("") }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { got -> tick++
+        // Android stops asking after two no's; then only its own page can turn it on.
+        if (got.isNotEmpty() && got.values.none { it }) context.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${context.packageName}"))) }
+    val list = remember(tick, s) { engine.checkUp().map { CheckFace(it.name, it.ok, it.line, it.fix, it.must) } }
+    val pkg = Uri.parse("package:${context.packageName}")
+    Page(engine, state) { inset ->
+        CheckDeck(list, s.askPay, s.askErase, s.askReach, brain, inset, onBack, onFix = { f ->
+            when (f) {
+                "screen" -> context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); "notifications" -> context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); "overlay" -> context.open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
+                "battery" -> context.open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)); "write" -> context.open(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg)); "brain" -> onSettings(); "tv" -> onTv()
+                "calendar" -> ask.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)); else -> ask.launch(arrayOf(f))
+            }
+        }, onAsk = { w, on -> engine.settings.update { when (w) { "pay" -> it.copy(askPay = on); "erase" -> it.copy(askErase = on); else -> it.copy(askReach = on) } } },
+            onBrain = { scope.launch { brain = "Asking…"; brain = engine.testBrain() } }, onAppInfo = { context.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) })
+    }
+}
+
+/** The four doors above the dock. */
+@Composable
+internal fun homeDoors(engine: Engine): List<DockItem> {
+    val s by engine.settings.flow.collectAsState()
+    var tick by remember { mutableIntStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
+    val wrong = remember(tick, s) { engine.checkUp().count { it.must && !it.ok } }
+    return listOf(DockItem("TV", JIcons.Tv, "Your TV") { engine.show(UiEvent.Tv) }, DockItem("Connections", JIcons.Link) { engine.show(UiEvent.Apps) }, DockItem("You", JIcons.You, "What I know about you") { engine.show(UiEvent.Know) }, DockItem(if (wrong == 0) "Check-up" else "Check-up: $wrong", JIcons.Pulse, "Check-up") { engine.show(UiEvent.CheckUp) })
+}

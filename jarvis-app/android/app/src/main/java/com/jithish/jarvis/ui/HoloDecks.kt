@@ -98,7 +98,7 @@ data class HomeLook(
 @Composable
 fun HomeDeck(
     v: HomeLook, inset: Modifier, left: List<DockItem>, right: List<DockItem>, onTalk: () -> Unit, onSettings: () -> Unit, onHint: (String) -> Unit, onMission: () -> Unit,
-    onFile: () -> Unit = {}, onDismiss: () -> Unit = {}, dock: Boolean = true, touch: Modifier = Modifier, extra: @Composable ColumnScope.() -> Unit = {},
+    onFile: () -> Unit = {}, onDismiss: () -> Unit = {}, dock: Boolean = true, touch: Modifier = Modifier, doors: List<DockItem> = emptyList(), extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val clock = frameClock(calm = v.mood == HoloMood.Calm); val model = remember { HoloModel(460, plates = true) }; val eye = remember { Eye() }; val pose = livePose(v.mood, v.level, v.tint)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020409)).then(touch)) {
@@ -149,6 +149,7 @@ fun HomeDeck(
                 Box(Modifier.size(44.dp).springClick(onDismiss).semantics { contentDescription = "Dismiss" }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) } }
                 Spacer(Modifier.height(10.dp)) }
             extra()
+            if (dock && doors.isNotEmpty()) { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) { doors.forEach { d -> HoloChip(d.label, tint = v.tint, icon = d.icon, onClick = d.onClick) } }; Spacer(Modifier.height(12.dp)) }
             if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk)
             Spacer(Modifier.height(if (short) 8.dp else 14.dp))
         }

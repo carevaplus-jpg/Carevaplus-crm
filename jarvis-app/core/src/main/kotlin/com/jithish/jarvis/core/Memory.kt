@@ -18,7 +18,7 @@ data class Fact(
  * What JARVIS knows about the owner: short facts they told it. The app keeps this list
  * encrypted on the phone; only the facts go into each question, never the whole history.
  */
-class MemoryStore(initial: List<Fact> = emptyList(), private val now: () -> Long = System::currentTimeMillis) {
+class MemoryStore(initial: List<Fact> = emptyList(), dropped: Set<Int> = emptySet(), private val now: () -> Long = System::currentTimeMillis) {
     private val facts = initial.toMutableList()
 
     val all: List<Fact> get() = facts.toList()
@@ -29,7 +29,7 @@ class MemoryStore(initial: List<Fact> = emptyList(), private val now: () -> Long
         if (clean.length < 3) return null
         val norm = normalize(clean)
         facts.firstOrNull { normalize(it.text) == norm }?.let { return it }
-        if (norm in dropped && source == "noticed") return null
+        if (norm.hashCode() in gone && source == "noticed") return null
         if (subject.isNotBlank()) facts.removeAll { it.subject == subject }
         val fact = Fact((facts.maxOfOrNull { it.id } ?: 0) + 1, clean.take(240), now(), kind, source, subject)
         facts += fact
@@ -52,9 +52,9 @@ class MemoryStore(initial: List<Fact> = emptyList(), private val now: () -> Long
         return before - facts.size
     }
 
-    /** Something the owner deleted isn't noticed again. */
-    private val dropped = mutableSetOf<String>()
-    fun remove(id: Long): Boolean { facts.firstOrNull { it.id == id }?.let { dropped += normalize(it.text) }; return facts.removeAll { it.id == id } }
+    /** Something the owner deleted isn't noticed again. Only a number is kept of it, not the words. */
+    private val gone = dropped.toMutableSet()
+    fun remove(id: Long): Boolean { facts.firstOrNull { it.id == id }?.let { gone += normalize(it.text).hashCode() }; return facts.removeAll { it.id == id } }
 
     /** The owner put it right: from now on it's their own word. */
     fun edit(id: Long, text: String): Boolean {
@@ -78,12 +78,13 @@ class MemoryStore(initial: List<Fact> = emptyList(), private val now: () -> Long
     fun promptBlock(limit: Int = 60): String = facts.takeLast(limit).joinToString("\n") { "- ${it.text}" }
 
     fun toJson(): String = JarvisJson.encodeToString(ListSerializer(Fact.serializer()), facts)
+    fun goneJson(): String = gone.toList().takeLast(400).joinToString(",")
 
     companion object {
         const val MAX = 300
 
-        fun fromJson(json: String?): MemoryStore =
-            MemoryStore(runCatching { JarvisJson.decodeFromString(ListSerializer(Fact.serializer()), json ?: "[]") }.getOrDefault(emptyList()))
+        fun fromJson(json: String?, gone: String? = null): MemoryStore =
+            MemoryStore(runCatching { JarvisJson.decodeFromString(ListSerializer(Fact.serializer()), json ?: "[]") }.getOrDefault(emptyList()), gone.orEmpty().split(',').mapNotNull { it.toIntOrNull() }.toSet())
 
         private fun normalize(s: String) = s.lowercase().replace(Regex("""[^\p{L}\p{N} ]"""), "").replace(Regex("""\s+"""), " ").trim()
     }

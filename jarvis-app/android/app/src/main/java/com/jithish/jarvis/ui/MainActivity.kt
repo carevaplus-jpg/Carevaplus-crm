@@ -88,13 +88,14 @@ class MainActivity : ComponentActivity() {
     private val listenRequest = mutableStateOf(0)
     private val workbenchRequest = mutableStateOf(0)
     private val upgradeRequest = mutableStateOf(0 to false)
+    private val permissionRequest = mutableStateOf(0 to "")
     private val screenRequest = mutableStateOf<Pair<Int, Screen>>(0 to Screen.Home)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         handle(intent)
-        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value, workbenchRequest.value, upgradeRequest.value, screenRequest.value) } }
+        setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value, workbenchRequest.value, upgradeRequest.value, screenRequest.value, permissionRequest.value) } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -130,19 +131,20 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(EXTRA_WORKBENCH)
             workbenchRequest.value++
         }
-        for ((extra, to) in listOf(EXTRA_STUDIO to Screen.Studio, EXTRA_MISSIONS to Screen.Missions)) if (intent?.getBooleanExtra(extra, false) == true) { intent.removeExtra(extra); screenRequest.value = (screenRequest.value.first + 1) to to }
+        for ((extra, to) in listOf(EXTRA_STUDIO to Screen.Studio, EXTRA_MISSIONS to Screen.Missions, EXTRA_APPS to Screen.Apps)) if (intent?.getBooleanExtra(extra, false) == true) { intent.removeExtra(extra); screenRequest.value = (screenRequest.value.first + 1) to to }
+        intent?.getStringExtra(EXTRA_PERMISSION)?.let { p -> intent.removeExtra(EXTRA_PERMISSION); permissionRequest.value = (permissionRequest.value.first + 1) to p }
         if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true || intent?.action == Intent.ACTION_ASSIST) {
             listenRequest.value++
         }
     }
 
-    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_STUDIO = "studio"; const val EXTRA_MISSIONS = "missions"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview" }
+    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_STUDIO = "studio"; const val EXTRA_MISSIONS = "missions"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview"; const val EXTRA_APPS = "apps"; const val EXTRA_PERMISSION = "permission" }
 }
 
-enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench, Studio, Missions }
+enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench, Studio, Missions, Tv, Apps, Know, CheckUp }
 
 @Composable
-fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, upgradeRequest: Pair<Int, Boolean> = 0 to false, screenRequest: Pair<Int, Screen> = 0 to Screen.Home) {
+fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, upgradeRequest: Pair<Int, Boolean> = 0 to false, screenRequest: Pair<Int, Screen> = 0 to Screen.Home, permissionRequest: Pair<Int, String> = 0 to "") {
     val state by engine.state.collectAsState()
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     val context = LocalContext.current
@@ -161,6 +163,10 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
     LaunchedEffect(upgradeRequest) { if (upgradeRequest.first > 0) upgrade = if (upgradeRequest.second) UpgradeShown.Preview else UpgradeShown.Real }
     LaunchedEffect(listenRequest) { if (listenRequest > 0) upgrade = UpgradeShown.None }
     LaunchedEffect(screenRequest) { if (screenRequest.first > 0) screen = screenRequest.second }
+    // 3.0.0: a permission JARVIS turned out to need for what was just asked. Only its own ones, whoever sent the intent.
+    val needLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (!ok) engine.notice("Without that I can't do it. You can allow it under Check-up.") }
+    fun askFor(p: String) { if (p in setOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) needLauncher.launch(p) }
+    LaunchedEffect(permissionRequest) { if (permissionRequest.first > 0) askFor(permissionRequest.second) }
     LaunchedEffect(workbenchRequest) { if (workbenchRequest > 0) screen = Screen.Workbench }
     // 0.5.0: one tap on the home banner switches "Hey Jarvis" on, asking for the microphone if needed.
     val wakeMicLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -193,6 +199,11 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 is UiEvent.Upgrade -> upgrade = if (e.preview) UpgradeShown.Preview else UpgradeShown.Real
                 UiEvent.Studio -> screen = Screen.Studio
                 UiEvent.Missions -> screen = Screen.Missions
+                is UiEvent.Permission -> askFor(e.name)
+                UiEvent.Tv -> screen = Screen.Tv
+                UiEvent.Apps -> screen = Screen.Apps
+                UiEvent.Know -> screen = Screen.Know
+                UiEvent.CheckUp -> screen = Screen.CheckUp
                 is UiEvent.Workbench -> screen = if (e.open) Screen.Workbench else Screen.Home
             }
         }
@@ -203,7 +214,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
 
     val backdrop: @Composable (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) -> Unit = { inner ->
         // Full-screen pictures bring their own room.
-        if (screen in setOf(Screen.Studio, Screen.Missions, Screen.Vision) || (screen == Screen.Home && settingsNow.homeLook == "voice")) Box(Modifier.fillMaxSize().background(Color(0xFF020409)), content = inner)
+        if (screen in setOf(Screen.Studio, Screen.Missions, Screen.Vision, Screen.Tv, Screen.Apps, Screen.Know, Screen.CheckUp) || (screen == Screen.Home && settingsNow.homeLook == "voice")) Box(Modifier.fillMaxSize().background(Color(0xFF020409)), content = inner)
         else HoloRoom(if (state.phase == Phase.Thinking) J.violet else J.cyan, content = inner)
     }
     backdrop {
@@ -234,7 +245,11 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 Screen.Workbench -> Workbench(engine, state, onStudio = { engine.openStudio(true) }, onExit = { screen = Screen.Home })
                 Screen.Studio -> StudioScreen(engine, state, onBench = { screen = Screen.Workbench }, onExit = { screen = Screen.Home })
                 Screen.Missions -> MissionsScreen(engine, state, talk, onBack = { screen = Screen.Home })
-                Screen.Settings -> SettingsScreen(engine, onBack = { screen = Screen.Home }, onMemory = { screen = Screen.Memory })
+                Screen.Settings -> SettingsScreen(engine, onBack = { screen = Screen.Home }, onMemory = { screen = Screen.Know })
+                Screen.Tv -> TvScreen(engine, state, onBack = { screen = Screen.Home })
+                Screen.Apps -> AppsScreen(engine, state, onBack = { screen = Screen.Home })
+                Screen.Know -> KnowScreen(engine, state, onBack = { screen = Screen.Home })
+                Screen.CheckUp -> CheckScreen(engine, state, onBack = { screen = Screen.Home }, onTv = { screen = Screen.Tv }, onSettings = { screen = Screen.Settings })
                 Screen.Memory -> MemoryScreen(engine, onBack = { screen = Screen.Settings })
             }
         }

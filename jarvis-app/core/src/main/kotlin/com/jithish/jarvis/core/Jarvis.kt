@@ -145,13 +145,15 @@ class Jarvis(
         history: List<Msg>,
         onText: (String) -> Unit,
         onStatus: (String) -> Unit = {},
+        /** 3.0.0: something the phone already looked up for this request: the tool's name and what it gave. Never mixed into the owner's words. */
+        shown: Pair<String, String>? = null,
     ): Turn {
         val text = userText.trim()
         val user = Msg.user(text)
 
         // 1. Orders the phone understands by itself: at once, one or several in a breath, no cloud needed.
         var tried = ""
-        Orders.all(text, tvTalk() != null, tvTalk())?.let { calls ->
+        (if (shown != null) null else Orders.all(text, tvTalk() != null, tvTalk()))?.let { calls ->
             val said = mutableListOf<String>()
             for (c in calls) {
                 onStatus(statusFor(c))
@@ -167,7 +169,7 @@ class Jarvis(
                 return Turn(reply, listOf(user, Msg.assistant(reply)), "phone", calls.last().name, failed = ToolTalk.failed(said.last()))
             }
         }
-        when (if (tried.isEmpty()) Orders.one(text) else null) {
+        when (if (tried.isEmpty() && shown == null) Orders.one(text) else null) {
             is QuickCommands.Quick.Time -> {
                 val now = clock()
                 val reply = if (Lang.isTamil(text)) "இப்போது நேரம் ${timeFmt.format(now)}." else "It's ${timeFmt.format(now)}."
@@ -193,7 +195,7 @@ class Jarvis(
         val system = systemPrompt(text)
 
         // 2. Private things stay on the phone.
-        val privateReason = if (keepPrivateOnPhone()) privacy().reason(text) else null
+        val privateReason = if (keepPrivateOnPhone()) privacy().let { f -> f.reason(text) ?: shown?.takeIf { it.first in Own.reads }?.let { f.reason(it.second) } } else null
         if (privateReason != null) {
             val local = offline()
             if (local != null && local.ready) {
@@ -212,11 +214,15 @@ class Jarvis(
         // 3. The cloud brain, with the few tools that fit, and nobody's excuses.
         val past = Past.fit(history)
         val order = Wants.done(text)
-        val guard = Guard(history.filter { it.role == "user" }.takeLast(3).mapNotNull { it.content } + text, history.lastOrNull { it.role == "assistant" && it.toolCalls.isEmpty() }?.content.orEmpty(), tools, ask, read = Past.read(past))
+        val guard = Guard(history.filter { it.role == "user" }.takeLast(3).mapNotNull { it.content } + text, history.lastOrNull { it.role == "assistant" && it.toolCalls.isEmpty() }?.content.orEmpty(), tools, ask, read = Past.read(past) || shown?.first in Own.reads)
         val messages = mutableListOf(Msg.system(system))
         messages += past
         messages += if (tried.isEmpty()) user else Msg.user("$text\n\n(Note from the phone: I already tried $tried Find another way.)")
         val newMessages = mutableListOf(user)
+        shown?.let { (tool, found) ->
+            messages += Msg("assistant", null, listOf(ToolCall("looked", tool, "{}")))
+            messages += Msg("tool", (if (tool in Own.reads) Own.READ else "") + found.take(6000), toolCallId = "looked")
+        }
         val (tv, pc) = devices()
         val all = Tools.specs(screenAccess(), tv, pc)
         val extra = connected(text)

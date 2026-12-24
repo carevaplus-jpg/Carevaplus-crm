@@ -186,6 +186,22 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
     ) {
         item { Header("Settings", "JARVIS ${engine.updater.installedName}", onBack) }
 
+        // ---------- 3.0.0: the new pages ----------
+        item { SectionTitle("JARVIS 3.0") }
+        item {
+            GlassCard {
+                @Composable fun door(title: String, sub: String, icon: androidx.compose.ui.graphics.vector.ImageVector, to: com.jithish.jarvis.engine.UiEvent) = Row(Modifier.fillMaxWidth().plainClick { engine.show(to) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(icon, null, tint = J.cyan, modifier = Modifier.size(22.dp)); Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) { Text(title, color = J.text, style = MaterialTheme.typography.titleMedium); Text(sub, color = J.text2, style = MaterialTheme.typography.bodyMedium) }
+                    Text("›", color = J.text2, fontSize = 22.sp)
+                }
+                door("Check-up", "What's in my way, and when I still ask you first.", JIcons.Pulse, com.jithish.jarvis.engine.UiEvent.CheckUp)
+                door("Your TV", "The remote, the one-tap test and pairing.", JIcons.Tv, com.jithish.jarvis.engine.UiEvent.Tv)
+                door("Connections", "Calendar, Gemini, Claude, ChatGPT, Figma, ElevenLabs, Canva, Adobe and more.", JIcons.Link, com.jithish.jarvis.engine.UiEvent.Apps)
+                door("What I know about you", "See it, change it, delete it.", JIcons.You, com.jithish.jarvis.engine.UiEvent.Know)
+            }
+        }
+
         // ---------- 0.8.0: voice-first ----------
         item { VoiceFirstSettings(engine) }
 
@@ -285,7 +301,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 ToggleRow("Heads-ups", "I speak up when the battery runs low or something on your calendar starts in 10 minutes. Quiet when the phone is on silent.", s.headsUps) { v -> engine.settings.update { it.copy(headsUps = v) } }
                 Field("Weather place", s.weatherPlace, { v -> engine.settings.update { it.copy(weatherPlace = v) } }, placeholder = "Leave empty to use your location, or type a city")
                 key(tick) {
-                    PermissionRow("Calendar", "For briefings, the HUD agenda and event heads-ups. Read only.", context.granted(Manifest.permission.READ_CALENDAR)) {
+                    PermissionRow("Calendar", "For briefings, the HUD agenda and event heads-ups.", context.granted(Manifest.permission.READ_CALENDAR)) {
                         calendarLauncher.launch(Manifest.permission.READ_CALENDAR)
                     }
                     if (s.weatherPlace.isBlank()) PermissionRow("Rough location", "For the weather where you are. Only the area is used, never sent anywhere but the free weather service.", context.granted(Manifest.permission.ACCESS_COARSE_LOCATION)) {
@@ -391,7 +407,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                     engine.settings.update { it.copy(privateWords = v.split(",").map { w -> w.trim() }.filter { w -> w.isNotEmpty() }) }
                 }, placeholder = "e.g. client names, project code")
                 Spacer(Modifier.height(8.dp))
-                Text("Calls, messages and any tap that sends, pays or deletes always wait for your yes. While the phone is locked, I won't read notifications or make calls.",
+                Text("I do what you ask without asking back. Paying and deleting for good wait for one quick yes; change that under Check-up. While the phone is locked, I won't read notifications or open your apps.",
                     color = J.text3, style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -405,7 +421,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
             GlassCard {
                 PermissionRow("Microphone", "To hear you.", context.granted(Manifest.permission.RECORD_AUDIO)) { askPermission.launch(Manifest.permission.RECORD_AUDIO) }
                 PermissionRow("Contacts", "To call or message people by name.", context.granted(Manifest.permission.READ_CONTACTS)) { askPermission.launch(Manifest.permission.READ_CONTACTS) }
-                PermissionRow("Phone calls", "To place a call after you say yes.", context.granted(Manifest.permission.CALL_PHONE)) { askPermission.launch(Manifest.permission.CALL_PHONE) }
+                PermissionRow("Phone calls", "To place a call as soon as you ask.", context.granted(Manifest.permission.CALL_PHONE)) { askPermission.launch(Manifest.permission.CALL_PHONE) }
                 PermissionRow("Notification access", "To tell you what you missed.",
                     NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)) {
                     context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
@@ -450,7 +466,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
 
         item {
             Text(
-                "JARVIS 0.8.0 · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, and Voice ID from 3D-Speaker, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
+                "JARVIS ${engine.updater.installedName} · personal use. Wake word by openWakeWord (models CC BY-NC-SA 4.0, non-commercial). Neural voices from the open Piper and Kokoro projects, and Voice ID from 3D-Speaker, run on the phone with sherpa-onnx. Cloud answers come from the services you add keys for.",
                 color = J.text3, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 24.dp, start = 6.dp, end = 6.dp),
             )
         }
