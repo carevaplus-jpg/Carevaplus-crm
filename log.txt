@@ -1,0 +1,12 @@
+12-24 05:20:40.314  4012  4101 I JarvisMission: Planning: 
+12-24 05:20:41.998  4012  4305 I JarvisMission: Working: Waiting, Waiting
+12-24 05:20:42.000  4012  4305 I JarvisMission: Working: Working, Waiting
+12-24 05:20:43.972  4012  4102 I JarvisMission: Working: Done, Waiting
+12-24 05:20:43.972  4012  4102 I JarvisMission: Working: Done, Working
+12-24 05:20:46.509  4012  4101 I JarvisPdf: made Quotation for website and apps.pdf: 56965 bytes
+12-24 05:20:48.076  4012  4101 I JarvisMission: Working: Done, Done
+12-24 05:20:48.076  4012  4101 I JarvisMission: Checking: Done, Done
+12-24 05:20:49.601  4012  4305 I JarvisMission: Done: Done, Done
+12-24 05:21:17.272  4012  4012 I JarvisRoutine: next: 8:00 AM Every day: Tell me the time
+12-24 05:21:36.225  4012  4012 I JarvisRoutine: running: Tell me the time
+12-24 05:21:40.204  4012  4012 I JarvisRoutine: done: It's 5:21 AM.
