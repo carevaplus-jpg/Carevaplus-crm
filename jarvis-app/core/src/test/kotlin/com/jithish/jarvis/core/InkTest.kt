@@ -11,6 +11,7 @@ import kotlin.test.assertTrue
 class InkTest {
     private fun put(t: String) = (InkTalk.parse(t) as? InkTalk.Order.Put)?.ink
     @Test fun writes() {
+        assertEquals(Ink(InkMark.WRITE, "buy milk at six", where = "bottom"), put("write buy milk at six at the bottom of the screen")); assertEquals(null, put("put the phone on vibrate"))
         assertEquals(Ink(InkMark.WRITE, "Happy Pongal"), put("Jarvis, write Happy Pongal on the screen")); assertEquals(Ink(InkMark.WRITE, "call Amma at 6", where = "top"), put("write \"call Amma at 6\" on my screen at the top"))
         assertEquals(Ink(InkMark.WRITE, "back in 5 minutes"), put("write on the screen: back in 5 minutes")); assertEquals("வணக்கம்", put("screen la வணக்கம் எழுது")!!.text); assertEquals("vanakkam", put("screen la vanakkam nu ezhudhu")!!.text)
         for (t in listOf("write a message to Ravi", "write a letter to the bank", "put the menu on the screen", "write to Ravi", "type hello")) assertNull(InkTalk.parse(t), t)

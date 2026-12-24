@@ -20,6 +20,7 @@ object InkTalk {
     private fun r(s: String) = Regex(LEAD + s + """[\s.!]*(?:please)?[\s.!]*$""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
     private val write = r("""(?:write|put|show|scribble|note)(?: down)? (?:the words? )?["'“”‘’]?(.{1,200}?)["'“”‘’]? $GLASS$SPOT""")
     private val writeOn = r("""write $GLASS$SPOT[,:]? ["'“”‘’]?(.{1,200}?)["'“”‘’]?""")
+    private val writeAt = r("""(?:write|put|show|scribble|note)(?: down)? (?:the words? )?["'“”‘’]?(.{1,200}?)["'“”‘’]? (?:at|on|near|in) (?:the )?(top|middle|centre|center|bottom) of (?:the |my )?(?:phone(?:'s)? )?(?:screen|display)""")
     private val tamil = r("""(?:screen|ஸ்கிரீன்|திரை)(?:[- ]?(?:la|ல|யில்))? ["'“”‘’]?(.{1,200}?)["'“”‘’]? (?:(?:nu |னு |என்று )?(?:ezhudhu|ezhuthu|eludhu|எழுது)(?:nga|ங்க|ங்கள்)?)""")
     private val ring = r("""(?:circle|draw a (?:circle|ring) (?:around|round|on)|put a (?:circle|ring) (?:around|round|on)|ring) (?:the )?(.{1,60}?)(?: $GLASS)?""")
     private val arrow = r("""(?:draw|put) an? (?:big |red |purple )?arrow (?:to|at|on|towards|pointing (?:to|at)) (?:the )?(.{1,60}?)(?: $GLASS)?""")
@@ -34,7 +35,7 @@ object InkTalk {
         val t = text.trim(); if (t.length !in 4..260) return null
         if (marked && wipe.matches(t)) return Order.Wipe
         writeOn.matchEntire(t)?.let { return Order.Put(Ink(InkMark.WRITE, it.groupValues[2].trim(), where = spot(it.groupValues[1]))) }
-        write.matchEntire(t)?.takeIf { !Regex("""^(?:me |a |an |the )?(?:message|email|letter|reply|translator|picture|photo|menu|time|brightness|keyboard)\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.groupValues[1]) }?.let { return Order.Put(Ink(InkMark.WRITE, it.groupValues[1].trim(), where = spot(it.groupValues[2]))) }
+        (write.matchEntire(t) ?: writeAt.matchEntire(t))?.takeIf { !Regex("""^(?:me |a |an |the )?(?:message|email|letter|reply|translator|picture|photo|menu|time|brightness|keyboard)\b""", RegexOption.IGNORE_CASE).containsMatchIn(it.groupValues[1]) }?.let { return Order.Put(Ink(InkMark.WRITE, it.groupValues[1].trim(), where = spot(it.groupValues[2]))) }
         tamil.matchEntire(t)?.let { return Order.Put(Ink(InkMark.WRITE, it.groupValues[1].trim())) }
         for ((x, m) in listOf(ring to InkMark.CIRCLE, arrow to InkMark.ARROW, line to InkMark.UNDERLINE, box to InkMark.BOX, tick to InkMark.TICK)) x.matchEntire(t)?.groupValues?.get(1)?.trim()?.takeIf { it.isNotEmpty() && !fromHere.matches(it) }?.let { return Order.Put(Ink(m, target = it.trim('"', '\'', '“', '”'))) }
         return null

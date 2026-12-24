@@ -557,7 +557,7 @@ class JarvisAccessibility : AccessibilityService() {
             ?: matches.firstOrNull() ?: return "I couldn't find \"$text\" on the screen."
         var clickable: AccessibilityNodeInfo? = node
         while (clickable != null && !clickable.isClickable) clickable = clickable.parent
-        android.graphics.Rect().also { node.getBoundsInScreen(it) }.takeIf { !it.isEmpty }?.let { r -> stage.work(true); stage.glide(r.exactCenterX(), r.exactCenterY()); stage.press(); android.os.Handler(mainLooper).postDelayed({ if (!JarvisApp.engine.liveRunning) stage.work(false) }, 900) }
+        android.graphics.Rect().also { node.getBoundsInScreen(it) }.takeIf { !it.isEmpty && seen }?.let { r -> stage.work(true); stage.glide(r.exactCenterX(), r.exactCenterY()); stage.press(); android.os.Handler(mainLooper).postDelayed({ if (!JarvisApp.engine.liveRunning) stage.work(false) }, 900) }
         return if (clickable?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) "Tapped $text." else "\"$text\" can't be tapped."
     }
 
@@ -654,7 +654,7 @@ class JarvisAccessibility : AccessibilityService() {
     private suspend fun pressNode(id: Int, view: com.jithish.jarvis.core.ScreenView, long: Boolean): String {
         val info = view.node(id) ?: return "there's no item $id on this screen"
         val node = lastNodes[id]
-        pointAt(info); stage.press(long)
+        pointAt(info); if (seen) stage.press(long)
         var target: AccessibilityNodeInfo? = node
         while (target != null && !(if (long) target.isLongClickable else target.isClickable)) target = target.parent
         val ok = target?.performAction(if (long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK) == true ||
@@ -691,7 +691,9 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     /** Shows the owner where JARVIS is about to touch: its arrow glides there. */
-    private suspend fun pointAt(n: com.jithish.jarvis.core.UiNode) = stage.glide((n.left + n.right) / 2f, (n.top + n.bottom) / 2f)
+    private suspend fun pointAt(n: com.jithish.jarvis.core.UiNode) { if (seen) stage.glide((n.left + n.right) / 2f, (n.top + n.bottom) / 2f) }
+    /** "Show me working", in Settings. */
+    private val seen: Boolean get() = JarvisApp.engine.settings.value.workLight
 
     /**
      * 3.2.0: waits until the screen has stopped changing, and not a moment longer. A tap that changes
