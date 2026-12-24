@@ -91,10 +91,10 @@ ask "clear the screen"; wait_log "JarvisStage: wiped" 10; sleep 1; shot 34-clear
 # 6. The live translator.
 home; tap "content-desc:Live translator"; sleep 3; shot 40-translator; expect "Hands-free|Tap to talk"
 # Hands-free off first: the listening wave never rests, and this way of reading the screen needs it still.
-tap "Hands-free"; sleep 1
+HF=$(where "Hands-free"); adb shell input tap $HF; sleep 1
 send "--es say 'Take 2 tablets in the morning' --es tongue en"; sleep 6; shot 41-to-tamil; expect "மாத்திரை"
-tap "Hands-free"; sleep 1
-send "--es say 'இங்க வலிக்குது, 3 நாளா' --es tongue ta"; sleep 6; shot 42-to-english; tap "Hands-free"; sleep 6; expect "since 3 days"
+adb shell input tap $HF; sleep 1
+send "--es say 'இங்க வலிக்குது, 3 நாளா' --es tongue ta"; sleep 6; shot 42-to-english; adb shell input tap $HF; sleep 6; expect "since 3 days"
 adb shell input keyevent 4; sleep 2
 
 # 6b. The air keyboard: the hand reader on a real photo, then a drawn hand typing into a real box in another app, and into JARVIS.

@@ -142,6 +142,7 @@ class AirKeyboard(private val context: Context, private val engine: Engine) {
             runCatching { e.softKeyboardController.setShowMode(AccessibilityService.SHOW_MODE_HIDDEN) }
             if (Build.VERSION.SDK_INT >= 33) runCatching { e.serviceInfo = e.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR } }
         }
+        FloatingOrb.setVisibleForCapture(false) // it would sit on Close
         runCatching { sound?.loadSoundEffects() }
         hands(0.75f); start(); fresh(); main.postDelayed(::tick, 700)
         Log.i(TAG, "open")
@@ -225,7 +226,7 @@ class AirKeyboard(private val context: Context, private val engine: Engine) {
     fun close() = main.post {
         if (!open) return@post
         open = false; show = null; cam?.close(); cam = null; typist = null
-        board?.let { v -> Log.i(TAG, "closed: ${v.pace()}"); runCatching { home?.removeView(v) } }; board = null
+        board?.let { v -> Log.i(TAG, "closed: ${v.pace()}"); runCatching { home?.removeView(v) } }; board = null; FloatingOrb.setVisibleForCapture(true)
         JarvisAccessibility.instance?.let { e ->
             runCatching { e.softKeyboardController.setShowMode(AccessibilityService.SHOW_MODE_AUTO) }
             if (Build.VERSION.SDK_INT >= 33) runCatching { e.serviceInfo = e.serviceInfo.apply { flags = flags and AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR.inv() } }
@@ -261,7 +262,7 @@ class AirBoardView(context: Context, private val touch: (AirKey) -> Unit, privat
     fun wake() { awakeUntil = SystemClock.uptimeMillis() + 420; postInvalidateOnAnimation() }
     fun flash(id: String) { flash[id] = 1f; wake() }
     /** How even the drawing was. */
-    fun pace(): String { val a = gaps.take(min(gapN, gaps.size)).sorted(); return if (a.size < 20) "too short to say" else "frames ${a.size}, middle ${a[a.size / 2]} ms, slow end ${a[a.size * 95 / 100]} ms" }
+    fun pace(): String { val a = gaps.take(min(gapN, gaps.size)).sorted(); return if (a.size < 8) "too short to say" else "frames ${a.size}, middle ${a[a.size / 2]} ms, slow end ${a[a.size * 95 / 100]} ms" }
 
     private fun place(k: AirKey): RectF { val w = width - 12 * dp; val h = height - strip - foot - 10 * dp; r.set(6 * dp + k.x * w + gap, strip + k.y * h + gap, 6 * dp + (k.x + k.w) * w - gap, strip + (k.y + k.h) * h - gap); return r }
     private fun px(x: Float) = 6 * dp + x * (width - 12 * dp)
@@ -274,6 +275,8 @@ class AirBoardView(context: Context, private val touch: (AirKey) -> Unit, privat
         val want = "$width×$height ${page === AirBoard.signs} $shift"
         drawn[want]?.let { return it }
         val b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888); val c = Canvas(b)
+        // A shader is as see-through as the paint that holds it, and the last thing drawn may have left that faint.
+        fill.color = Color.BLACK; edge.color = Color.BLACK
         fill.shader = LinearGradient(0f, 0f, 0f, height.toFloat(), intArrayOf(Color.argb(226, 14, 10, 30), Color.argb(238, 5, 7, 16)), null, Shader.TileMode.CLAMP)
         c.drawRoundRect(0f, 0f, width.toFloat(), height + 40 * dp, 26 * dp, 26 * dp, fill); fill.shader = null
         edge.shader = LinearGradient(0f, 0f, width.toFloat(), 0f, intArrayOf(Color.argb(20, 176, 139, 255), Color.argb(230, 176, 139, 255), Color.argb(20, 95, 224, 208)), null, Shader.TileMode.CLAMP)
@@ -318,7 +321,7 @@ class AirBoardView(context: Context, private val touch: (AirKey) -> Unit, privat
             val (fx, fy) = h.finger.at(now, lag = 0); val sx = px(spots[i].first.to(fx, dt)); val sy = py(spots[i].second.to(fy, dt)); val a = seen[i]
             hand(c, t, h, a, sx, sy)
             val hold = if (h.finger.pinching) 1f else 0f; val rad = (15f - 5f * hold) * dp
-            halo.shader = RadialGradient(sx, sy, rad * 2.1f, Color.argb((150 * a).toInt(), 176, 139, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP); c.drawCircle(sx, sy, rad * 2.1f, halo)
+            halo.color = Color.BLACK; halo.shader = RadialGradient(sx, sy, rad * 2.1f, Color.argb((150 * a).toInt(), 176, 139, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP); c.drawCircle(sx, sy, rad * 2.1f, halo)
             fill.color = Color.argb((235 * a).toInt(), 255, 255, 255); c.drawCircle(sx, sy, (4.6f + 2.2f * hold) * dp, fill); edge.color = Color.argb((230 * a).toInt(), 214, 196, 255); c.drawCircle(sx, sy, rad, edge)
         }
         if (alive || now < awakeUntil) postInvalidateOnAnimation() else frameAt = 0L
