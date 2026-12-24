@@ -75,7 +75,7 @@ class McpClient(private val url: String, private val http: OkHttpClient = client
 
     private suspend fun open() {
         if (ready) return
-        val r = ask("initialize", buildJsonObject { put("protocolVersion", VERSION); putJsonObject("capabilities") {}; putJsonObject("clientInfo") { put("name", "JARVIS"); put("version", "3.0") } })
+        val r = ask("initialize", buildJsonObject { put("protocolVersion", VERSION); putJsonObject("capabilities") {}; putJsonObject("clientInfo") { put("name", "JARVIS"); put("version", "3.2") } })
         serverName = ((r["serverInfo"] as? JsonObject)?.let { it["title"] ?: it["name"] } as? JsonPrimitive)?.contentOrNull.orEmpty()
         ready = true
         runCatching { post(buildJsonObject { put("jsonrpc", "2.0"); put("method", "notifications/initialized") }) }
@@ -166,8 +166,11 @@ class SignIn(private val http: OkHttpClient = McpClient.client, private val now:
         val meta = listOf("$io/.well-known/oauth-authorization-server$ip", "$io/.well-known/openid-configuration$ip", "$io$ip/.well-known/openid-configuration", "$io/.well-known/oauth-authorization-server").distinct().firstNotNullOfOrNull(::get) ?: throw McpProblem("its sign-in page couldn't be found")
         val authorize = meta.str("authorization_endpoint") ?: throw McpProblem("it has no sign-in page"); val token = meta.str("token_endpoint") ?: throw McpProblem("it has no sign-in page")
         if (!McpClient.safe(authorize) || !McpClient.safe(token)) throw McpProblem("its sign-in page isn't secure")
-        val reg = meta.str("registration_endpoint") ?: throw McpProblem("it only lets apps in that it has approved itself, and JARVIS isn't one of them")
+        val reg = meta.str("registration_endpoint")
         val scope = ((res?.get("scopes_supported") ?: JsonNull) as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }?.joinToString(" ").orEmpty()
+        // 3.2.0: services that keep no list of apps read JARVIS's public page about itself instead.
+        if (reg == null) { if ((meta["client_id_metadata_document_supported"] as? JsonPrimitive)?.booleanOrNull != true) throw McpProblem("it only lets apps in that it has approved itself, and JARVIS isn't one of them")
+            return@withContext SignInPlace(authorize, token, ID_PAGE, "", scope, res?.str("resource") ?: mcp) }
         val body = buildJsonObject { put("client_name", "JARVIS"); put("redirect_uris", buildJsonArray { add(JsonPrimitive(redirect)) }); put("grant_types", buildJsonArray { add(JsonPrimitive("authorization_code")); add(JsonPrimitive("refresh_token")) }); put("response_types", buildJsonArray { add(JsonPrimitive("code")) }); put("token_endpoint_auth_method", "none") }
         val o = try { http.newCall(Request.Builder().url(reg).post(body.toString().toRequestBody("application/json".toMediaType())).build()).execute() } catch (e: java.io.IOException) { throw McpProblem("it couldn't be reached") }
             .use { r -> if (!r.isSuccessful) throw McpProblem("it only lets apps in that it has approved itself, and JARVIS isn't one of them", code = r.code); McpClient.obj(r.body?.string().orEmpty()) }
@@ -177,6 +180,9 @@ class SignIn(private val http: OkHttpClient = McpClient.client, private val now:
     private fun get(url: String): JsonObject? = runCatching { if (!McpClient.safe(url)) null else http.newCall(Request.Builder().url(url).header("Accept", "application/json").build()).execute().use { if (it.isSuccessful) McpClient.obj(it.body?.string().orEmpty()) else null } }.getOrNull()
 
     companion object {
+        /** JARVIS's public page about itself: its name and where the browser may come back to. No secrets, nothing about the owner. */
+        const val ID_PAGE = "https://cdn.jsdelivr.net/gh/carevaplus-jpg/carevaplus-crm@jarvis-id/jarvis/client.json"
+
         /** The answer in the address the browser came back to: the code, or what went wrong. */
         fun answer(pathAndQuery: String, state: String): Result<String> {
             val u = ("http://127.0.0.1" + pathAndQuery).toHttpUrlOrNull() ?: return Result.failure(McpProblem("the sign-in came back broken"))

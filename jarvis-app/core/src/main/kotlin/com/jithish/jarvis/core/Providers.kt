@@ -62,6 +62,9 @@ data class Route(
     /** The owner's own computer: slower to start than the big clouds, and chosen on purpose, so it gets longer. */
     val own: Boolean get() = baseUrl.startsWith("http://") || baseUrl.contains(".ts.net")
 
+    /** How many times longer than a quick cloud this one may stay silent before the next is asked too. */
+    val patience: Int get() = if (own) 6 else if (providerId == ChatGptPlan.PROVIDER) 3 else 1
+
     /** gpt-oss models answer faster with little hidden reasoning; only Groq takes this setting. */
     val reasoningEffort: String? get() = if (providerId == "groq" && model.contains("gpt-oss") || providerId == "gemini") "low" else null
 }
@@ -75,8 +78,16 @@ data class BrainSettings(
     val customFirst: Boolean = false,
     /** True when the owner's own model can look at pictures too. */
     val customVision: Boolean = false,
+    /** 3.2.0: the owner's ChatGPT plan, when they've signed in, and whether it's asked before the free brains. */
+    val plan: Route? = null,
+    val planFirst: Boolean = true,
 ) {
     fun routes(): List<Route> {
+        val free = free(); val p = plan ?: return free
+        return if (planFirst) listOf(p) + free else free + p
+    }
+
+    private fun free(): List<Route> {
         val list = mutableListOf<Route>()
         for (p in Providers.all) {
             if (p.id == Providers.CUSTOM.id) continue
@@ -107,6 +118,7 @@ data class BrainSettings(
             p.visionModels.forEach { m -> list += Route(p.id, "${p.label} vision · $m", p.baseUrl, m, key) }
         }
         if (customVision) routes().firstOrNull { it.providerId == Providers.CUSTOM.id }?.let { if (customFirst) list.add(0, it) else list += it }
+        plan?.let { if (planFirst) list.add(0, it) else list += it }
         return list
     }
 }

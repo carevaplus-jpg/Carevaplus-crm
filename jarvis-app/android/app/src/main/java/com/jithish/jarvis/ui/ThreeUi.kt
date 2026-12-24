@@ -77,19 +77,23 @@ fun AppsScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
     val context = LocalContext.current; val s by engine.settings.flow.collectAsState(); val v by engine.apps.view.collectAsState(); val dock = engine.apps
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
+    val plan by dock.planFace.collectAsState()
     val askCalendar = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { tick++; dock.check("calendar") }
     fun allow() { if (dock.calendarAllowed()) dock.check("calendar") else askCalendar.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) }
-    val faces = remember(tick, s.appsOff, s.appKeys, s.keys, s.elevenKey, s.openaiKey, s.extraApps, v) {
+    val faces = remember(tick, s, v, plan) {
         Apps.all.map { c ->
             val st = v[c.id]; val way = dock.desk.way(c.id); val app = Way.APP in c.ways && dock.installed(c)
-            val how = when (way) { Way.PHONE -> "This phone's calendar"; Way.KEY -> "Connected with your key"; Way.SIGN_IN -> "Signed in"; Way.APP -> "Through the ${c.name} app, on your screen"; null -> if (Way.APP in c.ways) "The ${c.name} app isn't on this phone" else "" }
+            val how = when (way) { Way.PHONE -> "This phone's calendar"; Way.PLAN -> "Using your ChatGPT plan · ${s.planName}"; Way.KEY -> "Connected with your key"; Way.SIGN_IN -> "Signed in"; Way.APP -> "Through the ${c.name} app, on your screen"; Way.HAND -> if (c.id == "figma") "I can open Figma for you" else "I open it with your words ready; you press send"; null -> if (Way.APP in c.ways || Way.HAND in c.ways) "The ${c.name} app isn't on this phone" else "" }
             val screenOff = way == Way.APP && com.jithish.jarvis.services.JarvisAccessibility.instance == null
             AppFace(
                 c.id, c.name, c.can, ok = st?.check?.ok ?: if (screenOff) false else null, line = if (st?.busy == true) st.note else if (screenOff) "Needs Screen access: I work in the ${c.name} app itself" else st?.check?.line ?: (if (way == null && Way.APP in c.ways && Way.KEY !in c.ways && !app) "The ${c.name} app isn't on this phone yet" else ""), busy = st?.busy == true, how = if (way == null) "" else how,
                 steps = c.steps, cost = c.cost, honest = c.honest, page = c.page,
                 boxes = when { c.id == "canva" -> listOf("Client ID" to s.appKeys["canva"].orEmpty(), "Client secret" to s.appKeys["canva_secret"].orEmpty()); Way.KEY in c.ways -> listOf(c.keyName to dock.key(c.id)); else -> emptyList() },
-                signIn = c.id == "canva" && s.appKeys["canva"].orEmpty().isNotBlank() && s.appKeys["canva_secret"].orEmpty().isNotBlank(), allow = Way.PHONE in c.ways && !dock.calendarAllowed(), on = c.id !in s.appsOff,
-                removable = way == Way.KEY || way == Way.SIGN_IN, tools = if (way == null) emptyList() else dock.desk.tools(c.id).map { it.name.replace('_', ' ') },
+                signIn = c.id == "canva" && way != Way.SIGN_IN && s.appKeys["canva"].orEmpty().isNotBlank() && s.appKeys["canva_secret"].orEmpty().isNotBlank(), allow = Way.PHONE in c.ways && !dock.calendarAllowed(), on = c.id !in s.appsOff,
+                removable = way == Way.KEY || way == Way.SIGN_IN || way == Way.PLAN, tools = if (way == null) emptyList() else dock.desk.tools(c.id).map { it.name.replace('_', ' ') },
+                uses = c.uses, keySteps = c.keySteps, out = if (way == Way.PLAN || way == Way.SIGN_IN) "Sign out" else "Remove",
+                start = when { way == Way.PHONE || way == Way.PLAN || way == Way.SIGN_IN -> ""; c.id == "chatgpt" || c.id == "elevenlabs" || c.id == "calendar" -> c.start; c.id == "figma" -> if (way == Way.KEY) "" else c.start; (Way.APP in c.ways || Way.HAND in c.ways) && !app && !dock.installed(c) -> "Get the ${c.name} app"; way == Way.KEY -> ""; else -> c.start },
+                plan = if (way != Way.PLAN) null else PlanUse(s.planModel, plan.models.map { it.slug to it.name }, plan.week.at(System.currentTimeMillis()).asks, s.planCap, s.planUnasked, plan.welcome),
             )
         } + dock.extras().map { e ->
             val st = v[e.id]; val t = dock.tools(e.id)
@@ -101,6 +105,14 @@ fun AppsScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
             box = { id, i, value -> dock.setKey(if (i == 1) "${id}_secret" else id, value) },
             check = { id -> if (id == "calendar") allow() else { if (dock.desk.way(id) == Way.APP && com.jithish.jarvis.services.JarvisAccessibility.instance == null) engine.needs("screen"); dock.check(id) } },
             signIn = { dock.signIn(it) }, allow = ::allow, page = { context.open(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }, switch = { id, on -> dock.switch(id, on) }, remove = { dock.remove(it) }, add = { n, at, k -> dock.add(n, at, k) },
+            start = { id -> when (id) {
+                "calendar" -> allow(); "chatgpt" -> dock.signInPlan(); "elevenlabs" -> dock.signIn(id); "figma" -> context.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.figma.com/settings")))
+                else -> { val c = Apps.byId(id)!!; if (!dock.installed(c)) context.open(Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=${c.packages.first()}")))
+                    else if (id == "claude") engine.go { dock.hand(c, "Say hello, and tell me one thing you're good at.", "") }
+                    else if (com.jithish.jarvis.services.JarvisAccessibility.instance == null) engine.needs("screen")
+                    else if (id == "gemini") engine.submitTyped("Ask Gemini for one good thing about today") else engine.go { dock.hand(c, "", "") } }
+            } },
+            model = dock::planPick, cap = { n -> engine.settings.update { it.copy(planCap = n) } }, unasked = { on -> engine.settings.update { it.copy(planUnasked = on) } }, seen = dock::planSeen,
         ), inset, onBack = onBack)
     }
 }
@@ -127,6 +139,7 @@ fun KnowScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
 @Composable
 fun CheckScreen(engine: Engine, state: UiState, onBack: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit) {
     val context = LocalContext.current; val s by engine.settings.flow.collectAsState(); val scope = rememberCoroutineScope()
+    val did by engine.proofs.view.collectAsState()
     var tick by remember { mutableIntStateOf(0) }; var brain by remember { mutableStateOf("") }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { got -> tick++
@@ -142,7 +155,7 @@ fun CheckScreen(engine: Engine, state: UiState, onBack: () -> Unit, onTv: () -> 
                 "calendar" -> ask.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)); else -> ask.launch(arrayOf(f))
             }
         }, onAsk = { w, on -> engine.settings.update { when (w) { "pay" -> it.copy(askPay = on); "erase" -> it.copy(askErase = on); else -> it.copy(askReach = on) } } },
-            onBrain = { scope.launch { brain = "Asking…"; brain = engine.testBrain() } }, onAppInfo = { context.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) })
+            onBrain = { scope.launch { brain = "Asking…"; brain = engine.testBrain() } }, onAppInfo = { context.open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)) }, did = did)
     }
 }
 

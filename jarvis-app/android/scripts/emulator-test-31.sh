@@ -114,7 +114,7 @@ home; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.Main
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; sleep 2
 tap "content-desc:What you've taught me"; sleep 4; shot 26-taught; expect "dark look"; tap "dark look"; sleep 2; shot 27-steps; expect "Rename"; adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*45/100)) 350; sleep 1; down; shot 28-taught-more; expect "reading time|Ravi"
 adb shell input keyevent 4; sleep 2
-tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3.1" /tmp/ui.xml && break; down; done; shot 29-settings; expect "What you.ve taught me"
+tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3.2" /tmp/ui.xml && break; down; done; shot 29-settings; expect "What you.ve taught me"
 
 adb logcat -d | grep -E "Jarvis(Learn|Later|Know|Send|Needs|Live|Brain)" > "$OUT/log.txt"
 adb logcat -d -b crash > "$OUT/crashes.txt"

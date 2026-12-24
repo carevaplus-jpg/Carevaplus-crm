@@ -1,0 +1,9 @@
+# 3.2.0: what Android prepares ahead of time after installing, so the app doesn't start cold.
+HSPLcom/jithish/jarvis/**->**(**)**
+Lcom/jithish/jarvis/**;
+HSPLandroidx/compose/animation/**->**(**)**
+HSPLandroidx/compose/foundation/**->**(**)**
+HSPLandroidx/compose/runtime/**->**(**)**
+HSPLandroidx/compose/ui/**->**(**)**
+HSPLkotlinx/coroutines/**->**(**)**
+HSPLkotlinx/serialization/json/**->**(**)**

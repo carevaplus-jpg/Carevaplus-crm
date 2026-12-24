@@ -18,6 +18,12 @@ import com.jithish.jarvis.core.AppKeep
 import com.jithish.jarvis.core.AppPhone
 import com.jithish.jarvis.core.AppTool
 import com.jithish.jarvis.core.Apps
+import com.jithish.jarvis.core.ChatGptPlan
+import com.jithish.jarvis.core.Handed
+import com.jithish.jarvis.core.PlanKeep
+import com.jithish.jarvis.core.PlanPass
+import com.jithish.jarvis.core.PlanProblem
+import com.jithish.jarvis.core.PlanWeek
 import com.jithish.jarvis.core.DayEvent
 import com.jithish.jarvis.core.ExtraApp
 import com.jithish.jarvis.core.ExtraApps
@@ -55,11 +61,100 @@ data class AppState(val check: AppCheck? = null, val busy: Boolean = false, val 
 class AppDock(
     private val context: Context, private val store: SecureStore, private val settings: SettingsRepo, private val scope: CoroutineScope,
     private val made: (Shelf.Saved) -> Unit, private val live: suspend (String) -> String,
+    /** Asks the ChatGPT plan alone. */ private val ask: suspend (String) -> String = { "" }, private val notice: (String) -> Unit = {},
 ) : AppKeep, AppPhone {
     private val _view = MutableStateFlow<Map<String, AppState>>(emptyMap())
     val view: StateFlow<Map<String, AppState>> = _view.asStateFlow()
 
-    val desk = AppDesk(this, this, AppApis(keep = { name, mime, bytes -> Shelf.save(context, name, mime, bytes).also(made).name }), voice = { settings.value.elevenVoiceId })
+    val desk = AppDesk(this, this, AppApis(keep = { name, mime, bytes -> Shelf.save(context, name, mime, bytes).also(made).name }), voice = { settings.value.elevenVoiceId }, at = { id -> elevenBase.takeIf { id == "elevenlabs" && it.isNotBlank() } })
+
+    // ---------- 3.2.0: the ChatGPT plan ----------
+
+    /** For the emulator test: stand-ins for OpenAI and ElevenLabs. */
+    @Volatile var planBase = ""
+    @Volatile var elevenBase = ""
+
+    val plan = ChatGptPlan(object : PlanKeep {
+        @Volatile private var held: PlanPass? = null
+        override fun load(): PlanPass? = held ?: store.get("plan_pass")?.let { runCatching { JarvisJson.decodeFromString(PlanPass.serializer(), it) }.getOrNull() }?.also { held = it }
+        override fun save(p: PlanPass) { held = p; store.put("plan_pass", JarvisJson.encodeToString(PlanPass.serializer(), p)); if (settings.value.planSignedIn != p.mayThink) settings.update { it.copy(planSignedIn = p.mayThink) } }
+    }, auth = { planBase.ifBlank { ChatGptPlan.AUTH } }, api = { if (planBase.isBlank()) ChatGptPlan.API else "$planBase/v1" })
+
+    /** Which models the plan offers, and how much JARVIS has used this week. */
+    data class PlanFace(val models: List<com.jithish.jarvis.core.PlanModel> = emptyList(), val week: PlanWeek = PlanWeek(), /** Just signed in: say once whose plan this is. */ val welcome: Boolean = false)
+    private val _planFace = MutableStateFlow(PlanFace(week = store.get("plan_week")?.let { runCatching { JarvisJson.decodeFromString(PlanWeek.serializer(), it) }.getOrNull() } ?: PlanWeek()))
+    val planFace: StateFlow<PlanFace> = _planFace.asStateFlow()
+    fun planSeen() = _planFace.update { it.copy(welcome = false) }
+
+    /** One more request went to the plan. At the owner's own ceiling JARVIS stops using it till Monday, and says so once. */
+    @Synchronized fun planUsed(tokens: Long) {
+        val now = System.currentTimeMillis(); val cap = settings.value.planCap; val was = _planFace.value.week.full(cap, now)
+        val w = _planFace.value.week.plus(tokens, now); _planFace.update { it.copy(week = w) }; store.put("plan_week", JarvisJson.encodeToString(PlanWeek.serializer(), w))
+        if (!was && w.full(cap, now)) notice("I've used your ChatGPT plan $cap times this week, the most you allow. I'm on my free brains till Monday.")
+    }
+    fun planFull() = _planFace.value.week.full(settings.value.planCap, System.currentTimeMillis())
+
+    override fun planReady() = settings.value.planReady
+    override suspend fun planCheck(): AppCheck = try {
+        val l = learnModels()
+        if (l.isEmpty()) AppCheck(false, "You're signed in, but your plan offers no model for other apps.")
+        else AppCheck(true, if (planFull()) "Resting till Monday: it's at the most you allow a week." else "Using your ChatGPT plan · ${settings.value.planName}")
+    } catch (e: PlanProblem) { if (e.signIn) settings.update { it.copy(planSignedIn = false) }; AppCheck(false, e.message!!.replaceFirstChar { it.uppercase() } + if (e.signIn) ". Tap Continue with ChatGPT to sign in again." else ".") }
+    override suspend fun planAsk(question: String): String = ask(question)
+
+    private suspend fun learnModels(): List<com.jithish.jarvis.core.PlanModel> {
+        val l = plan.models(); _planFace.update { it.copy(models = l) }
+        val s = settings.value; val quick = l.firstOrNull { it.slug == s.planModel } ?: ChatGptPlan.quick(l); val deep = l.firstOrNull { it.slug == s.planDeep } ?: ChatGptPlan.deep(l)
+        settings.update { it.copy(planModel = quick?.slug.orEmpty(), planName = quick?.name.orEmpty(), planDeep = deep?.slug.orEmpty(), planDeepName = deep?.name.orEmpty()) }
+        return l
+    }
+    fun planPick(slug: String) { val m = _planFace.value.models.firstOrNull { it.slug == slug } ?: return; settings.update { it.copy(planModel = m.slug, planName = m.name) }; put("chatgpt") { AppState() } }
+
+    /** Continue with ChatGPT: OpenAI's own page in the browser, and back here by itself. JARVIS never sees the password. */
+    fun signInPlan() {
+        signing?.cancel(); signingId = "chatgpt"
+        signing = scope.launch {
+            put("chatgpt") { it.copy(busy = true, note = "Opening OpenAI's page…") }
+            var door: ServerSocket? = null
+            try {
+                val start = withContext(Dispatchers.IO) { plan.start(ChatGptPlan.RETURN) }
+                door = withContext(Dispatchers.IO) { ServerSocket(Uri.parse(ChatGptPlan.RETURN).port, 4, InetAddress.getByName("127.0.0.1")) }
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(start.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                put("chatgpt") { it.copy(note = "Waiting for you to allow JARVIS in the browser…") }
+                val path = withContext(Dispatchers.IO) { knock(door, Uri.parse(ChatGptPlan.RETURN).path!!) { p -> if ("state=${start.state}" in p) Result.success(p) else Result.failure(McpProblem("the sign-in didn't match, so I dropped it")) } }.getOrThrow()
+                put("chatgpt") { it.copy(note = "Signing in…") }
+                val pass = plan.finish(start, path)
+                if (!pass.mayThink) put("chatgpt") { AppState(AppCheck(false, "You signed in, but didn't let JARVIS use your plan. Tap the button once more and allow it.")) }
+                else { settings.update { it.copy(planSignedIn = true, planOn = true) }; if (checkNow("chatgpt").ok) _planFace.update { it.copy(welcome = true) } }
+                Log.i(TAG, "plan sign-in: ${pass.mayThink}")
+                runCatching { context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_APPS, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+            } catch (e: kotlinx.coroutines.CancellationException) { put("chatgpt") { AppState() }; throw e }
+            catch (e: Exception) { put("chatgpt") { AppState(AppCheck(false, "The sign-in didn't work: ${if (e is java.net.SocketTimeoutException) "nobody came back from the browser in time" else e.message ?: e.javaClass.simpleName}.")) } }
+            finally { runCatching { door?.close() } }
+        }
+    }
+
+    fun signOutPlan() = scope.launch {
+        put("chatgpt") { it.copy(busy = true, note = "Signing out…") }
+        val told = plan.signOut(); settings.update { it.copy(planSignedIn = false, planModel = "", planName = "", planDeep = "", planDeepName = "") }; _planFace.update { it.copy(models = emptyList(), welcome = false) }
+        put("chatgpt") { AppState(if (told) null else AppCheck(false, "Signed out here, but I couldn't tell OpenAI. Take JARVIS off in ChatGPT's settings too.")) }
+    }
+
+    /** Opens the app with the words already in it, for the owner to send. If it won't take them, they're copied instead. */
+    override suspend fun hand(card: AppCard, text: String, link: String): Handed = withContext(Dispatchers.Main) {
+        val pkg = packageOf(card); val new = Intent.FLAG_ACTIVITY_NEW_TASK
+        fun go(i: Intent) = runCatching { context.startActivity(i.addFlags(new)) }.isSuccess
+        com.jithish.jarvis.ui.VoiceActivity.current?.finish()
+        if (link.isNotBlank()) return@withContext if (pkg != null && go(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(pkg)) || go(Intent(Intent.ACTION_VIEW, Uri.parse(link)))) Handed.READY else Handed.NO
+        if (pkg == null) return@withContext Handed.NO
+        if (text.isNotBlank()) {
+            val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text).setPackage(pkg)
+            if (context.packageManager.resolveActivity(share, 0) != null && go(share)) { Log.i(TAG, "handed to ${card.id}"); return@withContext Handed.READY }
+            context.getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("JARVIS", text))
+        }
+        val open = context.packageManager.getLaunchIntentForPackage(pkg)
+        if (open != null && go(open)) { Log.i(TAG, "opened ${card.id}"); if (text.isBlank()) Handed.READY else Handed.COPIED } else Handed.NO
+    }
 
     private fun put(id: String, s: (AppState) -> AppState) = _view.update { it + (id to s(it[id] ?: AppState())) }
 
@@ -89,6 +184,9 @@ class AppDock(
     /** Takes the key or sign-in away, and everything the app had told JARVIS it can do. */
     fun remove(id: String) {
         signing?.takeIf { signingId == id }?.cancel()
+        if (id == "chatgpt" && settings.value.planSignedIn) { signOutPlan(); return }
+        // Signing out of ElevenLabs leaves the key for JARVIS's own voice alone.
+        if (id == "elevenlabs" && tokens(id) != null) { desk.forget(id); store.put("app_place_$id", null); _view.update { it - id }; return }
         desk.forget(id); store.put("app_place_$id", null)
         if (Apps.byId(id) != null) setKey(id, "") else settings.update { it.copy(extraApps = ExtraApps.toJson(extras().filterNot { e -> e.id == id }), appKeys = it.appKeys - id) }
         if (id == "canva") settings.update { it.copy(appKeys = it.appKeys - "canva" - "canva_secret") }
@@ -117,14 +215,14 @@ class AppDock(
             var door: ServerSocket? = null
             try {
                 val place = place(id) ?: if (id == "canva") throw McpProblem("paste the client ID and the secret first") else {
-                    val url = extras().first { it.id == id }.url
+                    val url = desk.url(id) ?: throw McpProblem("there's no address for it")
                     SignIn().discover(url, null, Apps.RETURN).also { store.put("app_place_$id", JarvisJson.encodeToString(Place.serializer(), Place.of(it))) }
                 }
                 val flow = SignIn(); val start = flow.start(place, Apps.RETURN)
                 door = withContext(Dispatchers.IO) { ServerSocket(Uri.parse(Apps.RETURN).port, 4, InetAddress.getByName("127.0.0.1")) }
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(start.url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                 put(id) { it.copy(note = "Waiting for you to allow JARVIS in the browser…") }
-                val code = withContext(Dispatchers.IO) { knock(door, start.state) }.getOrThrow()
+                val code = withContext(Dispatchers.IO) { knock(door, Uri.parse(Apps.RETURN).path!!) { SignIn.answer(it, start.state) } }.getOrThrow()
                 put(id) { it.copy(note = "Signing in…") }
                 save(id, flow.finish(place, start, code))
                 val c = checkNow(id)
@@ -137,15 +235,15 @@ class AppDock(
     }
 
     /** Waits at the door for the browser, up to five minutes, and tells the owner they can go back. */
-    private fun knock(door: ServerSocket, state: String): Result<String> {
+    private fun knock(door: ServerSocket, back: String, read: (String) -> Result<String>): Result<String> {
         val until = System.currentTimeMillis() + 5 * 60_000
         while (true) {
             door.soTimeout = (until - System.currentTimeMillis()).coerceAtLeast(1).toInt()
             door.accept().use { s ->
                 s.soTimeout = 4000
                 val path = runCatching { s.getInputStream().bufferedReader().readLine() }.getOrNull()?.split(' ')?.getOrNull(1).orEmpty()
-                val mine = path.startsWith(Uri.parse(Apps.RETURN).path!!) && '?' in path
-                val got = if (mine) SignIn.answer(path, state) else null
+                val mine = path.startsWith("$back?")
+                val got = if (mine) read(path) else null
                 val words = when { got == null -> "JARVIS"; got.isSuccess -> "That's it. You can go back to JARVIS."; else -> "That didn't work. Go back to JARVIS and try again." }
                 val page = "<!doctype html><meta name=viewport content='width=device-width'><title>JARVIS</title><body style='background:#04060b;color:#e8f6ff;font:20px sans-serif;display:grid;place-items:center;height:90vh;text-align:center'><p>$words</p>"
                 runCatching { s.getOutputStream().apply { write("HTTP/1.1 ${if (mine) "200 OK" else "404 Not Found"}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${page.toByteArray().size}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n$page".toByteArray()); flush() } }

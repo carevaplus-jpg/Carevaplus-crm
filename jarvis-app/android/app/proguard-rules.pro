@@ -1,0 +1,26 @@
+# 3.2.0: the release build drops code nobody calls and speeds up the drawing library. Names stay as they
+# are, and everything reached from native code or by name is kept whole.
+-dontobfuscate
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions,SourceFile,LineNumberTable
+-keep class com.jithish.jarvis.** { *; }
+-keep class com.k2fsa.** { *; }
+-keep class ai.onnxruntime.** { *; }
+-keep class com.google.mediapipe.** { *; }
+-keep class com.google.protobuf.** { *; }
+-keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
+# Parts these libraries can use on a server or with an extra package, and that this app doesn't have.
+-dontwarn javax.**
+-dontwarn autovalue.shaded.**
+-dontwarn com.google.auto.**
+-dontwarn com.google.mediapipe.**
+-dontwarn com.google.protobuf.**
+-dontwarn com.github.luben.zstd.**
+-dontwarn org.brotli.dec.**
+-dontwarn org.tukaani.xz.**
+-dontwarn org.objectweb.asm.**
+-dontwarn org.slf4j.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**
+-dontwarn org.osgi.**
+-dontwarn java.lang.management.**

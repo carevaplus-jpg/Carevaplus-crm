@@ -2,7 +2,7 @@ name: JARVIS app (jarvis-app)
 
 on:
   push:
-    branches: ['claude/jarvis-app', 'claude/jarvis-app-31']
+    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32']
     paths: ['jarvis-app/**', '.github/workflows/jarvis.yml']
   workflow_dispatch:
 
@@ -135,6 +135,47 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: test-apks
+          path: /tmp/apks
+          retention-days: 1
+          compression-level: 0
+
+  # The version before this one, for measuring both on the same test phone.
+  before-apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dc934a1cb56aa622a376d328d3027fb0a598d0a4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Get llama.cpp (offline brain engine, fixed commit)
+        run: |
+          D=jarvis-app/android/third_party/llama.cpp
+          mkdir -p $D && git -C $D init -q && git -C $D remote add origin https://github.com/ggml-org/llama.cpp
+          for i in 1 2 3 4; do git -C $D fetch -q --depth 1 origin e922afc6eaafefa3aafe1ef5a806643171b46841 && break; echo "retry $i"; sleep 20; done
+          git -C $D checkout -q FETCH_HEAD
+          echo "NDK=$(ls $ANDROID_HOME/ndk | sort -V | tail -1)" >> $GITHUB_ENV
+      - name: Get sherpa-onnx (neural voices, fixed version)
+        run: bash jarvis-app/android/scripts/fetch-sherpa.sh
+      - name: Build a test APK that also runs on the x86_64 emulator
+        working-directory: jarvis-app/android
+        run: |
+          gradle assembleRelease --no-daemon -Pjarvis.allAbis=true -Pjarvis.ndk=$NDK
+          mkdir -p /tmp/apks
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore /tmp/test.p12 -storetype PKCS12 -storepass testtest -keypass testtest -alias t -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test"
+          $BT/apksigner sign --ks /tmp/test.p12 --ks-pass pass:testtest --out /tmp/apks/jarvis-test.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          ls -l /tmp/apks
+      - uses: actions/upload-artifact@v4
+        with:
+          name: before-apk
           path: /tmp/apks
           retention-days: 1
           compression-level: 0
@@ -377,3 +418,87 @@ jobs:
           git add -A
           git commit -q -m "JARVIS learn-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-learn
+
+  connect-test:
+    needs: test-apks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: /tmp/apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Try the plan sign-in, a job watched on the screen, drawing and the translator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash jarvis-app/android/scripts/emulator-test-32.sh /tmp/apks/jarvis-test.apk test-out
+      - name: Publish test results
+        if: always()
+        run: |
+          mkdir -p test-out && cd test-out
+          echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
+          git init -q -b ${GITHUB_REF_NAME}-test-connect
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "JARVIS connect-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-connect
+
+  measure:
+    needs: [test-apks, before-apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: /tmp/apks
+      - uses: actions/download-artifact@v4
+        with:
+          name: before-apk
+          path: /tmp/old
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Measure the last version and this one on the same phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash jarvis-app/android/scripts/measure.sh /tmp/old/jarvis-test.apk /tmp/apks/jarvis-test.apk test-out
+      - name: Publish test results
+        if: always()
+        run: |
+          mkdir -p test-out && cd test-out
+          echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
+          git init -q -b ${GITHUB_REF_NAME}-test-measure
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "JARVIS measure from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-measure

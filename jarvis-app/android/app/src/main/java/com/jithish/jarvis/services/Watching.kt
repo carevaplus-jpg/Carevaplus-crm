@@ -25,11 +25,20 @@ import com.jithish.jarvis.core.Watcher
  * nothing is kept of what else is on the screen.
  */
 
-/** The events JARVIS asks Android for: only the basics, unless it's being shown something. */
-fun JarvisAccessibility.attend(watching: Boolean, chats: Boolean) {
-    val base = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
-    runCatching { serviceInfo = serviceInfo.apply { eventTypes = if (watching) base or AccessibilityEvent.TYPE_VIEW_CLICKED or AccessibilityEvent.TYPE_VIEW_LONG_CLICKED or AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED else if (chats) base or AccessibilityEvent.TYPE_VIEW_CLICKED else base
-        notificationTimeout = if (watching) 60 else 200 } }
+/**
+ * The events JARVIS asks Android for. 3.2.0: "something on the screen changed" comes many times a second
+ * from every app, so it's only asked for while JARVIS works, watches or has marked something. The rest
+ * of the day JARVIS sleeps through it, which is easier on the battery.
+ */
+fun JarvisAccessibility.attend(watching: Boolean = this.watching, chats: Boolean = this.chats, working: Boolean = this.working) {
+    this.watching = watching; this.chats = chats; this.working = working
+    var want = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+    if (watching || working) want = want or AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED
+    if (working) want = want or AccessibilityEvent.TYPE_VIEW_SCROLLED
+    if (watching || chats) want = want or AccessibilityEvent.TYPE_VIEW_CLICKED
+    if (watching) want = want or AccessibilityEvent.TYPE_VIEW_LONG_CLICKED or AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED
+    val wait = if (working) 40L else if (watching) 60L else 200L
+    runCatching { val i = serviceInfo; if (i.eventTypes != want || i.notificationTimeout != wait) serviceInfo = i.apply { eventTypes = want; notificationTimeout = wait } }
 }
 
 /** Turns Android's events into what the core Watcher understands. */

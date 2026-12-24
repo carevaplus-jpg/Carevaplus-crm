@@ -67,11 +67,17 @@ class OrbView(context: Context) : View(context) {
             val lv = level.coerceIn(0f, 1f)
             smooth = if (lv > smooth) smooth + (lv - smooth) * 0.5f else smooth * 0.88f + lv * 0.12f
             invalidate()
+            // 3.2.0: at rest it breathes for a few seconds and then stands still, with one breath now and then. A still picture costs nothing.
+            if (phase == Phase.Idle && smooth < 0.01f && shown > 0.99f) { still += dt; if (still > 5f) { running = false; still = 0f; postDelayed(breathe, 14_000); return } } else still = 0f
             // It's always there over other apps, so it stays light: 30 pictures a second with the voice, 15 at rest.
             if (running) postOnAnimationDelayed({ if (running) Choreographer.getInstance().postFrameCallback(this) }, if (phase == Phase.Idle && smooth < 0.01f) 50 else 17)
         }
     }
 
+    private var still = 0f
+    private val breathe = Runnable { if (isShown) { still = 2.4f; start() } }
+    /** Something changed: move again. */
+    fun wake() { if (!running) { removeCallbacks(breathe); still = 0f; start() } }
     fun start() { if (!running) { running = true; lastFrame = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
     fun stop() { running = false }
     /** For an orb that stands still: shows it whole, and turned a little further each time. */
@@ -274,7 +280,7 @@ object FloatingOrb {
 
     fun hide(context: Context) {
         val v = view ?: return
-        v.stop()
+        v.stop(); v.handler?.removeCallbacksAndMessages(null)
         runCatching { context.applicationContext.getSystemService(WindowManager::class.java).removeView(v) }
         view = null; params = null
         android.util.Log.i("JarvisOrb", "orb hidden")
@@ -282,6 +288,7 @@ object FloatingOrb {
 
     fun update(phase: Phase, level: Float, color: Int, accent: Int, breaths: Float, guarded: Boolean) {
         val v = view ?: return
+        if (phase != v.phase || level > 0.02f || guarded != v.guarded || color != v.color) v.wake()
         v.phase = phase; v.level = level; v.color = color; v.accent = accent; v.breathsPerMin = breaths; v.guarded = guarded
     }
 

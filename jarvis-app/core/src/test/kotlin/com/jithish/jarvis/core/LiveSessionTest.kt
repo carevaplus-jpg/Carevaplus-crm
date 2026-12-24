@@ -60,5 +60,8 @@ class LiveSessionTest {
         val blind = BrainPlanner(Brain(transport, { listOf(text) }))
         sent.clear(); blind.next("s", "t", "data:image/jpeg;base64,AA")
         assertEquals(listOf(text to false), sent)
+        val best = Route("plan", "Plan", "u", "deep", "k")
+        sent.clear(); BrainPlanner(Brain(transport, { listOf(text) }), { listOf(best, text) }).next("s", "t", null)
+        assertEquals(listOf(best to false), sent)
     }
 }

@@ -25,7 +25,9 @@ import okhttp3.RequestBody.Companion.toRequestBody
  */
 
 /** How JARVIS works in an app. */
-enum class Way { PHONE, KEY, SIGN_IN, APP }
+enum class Way { PHONE, KEY, SIGN_IN, APP,
+    /** 3.2.0: the owner's ChatGPT plan, by signing in on OpenAI's page. */ PLAN,
+    /** 3.2.0: JARVIS opens the app with everything ready and the owner presses send, because the company doesn't let other apps work inside it. */ HAND }
 
 data class AppCard(
     val id: String, val name: String,
@@ -41,21 +43,46 @@ data class AppCard(
     /** The app's packages on Android, likeliest first. */
     val packages: List<String> = emptyList(),
     val honest: String = "",
+    /** 3.2.0: what the connection uses: a plan, a free account, or the app on this phone. */
+    val uses: String = "",
+    /** The words on its one button; empty when there's nothing to press. */
+    val start: String = "",
+    /** The way with a key, kept out of sight until asked for: steps, and what it costs. */
+    val keySteps: List<String> = emptyList(),
 )
+
+/** Apps whose terms don't let JARVIS read, type or tap inside them. It may open them, and leaves the rest to the owner. */
+object HandsOff {
+    private val apps = mapOf("com.anthropic.claude" to "Claude", "com.openai.chatgpt" to "ChatGPT", "com.figma.mirror" to "Figma")
+    fun name(pkg: String): String? = apps[pkg.trim()]
+    fun why(name: String) = "$name doesn't let other apps work inside it, so that part is yours."
+}
 
 object Apps {
     const val CANVA_MCP = "https://api.canva.com/connect/v1/mcp"
     const val RETURN = "http://127.0.0.1:8917/jarvis"
 
+    const val ELEVEN_MCP = "https://api.elevenlabs.io/v1/mcp"
+
     val all = listOf(
-        AppCard("calendar", "Calendar", listOf(Way.PHONE), "Reads your days, adds, moves and removes events.", listOf("Tap Allow. That's all."), "Free", honest = "Uses the calendar already on this phone, so Google, Samsung and Outlook calendars you've added there all work."),
-        AppCard("gemini", "Gemini", listOf(Way.KEY, Way.APP), "Answers questions, reads pictures, and stands in as JARVIS's brain when another one is busy.", listOf("Open Google AI Studio and sign in.", "Tap Create API key and copy it.", "Paste it here."), "Free with daily limits. On the free plan Google may use what's sent to improve its products.", "https://aistudio.google.com/apikey", packages = listOf("com.google.android.apps.bard")),
-        AppCard("claude", "Claude", listOf(Way.APP, Way.KEY), "Asks Claude for you and brings back the answer.", listOf("Nothing, if the Claude app is on this phone and signed in.", "Or paste a key from the Claude Console for quicker answers."), "Free through the app. A key is billed apart from your Claude plan.", "https://platform.claude.com/settings/keys", packages = listOf("com.anthropic.claude")),
-        AppCard("chatgpt", "ChatGPT", listOf(Way.APP, Way.KEY), "Asks ChatGPT for you and brings back the answer.", listOf("Nothing, if the ChatGPT app is on this phone and signed in.", "Or paste an OpenAI key for quicker answers."), "Free through the app. A key is billed apart from your ChatGPT plan.", "https://platform.openai.com/api-keys", packages = listOf("com.openai.chatgpt")),
-        AppCard("figma", "Figma", listOf(Way.KEY, Way.APP), "Reads your files, exports pictures of designs, reads and writes comments.", listOf("In Figma on the web, open your account menu, Settings, Security.", "Under Personal access tokens, tap Generate new token. Allow file content, file metadata, current user, and comments (read and write).", "Copy it and paste it here."), "Free. A free or view-only seat gets about 20 file reads a month.", "https://www.figma.com/settings", "Access token", listOf("com.figma.mirror"), honest = "Figma lets only apps it has approved change designs, so JARVIS can't draw in your files."),
-        AppCard("elevenlabs", "ElevenLabs", listOf(Way.KEY), "Turns text into a voice recording saved on your phone, lists your voices, and says how many credits are left.", listOf("On elevenlabs.io, open API Keys and tap Create Key.", "Paste it here. It's the same key JARVIS's own voice uses."), "Free plan has a monthly allowance; recordings use it up.", "https://elevenlabs.io/app/settings/api-keys"),
-        AppCard("canva", "Canva", listOf(Way.SIGN_IN, Way.APP), "Finds your designs, makes and edits new ones, and exports them.", listOf("On the Canva developer page, tap Create an app and choose Anyone on Canva.", "Open Outside Canva, turn on Canva MCP, and add this redirect: $RETURN", "Generate a secret, then paste the client ID and the secret here.", "Tap Sign in, and allow JARVIS."), "Free. Brand kits and resizing need Canva Pro.", "https://www.canva.com/developers/apps", "Client ID and secret", listOf("com.canva.editor"), honest = "Until you do this, JARVIS works in the Canva app on your screen. Canva may ask to review the app before the sign-in works."),
-        AppCard("adobe", "Adobe", listOf(Way.APP), "Works in Adobe Express, Lightroom, Photoshop and Acrobat on your screen.", listOf("Nothing, once an Adobe app is on this phone and signed in."), "Free with what your Adobe plan has.", packages = listOf("com.adobe.spark.post", "com.adobe.psmobile", "com.adobe.lrmobile", "com.adobe.photoshopmobile", "com.adobe.reader", "com.adobe.scan.android"), honest = "Adobe opens its own connector only to partners it picked, so there's no key to paste."),
+        AppCard("calendar", "Calendar", listOf(Way.PHONE), "Reads your days, adds, moves and removes events.", listOf("Tap Allow. That's all."), "Free", uses = "The calendar already on this phone", start = "Allow", honest = "Google, Samsung and Outlook calendars you've added to this phone all work."),
+        AppCard("chatgpt", "ChatGPT", listOf(Way.PLAN, Way.HAND, Way.KEY), "Thinks for JARVIS, and answers when you say \u201cask ChatGPT\u201d.", listOf("Tap Continue with ChatGPT.", "Sign in on OpenAI's own page and allow JARVIS.", "You come back here by yourself."), "Nothing extra. It counts towards your plan's weekly use, and stops there: JARVIS never buys credits.",
+            "https://platform.openai.com/api-keys", packages = listOf("com.openai.chatgpt"), honest = "Needs ChatGPT Plus or Pro. JARVIS can't see your chats, memories or password.", uses = "Your ChatGPT plan", start = "Continue with ChatGPT",
+            keySteps = listOf("Only if you'd rather pay OpenAI for each use, apart from your plan.", "Make a key on the OpenAI page and paste it here.")),
+        AppCard("claude", "Claude", listOf(Way.HAND, Way.KEY), "Opens Claude with your question ready. You press send and read the answer there.", listOf("Nothing, if the Claude app is on this phone and signed in."), "Nothing extra", "https://platform.claude.com/settings/keys", packages = listOf("com.anthropic.claude"),
+            honest = "Claude lets only its own apps sign in with a plan, and doesn't let other apps type or tap in it. So the send button is yours.", uses = "Your Claude plan, in the Claude app", start = "Try it",
+            keySteps = listOf("Only if you want the answer spoken here. A key is paid for each use, apart from your Claude plan.", "Make a key in the Claude Console and paste it here.")),
+        AppCard("gemini", "Gemini", listOf(Way.KEY, Way.APP), "Asks Gemini for you in its app and brings back the answer.", listOf("Nothing, if the Gemini app is on this phone and signed in."), "Nothing extra", "https://aistudio.google.com/apikey", packages = listOf("com.google.android.apps.bard"),
+            honest = "Google doesn't let other apps sign in with a Gemini plan yet, so JARVIS uses the app itself.", uses = "Your Gemini plan or free account, in the Gemini app", start = "Try it",
+            keySteps = listOf("Free with daily limits, and also gives JARVIS another brain. On the free key Google may use what's sent to improve its products.", "In Google AI Studio, tap Create API key, copy it and paste it here.")),
+        AppCard("figma", "Figma", listOf(Way.KEY, Way.HAND), "Reads your files, exports pictures of designs, reads and writes comments.", listOf("In Figma on the web, open your account menu, Settings, Security.", "Under Personal access tokens, tap Generate new token. Allow file content, file metadata, current user, and comments (read and write).", "Copy it and paste it here. Once is enough."), "Nothing extra. A free or view-only seat gets about 20 file reads a month.",
+            "https://www.figma.com/settings", "Access token", listOf("com.figma.mirror"), honest = "Figma has no sign-in for a personal app like this, only this token. Without it, JARVIS just opens Figma for you.", uses = "The Figma account you have", start = "Open Figma's page"),
+        AppCard("elevenlabs", "ElevenLabs", listOf(Way.KEY, Way.SIGN_IN), "Turns text into a voice recording saved on your phone, lists your voices, and says how many credits are left.", listOf("Tap Sign in.", "Sign in on ElevenLabs' own page and allow JARVIS."), "Nothing extra. Recordings use the credits you already get each month.", "https://elevenlabs.io/app/settings/api-keys",
+            uses = "The credits in your ElevenLabs plan", start = "Sign in", honest = "JARVIS's own speaking voice still needs a key, because the sign-in doesn't cover live speech.",
+            keySteps = listOf("Only for JARVIS's own speaking voice.", "On elevenlabs.io, open API Keys, tap Create Key, and paste it here.")),
+        AppCard("canva", "Canva", listOf(Way.SIGN_IN, Way.APP), "Finds your designs, makes and edits new ones, and exports them.", listOf("Nothing, if the Canva app is on this phone and signed in."), "Nothing extra", "https://www.canva.com/developers/apps", "Client ID and secret", listOf("com.canva.editor"), uses = "Your Canva account, in the Canva app", start = "Try it",
+            keySteps = listOf("A direct line that doesn't need the screen. Free, but it takes a few minutes on a computer, and Canva may want to review it first.", "On the Canva developer page, tap Create an app and choose Anyone on Canva.", "Open Outside Canva, turn on Canva MCP, and add this redirect: $RETURN", "Generate a secret, then paste the client ID and the secret here and tap Sign in.")),
+        AppCard("adobe", "Adobe", listOf(Way.APP), "Works in Adobe Express, Lightroom, Photoshop and Acrobat on your screen.", listOf("Nothing, once an Adobe app is on this phone and signed in."), "Nothing extra", packages = listOf("com.adobe.spark.post", "com.adobe.psmobile", "com.adobe.lrmobile", "com.adobe.photoshopmobile", "com.adobe.reader", "com.adobe.scan.android"), uses = "Your Adobe plan, in its apps", start = "Try it", honest = "Adobe opens its own sign-in only to partners it picked."),
     )
 
     fun byId(id: String) = all.firstOrNull { it.id == id }
@@ -175,9 +202,17 @@ class AppApis(private val http: OkHttpClient = McpClient.client, private val bas
                 val id = if (want.isEmpty() && own.isNotBlank()) own else voices(key).let { v -> v.firstOrNull { it.first.contains(want, true) } ?: v.firstOrNull() }?.second
                 if (id == null) "There's no voice in your ElevenLabs yet." else {
                     val r = send("elevenlabs", key, "/v1/text-to-speech/$id?output_format=mp3_44100_128", buildJsonObject { put("text", text.take(4500)); put("model_id", "eleven_multilingual_v2") })
-                    if (r.code != 200) "Failed: ${why("elevenlabs", r)}" else "Saved ${keep(text.split(Regex("\\s+")).take(5).joinToString(" ").replace(Regex("""[^\p{L}\p{M}\p{N} ]"""), "").ifBlank { "Recording" } + ".mp3", "audio/mpeg", r.bytes)} in Downloads." } } }
+                    if (r.code != 200) "Failed: ${why("elevenlabs", r)}" else "Saved ${keep(title(text) + ".mp3", "audio/mpeg", r.bytes)} in Downloads." } } }
         else -> "I can't do that in ElevenLabs."
     }
+
+    /** Brings a finished recording over from ElevenLabs' own file store and saves it under its first words. */
+    suspend fun fetch(url: String, text: String): String {
+        val f = send("elevenlabs", "", url); if (f.code != 200) return "It's made, and it's in your ElevenLabs. I couldn't bring the file over."
+        val end = Regex("""\.(mp3|wav|m4a|ogg)(?:\?|$)""", RegexOption.IGNORE_CASE).find(url)?.groupValues?.get(1)?.lowercase() ?: "mp3"
+        return "Saved ${keep(title(text) + "." + end, when (end) { "wav" -> "audio/wav"; "m4a" -> "audio/mp4"; "ogg" -> "audio/ogg"; else -> "audio/mpeg" }, f.bytes)} in Downloads."
+    }
+    private fun title(text: String) = text.split(Regex("\\s+")).take(5).joinToString(" ").replace(Regex("""[^\p{L}\p{M}\p{N} ]"""), "").ifBlank { "Recording" }
 
     companion object { const val CLAUDE = "claude-haiku-5-5"; const val CHATGPT = "gpt-6-luna" }
 }
@@ -224,7 +259,16 @@ interface AppPhone {
     suspend fun changeEvent(e: DayEvent, title: String?, start: Long?, end: Long?, place: String?): Boolean
     suspend fun removeEvent(e: DayEvent): Boolean
     fun zone(): java.time.ZoneId = java.time.ZoneId.systemDefault()
+    /** 3.2.0: the ChatGPT plan: whether it may be used, a real check of it, and one question to it. */
+    fun planReady(): Boolean = false
+    suspend fun planCheck(): AppCheck = AppCheck(false, "Not signed in yet.")
+    suspend fun planAsk(question: String): String = "Failed: ChatGPT isn't connected."
+    /** Opens the app with [text] ready in it, or [link] open. */
+    suspend fun hand(card: AppCard, text: String, link: String = ""): Handed = Handed.NO
 }
+
+/** How far a hand-over got: the words are in the app, only copied, or the app wouldn't open. */
+enum class Handed { READY, COPIED, NO }
 
 /** What's kept about the connections, encrypted on the phone. */
 interface AppKeep {
@@ -239,11 +283,11 @@ interface AppKeep {
 }
 
 /** The desk every connected app reports to: which are in, what they can do, and doing it. */
-class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private val apis: AppApis, private val voice: () -> String = { "" }, private val http: OkHttpClient = McpClient.client, private val now: () -> Long = System::currentTimeMillis) {
+class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private val apis: AppApis, private val voice: () -> String = { "" }, private val http: OkHttpClient = McpClient.client, private val now: () -> Long = System::currentTimeMillis, /** For tests: a stand-in for a service. */ private val at: (String) -> String? = { null }) {
     private val signIn = SignIn(http, now)
     private val clients = java.util.concurrent.ConcurrentHashMap<String, McpClient>()
 
-    private fun url(id: String) = if (id == "canva") Apps.CANVA_MCP else keep.extras().firstOrNull { it.id == id }?.url
+    fun url(id: String): String? = at(id) ?: if (id == "canva") Apps.CANVA_MCP else if (id == "elevenlabs") Apps.ELEVEN_MCP else keep.extras().firstOrNull { it.id == id }?.url
     fun name(id: String) = Apps.byId(id)?.name ?: keep.extras().firstOrNull { it.id == id }?.name ?: id
 
     /** How JARVIS gets into this app right now; null when it can't yet. */
@@ -252,9 +296,11 @@ class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private va
         val c = Apps.byId(id) ?: return if (keep.tools(id).isNotEmpty()) Way.SIGN_IN else null
         return when {
             Way.PHONE in c.ways -> Way.PHONE.takeIf { phone.calendarAllowed() }
-            Way.KEY in c.ways && keep.key(id).isNotBlank() -> Way.KEY
+            Way.PLAN in c.ways && phone.planReady() -> Way.PLAN
             Way.SIGN_IN in c.ways && keep.tokens(id) != null && keep.tools(id).isNotEmpty() -> Way.SIGN_IN
+            Way.KEY in c.ways && keep.key(id).isNotBlank() -> Way.KEY
             Way.APP in c.ways && phone.installed(c) -> Way.APP
+            Way.HAND in c.ways && phone.installed(c) -> Way.HAND
             else -> null
         }
     }
@@ -281,14 +327,17 @@ class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private va
         val c = Apps.byId(id)
         if (c != null) {
             if (Way.PHONE in c.ways) return if (phone.calendarAllowed()) AppCheck(true, "Connected to this phone's calendar.") else AppCheck(false, "Tap Allow so I can use the calendar.")
-            if (Way.KEY in c.ways && keep.key(id).isNotBlank()) return apis.check(id, keep.key(id))
+            if (Way.PLAN in c.ways && phone.planReady()) return phone.planCheck()
+            if (Way.KEY in c.ways && keep.key(id).isNotBlank() && keep.tokens(id) == null) return apis.check(id, keep.key(id))
         }
         if (url(id) != null && (c == null || keep.tokens(id) != null)) return try {
             val got = client(id)!!.tools().map { AppTool(id, it.name, (if (it.destructive == true && !Consent.looks("x__${it.name}")) "(deletes) " else "") + it.description, it.schema) }
+            if (id == "elevenlabs") { val mine = got.filter { it.name in ELEVEN }; keep.saveTools(id, mine); return if ("creative_generate_speech" in mine.map { it.name }) AppCheck(true, "Signed in. Recordings use your plan's credits.") else AppCheck(false, "ElevenLabs let me in, but not to make recordings. Sign in again and allow Text to Speech.") }
             keep.saveTools(id, got)
             if (got.isEmpty()) AppCheck(false, "${name(id)} let me in, but offers nothing I can use.") else AppCheck(true, "Connected. ${got.size} things I can do there.")
         } catch (e: McpProblem) { AppCheck(false, "${name(id)} isn't connected: ${e.message}.") }
         if (c != null && Way.APP in c.ways) return if (phone.installed(c)) AppCheck(true, "I work in the ${c.name} app on your screen.") else AppCheck(false, "The ${c.name} app isn't on this phone.")
+        if (c != null && Way.HAND in c.ways) return if (phone.installed(c)) AppCheck(true, if (id == "figma") "I can open Figma for you." else "I open ${c.name} with your question ready; you press send.") else AppCheck(false, "The ${c.name} app isn't on this phone.")
         return AppCheck(false, "Not connected yet.")
     }
 
@@ -296,7 +345,10 @@ class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private va
     fun tools(id: String): List<AppTool> = when (way(id)) {
         Way.PHONE -> CALENDAR
         Way.KEY -> apis.tools(id)
-        Way.SIGN_IN -> keep.tools(id)
+        Way.PLAN -> apis.tools(id)
+        Way.HAND -> listOf(if (id == "figma") AppTool(id, "open_file", "Open Figma, or one Figma file by its link, for the owner to work in.", props("link" to "The Figma link, if they gave one", need = 0))
+            else AppTool(id, "ask", "Open ${name(id)} with the owner's question already written in it. The owner presses send and reads the answer there; you don't get it. Use only when the owner names ${name(id)}.", oneText("question", "The whole question or text")))
+        Way.SIGN_IN -> if (id == "elevenlabs") apis.tools(id) else keep.tools(id)
         Way.APP -> Apps.byId(id)!!.let { c -> listOf(if (id in chats) apis.tools(id).first() else AppTool(id, "use_app", "Do a job in the ${c.name} app on the owner's phone, working its screen. Can make, change and export things there.", oneText("job", "The whole job, with every detail the owner gave"))) }
         null -> emptyList()
     }
@@ -315,8 +367,10 @@ class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private va
             null -> "Failed: ${name(id)} isn't connected yet. The owner can connect it under Connections in JARVIS."
             Way.PHONE -> calendar(tool, a)
             Way.KEY -> apis.run(id, keep.key(id), tool, a, voice())
+            Way.PLAN -> phone.planAsk(a.str("question").orEmpty())
+            Way.HAND -> hand(Apps.byId(id)!!, a)
             Way.APP -> phone.work(if (id in chats) "Open the ${name(id)} app, start a new chat, type this and send it: \"${a.str("question").orEmpty()}\". Wait until the answer is complete, read it (scroll if needed), then finish with the answer itself in a few sentences as the summary." else "In the ${name(id)} app (${Apps.byId(id)!!.packages.first()}): ${a.str("job").orEmpty()}")
-            Way.SIGN_IN -> {
+            Way.SIGN_IN -> if (id == "elevenlabs") try { eleven(tool, a) } catch (e: McpProblem) { "Failed: ElevenLabs: ${e.message}." } else {
                 val full = keep.tools(id).firstOrNull { it.full == call.name }?.name ?: tool
                 try { client(id)!!.call(full, a) } catch (e: McpProblem) {
                     if (e.code == 401) try { fresh(id, force = true); client(id)!!.call(full, a) } catch (e2: McpProblem) { "Failed: the sign-in to ${name(id)} has run out. The owner has to sign in again under Connections." }
@@ -325,6 +379,58 @@ class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private va
             }
         }
     }
+
+    /** Opens the app with everything ready. The last press is the owner's. */
+    private suspend fun hand(c: AppCard, a: JsonObject): String {
+        val text = a.str("question").orEmpty().trim(); val link = a.str("link").orEmpty().trim()
+        if (c.id != "figma" && text.isBlank()) return "What should I ask ${c.name}?"
+        val safe = link.takeIf { Regex("""^https://(?:www\.)?figma\.com/\S+$""").matches(it) }.orEmpty()
+        return when (phone.hand(c, text, safe)) {
+            Handed.READY -> if (c.id == "figma") "Figma is open." else "${c.name} is open with it ready. Press send there."
+            Handed.COPIED -> "${c.name} is open and your words are copied. Paste them there and press send."
+            Handed.NO -> "Failed: ${c.name} didn't open."
+        }
+    }
+
+    // ---------- ElevenLabs with the owner's own sign-in ----------
+
+    private suspend fun called(tool: String, a: JsonObject): JsonObject {
+        val t = try { client("elevenlabs")!!.call(tool, a) } catch (e: McpProblem) { if (e.code != 401) throw e; try { fresh("elevenlabs", force = true) } catch (x: McpProblem) { throw McpProblem("the sign-in has run out. Sign in again under Connections") }; client("elevenlabs")!!.call(tool, a) }
+        if (t.startsWith("Failed:")) throw McpProblem(t.removePrefix("Failed:").trim().trimEnd('.').take(200))
+        return McpClient.obj(t) ?: McpClient.obj(t.substring(t.indexOf('{').coerceAtLeast(0))) ?: throw McpProblem("its answer made no sense")
+    }
+    private fun dig(o: JsonObject, key: String): kotlinx.serialization.json.JsonElement? = o[key] ?: o.values.firstNotNullOfOrNull { v -> (v as? JsonObject)?.let { dig(it, key) } ?: (v as? JsonArray)?.objects()?.firstNotNullOfOrNull { dig(it, key) } }
+    private fun links(e: kotlinx.serialization.json.JsonElement?): List<String> = when (e) { is JsonObject -> e.values.flatMap(::links); is JsonArray -> e.flatMap(::links); is JsonPrimitive -> listOfNotNull(e.contentOrNull?.takeIf { it.startsWith("https://") }); else -> emptyList() }
+
+    private suspend fun eleven(tool: String, a: JsonObject): String = when (tool) {
+        "get_credits" -> called("account_get_usage", buildJsonObject {}).let { o -> val used = (dig(o, "character_count") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toLong(); val all = (dig(o, "character_limit") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toLong()
+            if (used == null || all == null) "Connected, but ElevenLabs didn't say how many credits are left." else "${"%,d".format(java.util.Locale.ENGLISH, (all - used).coerceAtLeast(0))} of ${"%,d".format(java.util.Locale.ENGLISH, all)} credits left this month." }
+        "list_voices" -> elevenVoices("").let { v -> if (v.isEmpty()) "No voices yet." else v.joinToString { it.first } }
+        "create_recording" -> record(a.str("text").orEmpty().trim(), a.str("voice").orEmpty().trim())
+        else -> "I can't do that in ElevenLabs."
+    }
+    private suspend fun elevenVoices(search: String): List<Pair<String, String>> = (called("creative_list_voices", buildJsonObject { put("page_size", 30); if (search.isNotBlank()) put("search", search) })["voices"] as? JsonArray)?.objects().orEmpty().mapNotNull { (it.str("name") ?: return@mapNotNull null) to (it.str("voice_id") ?: return@mapNotNull null) }
+
+    /** Asked for once, waited for, and saved. It's never asked for twice: each one takes credits. */
+    private suspend fun record(text: String, want: String): String {
+        if (text.isEmpty()) return "What should it say?"
+        val id = voice().takeIf { want.isEmpty() && it.isNotBlank() } ?: elevenVoices(want).let { v -> v.firstOrNull { it.first.contains(want, true) } ?: v.firstOrNull() }?.second ?: return "There's no voice in your ElevenLabs yet."
+        var o = called("creative_generate_speech", buildJsonObject { put("prompt", text.take(4500)); put("voice_id", id); put("model_id", "eleven_multilingual_v2"); put("generations_count", 1) })
+        val flow = (dig(o, "flow_id") as? JsonPrimitive)?.contentOrNull; val sessions = dig(o, "session_ids") as? JsonArray
+        val until = now() + 120_000
+        while ((dig(o, "all_completed") as? JsonPrimitive)?.contentOrNull != "true") {
+            if ((dig(o, "has_failures") as? JsonPrimitive)?.contentOrNull == "true") return "Failed: ElevenLabs couldn't make that recording."
+            if (flow == null || sessions == null || now() > until) return "It's still being made. You'll find it in your ElevenLabs when it's done."
+            kotlinx.coroutines.delay(pollMs ?: (((dig(o, "poll_after_seconds") as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull() ?: 3.0) * 1000).toLong().coerceIn(1000, 15_000))
+            o = called("creative_get_flow_run_status", buildJsonObject { put("flow_id", flow); put("session_ids", sessions) })
+        }
+        val all = links(dig(o, "generation_links")) + links(o)
+        val url = all.firstOrNull { Regex("""\.(?:mp3|wav|m4a|ogg)(?:\?|$)""", RegexOption.IGNORE_CASE).containsMatchIn(it) } ?: return "It's made, and it's in your ElevenLabs. I couldn't bring the file over."
+        return apis.fetch(url, text)
+    }
+
+    /** For tests: how long to wait between looks. */
+    var pollMs: Long? = null
 
     // ---------- the phone's calendar ----------
 
@@ -357,7 +463,8 @@ class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private va
     }
 
     companion object {
-        private val chats = setOf("claude", "chatgpt", "gemini")
+        private val chats = setOf("gemini")
+        private val ELEVEN = setOf("creative_generate_speech", "creative_list_voices", "creative_get_flow_run_status", "account_get_usage")
         private fun props(vararg p: Pair<String, String>, need: Int) = buildJsonObject { put("type", "object"); putJsonObject("properties") { p.forEach { (n, d) -> putJsonObject(n) { put("type", "string"); put("description", d) } } }; put("required", buildJsonArray { p.take(need).forEach { add(JsonPrimitive(it.first)) } }) }
         private fun oneText(n: String, d: String) = props(n to d, need = 1)
         private const val T = "local, like 2026-12-22T18:30"

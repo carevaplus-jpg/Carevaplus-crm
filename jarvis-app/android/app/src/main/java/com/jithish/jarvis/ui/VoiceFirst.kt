@@ -204,6 +204,7 @@ fun VoiceFirstSettings(engine: Engine) {
         GlassCard {
             Text("Ask for a job, like \"message Ravi on WhatsApp that I'm running late\" or \"turn on the hotspot\", and I do it in your apps step by step while you watch, saying what I'm doing. A bar at the bottom shows each step with Stop; \"Hey Jarvis, stop\" works too. I ask once before paying or deleting for good (you can change that under Check-up), and I never type passwords. Needs Screen access.", color = J.text3, fontSize = 12.sp)
             ToggleRow("Live agent", "Let me carry out jobs in your apps.", s.liveAgent) { v -> engine.settings.update { it.copy(liveAgent = v) } }
+            ToggleRow("Show me working", "A purple light round the screen and a black arrow that glides to what I touch, while I work in your apps.", s.workLight) { v -> engine.settings.update { it.copy(workLight = v) } }
             Spacer(Modifier.height(8.dp))
             Text("Stronger brain: GPT-6.3 Astra", color = J.text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             Text("Optional and paid by you per use: OpenAI's Astra sees a picture of the screen too. Needs an OpenAI API key (platform.openai.com › API keys), billed separately from a ChatGPT plan. Launch price \$8 per million tokens in and \$40 out, roughly 2 to 6 US cents a step. Without a key, the free brain does every job.", color = J.text3, fontSize = 12.sp)

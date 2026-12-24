@@ -46,6 +46,8 @@ object Tools {
     const val REMINDER = "set_reminder"
     const val WEB_LOOKUP = "web_lookup"
     const val GUIDE = "guide_me"
+    /** 3.2.0: writing and drawing over the screen. */
+    const val INK = "mark_screen"
     // 1.0.0
     const val LIVE = "do_on_phone"
     // 2.0.0
@@ -166,6 +168,9 @@ object Tools {
                 required = listOf("job"), booleans = setOf("hard")))
             add(fn(GUIDE, "Guide mode: when the owner asks how to do something on the phone, point at the next thing to tap by highlighting it on screen with a short instruction, instead of doing it for them. Read the screen first to know what's there.",
                 "target" to "The visible text of the button or item to tap next", "instruction" to "A short instruction to show, e.g. Tap Settings"))
+            add(fn(INK, "Write or draw over the phone's screen for the owner to see, like chalk on glass: a note, or a ring, arrow, underline, box or tick on something that's there. The app under it isn't touched. Not for typing into an app.",
+                "what" to "write, circle, arrow, underline, box, tick or clear", "text" to "For write: the words. Otherwise an optional short label", "target" to "The visible words on the screen it's about; for write it may be left out", "where" to "For write: top, middle or bottom",
+                required = listOf("what")))
             add(fn(TRANSLATE_SCREEN, "Get the screen's text so you can translate it; then answer with only the translation.",
                 "language" to "Language to translate into, e.g. Tamil or English"))
             add(fn(
