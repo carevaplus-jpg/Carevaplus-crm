@@ -268,7 +268,7 @@ class Learner(private val e: Engine, private val context: Context, private val s
             delay(wait)
             com.jithish.jarvis.ui.VoiceActivity.current?.finish()
             if (e.activityVisible) { eyes.global("home"); delay(700) }
-            hand = WatchHand(eyes, w, fresh = { p -> scope.launch { if (watcher === w) e.openPackage(p) } }) { scope.launch { if (watcher === w) bar() } }
+            hand = WatchHand(eyes, w, fresh = { p -> scope.launch { if (watcher === w) { log("afresh"); e.openPackage(p) } } }) { scope.launch { if (watcher === w) bar() } }
             eyes.attend(watching = true, chats = chatsOn)
             while (watcher === w) {
                 delay(1000)

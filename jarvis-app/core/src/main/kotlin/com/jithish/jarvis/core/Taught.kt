@@ -88,8 +88,9 @@ class Watcher(private val own: String = "com.jithish.jarvis", private val launch
     private fun owner(what: String) { skipped = true; add(JobStep("owner", app, pkg, text = what)) }
 
     private var calmTill = 0L
-    /** The app just opened, when nothing has been done in it yet: JARVIS starts it afresh, as it will when it repeats the job. */
-    fun justOpened(): String? = steps.lastOrNull()?.takeIf { typing == null && it.act == "open" && it.pkg == pkg && !Secrets.closed(it.pkg) }?.pkg
+    private var iconAt = Long.MIN_VALUE / 2
+    /** The app they just opened from its icon, when nothing has been done in it yet: JARVIS starts it afresh, as it will when it repeats the job. One opened from a link or a notification is left where it is. */
+    fun justOpened(): String? = steps.lastOrNull()?.takeIf { typing == null && now() - iconAt < 4_000 && it.act == "open" && it.pkg == pkg && !Secrets.closed(it.pkg) }?.pkg
     /** What moves in the next moments is that fresh start, not something the owner did. */
     fun afresh(ms: Long = 2_600) { calmTill = now() + ms; pages.clear() }
 
@@ -124,6 +125,7 @@ class Watcher(private val own: String = "com.jithish.jarvis", private val launch
     fun tap(p: String, mark: Mark, long: Boolean = false) {
         // The phone's own Back and Home buttons, where they're shown as buttons.
         if (p.contains("systemui")) { val l = mark.label.lowercase(); val id = mark.id.substringAfterLast('/'); if (l == "back" || id == "back") back() else if (l == "home" || id == "home" || id == "home_button") { acted = 0 }; return }
+        if (launchers(p)) iconAt = now()
         if (quiet(p) || launchers(p)) return
         if (Secrets.closed(p)) return
         if (Secrets.key(p, mark.label)) { if (typing?.act == "owner" || steps.lastOrNull()?.act == "owner") return; owner("type your PIN or code"); acted = now(); return }
@@ -136,7 +138,7 @@ class Watcher(private val own: String = "com.jithish.jarvis", private val launch
     }
 
     /** How the switch they just tapped ended up, read a moment later. */
-    fun turned(p: String, mark: Mark, on: Boolean) { val i = steps.indexOfLast { it.act == "tap" }; val m = steps.getOrNull(i)?.mark ?: return; if (i >= steps.size - 2 && steps[i].pkg == p && m.kind == "switch" && m.id == mark.id && m.x == mark.x && m.y == mark.y) steps[i] = steps[i].copy(mark = m.copy(turned = on)) }
+    fun turned(p: String, mark: Mark, on: Boolean) { val i = steps.indexOfLast { it.act == "tap" }; val m = steps.getOrNull(i)?.mark ?: return; if (i >= steps.size - 2 && steps[i].pkg == p && m.x == mark.x && m.y == mark.y && m.kind != "field") steps[i] = steps[i].copy(mark = m.copy(kind = "switch", turned = on)) }
 
     fun type(p: String, mark: Mark, text: String, password: Boolean) {
         if (quiet(p) || launchers(p) || Secrets.closed(p)) return
@@ -238,6 +240,16 @@ class TaughtBook(initial: List<TaughtJob> = emptyList()) {
 
 /** Finds the taught thing on the screen in front. */
 object Finder {
+    /** What a tap did to a switch in the same row: how it stands now, or null when nothing there turned. */
+    fun turned(m: Mark, before: ScreenView, after: ScreenView, h: Int): Boolean? {
+        if (before.app != after.app) return null
+        fun mid(n: UiNode) = (n.top + n.bottom) / 2.0 / h.coerceAtLeast(1)
+        fun inRow(v: ScreenView) = v.nodes.filter { it.checked != null && kotlin.math.abs(mid(it) - m.y) < 0.035 }
+        val want = norm(m.label); if (want.isNotEmpty() && after.nodes.none { norm(it.label) == want && kotlin.math.abs(mid(it) - m.y) < 0.05 }) return null
+        val a = inRow(before).singleOrNull() ?: return null; val b = inRow(after).singleOrNull() ?: return null
+        return b.checked.takeIf { it != a.checked }
+    }
+
     private fun norm(s: String) = s.lowercase().replace(Regex("""\s+"""), " ").trim()
     private fun noNumbers(s: String) = norm(s).replace(Regex("""\d[\d,.]*"""), "#")
 

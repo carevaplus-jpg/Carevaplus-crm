@@ -65,12 +65,18 @@ ask "what did you learn today"; sleep 5; shot 07-learnt-today; said "reading tim
 adb shell cmd uimode night no >/dev/null; adb shell am force-stop com.android.settings
 settle() { adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*40/100)) 900; sleep 2; }
 adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 5; settle; D=$(where "Display"); adb shell input tap $D; sleep 3; read _ Y < <(where "Dark theme"); note "Display at ${D:-?}, dark theme row at ${Y:-?}"; sleep 3
-adb shell input keyevent 3; ask "watch me switch the dark look"; wait_log "JarvisLearn: watching" 15; sleep 4; shot 08-watching
+adb shell am force-stop com.android.settings; adb shell input keyevent 3; ask "watch me switch the dark look"; wait_log "JarvisLearn: watching" 15; sleep 4; shot 08-watching
 adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 6; settle; adb shell input tap $D; sleep 4; adb shell input tap $((W*92/100)) ${Y:-1100}; sleep 3; shot 09-shown; adb shell cmd uimode night | tee -a "$OUT/notes.txt"
 ask "done"; wait_log "JarvisLearn: shown: " 15; sleep 6; shot 10-learnt; adb logcat -d | grep "shown:" | tail -1 | tee -a "$OUT/notes.txt"
 adb shell cmd uimode night no >/dev/null; sleep 2; adb shell input keyevent 3; sleep 2
 ask "switch the dark look"; sleep 3; shot 11-repeating; wait_log "JarvisLearn: end Done" 45; sleep 2; shot 11-repeated; adb shell cmd uimode night | tee -a "$OUT/notes.txt" | grep -qi "yes" || miss "the job was done again"
 adb shell cmd uimode night no >/dev/null
+
+# An app opened from its icon starts afresh, so the repeat begins where the showing did. Done twice, a switch stays on.
+adb shell input keyevent 3; sleep 2; ask "switch the dark look"; sleep 4; wait_log "JarvisLearn: end Done" 45; for i in $(seq 1 30); do [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 2 ] && break; sleep 1; done; adb shell cmd uimode night | tee -a "$OUT/notes.txt" | grep -qi "yes" || miss "asked twice, the switch stays on"
+adb shell cmd uimode night no >/dev/null; adb shell input keyevent 3; sleep 2; I=$(where "Phone"); adb shell input tap $I; sleep 5; K=$(where "Contacts"); note "phone icon ${I:-?}, contacts ${K:-?}"; sleep 2
+adb shell input keyevent 3; ask "watch me look at my people"; sleep 6; adb shell input tap $I; wait_log "JarvisLearn: afresh" 10; sleep 5; adb shell input tap $K; sleep 3; shot 11b-people; ask "done"; sleep 5
+adb shell input keyevent 3; sleep 1; ask "look at my people"; sleep 14; shot 11c-people-again; [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 3 ] || miss "the phone job was done again"
 
 # 3. A shown job that pays: everything up to it, then one quick yes.
 SHOP="am start -a android.intent.action.VIEW -d http://10.0.2.2:8070/shop com.android.chrome"
