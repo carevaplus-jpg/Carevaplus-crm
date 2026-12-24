@@ -118,7 +118,8 @@ private class EdgeLight(context: Context) : View(context) {
     private val frame = object : Choreographer.FrameCallback {
         override fun doFrame(n: Long) {
             if (!running) return
-            if (last != 0L && n - last < (if (shown > 0.97f && target == 1f && flash == 0f) 46_000_000L else 30_000_000L)) { Choreographer.getInstance().postFrameCallback(this); return }
+            val pause = if (shown > 0.97f && target == 1f && flash == 0f) 46_000_000L else 30_000_000L
+            if (last != 0L && n - last < pause) { Choreographer.getInstance().postFrameCallback(this); return }
             val dt = if (last == 0L) 0.033f else ((n - last) / 1e9f).coerceIn(0.001f, 0.1f); last = n
             t += dt; shown += (target - shown) * min(1f, dt * 7f); flash = max(0f, flash - dt * 1.6f)
             if (target == 0f && shown < 0.015f) { shown = 0f; running = false; visibility = GONE; gone(); return }
