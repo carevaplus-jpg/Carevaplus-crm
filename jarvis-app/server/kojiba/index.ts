@@ -11,7 +11,7 @@ Deno.serve((req) => open(req, {
   // The shop's own rule: only the owner's sign-in can see the stock row.
   async allowed(jwt) {
     const me = createClient(url, anon, { ...quiet, global: { headers: { Authorization: `Bearer ${jwt}` } } });
-    const { data: u } = await me.auth.getUser(jwt); if (!u?.user) return null;
+    const { data: u } = await me.auth.getUser(jwt); if (!u?.user?.email_confirmed_at) return null;
     const { data } = await me.from("inventory").select("id").eq("id", 1); return data?.length === 1 ? u.user.id : null;
   },
   keys: keyList(db),

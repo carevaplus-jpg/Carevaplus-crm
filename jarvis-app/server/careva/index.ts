@@ -11,7 +11,7 @@ Deno.serve((req) => open(req, {
   // The CRM's own rule decides who belongs to the office.
   async allowed(jwt) {
     const me = createClient(url, anon, { ...quiet, global: { headers: { Authorization: `Bearer ${jwt}` } } });
-    const { data: u } = await me.auth.getUser(jwt); if (!u?.user) return null;
+    const { data: u } = await me.auth.getUser(jwt); if (!u?.user?.email_confirmed_at) return null;
     const { data } = await me.rpc("crm_is_allowed"); return data === true ? u.user.id : null;
   },
   keys: keyList(db),
