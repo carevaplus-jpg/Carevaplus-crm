@@ -190,8 +190,11 @@ class TextToolsTest {
     }
 
     @Test fun confirmRules() {
-        assertTrue(Tools.needsConfirm(ToolCall("1", Tools.CALL, """{"who":"Amma"}""")))
-        assertTrue(Tools.needsConfirm(ToolCall("1", Tools.SCREEN_ACTION, """{"action":"tap","text":"Send"}""")))
+        assertFalse(Tools.needsConfirm(ToolCall("1", Tools.CALL, """{"who":"Amma"}""")))
+        assertFalse(Tools.needsConfirm(ToolCall("1", Tools.SCREEN_ACTION, """{"action":"tap","text":"Send"}""")))
+        assertTrue(Tools.needsConfirm(ToolCall("1", Tools.SCREEN_ACTION, """{"action":"tap","text":"Send"}"""), AskRules(reach = true)))
+        assertTrue(Tools.needsConfirm(ToolCall("1", Tools.SCREEN_ACTION, """{"action":"tap","text":"Pay ₹500"}""")))
+        assertFalse(Tools.needsConfirm(ToolCall("1", Tools.SCREEN_ACTION, """{"action":"tap","text":"Pay ₹500"}"""), AskRules(pay = false)))
         assertFalse(Tools.needsConfirm(ToolCall("1", Tools.SCREEN_ACTION, """{"action":"tap","text":"Settings"}""")))
         assertFalse(Tools.needsConfirm(ToolCall("1", Tools.OPEN_APP, """{"name":"Maps"}""")))
     }

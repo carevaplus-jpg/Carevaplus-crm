@@ -53,39 +53,27 @@ object Tools {
     const val STUDIO = "make_3d"
     const val ROUTINE = "daily_routine"
     const val PDF = "make_pdf"
+    // 3.0.0
+    const val PHONE_SWITCH = "phone_switch"
+    const val LATER = "do_later"
+    const val MORE = "more_tools"
+    const val ABOUT_ME = "about_me"
+    /** Tools of connected apps are named app__tool. */
+    fun connected(name: String) = "__" in name
 
     /** Tools that only look something up, so several can run at the same time. */
-    val LOOKUPS = setOf(NOTIFICATIONS, DEVICE, BRIEFING, WEATHER, CALENDAR, RECALL, FIND_FILES, READ_FILE, WEB_LOOKUP)
+    val LOOKUPS = setOf(NOTIFICATIONS, DEVICE, BRIEFING, WEATHER, CALENDAR, RECALL, FIND_FILES, READ_FILE, WEB_LOOKUP, ABOUT_ME)
 
-    /** Words on a button that mean the tap sends, pays or deletes something. */
-    private val riskyWords = listOf(
-        "send", "pay", "buy", "order", "delete", "remove", "transfer", "confirm", "submit", "post",
-        "publish", "share", "book", "subscribe", "install", "uninstall", "accept", "agree", "sign",
-        "அனுப்பு", "பணம்", "நீக்கு",
-    )
-
-    /**
-     * Calls and messages always wait for the owner's yes, and so does any screen tap whose
-     * button text sounds like sending, paying or deleting.
-     */
-    fun needsConfirm(call: ToolCall): Boolean = when (call.name) {
-        CALL, MESSAGE -> true
-        PC -> call.str("action").orEmpty().lowercase() in PcLink.NEEDS_YES
-        SCREEN_ACTION -> {
-            val action = call.str("action").orEmpty()
-            val target = call.str("text").orEmpty().lowercase()
-            action == "tap" && (target.isBlank() || riskyWords.any { target.contains(it) }) || action == "type"
-        }
-        else -> false
-    }
+    /** 3.0.0: only paying and deleting for good wait for a yes, unless the owner wants to be asked more often. */
+    fun needsConfirm(call: ToolCall, rules: AskRules = AskRules()): Boolean = rules.asks(Consent.weigh(call))
 
     fun specs(screenAccess: Boolean, tv: Boolean = false, pc: Boolean = false): List<JsonObject> = buildList {
         add(fn(OPEN_APP, "Open an app on the phone by its name.", "name" to "App name, e.g. WhatsApp, YouTube, Camera"))
-        add(fn(CALL, "Phone call a contact or number. The owner confirms first.", "who" to "Contact name or phone number"))
+        add(fn(CALL, "Phone call a contact or number.", "who" to "Contact name or phone number"))
         add(fn(
-            MESSAGE, "Prepare a message to a contact; the owner confirms, then taps Send in the messaging app.",
+            MESSAGE, "Send a WhatsApp message or SMS to a contact. It really sends. Write it as the owner would, in the language they used.",
             "to" to "Contact name or phone number", "text" to "The message text, written as the owner",
-            "app" to "sms or whatsapp",
+            "app" to "whatsapp or sms; leave empty for the owner's usual one",
             required = listOf("to", "text"),
         ))
         add(fn(
@@ -108,8 +96,14 @@ object Tools {
         add(fn(MEDIA, "Control whatever music or video is playing.", "action" to "play, pause, next or previous"))
         add(fn(VOLUME, "Change the media volume.", "level" to "A percentage 0-100, or up, down, mute or unmute"))
         add(fn(DND, "Turn Do Not Disturb on or off.", "on" to "true for on, false for off", booleans = setOf("on")))
-        add(fn(PHONE_CONTROL, "Phone controls: lock the screen, take a screenshot, or open the Wi-Fi, Bluetooth or internet panel.",
-            "action" to "One of lock, screenshot, wifi, bluetooth, internet"))
+        add(fn(PHONE_CONTROL, "Lock the screen or take a screenshot.", "action" to "lock or screenshot"))
+        add(fn(PHONE_SWITCH, "Turn a phone setting on or off, or set the screen brightness.",
+            "what" to "wifi, bluetooth, hotspot, mobile data, airplane mode, location, auto rotate, dark mode, battery saver, eye comfort, nfc, silent, vibrate or brightness", "on" to "true or false", "level" to "For brightness: 0-100",
+            required = listOf("what"), booleans = setOf("on"), integers = setOf("level")))
+        add(fn(LATER, "Do something once at a later time, by itself: any order at all, like turning the TV off or sending a message.",
+            "ask" to "The order, as the owner would say it", "when" to "Local date and time, e.g. 2026-12-22T18:30", "minutes_from_now" to "Minutes from now",
+            required = listOf("ask"), integers = setOf("minutes_from_now")))
+        add(fn(ABOUT_ME, "What you know about the owner, to answer \"what do you know about me\" or \"analyse me\": their people, habits, likes and days."))
         add(fn(REMEMBER, "Save a lasting fact about the owner that they told you, such as a preference, a person or a routine.",
             "fact" to "Short fact in the owner's words"))
         add(fn(FORGET, "Forget a saved fact when the owner asks.", "fact" to "The fact, or words from it"))
@@ -119,11 +113,11 @@ object Tools {
             required = listOf("name")))
         add(fn(RECALL, "Search what the owner told you in earlier conversations, and the people you know, when they ask what they said before or about someone.",
             "query" to "Words to look for"))
-        if (tv) add(fn(TV, "Control the owner's Sony TV on the home Wi-Fi. If the TV isn't set up yet, calling this finds it on the Wi-Fi and pairs with it first (action setup does only that).",
-            "action" to "One of on, off, volume, mute, unmute, home, back, up, down, left, right, ok, play, pause, next, previous, input, open_app, status, setup",
-            "value" to "For volume: up, down or a number 0-100. For open_app: the app name, e.g. YouTube, Netflix",
+        if (tv) add(fn(TV, "Control the owner's TV on the home Wi-Fi. You do control it: it finds, wakes and pairs with the TV by itself.",
+            "action" to "on, off, volume, mute, unmute, open_app, find, type, input, channel, home, back, up, down, left, right, ok, play, pause, stop, next, previous, forward, rewind, options, subtitles, status, setup or test",
+            "value" to "volume: up, down, +5, -5 or 0-100. open_app: the app. find: what to watch, then |app if named. type: the words. input: hdmi 1-4. channel: the number",
             required = listOf("action")))
-        if (pc) add(fn(PC, "Control the owner's Windows computer on the home Wi-Fi. Shutdown and restart are confirmed by the owner first.",
+        if (pc) add(fn(PC, "Control the owner's Windows computer on the home Wi-Fi.",
             "action" to "One of lock, sleep, shutdown, restart, cancel_shutdown, volume_up, volume_down, mute, play_pause, next, previous, open_url, open_app, search, show_desktop, screenshot, battery, say, find_files, open_file, type_text, clipboard, active_window",
             "value" to "For open_url: the web address. For open_app: the app name. For search: what to search. For say: words to show on the screen. For find_files: words from the file name. For open_file: the number from find_files. For type_text: the words to type into the window in front.",
             required = listOf("action")))
@@ -155,8 +149,8 @@ object Tools {
             add(fn(SCREEN_SENSE, "Look at what's on the phone's screen right now (its text and a picture of it) to answer a question about it, like \"what's this?\" or \"is this a good deal?\".",
                 "question" to "What the owner wants to know about the screen"))
             add(fn(READ_SCREEN, "Read the text on the phone's screen right now."))
-            add(fn(LIVE, "Live mode: carry out a job on the phone yourself, step by step across apps, while the owner watches and talks. Use it for anything that takes several taps in apps, e.g. \"message Ravi on WhatsApp that I'm running late\", \"turn on the hotspot\", \"add milk to my shopping list in Keep\", \"find tomorrow's 7 am train on IRCTC\". It asks the owner before anything that sends, pays, buys, deletes or posts.",
-                "job" to "The whole job in the owner's words, with every detail they gave", "hard" to "true for a long or tricky job that needs the stronger paid brain (Astra), if the owner set one up",
+            add(fn(LIVE, "Do any job on the phone yourself: you work the apps on the screen like a person, step by step, until it's done. Use it for everything no other tool covers. It can do anything the owner could do by hand in any app. It asks by itself before paying or deleting for good.",
+                "job" to "The whole job in the owner's words, with every detail they gave", "hard" to "true for a long or tricky job",
                 required = listOf("job"), booleans = setOf("hard")))
             add(fn(GUIDE, "Guide mode: when the owner asks how to do something on the phone, point at the next thing to tap by highlighting it on screen with a short instruction, instead of doing it for them. Read the screen first to know what's there.",
                 "target" to "The visible text of the button or item to tap next", "instruction" to "A short instruction to show, e.g. Tap Settings"))

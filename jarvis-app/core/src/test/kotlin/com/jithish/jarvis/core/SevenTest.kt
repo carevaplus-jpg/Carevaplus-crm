@@ -192,6 +192,8 @@ class SevenTest {
         g.onOwnerProof()
         assertFalse(g.blocks(Tools.NOTIFICATIONS, voiceIdOn = true))
         g.onVoiceWake(VoiceCheck.NotOwner)
+        assertFalse(g.blocks(Tools.NOTIFICATIONS, voiceIdOn = true, locked = false), "an unlocked phone is the owner's")
+        for (free in listOf(Tools.TV, Tools.PC, Tools.VOLUME, Tools.MUSIC, Tools.TORCH, Tools.OPEN_APP)) assertFalse(g.blocks(free, voiceIdOn = true), free)
         now += VoiceGate.WINDOW_MS + 1
         assertFalse(g.blocks(Tools.MESSAGE, voiceIdOn = true), "the stranger window ends")
     }

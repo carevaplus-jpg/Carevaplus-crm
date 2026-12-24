@@ -30,11 +30,13 @@ object VoiceId {
     /** Shortest useful sample, in seconds of speech. */
     const val MIN_SECONDS = 0.6f
 
-    /** Which tools wait for the owner's voice when JARVIS was woken by voice. */
+    /**
+     * What another voice can't open on a locked phone: things that show or send what's private.
+     * 3.0.0: never the TV, music, volume, lights, the computer's buttons or anything else harmless.
+     */
     val privateTools = setOf(
-        Tools.CALL, Tools.MESSAGE, Tools.NOTIFICATIONS, Tools.CALENDAR, Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN,
-        Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET, Tools.BRIEFING, Tools.REMEMBER_PERSON, Tools.RECALL,
-        Tools.SCREEN_SENSE, Tools.PC, Tools.TV, Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE, Tools.GUIDE, Tools.LIVE,
+        Tools.MESSAGE, Tools.CALL, Tools.NOTIFICATIONS, Tools.CALENDAR, Tools.READ_SCREEN, Tools.SCREEN_SENSE,
+        Tools.RECALL, Tools.FORGET, Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE, Tools.LIVE, Tools.ABOUT_ME,
     )
 
     fun normalize(v: FloatArray): FloatArray {
@@ -81,11 +83,22 @@ object VoiceId {
         return (own.first() - 0.10f).coerceIn(floor, ceiling)
     }
 
+    const val UNSURE = 0.18f
+
+    /** Learns from a clip the owner says was them, so the same mistake isn't made twice. */
+    fun learn(p: VoiceProfile, embedding: FloatArray): VoiceProfile {
+        if (embedding.size != p.centroid.size) return p
+        val all = (p.samples.map { it.toFloatArray() } + normalize(embedding)).takeLast(12)
+        return enroll(all, p.model, p.createdAt) ?: p
+    }
+
     fun score(p: VoiceProfile, embedding: FloatArray): Float = cosine(p.centroid.toFloatArray(), embedding)
 
     fun check(p: VoiceProfile?, embedding: FloatArray?, strictness: Float = 0f): VoiceCheck {
         if (p == null || embedding == null || embedding.size != p.centroid.size) return VoiceCheck.Unknown
-        return if (score(p, embedding) >= threshold(p) + strictness) VoiceCheck.Owner else VoiceCheck.NotOwner
+        val s = score(p, embedding); val pass = threshold(p) + strictness
+        // 3.0.0: a cold, a noisy room or a far-off phone lowers the score. Only a clearly different voice is a stranger.
+        return if (s >= pass) VoiceCheck.Owner else if (s < pass - UNSURE) VoiceCheck.NotOwner else VoiceCheck.Unknown
     }
 
     /** Seconds of sound above the noise floor in a 16 kHz clip, to reject near-silent samples. */
@@ -132,8 +145,11 @@ class VoiceGate(private val now: () -> Long = System::currentTimeMillis) {
     val strangerTalking: Boolean get() = now() < strangerUntil
     val ownerVerified: Boolean get() = now() < verifiedUntil
 
-    /** True when [tool] must be refused because someone other than the owner woke JARVIS. */
-    fun blocks(tool: String, voiceIdOn: Boolean): Boolean = voiceIdOn && strangerTalking && tool in VoiceId.privateTools
+    /**
+     * True when [tool] must wait because a clearly different voice woke JARVIS on a locked phone.
+     * 3.0.0: an unlocked phone is open to whoever holds it anyway, so there nothing is refused.
+     */
+    fun blocks(tool: String, voiceIdOn: Boolean, locked: Boolean = true): Boolean = voiceIdOn && locked && strangerTalking && (tool in VoiceId.privateTools || Tools.connected(tool))
 
     companion object { const val WINDOW_MS = 2 * 60_000L }
 }

@@ -20,7 +20,7 @@ class ButlerTest {
         val p = j.systemPrompt()
         assertTrue(p.contains("butler"))
         assertTrue(p.contains("\"sir\""))
-        assertTrue(p.contains("status_briefing"))
+        assertFalse(Regex("I'm afraid").containsMatchIn(p.replace("never say \"I'm afraid\"", "")))
         val friend = Jarvis(Brain({ _, _, _ -> error("x") }, { emptyList() }), { "" }, { MemoryStore() }, { PrivacyFilter() },
             persona = { Persona(butler = false) }).systemPrompt()
         assertFalse(friend.contains("butler"))

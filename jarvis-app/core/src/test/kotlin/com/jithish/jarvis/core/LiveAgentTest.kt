@@ -29,13 +29,20 @@ class LiveAgentTest {
         assertNull(AgentParser.parse("""{"action":"tap"}"""))
     }
 
-    @Test fun riskyStepsNeedAYes() {
-        assertEquals("tap \"Send\"", AgentRisk.needsYes(AgentStep.Tap(2), chat))
-        assertNull(AgentRisk.needsYes(AgentStep.Tap(1), chats))
-        assertNotNull(AgentRisk.needsYes(AgentStep.Tap(1), ScreenView("shop", listOf(UiNode(1, "Place order", clickable = true)))))
-        assertNotNull(AgentRisk.needsYes(AgentStep.Type(1, "hi", enter = true), chat))
+    @Test fun onlyPayingAndDeletingNeedAYes() {
+        fun one(label: String, app: String = "shop") = ScreenView(app, listOf(UiNode(1, label, clickable = true)))
+        val yes = JobYes(AskRules())
+        assertNull(yes.question(AgentStep.Tap(2), chat, "message Ravi"))
+        assertNull(yes.question(AgentStep.Tap(1), chats, "message Ravi"))
+        assertNull(yes.question(AgentStep.Type(1, "hi", enter = true), chat, "message Ravi hi"))
+        assertNotNull(yes.question(AgentStep.Tap(1), one("Place order"), "order it"))
+        assertNotNull(yes.question(AgentStep.Tap(1), one("Delete"), "delete it"))
+        // Sending wasn't the owner's idea: a page can't make it so.
+        assertNotNull(yes.question(AgentStep.Tap(2), chat, "what's on this page"))
         val pw = ScreenView("bank", listOf(UiNode(1, "Password", editable = true, password = true)))
         assertNotNull(AgentRisk.blocked(AgentStep.Type(1, "secret"), pw))
+        assertNotNull(AgentRisk.blocked(AgentStep.Type(1, "1234"), ScreenView("x", listOf(UiNode(1, "Enter OTP", editable = true)))))
+        assertNull(AgentRisk.blocked(AgentStep.Type(1, "600001"), ScreenView("x", listOf(UiNode(1, "PIN code", editable = true)))))
     }
 
     private fun scripted(vararg replies: String) = object : AgentPlanner {
@@ -44,7 +51,7 @@ class LiveAgentTest {
         override suspend fun next(system: String, turn: String, image: String?): String { turns += turn; return replies[minOf(i++, replies.size - 1)] }
     }
 
-    @Test fun doesAJobAndAsksBeforeSending() = runBlocking {
+    @Test fun doesAJobWithoutAskingToSend() = runBlocking {
         val screens = ArrayDeque(listOf(home, chats, chat, chat, chats))
         var current = home
         val done = mutableListOf<String>()
@@ -62,14 +69,15 @@ class LiveAgentTest {
         val out = agent.run("tell Ravi on WhatsApp I'm running late")
         assertEquals(AgentOutcome.Finished("Told Ravi you're running late, sir.", 4), out)
         assertEquals(listOf("open WhatsApp", "tap \"Ravi\"", "type \"Running late\"", "tap \"Send\""), done)
-        assertEquals(listOf("Should I tap \"Send\"?"), asked)
+        assertTrue(asked.isEmpty())
         assertEquals(listOf("Opening WhatsApp", "Sending it"), said)
         assertTrue(planner.turns.last().contains("tap \"Send\" -> ok"))
     }
 
     @Test fun aNoStopsTheJob() = runBlocking {
-        val agent = LiveAgent(scripted("""{"action":"tap","id":2}"""), observe = { chat }, act = { _, _ -> error("must not act") }, confirm = { false }, narrate = {})
-        assertEquals(AgentOutcome.Stopped(0), agent.run("send it"))
+        val shop = ScreenView("shop", listOf(UiNode(2, "Buy now ₹499", clickable = true)))
+        val agent = LiveAgent(scripted("""{"action":"tap","id":2}"""), observe = { shop }, act = { _, _ -> error("must not act") }, confirm = { false }, narrate = {})
+        assertEquals(AgentOutcome.Stopped(0), agent.run("buy it"))
     }
 
     @Test fun stopsWhenToldAndGivesUpOnNonsense() = runBlocking {

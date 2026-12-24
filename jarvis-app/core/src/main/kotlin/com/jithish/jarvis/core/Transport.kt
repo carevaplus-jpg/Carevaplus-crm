@@ -151,7 +151,7 @@ class OkHttpTransport(
 
     private suspend fun read(r: Response, onText: (String) -> Unit): TransportResult {
         if (!r.isSuccessful) {
-            val msg = runCatching { r.body?.string() }.getOrNull().orEmpty().take(600)
+            val msg = runCatching { r.body?.string() }.getOrNull().orEmpty().take(4000)
             val retry = r.header("retry-after")?.trim()?.toDoubleOrNull()?.toLong()
             return TransportResult.Fail(r.code, msg.ifBlank { r.message }, retry)
         }

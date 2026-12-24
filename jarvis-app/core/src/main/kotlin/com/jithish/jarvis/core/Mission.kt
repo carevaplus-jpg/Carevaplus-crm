@@ -42,9 +42,13 @@ data class Mission(
 class MissionRunner(
     private val brain: Brain, private val tools: ToolRunner, private val specs: () -> List<JsonObject>, private val system: (String) -> String,
     private val clock: () -> ZonedDateTime = { ZonedDateTime.now() },
+    private val ask: suspend (String) -> Boolean = { false },
 ) {
+    private var guard = Guard(emptyList(), "", tools, ask)
     suspend fun run(goal: String, id: Long, onChange: (Mission) -> Unit): Mission {
         var m = Mission(id, goal.trim())
+        // 3.0.0: what a page or a file says can't make a mission write to anyone.
+        guard = Guard(listOf(goal), "", tools, this.ask)
         fun set(n: Mission) { m = n; onChange(n) }
         set(m)
         try {
@@ -104,7 +108,7 @@ class MissionRunner(
             msgs += Msg("assistant", said.ifBlank { null }, r.toolCalls)
             for (c in r.toolCalls) {
                 // A mission doesn't start another one inside itself.
-                val out = if (c.name == Tools.MISSION) "You're already in a mission. Do this step yourself." else runCatching { tools.run(c) }.getOrElse { if (it is CancellationException) throw it; "Failed: ${it.message}" }
+                val out = if (c.name == Tools.MISSION) "You're already in a mission. Do this step yourself." else guard.run(c)
                 msgs += Msg("tool", out.take(5000), toolCallId = c.id)
             }
         }
