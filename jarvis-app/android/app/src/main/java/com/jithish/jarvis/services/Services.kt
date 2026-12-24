@@ -421,6 +421,7 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("patterns") -> android.util.Log.i("JarvisLearn", "patterns: " + com.jithish.jarvis.core.SelfCheck.patterns())
             // 3.2.0 test hooks: stand-ins for OpenAI's sign-in and ElevenLabs; the interpreter without a microphone; how much work JARVIS has done.
             intent.hasExtra("planbase") -> e.apps.planBase = intent.getStringExtra("planbase").orEmpty()
+            intent.hasExtra("light") -> e.settings.update { it.copy(workLight = intent.getStringExtra("light") != "off") }
             intent.hasExtra("elevenbase") -> e.apps.elevenBase = intent.getStringExtra("elevenbase").orEmpty()
             // The air keyboard without a camera: a drawn hand types; and the hand reader on a picture from a file.
             intent.hasExtra("air") -> if (intent.getStringExtra("air") == "close") e.airKeys.close() else android.util.Log.i("JarvisAir", e.airKeys.open())
@@ -458,6 +459,8 @@ class JarvisAccessibility : AccessibilityService() {
     // 3.2.0: what's being listened for, when the screen last changed, and the glass pane over other apps.
     internal var watching = false; internal var chats = false; internal var working = false
     @Volatile private var changedAt = 0L
+    /** Nothing on the screen has changed since [since], so what was read then still holds. */
+    fun sameSince(since: Long) = working && changedAt < since
     val stage by lazy { Stage(this) }
 
     override fun onServiceConnected() { instance = this; attend(watching = false, chats = JarvisApp.engine.settings.value.followUps) }
@@ -522,9 +525,11 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     /** The app the owner sees: the top application window, never JARVIS's own bars and rings. */
-    fun frontApp(): String? = (appWindow()?.root ?: rootInActiveWindow)?.packageName?.toString()
+    fun frontApp(): String? = (appRoot() ?: rootInActiveWindow)?.packageName?.toString()
 
     private fun appWindow() = windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstOrNull { it.root != null }
+    /** The front app's own tree, asked for once: each ask goes to the other app and back. */
+    private fun appRoot() = windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.root }
 
     @androidx.annotation.RequiresApi(30)
     private suspend fun shoot(take: (java.util.concurrent.Executor, TakeScreenshotCallback) -> Unit): android.graphics.Bitmap? {
@@ -592,7 +597,7 @@ class JarvisAccessibility : AccessibilityService() {
 
     /** A numbered list of what's on screen now: visible items with text, or that can be tapped or typed in. */
     @Synchronized fun snapshot(): com.jithish.jarvis.core.ScreenView {
-        val root = appWindow()?.root ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
+        val root = appRoot() ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
         val out = mutableListOf<com.jithish.jarvis.core.UiNode>()
         val map = HashMap<Int, AccessibilityNodeInfo>()
         val r = android.graphics.Rect()

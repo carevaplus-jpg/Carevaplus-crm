@@ -1242,16 +1242,20 @@ class Engine(private val context: Context) {
         fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null) }
         /** Looking (ms, times) and acting (ms), so a slow job can be told from a slow brain. */
         val spent = LongArray(3)
+        // The last look, while nothing has been touched since: the check before "done" needn't read a still screen twice.
+        var last: com.jithish.jarvis.core.ScreenView? = null; var lastEyes: JarvisAccessibility? = null; var lookedAt = 0L
         val agent = com.jithish.jarvis.core.LiveAgent(
             planner = planner,
             observe = { picture ->
-                val from = android.os.SystemClock.elapsedRealtime(); val eyes = currentEyes()
-                var view = eyes.look()
+                val from = android.os.SystemClock.elapsedRealtime(); val eyes = currentEyes(); val since = android.os.SystemClock.uptimeMillis()
+                val still = last?.takeIf { !picture && lastEyes === eyes && eyes.sameSince(lookedAt) }
+                var view = still ?: eyes.look()
                 // Between screens the app window can be briefly empty: look again.
                 repeat(10) { if (view.nodes.isEmpty() || view.app.isBlank()) { delay(150); view = currentEyes().look() } }
                 // 1.1.0: when an app shows little text (a game, a map, a web page), look at a picture too.
                 val wantPicture = picture || (astra == null && freeEyes.isNotEmpty() && view.nodes.count { it.label.isNotBlank() } < 4)
-                spent[0] += android.os.SystemClock.elapsedRealtime() - from; spent[1]++
+                if (still == null) { spent[0] += android.os.SystemClock.elapsedRealtime() - from; spent[1]++; lookedAt = since; android.util.Log.i("JarvisLive", "look: ${android.os.SystemClock.elapsedRealtime() - from} ms, ${view.nodes.size} things") }
+                last = view.takeIf { it.nodes.isNotEmpty() }; lastEyes = eyes
                 if (!wantPicture) view else {
                     capturing = true
                     val bmp = try { runCatching { eyes.capture() }.getOrNull() } finally { capturing = false }
@@ -1259,7 +1263,7 @@ class Engine(private val context: Context) {
                 }
             },
             act = { step, view ->
-                val from = android.os.SystemClock.elapsedRealtime()
+                val from = android.os.SystemClock.elapsedRealtime(); last = null
                 when (step) {
                     is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().settle(least = 500, most = 2600, quiet = 300) }
                     else -> currentEyes().agentAct(step, view)
