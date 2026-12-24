@@ -23,6 +23,12 @@ object Providers {
         // Groq's vision page (Dec 2026): qwen/qwen3.8-27b takes up to 3 images per request.
         visionModels = listOf("qwen/qwen3.8-27b"),
     )
+    /** 3.0.0: Google's free tier (Dec 2026): roomy enough for long jobs, and it can see. */
+    val GEMINI = Provider(
+        "gemini", "Gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "https://aistudio.google.com/apikey",
+        listOf("gemini-3.8-flash", "gemini-3.5-flash-lite"),
+        visionModels = listOf("gemini-3.8-flash"),
+    )
     val CEREBRAS = Provider(
         "cerebras", "Cerebras", "https://api.cerebras.ai/v1", "https://cloud.cerebras.ai",
         listOf("gpt-oss-120b", "llama-3.3-70b"),
@@ -38,7 +44,7 @@ object Providers {
     /** The owner's own model, for example on Modal. Off until a web address is set. */
     val CUSTOM = Provider("custom", "Your own model", "", "https://modal.com", emptyList())
 
-    val all = listOf(GROQ, CEREBRAS, OPENROUTER, NVIDIA, CUSTOM)
+    val all = listOf(GROQ, GEMINI, CEREBRAS, OPENROUTER, NVIDIA, CUSTOM)
 
     fun byId(id: String) = all.firstOrNull { it.id == id }
 }
@@ -57,7 +63,7 @@ data class Route(
     val own: Boolean get() = baseUrl.startsWith("http://") || baseUrl.contains(".ts.net")
 
     /** gpt-oss models answer faster with little hidden reasoning; only Groq takes this setting. */
-    val reasoningEffort: String? get() = if (providerId == "groq" && model.contains("gpt-oss")) "low" else null
+    val reasoningEffort: String? get() = if (providerId == "groq" && model.contains("gpt-oss") || providerId == "gemini") "low" else null
 }
 
 /** What the owner has set up: keys, model lists and the optional own model. */
