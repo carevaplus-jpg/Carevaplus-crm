@@ -36,7 +36,7 @@ import kotlinx.coroutines.launch
 
 /** 3.0.0: the new pages, joined to the engine. */
 @Composable
-private fun Page(engine: Engine, state: UiState, content: @Composable (Modifier) -> Unit) = Box(Modifier.fillMaxSize()) {
+internal fun Page(engine: Engine, state: UiState, content: @Composable (Modifier) -> Unit) = Box(Modifier.fillMaxSize()) {
     content(Modifier.safeDrawingPadding().imePadding())
     state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
 }

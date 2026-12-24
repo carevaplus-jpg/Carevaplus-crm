@@ -102,7 +102,7 @@ adb shell input keyevent 4; sleep 2; adb shell am force-stop $PKG; sleep 1; adb 
 tap "content-desc:What I know about you"; sleep 3; expect "filter coffee"; tap "Forget: "; sleep 2; shot 23-forgotten; adb shell input keyevent 4; sleep 2
 
 # 8. Settings with the new doors, then the icon among the phone's own.
-tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3.0" /tmp/ui.xml && break; down; done; shot 24-settings; adb shell input keyevent 4; sleep 1
+tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3\.[0-9]" /tmp/ui.xml && break; down; done; shot 24-settings; adb shell input keyevent 4; sleep 1
 adb shell input keyevent 3; sleep 2; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*20/100)) 300; sleep 3; shot 25-app-drawer
 
 adb logcat -d | grep -E "Jarvis(Tv|Later|Apps|Know|Send|Needs|Live|Brain)" > "$OUT/log.txt"

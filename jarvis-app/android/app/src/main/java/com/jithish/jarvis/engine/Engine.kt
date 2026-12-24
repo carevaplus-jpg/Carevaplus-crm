@@ -124,6 +124,10 @@ sealed class UiEvent {
     data object Know : UiEvent()
     data object Apps : UiEvent()
     data object CheckUp : UiEvent()
+    /** 3.1.0: what the owner taught, the business, and who waits for an answer. */
+    data object Taught : UiEvent()
+    data object Business : UiEvent()
+    data object Replies : UiEvent()
 }
 
 data class UiState(
@@ -182,8 +186,10 @@ class Engine(private val context: Context) {
     val mood: StateFlow<Mood> = _mood.asStateFlow()
 
     /** Runs each tool, keeping private ones from a voice that isn't the owner's, and noting routines. */
-    private val toolRunner = ToolRunner { call ->
+    private val toolRunner = ToolRunner { asked ->
         val s = settings.value
+        // 3.1.0: with the names the owner has put right.
+        val call = learner.mend(asked)
         if (voiceGate.blocks(call.name, s.voiceId && voiceIds.profile != null, sensors.locked())) {
             _state.update { it.copy(guarded = true) }
             return@ToolRunner "That didn't sound like you, and the phone is locked, so I've kept it. Unlock the phone and it's done; if it was you, tap \"That was me\" in JARVIS and I'll learn."
@@ -194,6 +200,8 @@ class Engine(private val context: Context) {
             if (!confirm("Should I go ahead: $what?", call.arguments.trim('{', '}').take(200), "Yes")) return@ToolRunner "The owner said no to that. Leave it."
         }
         val out = actions.run(call)
+        // 3.1.0: writing or calling back answers whoever was waiting.
+        if ((call.name == Tools.MESSAGE && out.startsWith("Sent to")) || (call.name == Tools.CALL && !com.jithish.jarvis.core.ToolTalk.failed(out))) scope.launch { learner.answered(null, (call.str("to") ?: call.str("who")).orEmpty()) }
         if (s.lifeMemory && !com.jithish.jarvis.core.ToolTalk.failed(out)) life.habitFor(call)?.let { (key, label) -> life.noteHabit(key, label, call.name, call.arguments); saveLife() }
         out
     }
@@ -216,7 +224,10 @@ class Engine(private val context: Context) {
         tvTalk = { tv.talk() },
         ask = { q -> ask(q) },
         connected = { text -> apps.desk.specs(text) },
-        knows = { _ -> apps.desk.names().takeIf { it.isNotEmpty() }?.let { "Apps connected to you: ${it.joinToString(", ")}." } },
+        knows = { q -> listOfNotNull(learner.promptFor(q).takeIf { it.isNotBlank() }, apps.desk.names().takeIf { it.isNotEmpty() }?.let { "Apps connected to you: ${it.joinToString(", ")}." }).joinToString("\n") },
+        // 3.1.0
+        taught = { learner.jobs.names },
+        more = { learner.ready().isNotEmpty() to settings.value.followUps },
     )
 
     private fun pcSet(s: com.jithish.jarvis.data.AppSettings) = s.pcAddress.isNotBlank() && s.pcCode.isNotBlank()
@@ -608,16 +619,17 @@ class Engine(private val context: Context) {
         }
     }
 
-    private fun postHeadsUp(text: String) = runCatching {
+    private fun postHeadsUp(text: String, page: String = "") = runCatching {
         val nm = context.getSystemService(android.app.NotificationManager::class.java)
         nm.createNotificationChannel(android.app.NotificationChannel("headsups", "Heads-ups", android.app.NotificationManager.IMPORTANCE_DEFAULT))
-        val open = android.app.PendingIntent.getActivity(context, 7, Intent(context, MainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE)
+        val open = android.app.PendingIntent.getActivity(context, if (page.isEmpty()) 7 else 8, Intent(context, MainActivity::class.java).apply { if (page.isNotEmpty()) putExtra(page, true) }, android.app.PendingIntent.FLAG_IMMUTABLE)
         nm.notify(text.hashCode(), android.app.Notification.Builder(context, "headsups")
             .setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile).setContentTitle("JARVIS").setContentText(text)
             .setContentIntent(open).setAutoCancel(true).build())
     }
 
     fun stopAll() {
+        learner.stopJob()
         stopLive(quiet = true)
         textSink = null
         offline.stop()
@@ -638,7 +650,11 @@ class Engine(private val context: Context) {
         submit(text)
     }
 
-    fun submit(text: String) {
+    fun submit(text: String) = submit(text, false)
+    /** 3.1.0: the order a lesson or a correction stands for, on the owner's behalf. */
+    fun submitAgain(text: String) = submit(text, true)
+
+    private fun submit(text: String, again: Boolean) {
         val clean = text.trim()
         if (clean.isEmpty()) return
         // 3.0.0: a yes or no, typed or said, answers the question on the screen and doesn't start something new.
@@ -647,6 +663,8 @@ class Engine(private val context: Context) {
         cancelTurn()
         speaker.stop()
         lastSaid = clean
+        // 3.1.0: corrections, taught jobs, the business and waiting messages.
+        if (!tv.isCode(clean) && (live == null || learner.watching) && learner.heard(clean, again)) return
         // The TV's pairing code, read out while the TV waits for it.
         if (tv.isCode(clean)) {
             runTurn(clean) { onText, onStatus -> onStatus("Pairing with the TV"); val t = tv.code(clean); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
@@ -761,7 +779,7 @@ class Engine(private val context: Context) {
     }
 
     /** A turn worked out on the phone, without the brain. */
-    private fun onPhone(clean: String, tool: String, work: () -> String) = runTurn(clean) { onText, _ ->
+    internal fun onPhone(clean: String, tool: String, work: () -> String) = runTurn(clean) { onText, _ ->
         val t = withContext(Dispatchers.Main) { work() }
         if (t.isNotBlank()) onText(t)
         Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", tool)
@@ -777,17 +795,18 @@ class Engine(private val context: Context) {
     /** The owner's own last words: what a job in their apps is held against. */
     @Volatile private var lastSaid = ""
 
-    private fun runTurn(clean: String, listenAfter: Boolean = false, work: suspend (onText: (String) -> Unit, onStatus: (String) -> Unit) -> Turn) {
+    internal fun runTurn(clean: String, listenAfter: Boolean = false, work: suspend (onText: (String) -> Unit, onStatus: (String) -> Unit) -> Turn) {
         addLine(true, clean)
         _state.update { it.copy(phase = Phase.Thinking, heard = clean, reply = "", status = "Thinking", level = 0f, notice = null) }
         val s = settings.value
         configureVoice()
         sounds.enabled = s.sounds
+        learner.begins()
         turnJob = scope.launch {
             val chunker = SentenceChunker(eagerFirst = s.quickTurns)
             val live = StringBuilder()
             var spokeAny = false
-            val turn = withContext(Dispatchers.Default) {
+            val asked = withContext(Dispatchers.Default) {
                 work(
                     { piece ->
                         synchronized(live) { live.append(piece) }
@@ -797,17 +816,21 @@ class Engine(private val context: Context) {
                     { status -> _state.update { it.copy(status = status) } },
                 )
             }
+            // 3.1.0: what a correction taught is said at the end of the answer.
+            val more = learner.after(clean, asked)
+            val turn = if (more.isBlank()) asked else asked.copy(reply = asked.reply + more)
+            if (more.isNotBlank() && s.speakReplies) chunker.push(more).forEach { if (speaker.speak(Speakable.of(it))) spokeAny = true }
             if (s.speakReplies) chunker.flush()?.let { if (speaker.speak(Speakable.of(it))) spokeAny = true }
             history += turn.newMessages
             if (history.size > 40) history = history.takeLast(40).toMutableList()
             // 0.7.0: remember the exchange (never private ones), so it can be recalled days later.
-            if (s.lifeMemory && !turn.failed && turn.lastTool == null && clean != "Hey Jarvis" && clean != "Status report") {
+            if (s.lifeMemory && !turn.failed && !turn.hush && turn.lastTool == null && clean != "Hey Jarvis" && clean != "Status report") {
                 life.recordExchange(clean, turn.reply, private = PrivacyFilter(s.privateWords).reason(clean) != null)
                 saveLife()
             }
             val from = if (turn.source == "phone") "on your phone" else turn.source
             // 2.0.0: the conversation is kept, encrypted, so a restart doesn't wipe it. Private exchanges never are.
-            if (s.lifeMemory && !turn.failed && clean != "Hey Jarvis" && turn.reply.isNotBlank() && PrivacyFilter(s.privateWords).reason(clean) == null) {
+            if (s.lifeMemory && !turn.failed && !turn.hush && clean != "Hey Jarvis" && turn.reply.isNotBlank() && PrivacyFilter(s.privateWords).reason(clean) == null) {
                 talk = com.jithish.jarvis.core.Talk.add(talk, clean, turn.reply, from, System.currentTimeMillis()); val now = talk
                 scope.launch(Dispatchers.IO) { store.put(TALK_KEY, com.jithish.jarvis.core.Talk.toJson(now)) }
             }
@@ -904,7 +927,7 @@ class Engine(private val context: Context) {
 
     fun forgetFact(id: Long) { memory.remove(id); saveMemory() }
 
-    fun forgetEverything() { forgetTalk(); clearConversation(); memory.clear(); history.clear(); life.clear(); saveMemory(); saveLife() }
+    fun forgetEverything() { learner.forgetAll(); forgetTalk(); clearConversation(); memory.clear(); history.clear(); life.clear(); saveMemory(); saveLife() }
 
     private fun saveMemory() {
         store.put(MEMORY_KEY, memory.toJson()); store.put(GONE_KEY, memory.goneJson())
@@ -1345,6 +1368,7 @@ class Engine(private val context: Context) {
 
     /** Stops the live job at once (the Stop button, "stop", or a tap on the reactor). */
     fun stopLive(quiet: Boolean = false) {
+        if (!quiet) learner.stopJob()
         val a = live ?: return
         a.stop()
         live = null
@@ -1661,6 +1685,27 @@ class Engine(private val context: Context) {
         android.util.Log.i("JarvisKnow", "looked back: ${memory.all.size - was} new")
     }
 
+    // ---------- 3.1.0: what the learner needs from here ----------
+
+    val learner by lazy { Learner(this, context, store, scope) }
+    internal val idle: Boolean get() = _state.value.phase == Phase.Idle && _state.value.confirm == null && live == null && !speaker.isSpeaking
+    internal suspend fun act(c: ToolCall): String = toolRunner.run(c)
+    internal suspend fun think(text: String, onText: (String) -> Unit, onStatus: (String) -> Unit, ready: List<ToolCall>?) = jarvis.handle(text, history.toList(), onText, onStatus, ready = ready)
+    internal fun isContact(name: String) = actions.isContact(name)
+    internal fun isApp(name: String) = actions.isApp(name)
+    internal suspend fun openPackage(pkg: String) = actions.openPackage(pkg)
+    /** The owner's own words for a job JARVIS carries on by eye. */
+    internal fun ownerAsked(words: String) { lastSaid = words }
+    internal fun keepWay(text: String): Long? = memory.add(text, "way", "told")?.id.also { saveMemory() }
+    /** Says a question nobody asked for yet, then listens for the answer. */
+    internal fun askAloud(line: String) { tell(line); scope.launch { delay(400); var t = 0; while (speaker.isSpeaking && t < 12_000) { delay(150); t += 150 }; if (_state.value.phase == Phase.Idle && hasMicPermission()) startListening(quiet = true) } }
+    /** Who still waits: [count] for the notification, which anyone may see; [aloud] with names only when the phone is open. */
+    internal fun follow(count: String, aloud: String?) {
+        if (aloud != null && activityVisible) notice(aloud) else postHeadsUp(count, MainActivity.EXTRA_REPLIES)
+        val audio = context.getSystemService(AudioManager::class.java)
+        if (aloud != null && settings.value.speakReplies && settings.value.headsUps && audio.ringerMode == AudioManager.RINGER_MODE_NORMAL && audio.mode == AudioManager.MODE_NORMAL && !audio.isMusicActive) tell(aloud)
+    }
+
     /** Work started from a page that should finish even when the page is left. */
     fun go(work: suspend () -> Unit) { scope.launch { work() } }
 
@@ -1971,6 +2016,7 @@ class Engine(private val context: Context) {
     /** Keeps the mood in step with the clock, and the proactive extras of 0.7. */
     private fun lifeLoop() = scope.launch {
         while (true) {
+            runCatching { learner.tick() }
             runCatching {
                 val now = java.time.ZonedDateTime.now()
                 _mood.value = Mood.at(now)

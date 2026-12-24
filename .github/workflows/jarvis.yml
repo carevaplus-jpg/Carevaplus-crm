@@ -2,7 +2,7 @@ name: JARVIS app (jarvis-app)
 
 on:
   push:
-    branches: ['claude/jarvis-app']
+    branches: ['claude/jarvis-app', 'claude/jarvis-app-31']
     paths: ['jarvis-app/**', '.github/workflows/jarvis.yml']
   workflow_dispatch:
 
@@ -65,12 +65,12 @@ jobs:
         run: |
           cd out
           echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
-          git init -q -b claude/jarvis-app-build
+          git init -q -b ${GITHUB_REF_NAME}-build
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "JARVIS build outputs from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:claude/jarvis-app-build
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-build
     permissions:
       contents: write
 
@@ -171,12 +171,12 @@ jobs:
         run: |
           mkdir -p test-out && cd test-out
           echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
-          git init -q -b claude/jarvis-app-test
+          git init -q -b ${GITHUB_REF_NAME}-test
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "JARVIS emulator-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:claude/jarvis-app-test
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test
 
   upgrade-test:
     needs: test-apks
@@ -211,12 +211,12 @@ jobs:
         run: |
           mkdir -p test-out && cd test-out
           echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
-          git init -q -b claude/jarvis-app-test-upgrade
+          git init -q -b ${GITHUB_REF_NAME}-test-upgrade
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "JARVIS upgrade-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:claude/jarvis-app-test-upgrade
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-upgrade
 
   studio-test:
     needs: test-apks
@@ -251,12 +251,12 @@ jobs:
         run: |
           mkdir -p test-out && cd test-out
           echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
-          git init -q -b claude/jarvis-app-test-studio
+          git init -q -b ${GITHUB_REF_NAME}-test-studio
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "JARVIS studio-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:claude/jarvis-app-test-studio
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-studio
 
   desk-test:
     needs: test-apks
@@ -291,12 +291,12 @@ jobs:
         run: |
           mkdir -p test-out && cd test-out
           echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
-          git init -q -b claude/jarvis-app-test-desk
+          git init -q -b ${GITHUB_REF_NAME}-test-desk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "JARVIS desk-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:claude/jarvis-app-test-desk
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-desk
 
   core-test:
     needs: test-apks
@@ -331,9 +331,49 @@ jobs:
         run: |
           mkdir -p test-out && cd test-out
           echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
-          git init -q -b claude/jarvis-app-test-core
+          git init -q -b ${GITHUB_REF_NAME}-test-core
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "JARVIS core-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:claude/jarvis-app-test-core
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-core
+
+  learn-test:
+    needs: test-apks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: /tmp/apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Try corrections, jobs shown once, the business and waiting messages
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash jarvis-app/android/scripts/emulator-test-31.sh /tmp/apks/jarvis-test.apk test-out
+      - name: Publish test results
+        if: always()
+        run: |
+          mkdir -p test-out && cd test-out
+          echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
+          git init -q -b ${GITHUB_REF_NAME}-test-learn
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "JARVIS learn-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-learn

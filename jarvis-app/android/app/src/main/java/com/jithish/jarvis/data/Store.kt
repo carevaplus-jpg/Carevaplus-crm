@@ -239,6 +239,14 @@ data class AppSettings(
     /** Services added by their address, as JSON (see core ExtraApps). */
     val extraApps: String = "[]",
     val upgraded30: Boolean = false,
+    // 3.1.0
+    /** Keep what the owner puts right, and use it next time. */
+    val learnFixes: Boolean = true,
+    /** Notice messages the owner hasn't answered, after this many minutes, and get replies ready. */
+    val followUps: Boolean = true,
+    val followMinutes: Int = 120,
+    /** Let the cloud brain write those replies; it never sees names, numbers or private messages. */
+    val followCloud: Boolean = true,
 ) {
     val askRules get() = com.jithish.jarvis.core.AskRules(askPay, askErase, askReach)
 

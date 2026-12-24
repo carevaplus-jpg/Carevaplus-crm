@@ -62,12 +62,12 @@ import com.jithish.jarvis.core.TvOrder
 private val tvGold = Color(0xFFFFB454)
 
 @Composable
-private fun Deck(title: String, sub: String, tint: Color, inset: Modifier, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) = HoloRoom(tint) {
+internal fun Deck(title: String, sub: String, tint: Color, inset: Modifier, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) = HoloRoom(tint) {
     Column(Modifier.fillMaxSize().then(inset).padding(horizontal = 18.dp).verticalScroll(rememberScrollState())) { HoloTop(title, sub, onBack, tint = tint); content(); Spacer(Modifier.height(44.dp)) }
 }
 
 @Composable
-private fun ThreePanel(strong: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), strong = strong).padding(16.dp), content = content)
+internal fun ThreePanel(strong: Boolean = false, content: @Composable ColumnScope.() -> Unit) = Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), strong = strong).padding(16.dp), content = content)
 
 /** A box to type in, with what it's for above it. */
 @Composable
@@ -281,7 +281,7 @@ fun KnowDeck(f: KnowFace, a: KnowActs, inset: Modifier, onBack: () -> Unit) = De
 private fun monthDay(md: String) = runCatching { java.time.MonthDay.parse("--$md").format(java.time.format.DateTimeFormatter.ofPattern("d MMMM", java.util.Locale.ENGLISH)) }.getOrDefault(md)
 
 @Composable
-private fun Cross(what: String, onClick: () -> Unit) = Box(Modifier.size(42.dp).springClick(onClick).semantics { contentDescription = what }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) }
+internal fun Cross(what: String, onClick: () -> Unit) = Box(Modifier.size(42.dp).springClick(onClick).semantics { contentDescription = what }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) }
 
 @Composable
 private fun FactLine(x: Fact, a: KnowActs) {

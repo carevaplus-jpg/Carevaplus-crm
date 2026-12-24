@@ -79,6 +79,8 @@ object Toolbox {
     private val groups: List<Pair<Regex, List<String>>> = listOf(
         """call|ring|dial|phone|kupp?idu|கால்|கூப்பிடு|போன்""" to listOf(Tools.CALL),
         """messag|msg|whats|text|sms|send|tell|reply|say to|inform|let .* know|anupp|sollu|அனுப்பு|சொல்லு|மெசேஜ்|வாட்ஸ்|wish""" to listOf(Tools.MESSAGE, Tools.NOTIFICATIONS),
+        """unanswered|waiting for|pending (?:messages?|repl)|haven.?t (?:i )?(?:answered|replied)|not replied|reply pannala|ரிப்ளை""" to listOf(Tools.WAITING),
+        """careva|kojiba|dut(?:y|ies)|patients?|staff|enquir|leads?|orders?|sales?|sold|stock|business|bills?|டியூட்டி|ஆர்டர்|சேல்ஸ்|பிசினஸ்""" to listOf(Tools.BUSINESS),
         """notif|unread|missed|who (?:called|messaged|texted)|new message|அறிவிப்பு""" to listOf(Tools.NOTIFICATIONS),
         """alarm|wake me|அலாரம்""" to listOf(Tools.ALARM), """timer|countdown|டைமர்""" to listOf(Tools.TIMER),
         """remind|later|tomorrow|tonight|\bat \d|in \d+ (?:min|hour|sec)|after \d|schedule|நினைவூட்டு|நாளை|naalai""" to listOf(Tools.REMINDER, Tools.LATER, Tools.ALARM),

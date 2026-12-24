@@ -414,6 +414,11 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("ring") -> com.jithish.jarvis.engine.ReminderAlarms.list().lastOrNull()?.let { com.jithish.jarvis.engine.ReminderAlarms.ring(context, it.id) }
             intent.hasExtra("webbase") -> e.webLookupBase = intent.getStringExtra("webbase").orEmpty()
             intent.hasExtra("announce") -> e.onNotification(com.jithish.jarvis.core.Incoming("WhatsApp", "com.whatsapp", intent.getStringExtra("announce").orEmpty(), "Are you free at 6?"))
+            // 3.1.0 test hooks: a message waiting since some minutes ago; the minute's look; a stand-in business server; every pattern read once by Android's own engine.
+            intent.hasExtra("waits") -> { e.learner.came(intent.getStringExtra("waitspkg") ?: "com.whatsapp", intent.getStringExtra("waits").orEmpty(), intent.getStringExtra("text").orEmpty(), System.currentTimeMillis() - intent.getIntExtra("ago", 180) * 60_000L, false, false); kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { e.learner.tick() } }
+            intent.hasExtra("bizbase") -> { e.learner.bizBase = intent.getStringExtra("bizbase").orEmpty(); e.learner.connect(intent.getStringExtra("biz").orEmpty(), "owner@example.com", "stand-in") }
+            intent.hasExtra("taughtdone") -> e.learner.finish(null)
+            intent.hasExtra("patterns") -> android.util.Log.i("JarvisLearn", "patterns: " + com.jithish.jarvis.core.SelfCheck.patterns())
             intent.hasExtra("motion") -> runCatching { com.jithish.jarvis.core.Motion.valueOf(intent.getStringExtra("motion").orEmpty()) }.getOrNull()?.let(e::onMotion)
             else -> e.onWake()
         }
@@ -442,8 +447,13 @@ class BootReceiver : android.content.BroadcastReceiver() {
 class JarvisAccessibility : AccessibilityService() {
     private var bubble: TextView? = null
 
-    override fun onServiceConnected() { instance = this }
+    override fun onServiceConnected() { instance = this; attend(watching = false, chats = JarvisApp.engine.settings.value.followUps) }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // 3.1.0: the owner is showing JARVIS a job, or just pressed Send in a chat.
+        if (event != null) JarvisApp.engine.learner.let { l ->
+            l.hand?.event(event)
+            if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED && l.chatsOn) runCatching { sentByHand(event) }.getOrNull()?.let { (pkg, who) -> l.answered(pkg, who) }
+        }
         // 0.9.0: the guide ring goes once the screen changes (the owner tapped something).
         if (guide != null && event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) android.os.Handler(mainLooper).postDelayed({ removeGuide() }, 400)
     }
@@ -571,7 +581,7 @@ class JarvisAccessibility : AccessibilityService() {
                         id = id, text = if (n.isPassword) "" else text.take(120), desc = (desc.ifEmpty { hint }).take(120), kind = kind,
                         left = r.left, top = r.top, right = r.right, bottom = r.bottom,
                         clickable = n.isClickable || n.isLongClickable, editable = n.isEditable, scrollable = n.isScrollable,
-                        checked = if (n.isCheckable) n.isChecked else null, password = n.isPassword,
+                        checked = if (n.isCheckable) n.isChecked else null, password = n.isPassword, viewId = n.viewIdResourceName.orEmpty(),
                     )
                     map[id] = n
                 }
@@ -839,6 +849,7 @@ class NotificationReader : NotificationListenerService() {
         val isCall = n.category == Notification.CATEGORY_CALL
         if ((n.flags and Notification.FLAG_GROUP_SUMMARY) != 0) return
         if (sbn.isOngoing && !isCall) return
+        follow(sbn)
         // Only new things, not updates to old ones.
         val now = System.currentTimeMillis()
         if (now - sbn.postTime > 10_000) return
@@ -853,6 +864,26 @@ class NotificationReader : NotificationListenerService() {
         val incoming = com.jithish.jarvis.core.Incoming(app, sbn.packageName, title, if (isCall && text.isBlank()) "Incoming call" else text,
             category = if (isCall) "call" else n.category, ongoing = sbn.isOngoing && !isCall)
         android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching { com.jithish.jarvis.JarvisApp.engine.onNotification(incoming) } }
+    }
+
+    /** 3.1.0: who wrote, for the messages still waiting for an answer. Also sees an answer given from the notification itself. */
+    private fun follow(sbn: StatusBarNotification) = runCatching {
+        if (sbn.packageName !in com.jithish.jarvis.core.Chats.apps || sbn.notification.category == Notification.CATEGORY_CALL) return@runCatching
+        val x = sbn.notification.extras
+        val group = Build.VERSION.SDK_INT >= 28 && x.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION)
+        val title = (x.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE) ?: x.getCharSequence(Notification.EXTRA_TITLE))?.toString()?.replace(Regex(""" \(\d+ (?:new )?messages?\)$"""), "").orEmpty()
+        @Suppress("DEPRECATION") val lines = x.getParcelableArray(Notification.EXTRA_MESSAGES).orEmpty().mapNotNull { it as? Bundle }
+        val last = lines.lastOrNull(); val mine = last != null && last.getCharSequence("sender").isNullOrEmpty() && (Build.VERSION.SDK_INT < 28 || last.get("sender_person") == null)
+        val text = (last?.getCharSequence("text") ?: x.getCharSequence(Notification.EXTRA_TEXT))?.toString().orEmpty()
+        val at = last?.getLong("time")?.takeIf { it > 0 } ?: sbn.postTime
+        android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching { JarvisApp.engine.learner.came(sbn.packageName, title, text, at, group, mine) } }
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification?, rankingMap: RankingMap?, reason: Int) {
+        // The app took it away itself, or it was tapped: the owner has the chat open somewhere.
+        if (sbn == null || reason != REASON_APP_CANCEL && reason != REASON_CLICK) return
+        val title = sbn.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        android.os.Handler(android.os.Looper.getMainLooper()).post { runCatching { JarvisApp.engine.learner.gone(sbn.packageName, title) } }
     }
 
     /** App names of waiting notifications, newest first. */

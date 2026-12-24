@@ -131,17 +131,17 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(EXTRA_WORKBENCH)
             workbenchRequest.value++
         }
-        for ((extra, to) in listOf(EXTRA_STUDIO to Screen.Studio, EXTRA_MISSIONS to Screen.Missions, EXTRA_APPS to Screen.Apps)) if (intent?.getBooleanExtra(extra, false) == true) { intent.removeExtra(extra); screenRequest.value = (screenRequest.value.first + 1) to to }
+        for ((extra, to) in listOf(EXTRA_STUDIO to Screen.Studio, EXTRA_MISSIONS to Screen.Missions, EXTRA_APPS to Screen.Apps, EXTRA_REPLIES to Screen.Replies)) if (intent?.getBooleanExtra(extra, false) == true) { intent.removeExtra(extra); screenRequest.value = (screenRequest.value.first + 1) to to }
         intent?.getStringExtra(EXTRA_PERMISSION)?.let { p -> intent.removeExtra(EXTRA_PERMISSION); permissionRequest.value = (permissionRequest.value.first + 1) to p }
         if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true || intent?.action == Intent.ACTION_ASSIST) {
             listenRequest.value++
         }
     }
 
-    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_STUDIO = "studio"; const val EXTRA_MISSIONS = "missions"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview"; const val EXTRA_APPS = "apps"; const val EXTRA_PERMISSION = "permission" }
+    companion object { const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_STUDIO = "studio"; const val EXTRA_MISSIONS = "missions"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview"; const val EXTRA_APPS = "apps"; const val EXTRA_REPLIES = "replies"; const val EXTRA_PERMISSION = "permission" }
 }
 
-enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench, Studio, Missions, Tv, Apps, Know, CheckUp }
+enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench, Studio, Missions, Tv, Apps, Know, CheckUp, Taught, Business, Replies }
 
 @Composable
 fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, upgradeRequest: Pair<Int, Boolean> = 0 to false, screenRequest: Pair<Int, Screen> = 0 to Screen.Home, permissionRequest: Pair<Int, String> = 0 to "") {
@@ -204,6 +204,9 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 UiEvent.Apps -> screen = Screen.Apps
                 UiEvent.Know -> screen = Screen.Know
                 UiEvent.CheckUp -> screen = Screen.CheckUp
+                UiEvent.Taught -> screen = Screen.Taught
+                UiEvent.Business -> screen = Screen.Business
+                UiEvent.Replies -> screen = Screen.Replies
                 is UiEvent.Workbench -> screen = if (e.open) Screen.Workbench else Screen.Home
             }
         }
@@ -214,7 +217,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
 
     val backdrop: @Composable (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) -> Unit = { inner ->
         // Full-screen pictures bring their own room.
-        if (screen in setOf(Screen.Studio, Screen.Missions, Screen.Vision, Screen.Tv, Screen.Apps, Screen.Know, Screen.CheckUp) || (screen == Screen.Home && settingsNow.homeLook == "voice")) Box(Modifier.fillMaxSize().background(Color(0xFF020409)), content = inner)
+        if (screen in setOf(Screen.Studio, Screen.Missions, Screen.Vision, Screen.Tv, Screen.Apps, Screen.Know, Screen.CheckUp, Screen.Taught, Screen.Business, Screen.Replies) || (screen == Screen.Home && settingsNow.homeLook == "voice")) Box(Modifier.fillMaxSize().background(Color(0xFF020409)), content = inner)
         else HoloRoom(if (state.phase == Phase.Thinking) J.violet else J.cyan, content = inner)
     }
     backdrop {
@@ -250,6 +253,9 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 Screen.Apps -> AppsScreen(engine, state, onBack = { screen = Screen.Home })
                 Screen.Know -> KnowScreen(engine, state, onBack = { screen = Screen.Home })
                 Screen.CheckUp -> CheckScreen(engine, state, onBack = { screen = Screen.Home }, onTv = { screen = Screen.Tv }, onSettings = { screen = Screen.Settings })
+                Screen.Taught -> TaughtScreen(engine, state, onBack = { screen = Screen.Home })
+                Screen.Business -> BusinessScreen(engine, state, onBack = { screen = Screen.Home })
+                Screen.Replies -> RepliesScreen(engine, state, onBack = { screen = Screen.Home })
                 Screen.Memory -> MemoryScreen(engine, onBack = { screen = Screen.Settings })
             }
         }

@@ -43,6 +43,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET, Tools.CALENDAR,
         Tools.REMEMBER_PERSON, Tools.RECALL, Tools.SCREEN_SENSE, Tools.PC,
         Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE, Tools.GUIDE, Tools.LIVE,
+        Tools.TAUGHT, Tools.WAITING,
     )
 
     override suspend fun run(call: ToolCall): String {
@@ -96,6 +97,10 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.STUDIO -> withContext(Dispatchers.Main) { engine.openStudio(true, when (call.str("kind").orEmpty().lowercase().trim()) { "plan", "floor plan", "floor" -> com.jithish.jarvis.core.StudioKind.PLAN; "logo", "shape", "drawing" -> com.jithish.jarvis.core.StudioKind.SHAPE; "photo" -> com.jithish.jarvis.core.StudioKind.PHOTO; else -> null }); "The 3D studio is open and the owner is choosing a picture. Tell them to pick it and you'll build it." }
             Tools.ROUTINE -> engine.routineTool(call)
             Tools.PDF -> engine.makePdf(call)
+            // 3.1.0
+            Tools.TAUGHT -> withContext(Dispatchers.Main) { engine.learner.jobTool(call.str("name").orEmpty(), call.str("values").orEmpty()) }
+            Tools.BUSINESS -> engine.learner.bizTool(call.str("question").orEmpty())
+            Tools.WAITING -> withContext(Dispatchers.Main) { engine.learner.waitingTool() }
             else -> if (Tools.connected(call.name)) engine.apps.desk.run(call) else "I can't do that yet."
         }
     }
@@ -134,6 +139,16 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         val intent = pm.getLaunchIntentForPackage(best.second) ?: return "${best.first} can't be opened directly."
         return if (launch(intent)) "Opening ${best.first}." else "Android blocked opening ${best.first} from the background. Allow \"Display over other apps\" for JARVIS in Settings."
     }
+
+    /** 3.1.0: whether this very name is saved, so putting one call right doesn't rename somebody else. */
+    fun isContact(name: String): Boolean {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return false
+        val wanted = normalize(name); if (wanted.length < 2) return false
+        return runCatching { context.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY), null, null, null)?.use { c -> var hit = false; while (!hit && c.moveToNext()) hit = c.getString(0)?.let { normalize(it) == wanted || com.jithish.jarvis.core.Translit.match(name, it) >= 90 } == true; hit } }.getOrNull() == true
+    }
+    fun isApp(name: String): Boolean { val n = normalize(name); val pm = context.packageManager; return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).any { normalize(it.loadLabel(pm).toString()) == n } }
+    /** Opens an app at its first page, the way it opens fresh from the home screen. */
+    suspend fun openPackage(pkg: String): Boolean = context.packageManager.getLaunchIntentForPackage(pkg)?.let { launch(it.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)) } == true
 
     private fun score(wanted: String, label: String): Int = when {
         label == wanted -> 100

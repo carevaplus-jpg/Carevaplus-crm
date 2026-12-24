@@ -37,6 +37,7 @@ object VoiceId {
     val privateTools = setOf(
         Tools.MESSAGE, Tools.CALL, Tools.NOTIFICATIONS, Tools.CALENDAR, Tools.READ_SCREEN, Tools.SCREEN_SENSE,
         Tools.RECALL, Tools.FORGET, Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE, Tools.LIVE, Tools.ABOUT_ME,
+        Tools.TAUGHT, Tools.BUSINESS, Tools.WAITING,
     )
 
     fun normalize(v: FloatArray): FloatArray {

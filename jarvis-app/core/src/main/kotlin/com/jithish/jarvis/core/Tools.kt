@@ -58,6 +58,12 @@ object Tools {
     const val LATER = "do_later"
     const val MORE = "more_tools"
     const val ABOUT_ME = "about_me"
+    // 3.1.0
+    const val TAUGHT = "run_taught_job"
+    const val BUSINESS = "business_numbers"
+    const val WAITING = "waiting_messages"
+    /** What these say goes straight to the owner: business numbers and other people's messages aren't shown to a brain. */
+    val DIRECT = setOf(BUSINESS, WAITING, TAUGHT)
     /** Tools of connected apps are named app__tool. */
     fun connected(name: String) = "__" in name
 
@@ -67,7 +73,7 @@ object Tools {
     /** 3.0.0: only paying and deleting for good wait for a yes, unless the owner wants to be asked more often. */
     fun needsConfirm(call: ToolCall, rules: AskRules = AskRules()): Boolean = rules.asks(Consent.weigh(call))
 
-    fun specs(screenAccess: Boolean, tv: Boolean = false, pc: Boolean = false): List<JsonObject> = buildList {
+    fun specs(screenAccess: Boolean, tv: Boolean = false, pc: Boolean = false, taught: List<String> = emptyList(), business: Boolean = false, waiting: Boolean = false): List<JsonObject> = buildList {
         add(fn(OPEN_APP, "Open an app on the phone by its name.", "name" to "App name, e.g. WhatsApp, YouTube, Camera"))
         add(fn(CALL, "Phone call a contact or number.", "who" to "Contact name or phone number"))
         add(fn(
@@ -145,6 +151,12 @@ object Tools {
             "title" to "Title, e.g. Quotation for website", "kind" to "letter, notes, quotation or invoice", "to" to "Who it is for", "from" to "Who it is from, if the owner said", "text" to "The body text, paragraphs separated by new lines",
             "items" to "For a quotation or invoice: one item a line as: name | quantity | price each", "currency" to "Currency sign, default ₹", "tax_percent" to "Tax percent, only if the owner gave one", "discount" to "Discount amount, only if given", "closing" to "Closing line or terms", "number" to "Document number, only if given",
             required = listOf("title", "text")))
+        // 3.1.0
+        if (screenAccess && taught.isNotEmpty()) add(fn(TAUGHT, "Do a job the owner taught by showing it once. Use it when they ask for one of these, in any words: ${taught.takeLast(20).joinToString("; ") { it.take(60) }}.",
+            "name" to "The job's name exactly as listed", "values" to "Only if they gave a new amount or text for it", required = listOf("name")))
+        if (business) add(fn(BUSINESS, "The owner's own business in numbers: CarevaPlus duties, patients, staff, enquiries and bills; Kojiba orders, sales, packing and stock. The answer goes straight to the owner; you don't see it.",
+            "question" to "What they want to know, in plain words with the day or period, e.g. Kojiba orders this week"))
+        if (waiting) add(fn(WAITING, "Tells the owner who is still waiting for an answer from them, with replies ready to send. The answer goes straight to the owner; you don't see it."))
         if (screenAccess) {
             add(fn(SCREEN_SENSE, "Look at what's on the phone's screen right now (its text and a picture of it) to answer a question about it, like \"what's this?\" or \"is this a good deal?\".",
                 "question" to "What the owner wants to know about the screen"))

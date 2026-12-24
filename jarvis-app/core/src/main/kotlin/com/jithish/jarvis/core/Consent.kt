@@ -159,6 +159,7 @@ object Own {
         return when (c.name) {
             Tools.CALL -> c.str("who").orEmpty().let { who -> if ((call.containsMatchIn(now) || agreed) && names(who)) Answer.Fine else Answer.Ask("Should I call $who?") }
             Tools.MESSAGE -> c.str("to").orEmpty().let { to -> if ((reach.containsMatchIn(now) || agreed) && names(to)) Answer.Fine else Answer.Ask("Should I send this to $to: \"${c.str("text").orEmpty().take(120)}\"?") }
+            Tools.TAUGHT -> if (Wants.done(now) || agreed || reach.containsMatchIn(now)) Answer.Fine else Answer.Ask("Should I do the job you taught me, \"${c.str("name").orEmpty().take(80)}\"?")
             Tools.LIVE, Tools.MISSION -> if (Wants.done(now) || agreed || reach.containsMatchIn(now)) Answer.Fine else Answer.Ask("Should I do this on your phone: ${c.str("job").orEmpty().take(120)}?")
             Tools.SCREEN_ACTION -> if (c.str("action") !in setOf("tap", "type") || Wants.done(now) || agreed) Answer.Fine else Answer.Ask("Should I ${c.str("action")} \"${c.str("text").orEmpty().take(60)}\" on the screen?")
             Tools.PC -> if (c.str("action") !in setOf("type_text", "open_url", "open_app", "open_file") || Wants.done(now) || agreed) Answer.Fine else Answer.Ask("Should I do this on your computer: ${c.str("action").orEmpty().replace('_', ' ')} ${c.str("value").orEmpty().take(60)}?")

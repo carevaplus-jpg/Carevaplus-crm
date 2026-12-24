@@ -278,7 +278,7 @@ object BizTalk {
         }
     }
 
-    const val HUSH = "(I told you your business numbers. They aren't kept in our talk.)"
+    val HUSH get() = Jarvis.HUSH
     fun notYet(site: BizSite, ta: Boolean = false) = if (ta) "${site.name} இன்னும் இணைக்கப்படவில்லை. My business பக்கத்தில் ஒருமுறை உள்நுழையுங்கள்." else "${site.name} isn't connected yet. Sign in once under My business and I'll have the numbers."
     fun locked(ta: Boolean = false) = if (ta) "பிசினஸ் விவரங்களுக்கு போனை அன்லாக் செய்யுங்கள்." else "Unlock your phone and ask me again; I don't give business numbers on a locked phone."
 }

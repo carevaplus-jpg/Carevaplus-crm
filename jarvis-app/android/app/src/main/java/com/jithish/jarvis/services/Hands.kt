@@ -28,8 +28,8 @@ private fun AccessibilityNodeInfo.press(): Boolean { var t: AccessibilityNodeInf
 
 enum class Sent { Yes, NoButton, NotThere, Unsure }
 
-private val sendWord = Regex("""^(?:send|send sms|send message|send mms|encrypted message send|send encrypted message|அனுப்பு|அனுப்புக|செய்தியை அனுப்பு)\b.*""", RegexOption.IGNORE_CASE)
-private val sendId = Regex("""(?:^|[:/_])(?:send|send_button|conversation_entry_action_button|compose_message_send|send_message_button[\w]*)$""", RegexOption.IGNORE_CASE)
+internal val sendWord = Regex("""^(?:send|send sms|send message|send mms|encrypted message send|send encrypted message|அனுப்பு|அனுப்புக|செய்தியை அனுப்பு)\b.*""", RegexOption.IGNORE_CASE)
+internal val sendId = Regex("""(?:^|[:/_])(?:send|send_button|conversation_entry_action_button|compose_message_send|send_message_button[\w]*)$""", RegexOption.IGNORE_CASE)
 
 /** Waits for the chat to open with [text] in its box, presses Send, and checks that the box let go of it. */
 suspend fun JarvisAccessibility.pressSend(packages: List<String>, text: String): Sent {

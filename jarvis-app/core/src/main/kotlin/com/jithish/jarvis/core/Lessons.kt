@@ -131,7 +131,7 @@ object Corrections {
     private val tamilSaid = Regex("""$HEY$NO*(?:naan\s+|நான்\s+)?(.{2,}?)$NU\s+(?:dhaa?n\s+|thaa?n\s+|தான்\s+)?(?:sonn?en|சொன்னேன்|kett?en|கேட்டேன்)$""", I)
     private val soft = Regex("""$HEY$NO+(.{2,})$""", I)
     private val tailNot = Regex("""^(.{2,}?)[,;]?\s+not\s+(.{1,60})$""", I)
-    private val polite = Regex("""^(?:thanks?|thank you|need|problem|worries|it['’]?s (?:ok|fine)|leave it|don['’]t|not now|later|later on|that['’]s all|that['’]s fine|nothing|venaam?|vendaam?|வேண்டாம்|வேணாம்|paravaa?yill?a|பரவாயில்ல[$]?.*|thanks.*|i (?:don['’]t|do not|didn['’]t|am|was|can|have|think|will|just)\b.*)$""", I)
+    private val polite = Regex("""^(?:thanks?|thank you|need|problem|worries|it['’]?s (?:ok|fine)|leave it|don['’]t|not now|later|later on|that['’]s all|that['’]s fine|nothing|venaam?|vendaam?|வேண்டாம்|வேணாம்|paravaa?yill?a|பரவாயில்ல.*|thanks.*|i (?:don['’]t|do not|didn['’]t|am|was|can|have|think|will|just)\b.*)$""", I)
 
     /** Works at any time: "when I say good night, turn off the TV". */
     fun whenISay(text: String): Fix.When? {

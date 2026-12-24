@@ -27,6 +27,8 @@ data class Turn(
     val failed: Boolean = false,
     /** 3.0.0: what the owner has to switch on first ("screen"), so the app can open that page for them. */
     val needs: String = "",
+    /** 3.1.0: the words are for the owner only: they aren't kept in the talk or shown to a brain later. */
+    val hush: Boolean = false,
 )
 
 data class Persona(
@@ -72,6 +74,10 @@ class Jarvis(
     private val connected: (String) -> List<JsonObject> = { emptyList() },
     /** 3.0.0: what JARVIS has learnt about the owner, for this question. */
     private val knows: (String) -> String? = { null },
+    /** 3.1.0: names of the jobs the owner taught. */
+    private val taught: () -> List<String> = { emptyList() },
+    /** 3.1.0: whether a business is connected, and whether follow-ups are on. */
+    private val more: () -> Pair<Boolean, Boolean> = { false to false },
 ) {
     /**
      * Answers a question about a photo from the camera. Pictures can't be checked for private
@@ -147,13 +153,15 @@ class Jarvis(
         onStatus: (String) -> Unit = {},
         /** 3.0.0: something the phone already looked up for this request: the tool's name and what it gave. Never mixed into the owner's words. */
         shown: Pair<String, String>? = null,
+        /** 3.1.0: the right acts, already worked out from the owner's correction. */
+        ready: List<ToolCall>? = null,
     ): Turn {
         val text = userText.trim()
         val user = Msg.user(text)
 
         // 1. Orders the phone understands by itself: at once, one or several in a breath, no cloud needed.
         var tried = ""
-        (if (shown != null) null else Orders.all(text, tvTalk() != null, tvTalk()))?.let { calls ->
+        (ready ?: if (shown != null) null else Orders.all(text, tvTalk() != null, tvTalk()))?.let { calls ->
             val said = mutableListOf<String>()
             for (c in calls) {
                 onStatus(statusFor(c))
@@ -224,9 +232,10 @@ class Jarvis(
             messages += Msg("tool", (if (tool in Own.reads) Own.READ else "") + found.take(6000), toolCallId = "looked")
         }
         val (tv, pc) = devices()
-        val all = Tools.specs(screenAccess(), tv, pc)
+        val all = more().let { (biz, waits) -> Tools.specs(screenAccess(), tv, pc, taught(), biz, waits) }
         val extra = connected(text)
         val names = Toolbox.pick(text, Past.tools(past)).toMutableSet()
+        if (taught().any { j -> Translit.keys(j).any { it in Translit.keys(text) } }) names += Tools.TAUGHT
         val known = (all + extra).map(Toolbox::nameOf).toSet() + Tools.MORE
         var lastTool: String? = null
         var source = "cloud"
@@ -293,6 +302,13 @@ class Jarvis(
                         if (!together) onStatus(statusFor(c))
                         lastTool = c.name
                         var out = ahead?.get(n) ?: guard.run(c)
+                        // Said by the phone itself, and only the fact that it was said goes into the talk.
+                        if (c.name in Tools.DIRECT) {
+                            onText(out); newMessages += Msg("tool", "(Told the owner directly.)", toolCallId = c.id)
+                            for (x in calls.drop(n + 1)) newMessages += Msg("tool", "(Not needed.)", toolCallId = x.id)
+                            newMessages += Msg.assistant(if (c.name == Tools.TAUGHT) out else HUSH)
+                            return Turn(out, newMessages, "phone", c.name, failed = ToolTalk.failed(out), hush = c.name != Tools.TAUGHT)
+                        }
                         if (ToolTalk.failed(out)) { broken = out; if (step < MAX_STEPS - 2) out += ToolTalk.TRY_ON }
                         val toolMsg = Msg("tool", out.take(6000), toolCallId = c.id)
                         messages += toolMsg; newMessages += toolMsg.copy(content = toolMsg.content?.removeSuffix(ToolTalk.TRY_ON))
@@ -404,11 +420,15 @@ class Jarvis(
         Tools.PHONE_SWITCH -> "Switching ${c.str("what").orEmpty()}"
         Tools.LATER -> "Setting it for later"
         Tools.ABOUT_ME -> "Thinking about you"
+        Tools.TAUGHT -> "Doing it the way you showed me"
+        Tools.BUSINESS -> "Checking the business"
+        Tools.WAITING -> "Checking who's waiting"
         else -> if (Tools.connected(c.name)) "Working in ${c.name.substringBefore("__").replace('_', ' ').replaceFirstChar { it.uppercase() }}" else "Working on it"
     }
 
     companion object {
         const val MAX_STEPS = 8
+        const val HUSH = "(I told you that directly. It isn't kept in our talk.)"
         private val timeFmt = DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)
         private val fullFmt = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy, h:mm a", Locale.ENGLISH)
     }

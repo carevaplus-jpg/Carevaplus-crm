@@ -119,7 +119,7 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             right = listOf(DockItem("Look", JIcons.Eye, "Look with the camera", onLook), DockItem("Chat", JIcons.Chat, "Conversation", onChat)),
             onTalk = { if (holo == HoloMood.Calm) tap() else engine.stopAll() }, onSettings = onSettings,
             onHint = { h -> if (h == "Start a mission") onMissions() else engine.submitTyped(h) }, onMission = onMissions,
-            onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null, doors = if (onStudio == null) emptyList() else homeDoors(engine),
+            onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null, doors = if (onStudio == null) emptyList() else homeDoors(engine) + moreDoors(engine),
             touch = Modifier.pointerInput(state.phase, talking, state.confirm) { detectTapGestures(onTap = { tap() }, onDoubleTap = { onChat() }, onLongPress = { onSettings() }) },
         ) {
             // 3.0.0: what was just learnt, and the way out when the voice check got it wrong.
