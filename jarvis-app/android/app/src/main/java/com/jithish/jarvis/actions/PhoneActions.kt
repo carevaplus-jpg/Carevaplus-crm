@@ -141,9 +141,14 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
     private fun appList(): List<Pair<String, String>> { val now = android.os.SystemClock.elapsedRealtime(); known.let { if (it.second.isNotEmpty() && now - it.first < 5 * 60_000) return it.second }
         val pm = context.packageManager
         return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).map { it.loadLabel(pm).toString() to it.activityInfo.packageName }.filter { it.second != context.packageName }.also { known = now to it } }
-    private fun appFor(n: String): Pair<String, String>? { fun pick() = appList().map { a -> a to score(n, normalize(a.first)) }.filter { it.second > 0 }.maxByOrNull { it.second }; val hit = pick()
+    private fun best(n: String): Pair<Pair<String, String>, Int>? = appList().map { a -> a to score(n, normalize(a.first)) }.filter { it.second > 0 }.maxByOrNull { it.second }
+    private fun appFor(n: String): Pair<String, String>? {
+        val hit = best(n)
+        if (hit != null && hit.second >= 60) return hit.first
         // Not there: it may have been installed a moment ago.
-        return (if (hit == null || hit.second < 60) { known = 0L to emptyList(); pick() } else hit)?.first }
+        known = 0L to emptyList()
+        return best(n)?.first
+    }
     /** The app a name means, for looking whether it's in front. Null for the phone's own camera, dialler and settings, which differ from phone to phone. */
     fun appPackage(name: String): String? = normalize(name).let { n -> if (n in setOf("camera", "settings", "phone settings", "dialer", "phone", "dial pad", "dialpad")) null else appFor(n)?.second }
 
