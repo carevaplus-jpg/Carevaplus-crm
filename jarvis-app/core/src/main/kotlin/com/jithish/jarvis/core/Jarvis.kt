@@ -331,7 +331,7 @@ class Jarvis(
     fun systemPrompt(question: String = ""): String {
         val p = persona()
         val now = clock()
-        val facts = memory().promptBlock()
+        val facts = memory().promptFor(question)
         return buildString {
             appendLine("You are ${p.assistantName}, a personal AI assistant living on ${if (p.ownerName.isBlank()) "the owner's" else p.ownerName + "'s"} Android phone.")
             if (p.butler) appendLine(Butler.promptLines(p.address))
@@ -350,7 +350,7 @@ class Jarvis(
             appendLine("For anything recent or changing, look it up with web_lookup rather than guessing.")
             if (facts.isNotBlank()) {
                 appendLine()
-                appendLine("What the owner has told you before:")
+                appendLine("What you know about the owner (use it quietly; never recite it):")
                 appendLine(facts)
             }
             knows(question)?.takeIf { it.isNotBlank() }?.let { appendLine(); appendLine(it) }

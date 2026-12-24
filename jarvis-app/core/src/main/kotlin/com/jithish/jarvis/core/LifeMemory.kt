@@ -171,7 +171,7 @@ class LifeMemory(initial: LifeData = LifeData(), private val now: () -> Long = S
         val weekend = at.dayOfWeek == DayOfWeek.SATURDAY || at.dayOfWeek == DayOfWeek.SUNDAY
         val z = zone()
         val pick = habits().firstOrNull { h ->
-            at.hour == h.hour && !(h.weekdaysOnly && weekend) &&
+            at.hour == h.hour && !h.key.startsWith("msg:") && !(h.weekdaysOnly && weekend) &&
                 data.offered[h.key] != today.toString() &&
                 data.habits.none { it.key == h.key && Instant.ofEpochMilli(it.at).atZone(z).toLocalDate() == today }
         } ?: return null
@@ -192,6 +192,8 @@ class LifeMemory(initial: LifeData = LifeData(), private val now: () -> Long = S
             Tools.BRIEFING -> "briefing" to "hear your status briefing"
             Tools.WEATHER -> "weather" to "check the weather"
             Tools.NAVIGATE -> s("place").takeIf { it.isNotBlank() }?.let { "navigate:${it.lowercase()}" to "get directions to $it" }
+            Tools.CALL -> s("who").takeIf { it.isNotBlank() }?.let { "call:${it.lowercase()}" to "call $it" }
+            Tools.MESSAGE -> s("to").takeIf { it.isNotBlank() }?.let { "msg:${it.lowercase()}" to "message $it" }
             Tools.TV -> if (s("action") == "open_app" && s("value").isNotBlank()) "tv:${s("value").lowercase()}" to "open ${s("value")} on the TV"
                 else if (s("action") == "on") "tv:on" to "turn the TV on" else null
             else -> null

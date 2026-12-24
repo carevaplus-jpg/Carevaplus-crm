@@ -4,7 +4,15 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 
 @Serializable
-data class Fact(val id: Long, val text: String, val savedAt: Long)
+data class Fact(
+    val id: Long, val text: String, val savedAt: Long,
+    /** 3.0.0: what sort of thing it is: way (how they like things done), like, about, habit or fact. */
+    val kind: String = "fact",
+    /** told: the owner said it. noticed: JARVIS worked it out from what they said or did. */
+    val source: String = "told",
+    /** Two facts with the same subject can't both be true: the newer one wins ("lives in"). */
+    val subject: String = "",
+)
 
 /**
  * What JARVIS knows about the owner: short facts they told it. The app keeps this list
@@ -16,12 +24,14 @@ class MemoryStore(initial: List<Fact> = emptyList(), private val now: () -> Long
     val all: List<Fact> get() = facts.toList()
 
     /** Adds a fact, or refreshes it if the same fact is already saved. Returns the saved fact. */
-    fun add(text: String): Fact? {
+    fun add(text: String, kind: String = "fact", source: String = "told", subject: String = ""): Fact? {
         val clean = text.trim().trimEnd('.').replace(Regex("""\s+"""), " ")
         if (clean.length < 3) return null
         val norm = normalize(clean)
         facts.firstOrNull { normalize(it.text) == norm }?.let { return it }
-        val fact = Fact((facts.maxOfOrNull { it.id } ?: 0) + 1, clean.take(240), now())
+        if (norm in dropped && source == "noticed") return null
+        if (subject.isNotBlank()) facts.removeAll { it.subject == subject }
+        val fact = Fact((facts.maxOfOrNull { it.id } ?: 0) + 1, clean.take(240), now(), kind, source, subject)
         facts += fact
         while (facts.size > MAX) facts.removeAt(0)
         return fact
@@ -42,7 +52,25 @@ class MemoryStore(initial: List<Fact> = emptyList(), private val now: () -> Long
         return before - facts.size
     }
 
-    fun remove(id: Long) = facts.removeAll { it.id == id }
+    /** Something the owner deleted isn't noticed again. */
+    private val dropped = mutableSetOf<String>()
+    fun remove(id: Long): Boolean { facts.firstOrNull { it.id == id }?.let { dropped += normalize(it.text) }; return facts.removeAll { it.id == id } }
+
+    /** The owner put it right: from now on it's their own word. */
+    fun edit(id: Long, text: String): Boolean {
+        val i = facts.indexOfFirst { it.id == id }; val t = text.trim(); if (i < 0 || t.length < 3) return false
+        facts[i] = facts[i].copy(text = t.take(240), source = "told", savedAt = now()); return true
+    }
+
+    fun confirm(id: Long) { val i = facts.indexOfFirst { it.id == id }; if (i >= 0) facts[i] = facts[i].copy(source = "told") }
+
+    /** 3.0.0: only what matters for this question, how they like things first. */
+    fun promptFor(question: String, max: Int = 16): String {
+        val w = Tokens.of(question).filter { it !in Tokens.stop }.toSet()
+        val ways = facts.filter { it.kind == "way" }.takeLast(8)
+        val fit = facts.filter { it.kind != "way" }.map { f -> f to Tokens.of(f.text).count { it in w } }.sortedWith(compareByDescending<Pair<Fact, Int>> { it.second }.thenByDescending { it.first.savedAt }.thenByDescending { it.first.id }).take((max - ways.size).coerceAtLeast(4)).map { it.first }.sortedBy { it.id }
+        return (ways + fit).joinToString("\n") { "- ${it.text}" + if (it.source == "noticed") " (noticed)" else "" }
+    }
 
     fun clear() = facts.clear()
 
