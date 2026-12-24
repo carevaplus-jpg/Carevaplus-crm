@@ -100,6 +100,9 @@ class TvLinksTest {
         val keys = java.util.concurrent.CopyOnWriteArrayList<Long>()
         val links = java.util.concurrent.CopyOnWriteArrayList<String>()
         @Volatile var clientSaidHello = false
+        @Volatile var hangUpAfterOne = false
+        @Volatile var lines = 0
+        val typed = java.util.concurrent.CopyOnWriteArrayList<String>()
 
         init {
             thread(isDaemon = true) {
@@ -140,7 +143,7 @@ class TvLinksTest {
         }
 
         private fun remote(s: SSLSocket) = s.use {
-            s.startHandshake()
+            s.startHandshake(); lines++
             val i = s.inputStream; val o = s.outputStream
             Pb.send(o, Pb().msg(1, Pb().int(1, 1023).msg(2, Pb().str(1, "BRAVIA 4K").str(2, "Sony"))).build())
             val cfg = Pb.parse(Pb.receive(i)!!)
@@ -151,8 +154,11 @@ class TvLinksTest {
             check(Pb.parse(Pb.receive(i)!!)[9] != null)
             Pb.send(o, Pb().msg(40, Pb().bool(1, true)).build())
             Pb.send(o, Pb().msg(50, Pb().int(6, 100).int(7, 10)).build())
+            Pb.send(o, Pb().msg(20, Pb().msg(1, Pb().int(1, 4).str(12, "com.google.android.youtube.tv")).msg(2, Pb().int(1, 9))).build())
             while (true) {
                 val m = Pb.parse(Pb.receive(i) ?: break)
+                (m[21]?.first() as? ByteArray)?.let { b -> val e = Pb.parse(Pb.parse(Pb.parse(b)[3]!!.first() as ByteArray)[2]!!.first() as ByteArray); typed += "${Pb.parse(b)[1]!!.first()}/${Pb.parse(b)[2]!!.first()} ${String(e[3]!!.first() as ByteArray)}" }
+                if (hangUpAfterOne) { (m[10]?.first() as? ByteArray)?.let { keys += Pb.parse(it)[1]!!.first() as Long }; break }
                 (m[10]?.first() as? ByteArray)?.let { keys += Pb.parse(it)[1]!!.first() as Long }
                 (m[90]?.first() as? ByteArray)?.let { links += String(Pb.parse(it)[1]!!.first() as ByteArray) }
             }
@@ -181,6 +187,18 @@ class TvLinksTest {
         // A different box answering at the same address is refused.
         val stranger = GoogleTvRemote("127.0.0.1", id, "00".repeat(32), tv.remoteServer.localPort)
         assertTrue(stranger.run("home").contains("identity changed"))
+    }
+
+    @Test fun theLineStaysOpenComesBackAndTypes() = runBlocking {
+        val tv = FakeGoogleTv(); val id = TvIdentity.create()
+        val r = GoogleTvRemote("127.0.0.1", id, null, tv.remoteServer.localPort, typing = true)
+        assertEquals(GoogleTvRemote.State.Ready, r.state()); r.run("home"); r.run("back"); Thread.sleep(200)
+        assertEquals(1, tv.lines); assertEquals("com.google.android.youtube.tv", r.app)
+        assertEquals("Typed it on the TV.", r.run("type", "வணக்கம் songs")); Thread.sleep(200); assertEquals(listOf("4/9 வணக்கம் songs"), tv.typed.toList())
+        r.close(); tv.hangUpAfterOne = true; tv.keys.clear()
+        r.run("up"); Thread.sleep(400); r.run("down"); Thread.sleep(200)
+        assertEquals(listOf(19L, 20L), tv.keys.toList()); assertEquals(3, tv.lines)
+        assertEquals(GoogleTvRemote.State.NoAnswer, GoogleTvRemote("127.0.0.1", id, null, 1).state())
     }
 
     @Test fun aWrongCodeIsCaughtBeforeSending() {

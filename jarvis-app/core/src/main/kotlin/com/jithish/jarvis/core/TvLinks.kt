@@ -73,12 +73,16 @@ object SimpleIp {
         "channel_up" to 33, "channel_down" to 34, "subtitles" to 35, "captions" to 35,
         "forward" to 77, "fast_forward" to 77, "play" to 78, "rewind" to 79,
         "previous" to 80, "stop" to 81, "next" to 82, "skip" to 82, "pause" to 84,
-        "input" to 101, "source" to 101, "sleep" to 104, "picture_mode" to 110, "action_menu" to 129, "help" to 130,
+        "input" to 101, "source" to 101, "sleep" to 104, "picture_mode" to 110, "action_menu" to 129, "menu" to 129, "help" to 130,
     )
 }
 
 /** A TV reached with Sony's Simple IP control. [address] is "host" or "host:port". */
-class SimpleIpTv(private val address: String, private val timeoutMs: Int = 3000) {
+class SimpleIpTv(private val address: String, private val timeoutMs: Int = 3000) : TvEyes {
+    override suspend fun looksOn(): Boolean? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { power() }
+    override suspend fun level(): Int? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { volume() }
+    override suspend fun card(): String? = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { mac() }
+
     private val host = address.substringBefore(":").trim()
     private val port = address.substringAfter(":", "").toIntOrNull() ?: SimpleIp.PORT
 
@@ -109,58 +113,90 @@ class SimpleIpTv(private val address: String, private val timeoutMs: Int = 3000)
     /** True when the TV answers a power question: Simple IP control is on and reachable. */
     fun probe(): Boolean = runCatching { ask('E', "POWR", SimpleIp.ASK).type == 'A' }.getOrDefault(false)
 
-    private fun control(command: String, param: String, said: String): String {
+    /** The TV's power right now; null when it doesn't answer. */
+    fun power(): Boolean? = runCatching { ask('E', "POWR", SimpleIp.ASK).param.let { if (it.all { c -> c == 'F' }) null else it.endsWith("1") } }.getOrNull()
+
+    fun volume(): Int? = runCatching { ask('E', "VOLU", SimpleIp.ASK).param.toIntOrNull() }.getOrNull()
+
+    /** The TV's network card number, kept so the TV can be woken when it's fully asleep. */
+    fun mac(): String? = listOf("eth0", "wlan0").firstNotNullOfOrNull { card ->
+        runCatching { ask('E', "MADR", card.padEnd(16, '#')).param.filter { it.isDigit() || it in 'a'..'f' || it in 'A'..'F' }.takeIf { it.length == 12 && !it.all { c -> c == 'F' || c == 'f' } && it.any { c -> c != '0' } } }.getOrNull()
+    }
+
+    private fun control(command: String, param: String, said: String): TvDone {
         val a = ask('C', command, param)
         return when {
-            a.error -> "The TV refused that."
-            a.notFound -> "The TV doesn't have that input."
-            else -> said
+            a.error -> TvDone.Refused("The TV refused that.")
+            a.notFound -> TvDone.Refused("The TV doesn't have that input.")
+            else -> TvDone.Ok(said)
         }
     }
 
     private fun key(code: Int, said: String) = control("IRCC", SimpleIp.number(code.toLong()), said)
 
-    suspend fun run(action: String, value: String = ""): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    suspend fun run(action: String, value: String = ""): String = act(action, value).say
+
+    override suspend fun act(action: String, value: String): TvDone = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val a = action.trim().lowercase().replace(' ', '_')
         val v = value.trim().lowercase()
         runCatching {
             when (a) {
                 "on", "power_on", "turn_on" -> control("POWR", SimpleIp.number(1), "Turning the TV on.")
                 "off", "power_off", "turn_off", "standby" -> control("POWR", SimpleIp.number(0), "Turning the TV off.")
-                "power", "toggle_power" -> control("TPOW", SimpleIp.number(0), "Done.")
+                "power", "toggle_power" -> control("TPOW", SimpleIp.ASK, "Done.")
                 "mute" -> control("AMUT", SimpleIp.number(1), "TV muted.")
                 "unmute" -> control("AMUT", SimpleIp.number(0), "TV sound back on.")
+                "screen_off" -> control("PMUT", SimpleIp.number(1), "TV screen dark, sound still on.")
+                "screen_on" -> control("PMUT", SimpleIp.number(0), "TV screen back on.")
                 "volume" -> {
-                    val now = runCatching { ask('E', "VOLU", SimpleIp.ASK).param.toLongOrNull() }.getOrNull()
+                    val now = volume()?.toLong()
                     val target = when {
                         v == "up" || v == "louder" -> (now ?: return@runCatching key(30, "TV volume up.")) + 3
                         v == "down" || v == "quieter" -> (now ?: return@runCatching key(31, "TV volume down.")) - 3
                         v.matches(Regex("""[+-]\d{1,3}""")) -> (now ?: 0) + v.toLong()
                         v.matches(Regex("""\d{1,3}""")) -> v.toLong()
-                        else -> return@runCatching "What volume should the TV be?"
+                        else -> return@runCatching TvDone.Refused("What volume should the TV be?")
                     }.coerceIn(0, 100)
-                    control("VOLU", SimpleIp.number(target), "TV volume $target.")
+                    val r = control("VOLU", SimpleIp.number(target), "TV volume $target.")
+                    // Sound through a soundbar can refuse a set level but still take the button.
+                    if (r is TvDone.Refused && now != null && target != now) { val up = target > now; repeat(kotlin.math.abs(target - now).coerceAtMost(12).toInt()) { key(if (up) 30 else 31, "") }; TvDone.Ok("TV volume ${if (up) "up" else "down"}.") } else r
                 }
                 "input", "source", "hdmi" -> {
                     val n = Regex("""\d""").find(v)?.value?.toInt()
                     if (n == null && a != "hdmi") key(101, "Switching the TV's input.")
                     else control("INPT", "0000000100000" + (n ?: 1).toString().padStart(3, '0'), "Switching to HDMI ${n ?: 1}.")
                 }
+                "channel" -> {
+                    val d = v.filter { it.isDigit() }.ifEmpty { return@runCatching TvDone.Refused("Which channel?") }
+                    d.forEach { c -> key(SimpleIp.ircc.getValue("$c"), ""); Thread.sleep(150) }
+                    key(13, "TV channel $d.")
+                }
                 "status" -> {
                     val on = ask('E', "POWR", SimpleIp.ASK).param.endsWith("1")
-                    if (!on) "The TV is off." else {
-                        val vol = runCatching { ask('E', "VOLU", SimpleIp.ASK).param.toLong() }.getOrNull()
-                        "The TV is on" + (vol?.let { ", volume $it." } ?: ".")
-                    }
+                    TvDone.Ok(if (!on) "The TV is off." else "The TV is on" + (volume()?.let { ", volume $it." } ?: "."))
                 }
-                "open_app", "app" -> "Opening apps needs the Google TV link. Say \"set up my TV\" and read me the code on the TV."
+                "open_app", "app", "find", "type" -> TvDone.Cant("Opening apps needs the Google TV link. Say \"set up my TV\" and read me the code on the TV.")
                 else -> {
-                    val code = SimpleIp.ircc[a] ?: SimpleIp.ircc[v] ?: return@runCatching "I can't do \"$action\" on the TV yet."
+                    val code = SimpleIp.ircc[a] ?: SimpleIp.ircc[v] ?: return@runCatching TvDone.Cant("I can't do \"$action\" on the TV yet.")
                     key(code, if (a == "home") "Going to the TV's home screen." else "Done on the TV.")
                 }
             }
-        }.getOrElse { e -> TvTalk.problem(host, e) }
+        }.getOrElse { e -> TvDone.NoAnswer(TvTalk.problem(host, e)) }
     }
+}
+
+/** What came of one order to the TV. */
+sealed class TvDone {
+    abstract val say: String
+    data class Ok(override val say: String) : TvDone()
+    /** The TV heard and said no. */
+    data class Refused(override val say: String) : TvDone()
+    /** This way in can't do that; another one might. */
+    data class Cant(override val say: String) : TvDone()
+    /** Nothing came back. */
+    data class NoAnswer(override val say: String) : TvDone()
+    /** The TV no longer knows JARVIS, or something else is answering at its address. */
+    data class NotPaired(override val say: String) : TvDone()
 }
 
 object TvTalk {
@@ -312,6 +348,8 @@ object GoogleTv {
     const val REMOTE_PORT = 6466
     /** Ping, keys, power, volume and app links. */
     const val FEATURES = 1L + 2 + 32 + 64 + 512
+    /** Typing on the TV and seeing which app is open. Only asked for when needed: while it's on, some TVs hide their own keyboard. */
+    const val IME = 4L
     private const val OK = 200L
 
     fun outer(build: Pb.() -> Unit): ByteArray = Pb().int(1, 2).int(2, OK).apply(build).build()
@@ -410,55 +448,114 @@ class GoogleTvPairing(private val host: String, private val id: TvIdentity, priv
 
 // ---------------------------------------------------------------- Google TV remote: commands
 
-class GoogleTvRemote(private val host: String, private val id: TvIdentity, private val serverPin: String?, private val port: Int = GoogleTv.REMOTE_PORT) {
+/**
+ * The Google TV remote link. 3.0.0: the line stays open for a few minutes after a command, so the
+ * next one acts at once, and a dropped line is opened again without a word.
+ */
+class GoogleTvRemote(private val host: String, private val id: TvIdentity, private val serverPin: String?, private val port: Int = GoogleTv.REMOTE_PORT, private val typing: Boolean = false, private val idleMs: Long = 4 * 60_000L) : TvWay {
     data class Info(val vendor: String, val model: String)
-    @Volatile var info: Info? = null; private set
-    @Volatile private var volume: Pair<Int, Int>? = null // level, max
-    @Volatile private var isOn: Boolean? = null
+    enum class State { Ready, NotPaired, Stranger, NoAnswer }
 
-    /** Opens the link, answers the TV's setup messages, runs [work], then closes. */
-    private fun <T> session(work: (send: (ByteArray) -> Unit) -> T): T {
-        val s = id.sslContext(TvTrust(serverPin)).socketFactory.createSocket() as SSLSocket
-        s.use {
-            s.connect(InetSocketAddress(host, port), 4000)
-            s.soTimeout = 5000
-            s.startHandshake()
-            val out = s.outputStream
-            val lock = Any()
-            val send: (ByteArray) -> Unit = { m -> synchronized(lock) { Pb.send(out, m) } }
-            val ready = java.util.concurrent.CountDownLatch(1)
-            val reader = Thread {
-                runCatching {
-                    while (true) {
-                        val raw = Pb.receive(s.inputStream) ?: break
-                        val m = Pb.parse(raw)
-                        m.sub(1)?.let { cfg ->
-                            cfg.sub(2)?.let { d -> info = Info(d.text(2).orEmpty(), d.text(1).orEmpty()) }
-                            send(Pb().msg(1, Pb().int(1, GoogleTv.FEATURES).msg(2, Pb().int(3, 1).str(4, "1").str(5, "atvremote").str(6, "1.0.0"))).build())
-                        }
-                        m.sub(2)?.let { send(Pb().msg(2, Pb().int(1, GoogleTv.FEATURES)).build()) }
-                        m.sub(8)?.let { p -> send(Pb().msg(9, Pb().int(1, p.num(1) ?: 0)).build()) }
-                        m.sub(40)?.let { st -> isOn = (st.num(1) ?: 0L) != 0L; ready.countDown() }
-                        m.sub(50)?.let { v -> val max = (v.num(6) ?: 0).toInt(); if (max > 0) volume = (v.num(7) ?: 0).toInt() to max }
+    @Volatile var info: Info? = null; private set
+    /** Level and highest level, once the TV has said. */
+    @Volatile var volume: Pair<Int, Int>? = null; private set
+    @Volatile var muted: Boolean? = null; private set
+    @Volatile var isOn: Boolean? = null; private set
+    /** The app in front on the TV (only when [typing] is on). */
+    @Volatile var app: String? = null; private set
+    @Volatile private var ime = 0L
+    @Volatile private var field = 0L
+
+    private inner class Line(val s: SSLSocket) {
+        @Volatile var open = true
+        @Volatile var lastHeard = System.currentTimeMillis()
+        @Volatile var greeted = false
+        val ready = java.util.concurrent.CountDownLatch(1)
+        fun send(m: ByteArray) = synchronized(this) { Pb.send(s.outputStream, m) }
+        fun close() { open = false; ready.countDown(); runCatching { s.close() } }
+        fun listen() = Thread {
+            var supported = GoogleTv.FEATURES or GoogleTv.IME
+            fun mine() = (GoogleTv.FEATURES or if (typing) GoogleTv.IME else 0L) and supported
+            runCatching {
+                while (open) {
+                    val m = Pb.parse(Pb.receive(s.inputStream) ?: break); lastHeard = System.currentTimeMillis()
+                    m.sub(1)?.let { cfg ->
+                        greeted = true; cfg.num(1)?.let { if (it != 0L) supported = it }
+                        cfg.sub(2)?.let { d -> info = Info(d.text(2).orEmpty(), d.text(1).orEmpty()) }
+                        send(Pb().msg(1, Pb().int(1, mine()).msg(2, Pb().int(3, 1).str(4, "1").str(5, "atvremote").str(6, "1.0.0"))).build())
                     }
+                    m.sub(2)?.let { send(Pb().msg(2, Pb().int(1, mine())).build()) }
+                    m.sub(8)?.let { p -> send(Pb().msg(9, Pb().int(1, p.num(1) ?: 0)).build()); if (System.currentTimeMillis() - lastUsed > idleMs) open = false }
+                    m.sub(20)?.let { k -> k.sub(1)?.let { a -> a.text(12)?.let { app = it }; a.num(1)?.let { ime = it } }; k.sub(2)?.num(1)?.let { field = it } }
+                    m.sub(22)?.sub(2)?.num(1)?.let { field = it }
+                    m.sub(40)?.let { st -> isOn = (st.num(1) ?: 0L) != 0L; ready.countDown() }
+                    m.sub(50)?.let { v -> val max = (v.num(6) ?: 0).toInt(); if (max > 0) volume = (v.num(7) ?: 0).toInt() to max; muted = (v.num(8) ?: 0L) != 0L }
                 }
-            }.apply { isDaemon = true; start() }
-            if (!ready.await(6, java.util.concurrent.TimeUnit.SECONDS)) throw java.io.IOException("the TV didn't get ready")
-            Thread.sleep(300)
-            val r = work(send)
-            Thread.sleep(400)
-            runCatching { s.close() }; reader.join(500)
-            return r
+            }
+            close()
+        }.apply { isDaemon = true; start() }
+    }
+
+    private var line: Line? = null
+    @Volatile private var lastUsed = 0L
+
+    /** The open line, or a new one. The TV pings every few seconds, so a quiet line is a dead one. */
+    private fun line(): Line = synchronized(this) {
+        line?.takeIf { it.open && System.currentTimeMillis() - it.lastHeard < 16_000 }?.let { return it }
+        line?.close()
+        val s = id.sslContext(TvTrust(serverPin)).socketFactory.createSocket() as SSLSocket
+        try { s.connect(InetSocketAddress(host, port), 3500); s.soTimeout = 20_000; s.tcpNoDelay = true; s.startHandshake() }
+        catch (e: Exception) { runCatching { s.close() }; throw e }
+        val l = Line(s); l.listen()
+        l.ready.await(6, java.util.concurrent.TimeUnit.SECONDS)
+        if (l.open && l.ready.count == 0L) { Thread.sleep(150); line = l; return l }
+        val told = l.greeted; l.close()
+        // Hung up before a word: the TV has forgotten this phone.
+        throw if (!told) NotPairedException() else java.io.IOException("the TV didn't get ready")
+    }
+
+    private class NotPairedException : java.io.IOException("the TV doesn't know this phone any more")
+
+    private fun isStranger(e: Throwable?) = generateSequence(e) { it.cause }.any { it.message?.contains("identity changed") == true }
+
+    private fun <T> session(work: (send: (ByteArray) -> Unit) -> T): T {
+        lastUsed = System.currentTimeMillis()
+        return try { val l = line(); work { l.send(it) } }
+        catch (e: java.io.IOException) {
+            if (e is NotPairedException || e is javax.net.ssl.SSLException || e is java.net.ConnectException || e is java.net.SocketTimeoutException || e is java.net.NoRouteToHostException) throw e
+            // The line dropped under us: once more on a fresh one.
+            synchronized(this) { line?.close(); line = null }
+            val l = line(); work { l.send(it) }
         }
+    }
+
+    fun close() { synchronized(this) { line?.close(); line = null } }
+
+    /** Whether the TV lets JARVIS in right now. */
+    fun state(): State = runCatching { session { }; State.Ready }.getOrElse { stateOf(it) }
+
+    private fun stateOf(e: Throwable): State = when {
+        isStranger(e) -> State.Stranger
+        e is NotPairedException || e is javax.net.ssl.SSLException -> State.NotPaired
+        else -> State.NoAnswer
     }
 
     private fun keyMsg(code: Int) = Pb().msg(10, Pb().int(1, code.toLong()).int(2, 3)).build()
 
-    fun press(code: Int, times: Int = 1) = session { send -> repeat(times) { send(keyMsg(code)); Thread.sleep(120) } }
+    fun press(code: Int, times: Int = 1) = session { send -> repeat(times) { send(keyMsg(code)); Thread.sleep(if (times > 1) 110 else 30) } }
 
     fun openLink(link: String) = session { send -> send(Pb().msg(90, Pb().str(1, link)).build()) }
 
-    suspend fun run(action: String, value: String = ""): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    /** Types into the box that's open on the TV. Needs [typing]. */
+    fun typeText(text: String) = session { send ->
+        var waited = 0; while (field == 0L && waited < 1500) { Thread.sleep(100); waited += 100 }
+        val n = text.length.toLong()
+        send(Pb().msg(21, Pb().int(1, ime).int(2, field).msg(3, Pb().int(1, 1).msg(2, Pb().int(1, n).int(2, n).str(3, text)))).build())
+    }
+
+    suspend fun run(action: String, value: String = ""): String = act(action, value).say
+
+    override suspend fun act(action: String, value: String): TvDone = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         val a = action.trim().lowercase().replace(' ', '_')
         val v = value.trim().lowercase()
         runCatching {
@@ -467,43 +564,46 @@ class GoogleTvRemote(private val host: String, private val id: TvIdentity, priva
                     // The remote only has a power button, so look at whether the TV is on before pressing it.
                     val wantOn = when { a == "power" -> null; a.contains("off") || a == "standby" -> false; else -> true }
                     session { send ->
-                        if (wantOn != null && isOn == wantOn) (if (wantOn) "The TV is already on." else "The TV is already off.")
-                        else { send(keyMsg(26)); if (wantOn == false) "Turning the TV off." else "Turning the TV on." }
+                        if (wantOn != null && isOn == wantOn) TvDone.Ok(if (wantOn) "The TV is already on." else "The TV is already off.")
+                        else { send(keyMsg(26)); TvDone.Ok(if (wantOn == false) "Turning the TV off." else "Turning the TV on.") }
                     }
                 }
-                "mute", "unmute" -> { press(164); if (a == "mute") "TV muted." else "TV sound back on." }
+                // The mute button flips, so it's pressed only when it has to.
+                "mute", "unmute" -> session { send -> if (muted != (a == "mute")) send(keyMsg(164)); TvDone.Ok(if (a == "mute") "TV muted." else "TV sound back on.") }
                 "volume" -> when {
-                    v == "up" || v == "louder" -> { press(24, 3); "TV volume up." }
-                    v == "down" || v == "quieter" -> { press(25, 3); "TV volume down." }
-                    v.matches(Regex("""[+-]\d{1,2}""")) -> { val n = v.toInt(); press(if (n > 0) 24 else 25, kotlin.math.abs(n)); "TV volume ${if (n > 0) "up" else "down"} by ${kotlin.math.abs(n)}." }
-                    v.matches(Regex("""\d{1,3}""")) -> {
-                        val want = v.toInt()
-                        session { send ->
-                            val now = volume
-                            if (now == null) "I can't read the TV's volume, so say louder or quieter." else {
-                                val target = want.coerceIn(0, now.second); val diff = target - now.first
-                                repeat(kotlin.math.abs(diff).coerceAtMost(60)) { send(keyMsg(if (diff > 0) 24 else 25)); Thread.sleep(120) }
-                                "TV volume $target."
-                            }
+                    v == "up" || v == "louder" -> { press(24, 3); TvDone.Ok("TV volume up.") }
+                    v == "down" || v == "quieter" -> { press(25, 3); TvDone.Ok("TV volume down.") }
+                    v.matches(Regex("""[+-]\d{1,2}""")) -> { val n = v.toInt(); press(if (n > 0) 24 else 25, kotlin.math.abs(n)); TvDone.Ok("TV volume ${if (n > 0) "up" else "down"} by ${kotlin.math.abs(n)}.") }
+                    v.matches(Regex("""\d{1,3}""")) -> session { send ->
+                        val now = volume
+                        if (now == null) TvDone.Cant("I can't read the TV's volume, so say louder or quieter.") else {
+                            val target = v.toInt().coerceIn(0, now.second); val diff = target - now.first
+                            repeat(kotlin.math.abs(diff).coerceAtMost(60)) { send(keyMsg(if (diff > 0) 24 else 25)); Thread.sleep(110) }
+                            TvDone.Ok("TV volume $target.")
                         }
                     }
-                    else -> "What volume should the TV be?"
+                    else -> TvDone.Refused("What volume should the TV be?")
                 }
-                "open_app", "app" -> {
-                    val link = GoogleTvApps.linkFor(v.ifBlank { a }) ?: return@runCatching "I don't know how to open \"$value\" on the TV yet."
-                    openLink(link); "Opening ${value.ifBlank { "it" }} on the TV."
-                }
-                "netflix", "youtube", "prime", "hotstar", "spotify" -> { openLink(GoogleTvApps.linkFor(a)!!); "Opening ${a.replaceFirstChar { it.uppercase() }} on the TV." }
-                "status" -> session { _ -> info?.let { "The TV (${it.vendor} ${it.model}) is connected." + (volume?.let { (l, _) -> " Volume $l." } ?: "") } ?: "The TV is connected." }
+                "open_app", "app" -> { val links = GoogleTvApps.linksFor(v.ifBlank { a }); if (links.isEmpty()) TvDone.Cant("I don't know how to open \"$value\" on the TV yet.") else { openLink(links[0]); TvDone.Ok("Opening ${value.ifBlank { "it" }} on the TV.") } }
+                "find" -> { val (what, where) = value.split("|").let { it[0].trim() to it.getOrElse(1) { "" }.trim().lowercase() }
+                    val link = GoogleTvApps.searchLink(what, where) ?: return@runCatching TvDone.Cant("I can't search in $where on the TV yet.")
+                    openLink(link); TvDone.Ok("Looking for $what in ${GoogleTvApps.niceName(where.ifBlank { "youtube" })} on the TV.") }
+                "netflix", "youtube", "prime", "hotstar", "spotify" -> { openLink(GoogleTvApps.linkFor(a)!!); TvDone.Ok("Opening ${a.replaceFirstChar { it.uppercase() }} on the TV.") }
+                "type" -> if (!typing) TvDone.Cant("I can't type on this TV.") else { typeText(value); Thread.sleep(300); TvDone.Ok("Typed it on the TV.") }
+                "channel" -> { val d = v.filter { it.isDigit() }.ifEmpty { return@runCatching TvDone.Refused("Which channel?") }
+                    session { send -> d.forEach { c -> send(keyMsg(GoogleTvApps.keys.getValue("$c"))); Thread.sleep(180) }; send(keyMsg(23)) }; TvDone.Ok("TV channel $d.") }
+                "input" -> if (v.isBlank()) { press(178); TvDone.Ok("Switching the TV's input.") } else { press(242 + ((Regex("""\d""").find(v)?.value?.toInt() ?: 1) - 1).coerceIn(0, 3)); TvDone.Ok("Switching to HDMI ${Regex("""\d""").find(v)?.value ?: 1}.") }
+                "status" -> session { _ -> TvDone.Ok(when { isOn == false -> "The TV is off."; else -> "The TV is on" + (volume?.let { (l, _) -> ", volume $l." } ?: ".") }) }
                 else -> {
-                    val code = GoogleTvApps.keys[a] ?: GoogleTvApps.keys[v] ?: return@runCatching "I can't do \"$action\" on the TV yet."
-                    press(code); if (a == "home") "Going to the TV's home screen." else "Done on the TV."
+                    val code = GoogleTvApps.keys[a] ?: GoogleTvApps.keys[v] ?: return@runCatching TvDone.Cant("I can't do \"$action\" on the TV yet.")
+                    press(code); TvDone.Ok(if (a == "home") "Going to the TV's home screen." else "Done on the TV.")
                 }
             }
-        }.getOrElse { e ->
-            if (generateSequence(e) { it.cause }.any { it.message?.contains("identity changed") == true }) "The TV's identity changed, so I stopped. Say \"set up my TV\" to pair again."
-            else TvTalk.problem(host, e)
-        }
+        }.getOrElse { e -> when (stateOf(e)) {
+            State.Stranger -> TvDone.NotPaired("The TV's identity changed, so I stopped. Say \"set up my TV\" to pair again.")
+            State.NotPaired -> TvDone.NotPaired("The TV has forgotten this phone, so it needs pairing again. Say \"set up my TV\" and read me the code on its screen.")
+            else -> TvDone.NoAnswer(TvTalk.problem(host, e))
+        } }
     }
 }
 
@@ -514,22 +614,39 @@ object GoogleTvApps {
         "ok" to 23, "select" to 23, "enter" to 23, "confirm" to 23, "volume_up" to 24, "louder" to 24, "volume_down" to 25, "quieter" to 25,
         "menu" to 82, "search" to 84, "play" to 85, "pause" to 85, "play_pause" to 85, "stop" to 86, "next" to 87, "skip" to 87,
         "previous" to 88, "rewind" to 89, "forward" to 90, "fast_forward" to 90, "channel_up" to 166, "channel_down" to 167,
-        "settings" to 176, "input" to 178, "source" to 178,
+        "settings" to 176, "options" to 176, "input" to 178, "source" to 178, "subtitles" to 175, "wake" to 224, "sleep" to 223,
         "0" to 7, "1" to 8, "2" to 9, "3" to 10, "4" to 11, "5" to 12, "6" to 13, "7" to 14, "8" to 15, "9" to 16,
     )
 
-    /** App links that open apps on Google TV; an app's package name also works. */
-    fun linkFor(name: String): String? {
+    /** What people call an app, the web link that opens it, and its package on Google TV. */
+    private data class App(val names: List<String>, val link: String?, val pkg: String, val nice: String)
+    private val apps = listOf(
+        App(listOf("youtube music"), null, "com.google.android.youtube.tvmusic", "YouTube Music"), App(listOf("youtube kids"), null, "com.google.android.youtube.tvkids", "YouTube Kids"),
+        App(listOf("youtube"), "https://www.youtube.com", "com.google.android.youtube.tv", "YouTube"), App(listOf("netflix"), "https://www.netflix.com/title", "com.netflix.ninja", "Netflix"),
+        App(listOf("prime", "amazon"), "https://app.primevideo.com", "com.amazon.amazonvideo.livingroom", "Prime Video"), App(listOf("hotstar", "disney"), "https://www.hotstar.com", "in.startv.hotstar", "Hotstar"),
+        App(listOf("spotify"), "spotify://", "com.spotify.tv.android", "Spotify"), App(listOf("sonyliv", "sony liv"), "https://www.sonyliv.com", "com.sonyliv", "SonyLIV"), App(listOf("zee5", "zee 5"), "https://www.zee5.com", "com.graymatrix.did", "ZEE5"),
+        App(listOf("sun nxt", "sunnxt"), "https://www.sunnxt.com", "com.suntv.sunnxt", "Sun NXT"), App(listOf("jiocinema", "jio cinema"), "https://www.jiocinema.com", "com.jio.media.stb.ondemand", "JioCinema"),
+        App(listOf("apple tv"), "https://tv.apple.com", "com.apple.atve.androidtv.appletv", "Apple TV"), App(listOf("plex"), "plex://", "com.plexapp.android", "Plex"), App(listOf("kodi"), null, "org.xbmc.kodi", "Kodi"), App(listOf("vlc"), null, "org.videolan.vlc", "VLC"),
+        App(listOf("twitch"), "twitch://home", "tv.twitch.android.app", "Twitch"), App(listOf("play store"), null, "com.android.vending", "Play Store"),
+    )
+
+    private fun find(name: String) = name.lowercase().trim().let { n -> apps.firstOrNull { a -> a.names.any { it in n } } }
+
+    /** Ways to open an app on Google TV, the likeliest first; an app's package name also works. */
+    fun linksFor(name: String): List<String> {
         val n = name.lowercase().trim()
-        return when {
-            "youtube" in n -> "https://www.youtube.com"
-            "netflix" in n -> "https://www.netflix.com/title"
-            "prime" in n || "amazon" in n -> "https://app.primevideo.com"
-            "hotstar" in n || "disney" in n || "jio" in n -> "https://www.hotstar.com"
-            "spotify" in n -> "spotify://"
-            n.matches(Regex("""[a-z][a-z0-9_]*(\.[a-z0-9_]+)+""")) -> "market://launch?id=$n"
-            else -> null
-        }
+        find(n)?.let { return listOfNotNull(it.link, "market://launch?id=${it.pkg}") }
+        return if (n.matches(Regex("""[a-z][a-z0-9_]*(\.[a-z0-9_]+)+"""))) listOf("market://launch?id=$n") else emptyList()
+    }
+
+    fun linkFor(name: String): String? = linksFor(name).firstOrNull()
+    fun packageOf(name: String): String? = find(name)?.pkg
+    fun niceName(name: String): String = find(name)?.nice ?: name
+
+    fun searchLink(what: String, where: String): String? {
+        val q = java.net.URLEncoder.encode(what, "UTF-8")
+        return when { where.isBlank() || "youtube" in where -> "https://www.youtube.com/results?search_query=$q"; "netflix" in where -> "https://www.netflix.com/search?q=$q"
+            "prime" in where || "amazon" in where -> "https://app.primevideo.com/search?phrase=$q"; "hotstar" in where || "disney" in where -> "https://www.hotstar.com/in/search?q=$q"; "spotify" in where -> "spotify:search:$q"; else -> null }
     }
 }
 

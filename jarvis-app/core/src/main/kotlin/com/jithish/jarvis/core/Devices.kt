@@ -45,14 +45,29 @@ class BraviaTv(
     private val address: String,
     private val psk: String,
     private val http: OkHttpClient = defaultClient,
-) {
+) : TvWay {
     private val base: String? = Lan.parse(address, 80)?.let { (h, p) -> "http://$h:$p" }
     private var codes: Map<String, String>? = null
 
     val configured: Boolean get() = base != null && psk.isNotBlank()
 
+    /** The same, saying what came of it instead of only a sentence. */
+    override suspend fun act(action: String, value: String): TvDone {
+        var failed: Throwable? = null
+        val said = run(action, value) { failed = it }
+        val e = failed
+        return when {
+            !configured -> TvDone.Cant(said)
+            e is BraviaError && e.code == 403 -> TvDone.NotPaired(said)
+            e is java.net.SocketTimeoutException || e is java.net.ConnectException || e is java.net.NoRouteToHostException -> TvDone.NoAnswer(said)
+            e != null -> TvDone.Refused(said)
+            said.startsWith("I can't") || said.startsWith("I couldn't find") || said.endsWith("?") -> TvDone.Cant(said)
+            else -> TvDone.Ok(said)
+        }
+    }
+
     /** Runs one TV command and returns a short sentence for JARVIS to say. */
-    suspend fun run(action: String, value: String = ""): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    suspend fun run(action: String, value: String = "", failed: (Throwable) -> Unit = {}): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         if (base == null) return@withContext "Your TV's address isn't set. Add it in Settings, under Your devices."
         if (psk.isBlank()) return@withContext "Your TV's code isn't set. Add it in Settings, under Your devices."
         val a = action.trim().lowercase()
@@ -79,7 +94,7 @@ class BraviaTv(
                     Bravia.said(key)
                 }
             }
-        }.getOrElse { e -> problem(e) }
+        }.getOrElse { e -> failed(e); problem(e) }
     }
 
     private fun problem(e: Throwable): String = when {
