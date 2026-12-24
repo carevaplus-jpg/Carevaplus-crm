@@ -90,7 +90,7 @@ class PlanTest {
     @Test fun thinksWithThePlan() = runBlocking {
         val o = OpenAi(); val p = plan(o, Keep()); signIn(o, p); var counted = 0L
         val other = ChatTransport { _, _, onText -> onText("free"); TransportResult.Ok("free", emptyList(), "stop") }
-        val brain = Brain(PlanTransport(other, p, api = { o.root + "/v1" }, count = { counted += it }), { listOf(ChatGptPlan.route("gpt-7-luna"), Route("groq", "Groq", "https://x", "m", "k")) })
+        val brain = Brain(PlanTransport(other, { p }, api = { o.root + "/v1" }, count = { counted += it }), { listOf(ChatGptPlan.route("gpt-7-luna"), Route("groq", "Groq", "https://x", "m", "k")) })
         o.answers += sse("""{"type":"response.created"}""", """{"type":"response.output_text.delta","delta":"On "}""", """{"type":"response.output_text.delta","delta":"it."}""", """{"type":"response.output_item.done","item":{"type":"function_call","call_id":"c1","namespace":"jarvis","name":"set_volume","arguments":"{\"level\":\"20\"}"}}""", """{"type":"response.completed","response":{"usage":{"total_tokens":321}}}""")
         val said = StringBuilder(); val tool = Tools.specs(false)
         val r = brain.complete(listOf(Msg.system("Be JARVIS."), Msg("user", "look", images = listOf("data:image/jpeg;base64,AA")), Msg("assistant", null, listOf(ToolCall("c0", "weather", "{}"))), Msg("tool", "Hot", toolCallId = "c0"), Msg.user("volume 20")), tool, { said.append(it) }) as BrainResult.Ok
@@ -103,7 +103,7 @@ class PlanTest {
 
     @Test fun aUsedUpPlanMovesToTheFreeBrainAndRests() = runBlocking {
         val o = OpenAi(); val p = plan(o, Keep()); signIn(o, p); var frees = 0
-        val other = ChatTransport { _, _, _ -> frees++; TransportResult.Ok("free", emptyList(), "stop") }; val brain = Brain(PlanTransport(other, p, api = { o.root + "/v1" }), { listOf(ChatGptPlan.route("gpt-7-luna"), Route("groq", "Groq", "https://x", "m", "k")) })
+        val other = ChatTransport { _, _, _ -> frees++; TransportResult.Ok("free", emptyList(), "stop") }; val brain = Brain(PlanTransport(other, { p }, api = { o.root + "/v1" }), { listOf(ChatGptPlan.route("gpt-7-luna"), Route("groq", "Groq", "https://x", "m", "k")) })
         // It can say so before the answer, or in the middle of it.
         o.answers += sse("""{"type":"response.failed","response":{"error":{"code":"subscription_sharing_usage_limit_exceeded","message":"limit"}}}""")
         assertEquals("free", (brain.complete(listOf(Msg.user("hi")), emptyList(), {}) as BrainResult.Ok).text); assertContains(brain.status().first().second, "used up")
@@ -112,7 +112,7 @@ class PlanTest {
     }
 
     @Test fun leavesOutWhatTheModelDoesntTakeAndRenewsAnOldPass() = runBlocking {
-        val o = OpenAi(); val p = plan(o, Keep()); signIn(o, p); val t = PlanTransport({ _, _, _ -> error("not this way") }, p, api = { o.root + "/v1" }); val body = McpClient.obj("""{"messages":[{"role":"user","content":"hi"}]}""")!!
+        val o = OpenAi(); val p = plan(o, Keep()); signIn(o, p); val t = PlanTransport({ _, _, _ -> error("not this way") }, { p }, api = { o.root + "/v1" }); val body = McpClient.obj("""{"messages":[{"role":"user","content":"hi"}]}""")!!
         o.answers += MockResponse().setResponseCode(400).setBody("""{"error":{"code":"subscription_sharing_unsupported_capability","param":"reasoning.effort"}}"""); o.answers += sse("""{"type":"response.output_text.delta","delta":"Hi"}""", """{"type":"response.completed","response":{}}""")
         o.good = "pass-9" // the phone's pass is refused, so it's renewed
         assertEquals("Hi", (t.send(ChatGptPlan.route("m"), body) {} as TransportResult.Ok).text); assertTrue("reasoning" in o.asks[0]); assertFalse("reasoning" in o.asks[1]); assertEquals(1, o.renewals)

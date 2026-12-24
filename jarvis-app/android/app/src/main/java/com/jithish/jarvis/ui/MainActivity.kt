@@ -263,7 +263,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 Screen.Memory -> MemoryScreen(engine, onBack = { screen = Screen.Settings })
             }
         }
-        val airUp by engine.air.up.collectAsState()
+        val airUp by engine.airKeys.up.collectAsState()
         if (sensesOn && !airUp) SensesMirror(engine, settingsNow.gestures, settingsNow.eyeControl, settingsNow.showCameraMirror)
         // Start-up readout, once per launch, on the HUD look.
         var booting by remember { mutableStateOf(!BootState.played && settingsNow.homeLook in setOf("hud", "god")) }

@@ -168,7 +168,7 @@ class Engine(private val context: Context) {
     val memoryVersion: StateFlow<Int> = _memoryVersion.asStateFlow()
 
     /** 3.2.0: with the owner's ChatGPT plan when they've signed in; it rests at the ceiling they set for a week. */
-    val brain: Brain by lazy { Brain(com.jithish.jarvis.core.PlanTransport(OkHttpTransport(), apps.plan, api = { if (apps.planBase.isBlank()) com.jithish.jarvis.core.ChatGptPlan.API else "${apps.planBase}/v1" }, count = { apps.planUsed(it) }), { routes() }, planUnasked = { settings.value.planUnasked }) }
+    val brain: Brain by lazy { Brain(com.jithish.jarvis.core.PlanTransport(OkHttpTransport(), { apps.plan }, api = { if (apps.planBase.isBlank()) com.jithish.jarvis.core.ChatGptPlan.API else "${apps.planBase}/v1" }, count = { apps.planUsed(it) }), { routes() }, planUnasked = { settings.value.planUnasked }) }
     private fun set() = settings.value.brain().let { if (it.plan != null && apps.planFull()) it.copy(plan = null) else it }
     private fun routes() = set().routes()
     private val actions = PhoneActions(context, this)
@@ -708,8 +708,8 @@ class Engine(private val context: Context) {
         com.jithish.jarvis.core.InkTalk.parse(clean, JarvisAccessibility.instance?.stage?.written == true)?.let { o ->
             if (JarvisAccessibility.instance != null) { runTurn(clean) { onText, _ -> val t = ink(o); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.INK, failed = com.jithish.jarvis.core.ToolTalk.failed(t)) }; return }
         }
-        if (com.jithish.jarvis.core.AirTalk.opens(clean)) { onPhone(clean, "air") { air.open() }; return }
-        if (air.open && com.jithish.jarvis.core.AirTalk.shuts(clean)) { air.close(); onPhone(clean, "air") { "Keyboard away." }; return }
+        if (com.jithish.jarvis.core.AirTalk.opens(clean)) { onPhone(clean, "air") { airKeys.open() }; return }
+        if (airKeys.open && com.jithish.jarvis.core.AirTalk.shuts(clean)) { airKeys.close(); onPhone(clean, "air") { "Keyboard away." }; return }
         if (com.jithish.jarvis.core.Interpret.asked(clean)) { onPhone(clean, "interpret") { openInterpreter(); "Of course, ${settings.value.addressAs.ifBlank { "sir" }}. Tap your side and speak." }; return }
         // 3.0.0: "that was me" after a wrong voice match; what the owner says about themselves is picked up.
         if (_state.value.guarded && Regex("""^(?:hey jarvis[, ]*)?(?:(?:it'?s|that was|this is) me|naan ?than|நான்தான்)\b.{0,20}$""", RegexOption.IGNORE_CASE).containsMatchIn(clean) && !sensors.locked()) { onPhone(clean, "voice") { itsMe(); "My mistake, ${settings.value.addressAs.ifBlank { "sir" }}. I've learnt from it." }; return }
@@ -1749,8 +1749,8 @@ class Engine(private val context: Context) {
     }
 
     /** 3.2.0: the keyboard in the air. */
-    val air by lazy { com.jithish.jarvis.services.AirKeyboard(context, this) }
-    fun openAir() { val said = air.open(); if (!air.open) notice(said) }
+    val airKeys by lazy { com.jithish.jarvis.services.AirKeyboard(context, this) }
+    fun openAir() { val said = airKeys.open(); if (!airKeys.open) notice(said) }
     /** Names the owner has told JARVIS, so the keyboard can offer them. They stay on the phone. */
     internal fun airNames(): List<String> = memory.all.flatMap { it.text.split(Regex("[^\\p{L}']+")) }.filter { it.length > 2 && it[0].isUpperCase() }.distinct().take(300)
     internal fun screenOn() = context.getSystemService(android.os.PowerManager::class.java).isInteractive && !sensors.locked()

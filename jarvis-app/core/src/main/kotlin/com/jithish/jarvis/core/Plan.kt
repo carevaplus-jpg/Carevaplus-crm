@@ -291,7 +291,7 @@ class PlanStream {
  * It never turns to a paid key or credits: when the plan says no, the answer is no.
  */
 class PlanTransport(
-    private val other: ChatTransport, private val plan: ChatGptPlan,
+    private val other: ChatTransport, /** Asked for only when a request goes out. */ private val plan: () -> ChatGptPlan,
     private val http: OkHttpClient = ChatGptPlan.client, private val api: () -> String = { ChatGptPlan.API },
     /** Each request that went to the plan, with its size, for the owner's weekly count. */
     private val count: (Long) -> Unit = {},
@@ -305,7 +305,7 @@ class PlanTransport(
         if (route.providerId != ChatGptPlan.PROVIDER) return other.send(route, body, onText)
         var again = false; var trimmed = false; var renew = false
         while (true) {
-            val token = try { plan.access(force = renew).also { renew = false } } catch (e: PlanProblem) { return no(PlanErrors.Read(e.code, e.message!!, if (e.signIn) 24 * 3600_000L else 60_000L, e.signIn), 401) }
+            val token = try { plan().access(force = renew).also { renew = false } } catch (e: PlanProblem) { return no(PlanErrors.Read(e.code, e.message!!, if (e.signIn) 24 * 3600_000L else 60_000L, e.signIn), 401) }
             val r = Request.Builder().url(api() + "/responses").post(PlanBody.of(body, leaveOut).toString().toRequestBody("application/json".toMediaType())).header("Accept", "text/event-stream").header("Authorization", "Bearer $token").build()
             val call = http.newCall(r)
             val stopper = coroutineContext[Job]?.invokeOnCompletion { runCatching { call.cancel() } }
