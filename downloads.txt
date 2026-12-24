@@ -1,0 +1,2 @@
+total 116
+-rwxrwx--- 1 u0_a182 media_rw 111432 2026-12-24 05:10 My floor.glb
