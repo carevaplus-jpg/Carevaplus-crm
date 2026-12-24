@@ -34,6 +34,8 @@ data class UiNode(
     val scrollable: Boolean = false,
     val checked: Boolean? = null,
     val password: Boolean = false,
+    /** 3.1.0: the app's own name for it, so a taught job finds the same thing again. */
+    val viewId: String = "",
 ) {
     val label: String get() = text.ifBlank { desc }.replace(Regex("""\s+"""), " ").trim()
 }
@@ -126,7 +128,7 @@ object AgentParser {
 
 object AgentRisk {
     /** Boxes only the owner fills in. "PIN code" is an address in India, not a secret. */
-    private val secret = Regex("""\b(password|passcode|pass ?phrase|otp|one[- ]?time (?:code|password)|verification code|security code|cvv|cvc|card number|debit card|credit card|expiry|upi pin|atm pin|m-?pin|pin(?! ?code)|aadhaar|aadhar)\b|கடவுச்சொல்""", RegexOption.IGNORE_CASE)
+    internal val secret = Regex("""\b(password|passcode|pass ?phrase|otp|one[- ]?time (?:code|password)|verification code|security code|cvv|cvc|card number|debit card|credit card|expiry|upi pin|atm pin|m-?pin|pin(?! ?code)|aadhaar|aadhar)\b|கடவுச்சொல்""", RegexOption.IGNORE_CASE)
 
     /** Typing a password, a code or a card number is never done: this says so. */
     fun blocked(step: AgentStep, view: ScreenView): String? {

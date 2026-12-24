@@ -22,7 +22,7 @@ sealed class Learnt {
 }
 
 object Learn {
-    private val private = Regex("""\b(?:sick|ill|illness|disease|cancer|diabet\w*|pregnan\w*|depress\w*|anxiety|therap\w*|doctor|hospital|medicine|tablet|surgery|hiv|salary|loan|debt|emi|bank|money|rupees|lakhs?|crores?|income|tax|god|temple|church|mosque|hindu|muslim|christian|caste|religio\w*|party|vote|election|bjp|dmk|admk|congress|police|court|divorce|sex\w*|gay|lesbian|affair|drunk|drink(?:ing)?|alcohol|suicid\w*|die|kill)\b|மருத்துவ|நோய்|சம்பளம்|கடன்|சாதி|மதம்|கட்சி""", RegexOption.IGNORE_CASE)
+    internal val private = Regex("""\b(?:sick|ill|illness|disease|cancer|diabet\w*|pregnan\w*|depress\w*|anxiety|therap\w*|doctor|hospital|medicine|tablet|surgery|hiv|salary|loan|debt|emi|bank|money|rupees|lakhs?|crores?|income|tax|god|temple|church|mosque|hindu|muslim|christian|caste|religio\w*|party|vote|election|bjp|dmk|admk|congress|police|court|divorce|sex\w*|gay|lesbian|affair|drunk|drink(?:ing)?|alcohol|suicid\w*|die|kill)\b|மருத்துவ|நோய்|சம்பளம்|கடன்|சாதி|மதம்|கட்சி""", RegexOption.IGNORE_CASE)
     private const val REL = """wife|husband|mother|mom|mum|father|dad|sister|brother|son|daughter|friend|best friend|boss|manager|uncle|aunt|grandmother|grandfather|cousin|partner|colleague|neighbou?r|teacher|driver|girlfriend|boyfriend|amma|appa|akka|anna|thambi|thangai|thangachi|paati|thaatha|chithi|chithappa|mama|athai"""
     private val I = RegexOption.IGNORE_CASE
     private const val N = """[A-Z\u0B80-\u0BFF][\p{L}\p{M}]{1,20}(?: [A-Z\u0B80-\u0BFF][\p{L}\p{M}]{1,20})?"""
