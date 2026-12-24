@@ -94,6 +94,10 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             else -> { engine.stopAll(); engine.startListening() }
         }
     }
+    // 3.2.0: a touch that begins while JARVIS is speaking still counts when its voice stops half way through.
+    val tapNow by androidx.compose.runtime.rememberUpdatedState(tap)
+    val chatNow by androidx.compose.runtime.rememberUpdatedState(onChat)
+    val settingsNow by androidx.compose.runtime.rememberUpdatedState(onSettings)
     // What shows under the core: the words being heard, then the answer, then nothing.
     var shownReply by remember { mutableStateOf("") }
     LaunchedEffect(state.reply, state.phase, talking) {
@@ -120,7 +124,7 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             onTalk = { if (holo == HoloMood.Calm) tap() else engine.stopAll() }, onSettings = onSettings,
             onHint = { h -> if (h == "Start a mission") onMissions() else engine.submitTyped(h) }, onMission = onMissions,
             onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null, doors = if (onStudio == null) emptyList() else homeDoors(engine) + moreDoors(engine),
-            touch = Modifier.pointerInput(state.phase, talking, state.confirm) { detectTapGestures(onTap = { tap() }, onDoubleTap = { onChat() }, onLongPress = { onSettings() }) },
+            touch = Modifier.pointerInput(Unit) { detectTapGestures(onTap = { tapNow() }, onDoubleTap = { chatNow() }, onLongPress = { settingsNow() }) },
         ) {
             // 3.0.0: what was just learnt, and the way out when the voice check got it wrong.
             val learnt by engine.learnt.collectAsState()

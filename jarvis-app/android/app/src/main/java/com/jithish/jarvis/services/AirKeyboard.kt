@@ -211,8 +211,15 @@ class AirKeyboard(private val context: Context, private val engine: Engine) {
     fun demo(text: String) = main.post {
         if (!open) return@post
         cam?.close(); cam = null; board?.note = ""; val t = typist ?: return@post; val s = AirShow(t, text); show = s
-        val step = object : Runnable { override fun run() { if (!open || show !== s) return; val now = SystemClock.uptimeMillis(); t.feed(listOf(s.next(now)), now); lastAct = now; board?.wake(); if (s.over) { show = null; Log.i(TAG, "shown: ${board?.pace()}"); start() } else main.postDelayed(this, 33) } }
-        step.run()
+        // The drawn hand keeps its own time, as a camera does, whatever the screen is busy with.
+        kotlin.concurrent.thread(name = "air-show") {
+            var next = SystemClock.uptimeMillis()
+            while (open && show === s && !s.over) {
+                val now = SystemClock.uptimeMillis(); t.feed(listOf(s.next(now)), now); lastAct = now; main.post { board?.wake() }
+                next = maxOf(next + 33, now + 8); Thread.sleep((next - SystemClock.uptimeMillis()).coerceAtLeast(1))
+            }
+            main.post { if (open && show === s) { show = null; Log.i(TAG, "shown: ${board?.pace()}"); start() } }
+        }
     }
 
     fun close() = main.post {

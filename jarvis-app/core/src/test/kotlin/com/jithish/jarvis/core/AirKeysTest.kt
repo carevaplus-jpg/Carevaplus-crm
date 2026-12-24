@@ -35,6 +35,21 @@ class AirKeysTest {
     @Test fun slowCurlTypesNothing() { val g = Rig(); g.go("g"); for (i in 0..40) g.step(droop = -0.95f + i * 0.012f); assertEquals("", g.out.toString()) }
     @Test fun holdingDeleteKeepsDeleting() { val g = Rig(); for (c in "sun") { g.go("$c"); g.tap() }; g.go("back"); g.pinch(hold = 26); assertEquals("", g.out.toString()) }
     @Test fun aHandAtTheEdgeOfThePictureStillReaches() { val g = Rig(); g.x = 0.12f; g.y = 0.75f; repeat(20) { g.step() }; g.go("p"); g.tap(); assertEquals("p", g.out.toString()) }
+    /** A slow or uneven camera: the finger moves in its own time, whenever the pictures come. */
+    private fun uneven(text: String, least: Int, most: Int, seed: Int): String {
+        val g = Rig(); val q = Random(seed)
+        fun step(droop: Float = -0.95f) { g.now += q.nextInt(least, most + 1); g.t.feed(listOf(hand(g.x, g.y, 0.9f, droop)), g.now) }
+        fun place(id: String) { val k = g.t.keys.first { it.id == id }; g.x = g.t.zone.x + k.cx * g.t.zone.w; g.y = g.t.zone.y + k.cy * g.t.zone.h }
+        repeat(12) { step() }
+        for (c in text) {
+            val id = if (c == ' ') "space" else "$c"; val x0 = g.x; val y0 = g.y; place(id); val x1 = g.x; val y1 = g.y
+            val from = g.now; while (g.now - from < 320) { val p = ((g.now - from + 40) / 260f).coerceIn(0f, 1f); g.x = x0 + (x1 - x0) * p; g.y = y0 + (y1 - y0) * p; step() }
+            repeat(3) { place(id); step() }
+            val t0 = g.now; while (g.now - t0 < 330) { val t = (g.now - t0 + (least + most) / 2) / 1f; step(-0.95f + 0.55f * (if (t < 110) t / 110 else if (t < 160) 1f else (1f - (t - 160) / 120f).coerceAtLeast(0f))) }
+        }
+        return g.out.toString()
+    }
+    @Test fun typesWithASlowCamera() { var bad = 0; val said = mutableListOf<String>(); for (seed in 1..60) { val o = uneven("display size", 28, 95, seed); if (o != "display size") { bad++; said += o } }; for (seed in 1..30) { val o = uneven("display size", 60, 70, seed); if (o != "display size") { bad++; said += "15: $o" } }; assertTrue(bad <= 3, "$bad of 90: $said") }
     @Test fun twoHands() {
         val out = StringBuilder(); val t = AirTypist(press = { k, i -> out.append(k.id).append(i) }); var now = 0L
         fun at(id: String): Pair<Float, Float> { val k = AirBoard.letters.first { it.id == id }; return (t.zone.x + k.cx * t.zone.w) to (t.zone.y + k.cy * t.zone.h) }

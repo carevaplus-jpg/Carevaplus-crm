@@ -136,21 +136,30 @@ class AirFinger(private val zone: AirZone) {
             val from = start { a, b -> b.gap > a.gap + 0.02f }
             return AirAct.Down(from.x, from.y, true)
         }
-        if (tapped) { if (h.droop > tapDeep) tapDeep = h.droop; if (tapDeep - h.droop > TAP * 0.45f) { tapped = false; quietUntil = now + 30 }; return null }
+        if (tapped) { if (h.droop > tapDeep) tapDeep = h.droop; if (tapDeep - h.droop > TAP * 0.45f) up(now); return null }
         // A tap: the fingertip drops fast against its own hand, and then stops or turns. Pressed at the bottom, not after it.
         val top = start { a, b -> b.droop < a.droop - 0.012f }
         val fell = s.droop - top.droop; val before = past.getOrNull(past.size - 2)
-        if (before != null && fell > TAP && now - top.ms in 20..230 && h.gap > SHUT + 0.08f) {
+        if (before != null && fell > TAP && now - top.ms in 20..260 && h.gap > SHUT + 0.08f) {
             val step = (s.droop - before.droop) / max(now - before.ms, 1); val mean = fell / max(now - top.ms, 1)
             if (step < mean * 0.55f || fell > TAP * 1.9f) { tapped = true; tapDeep = s.droop; return AirAct.Down(top.x, top.y, false) }
+        }
+        // A slow camera can miss the bottom: the finger is already on its way up again, and the last picture was the deepest.
+        if (before != null && now - before.ms > 24 && before.ms > upAt && s.droop < before.droop - 0.03f && h.gap > SHUT + 0.08f) {
+            val high = start(past.size - 2) { a, b -> b.droop < a.droop - 0.012f }; val drop = before.droop - high.droop
+            if (drop > TAP && before.ms - high.ms in 20..260) { tapped = true; tapDeep = before.droop; if (tapDeep - h.droop > TAP * 0.45f) up(now); return AirAct.Down(high.x, high.y, false) }
         }
         return null
     }
 
+    /** The finger is on its way up: what it did before this can't count as another tap. */
+    private fun up(now: Long) { tapped = false; quietUntil = now + 30; upAt = now }
+    private var upAt = 0L
+
     /** Walks back to where this movement began. */
-    private inline fun start(still: (Seen, Seen) -> Boolean): Seen {
-        var i = past.size - 1; var miss = 0; var best = past[i]
-        while (i > 0 && past.last().ms - past[i - 1].ms <= 240) { if (still(best, past[i - 1])) { best = past[i - 1]; miss = 0 } else if (++miss > 1) break; i-- }
+    private inline fun start(end: Int = past.size - 1, still: (Seen, Seen) -> Boolean): Seen {
+        var i = end; var miss = 0; var best = past[i]; val last = past[end].ms
+        while (i > 0 && last - past[i - 1].ms <= 260 && past[i - 1].ms >= upAt) { if (still(best, past[i - 1])) { best = past[i - 1]; miss = 0 } else if (++miss > 1) break; i-- }
         return best
     }
 

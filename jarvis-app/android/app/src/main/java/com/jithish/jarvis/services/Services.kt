@@ -661,6 +661,13 @@ class JarvisAccessibility : AccessibilityService() {
 
     private suspend fun pressNode(id: Int, view: com.jithish.jarvis.core.ScreenView, long: Boolean): String {
         val info = view.node(id) ?: return "there's no item $id on this screen"
+        if (stillPicture(view)) {
+            // Chrome opened again shows a still picture of the page, and nothing on it works until the real one is in.
+            repeat(2) { if (stillPicture(look())) { swipe(down = false); for (i in 0 until 16) { delay(400); if (!stillPicture(look())) break } } }
+            settle(least = 500, most = 2500)
+            val now = look(); val same = now.nodes.firstOrNull { it.label.isNotBlank() && it.label == info.label && it.clickable == info.clickable } ?: now.nodes.firstOrNull { it.label.isNotBlank() && it.label == info.label }
+            if (same != null && !stillPicture(now)) return pressNode(same.id, now, long)
+        }
         val node = lastNodes[id]
         pointAt(info); if (seen) stage.press(long)
         var target: AccessibilityNodeInfo? = node
@@ -670,6 +677,10 @@ class JarvisAccessibility : AccessibilityService() {
         settle(least = 220, most = 1500)
         return if (ok) "${if (long) "held" else "tapped"} \"${info.label}\"" else "\"${info.label}\" didn't respond"
     }
+
+    /** Chrome says "Preview" beside the address while the page is only a picture of itself. */
+    private fun stillPicture(v: com.jithish.jarvis.core.ScreenView) = v.app.startsWith("com.android.chrome") &&
+        v.nodes.any { it.viewId.contains("verbose_status") && it.text.equals("Preview", true) }
 
     private suspend fun gestureTap(x: Float, y: Float, ms: Long): Boolean = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
         val path = android.graphics.Path().apply { moveTo(x, y) }

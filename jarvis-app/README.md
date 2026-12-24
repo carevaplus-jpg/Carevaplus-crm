@@ -19,9 +19,13 @@ privately. The code in this folder is under the MIT licence; see `NOTICE.md` for
   it stops, and neither gets in the way of your fingers. Settings > Show me working.
 - **It writes on the screen.** "Circle the total", "underline the date", "write buy milk", "draw an arrow to Battery",
   "clear the screen".
+- **Air keyboard.** "Open the air keyboard", or Air keys on the home screen: glowing keys, and the front camera follows your
+  fingertips. Point at a key and tap or pinch in the air. It types into whatever box is open, or straight to JARVIS.
+  The pictures are read on the phone and never kept or sent, and the camera is off the moment the keys close.
 - **Live translator.** Put the phone between two people: Tamil on one side, English on the other, spoken aloud, with numbers
   checked twice. What's said goes to your online brain and isn't kept.
-- **Lighter and faster.** Nothing polls while JARVIS rests, locked settings open in a moment, unused library code is left out.
+- **Lighter.** Measured against 3.1 on the same test phone, `scripts/measure.sh`: about a seventh of the processor while it
+  rests, 15 MB less memory, a 26 MB smaller app.
 - Tested on emulators with stand-ins for OpenAI and ElevenLabs. The first real sign-ins need the real phone and accounts.
 
 

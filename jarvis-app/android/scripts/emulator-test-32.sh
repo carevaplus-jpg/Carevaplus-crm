@@ -8,7 +8,7 @@ mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); fail=0
 ADB=$(command -v adb); adb() { timeout 90 "$ADB" "$@"; }
 calm() { grep -q "isn.t responding" /tmp/ui.xml && { p=$(python3 "$HERE/ui.py" /tmp/ui.xml "Wait") && adb shell input tap $p; sleep 2; }; }
 dump() { look; calm && look; }
-look() { rm -f /tmp/ui.xml; for i in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 && return; done; echo "<hierarchy/>" > /tmp/ui.xml; }
+look() { rm -f /tmp/ui.xml; for i in 1 2 3; do adb shell "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml" >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 && return; done; echo "<hierarchy/>" > /tmp/ui.xml; }
 # Reading the screen this way switches Screen access off for a moment, so nothing is read while JARVIS watches or repeats a job.
 where() { dump; python3 "$HERE/ui.py" /tmp/ui.xml "$1"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
@@ -58,7 +58,7 @@ send "--es planbase $M"; send "--es elevenbase $M/v1/mcp"; sleep 1
 # 1. Continue with ChatGPT, in the browser and back.
 tap "content-desc:Connections"; sleep 3; shot 02-connections; for a in Calendar ChatGPT Claude Gemini; do expect "$a"; done
 find_tap "ChatGPT"; sleep 2; shot 03-chatgpt-card; expect "terms for using your plan"
-find_tap "Continue with ChatGPT"; for i in 1 2 3 4 5 6; do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "Got it" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && [ "$w" != JARVIS ] && { adb shell input tap $q; sleep 2; dump; }; done; done; shot 04-browser
+find_tap "Continue with ChatGPT"; for i in 1 2 3 4 5 6; do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && [ "$w" != JARVIS ] && { adb shell input tap $q; sleep 2; dump; }; done; done; shot 04-browser
 wait_file "authorize client=dynamic_agent_client name=JARVIS" "$OUT/openai.txt" 20; wait_file "token authorization_code app_test1" "$OUT/openai.txt" 25; wait_log "plan sign-in: true" 20
 sleep 3; for i in 1 2 3; do dump; grep -q "using your ChatGPT plan" /tmp/ui.xml && break; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3; done; shot 05-signed-in; expect "You.re using your ChatGPT plan"; find_tap "Got it"; sleep 1; expect "Using ChatGPT plan"; down; shot 06-plan-card; expect "Manage usage"; expect "of 500 you allow"
 home; ask "tell me something nice about the sea"; wait_file "plan model=" "$OUT/openai.txt" 30; said "through your ChatGPT plan"; shot 07-answer
@@ -90,8 +90,11 @@ ask "clear the screen"; wait_log "JarvisStage: wiped" 10; sleep 1; shot 34-clear
 
 # 6. The live translator.
 home; tap "content-desc:Live translator"; sleep 3; shot 40-translator; expect "Hands-free|Tap to talk"
+# Hands-free off first: the listening wave never rests, and this way of reading the screen needs it still.
+tap "Hands-free"; sleep 1
 send "--es say 'Take 2 tablets in the morning' --es tongue en"; sleep 6; shot 41-to-tamil; expect "மாத்திரை"
-send "--es say 'இங்க வலிக்குது, 3 நாளா' --es tongue ta"; sleep 6; shot 42-to-english; expect "since 3 days"
+tap "Hands-free"; sleep 1
+send "--es say 'இங்க வலிக்குது, 3 நாளா' --es tongue ta"; sleep 6; shot 42-to-english; tap "Hands-free"; sleep 6; expect "since 3 days"
 adb shell input keyevent 4; sleep 2
 
 # 6b. The air keyboard: the hand reader on a real photo, then a drawn hand typing into a real box in another app, and into JARVIS.
@@ -100,7 +103,7 @@ adb logcat -d | grep "JarvisAir: picture" | tee -a "$OUT/notes.txt"; adb logcat 
 adb shell pm grant $PKG android.permission.CAMERA; adb shell am force-stop com.android.settings; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; access
 dump; S=$(python3 "$HERE/ui.py" /tmp/ui.xml "Search settings" || python3 "$HERE/ui.py" /tmp/ui.xml "Search"); adb shell input tap $S; sleep 4; access; adb logcat -c
 ask "open the air keyboard"; wait_log "JarvisAir: open" 10; sleep 3; wait_log "JarvisAir: watching" 15; shot 45-air-open; film air 30; send "--es airtype 'display size'"; for i in 1 2 3 4 5 6; do sleep 1; shot 46-air-typing-$i; done
-wait_log "JarvisAir: shown" 40; sleep 1; shot 47-air-typed; cut_film air; dump; grep -qi 'text="display size"' /tmp/ui.xml || miss "air typing reaches the other app's box"
+wait_log "JarvisAir: shown" 40; sleep 1; shot 47-air-typed; cut_film air; dump; typed=$(grep -oE '<node [^>]*class="android.widget.EditText"[^>]*>' /tmp/ui.xml | grep -oE ' text="[^"]*"' | head -1); note "air keyboard typed:$typed"; echo "$typed" | grep -qi 'text="display size"' || miss "air typing reaches the other app's box"
 adb logcat -d | grep "JarvisAir:" | grep -v pressed | tee -a "$OUT/notes.txt"
 ask "close the keyboard"; wait_log "JarvisAir: closed" 10; sleep 1; shot 48-air-closed
 home; tap "content-desc:Air keyboard"; sleep 3; send "--es airtype 'open settings'"; sleep 9; shot 49-air-jarvis; send "--es air close"; sleep 1

@@ -7,6 +7,8 @@
 -keep class ai.onnxruntime.** { *; }
 -keep class com.google.mediapipe.** { *; }
 -keep class com.google.protobuf.** { *; }
+# MediaPipe's log helper finds its caller by reading the stack, so nothing of it may be folded away.
+-keep class com.google.common.flogger.** { *; }
 -keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }
 # Parts these libraries can use on a server or with an extra package, and that this app doesn't have.
 -dontwarn javax.**
