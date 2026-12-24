@@ -1,8 +1,29 @@
-# JARVIS 3.0.0
+# JARVIS 3.1.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 3.1.0: it learns from you, and knows your business
+
+- **Put it right once.** "No, I meant Ravi Shankar", "not 80, 20 percent" or "next time, reply in Tamil": it does it again
+  your way and keeps it. "When I say good night, turn off the TV" gives your own words a meaning. Only your own voice or
+  typing teaches it, never a message or a page. "What did you learn today?" lists it, and "forget that" takes it back.
+- **Show it a job.** "Watch me send the daily report", do it once by hand, then tap Done. After that, say its name. A red
+  "Watching" bar with Done and a cancel button is on the screen the whole time. Passwords, PINs, one-time codes and card
+  numbers are never kept: it stops there and waits for you. Bank apps and password managers aren't watched. A shown job
+  that pays or deletes for good still asks for one quick yes. If an app has moved things, it finishes by eye.
+- **Your business in numbers.** Duties, patients in care, staff on duty, enquiries and bills from CarevaPlus; orders, sales
+  and packing from Kojiba. Sign in once on the My business page; the app keeps only a key that can read totals and nothing
+  else. No names, numbers or medical details ever leave the server. Answers are worked out on the phone, aren't sent to a
+  brain, aren't kept in the talk and aren't said while the phone is locked.
+- **Who still waits for your answer.** WhatsApp, SMS, Telegram, Instagram, Messenger and Signal messages that asked you
+  something and got no answer, with a reply ready to change, send or skip. Nothing is sent until you say so. Groups, codes,
+  banks and adverts are left out, and anything about health, patients or money stays on the phone.
+- Three pages, from the home screen and from Settings, show all of it, to change or remove.
+- The server side (`server/`) is one table of hashed keys and one read-only function on each server, with an undo script.
+- Tested on emulators with stand-in servers and made-up messages. Real WhatsApp, real apps and the first real sign-in need
+  the real phone.
 
 ## New in 3.0.0: it does what you say, works your TV and your apps, and knows you
 

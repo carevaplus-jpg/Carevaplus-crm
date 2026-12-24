@@ -33,6 +33,8 @@ adb shell "content insert --uri content://com.android.contacts/data --bind raw_c
 adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:1 --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:5550123 --bind data2:i:2
 adb shell "content insert --uri 'content://com.android.calendar/calendars?caller_is_syncadapter=true&account_name=test&account_type=LOCAL' --bind account_name:s:test --bind account_type:s:LOCAL --bind name:s:Test --bind calendar_displayName:s:Test --bind calendar_color:i:255 --bind calendar_access_level:i:700 --bind visible:i:1 --bind sync_events:i:1 --bind ownerAccount:s:test"
 
+# The test phone's own launcher sometimes stalls; its dialog would cover the app. JARVIS's own crashes are still read from the log.
+adb shell settings put global hide_error_dialogs 1
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
 adb shell cmd package resolve-activity -c android.intent.category.LAUNCHER $PKG > "$OUT/launcher.txt" 2>&1
 for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CALL_PHONE READ_CALENDAR WRITE_CALENDAR; do adb shell pm grant $PKG android.permission.$p || true; done

@@ -208,6 +208,11 @@ object Mend {
                 Tools.VOLUME -> one("volume $r")?.takeIf { it.name == Tools.VOLUME }?.let { return Mended(listOf(it)) }
             }
         }
+        // "Set the brightness to 80", "no, I meant 20": the same order with the other number, this once.
+        Regex("""^(?:to\s+)?(\d{1,4})\s*(?:%|percent|per cent|minutes?|mins?|hours?|seconds?|சதவீதம்|நிமிடம்)?$""", RegexOption.IGNORE_CASE).find(r.trimEnd('.', '!'))?.let { m ->
+            val n = Regex("""\d+""").findAll(last.said).toList().singleOrNull() ?: return@let
+            Orders.all(last.said.replaceRange(n.range, m.groupValues[1]), tv != null, tv)?.let { return Mended(it) }
+        }
         if (Wants.done(r)) return words(last, r, Mended(null, r))
         return null
     }

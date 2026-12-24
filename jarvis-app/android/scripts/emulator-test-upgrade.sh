@@ -29,6 +29,8 @@ SHA=$(sha256sum "$NEXT" | cut -d' ' -f1); SIZE=$(stat -c %s "$NEXT")
 BAD=$(echo "$SHA" | tr '0123456789abcdef' '123456789abcdef0')
 offer() { send "--es updatetest http://10.0.2.2:8001/$1 --es updatesha $2 --el updatesize $SIZE"; sleep 1; }
 
+# The test phone's own launcher sometimes stalls; its dialog would cover the app. JARVIS's own crashes are still read from the log.
+adb shell settings put global hide_error_dialogs 1
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; exit 0; }
 for p in RECORD_AUDIO POST_NOTIFICATIONS CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow; adb shell appops set $PKG REQUEST_INSTALL_PACKAGES allow
@@ -92,7 +94,7 @@ AFTER=$(code); echo "version after: $AFTER" | tee -a "$OUT/passed.txt"
 [ "$AFTER" = 99 ] && seen "the new version is installed" || miss "new version (still $AFTER)"
 
 # 8. JARVIS comes back by itself and wakes as the new version, once.
-if wait_log "JarvisUpdate: arrived: 2.0.0 -> 9.9.9" 40; then seen "came back by itself"; fi
+if wait_log "JarvisUpdate: arrived: [0-9.]+ -> 9.9.9" 40; then seen "came back by itself"; fi
 pic 15-waking; sleep 1; pic 16-waking; sleep 4
 shot 17-online; expect "JARVIS 9.9.9"; expect "Continue"
 wait_log "JarvisAnnounce" 5

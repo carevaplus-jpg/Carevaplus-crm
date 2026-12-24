@@ -60,6 +60,10 @@ class LessonsTest {
         assertEquals("Prime Video", mend("open Prime", "no, Prime Video")!!.calls!!.single().str("name"))
     }
 
+    @Test fun anotherNumberIsTheSameOrder() {
+        for ((a, b, c) in listOf(Triple("set the brightness to 80 percent", "no, I meant 20 percent", "20"), Triple("set a timer for 5 minutes", "no, I said 15 minutes", "900"), Triple("brightness 50 vei", "illa, 30", "30"))) { val m = assertNotNull(mend(a, b), "$a: ${Orders.all(a)} ${Corrections.read(b)}"); assertEquals("", m.kind); val call = m.calls!!.single(); assertEquals(Orders.all(a)!!.single().name, call.name); assertTrue(c in call.arguments, call.arguments) }
+    }
+
     @Test fun wordsItDidNotUnderstandGetAMeaning() {
         val m = Mend.of(Corrections.read("no, I meant turn off the torch") as Fix.Right, LastTurn("sleepy time", emptyList(), "Rest well, sir."))!!
         assertEquals(listOf("words", "sleepy time", "turn off the torch"), listOf(m.kind, m.from, m.to))

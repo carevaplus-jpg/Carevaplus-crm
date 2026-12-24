@@ -36,6 +36,8 @@ python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock-server.txt" 2>&1 &
 MOCK=$!
 sleep 1
 
+# The test phone's own launcher sometimes stalls; its dialog would cover the app. JARVIS's own crashes are still read from the log.
+adb shell settings put global hide_error_dialogs 1
 adb install -r "$APK" || { echo "install failed" > "$OUT/problems.txt"; kill $MOCK; exit 1; }
 for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CAMERA; do adb shell pm grant $PKG android.permission.$p || true; done
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
