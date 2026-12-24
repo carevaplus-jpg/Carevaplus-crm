@@ -314,7 +314,7 @@ class Jarvis(
                         messages += toolMsg; newMessages += toolMsg.copy(content = toolMsg.content?.removeSuffix(ToolTalk.TRY_ON))
                     }
                 }
-                BrainResult.NoKeys -> return fallbackOffline(system, past, text, user, onText, onStatus, noKeys = true)
+                BrainResult.NoKeys -> return fallbackOffline(system, past, text, user, onText, onStatus, noKeys = true, tried = broken)
                 is BrainResult.AllBusy -> return fallbackOffline(system, past, text, user, onText, onStatus, readyAt = result.readyAtMillis)
             }
         }
@@ -330,6 +330,8 @@ class Jarvis(
         system: String, history: List<Msg>, text: String, user: Msg,
         onText: (String) -> Unit, onStatus: (String) -> Unit,
         noKeys: Boolean = false, readyAt: Long = 0,
+        /** What the phone tried first and why it didn't work: the real reason comes before the missing key. */
+        tried: String = "",
     ): Turn {
         val local = offline()
         if (local != null && local.ready) {
@@ -338,6 +340,7 @@ class Jarvis(
             return Turn(reply, listOf(user, Msg.assistant(reply)), "phone")
         }
         val reply = when {
+            noKeys && tried.isNotBlank() -> tried.substringAfter(": ").removePrefix("Failed: ").replaceFirstChar { it.uppercase() }
             noKeys -> "I need a free key before I can think in the cloud. Open Settings, tap Get free key next to Groq, and paste it in."
             else -> {
                 val mins = ((readyAt - System.currentTimeMillis()) / 60_000).coerceAtLeast(1)

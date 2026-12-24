@@ -149,7 +149,7 @@ object Later {
     private val atTa = Regex("""(?:(kaalai\w*|saayang?\w*|maalai|raath?i?ri|night|evening|morning|காலை|மாலை|இரவு|ராத்திரி)\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:maniku|manikku|mani-?ku|மணிக்கு)""", RegexOption.IGNORE_CASE)
     private val inEn = Regex("""\b(?:in|after)\s+(\d+|an?|one|two|three|five|ten|fifteen|twenty|thirty|half an)\s*(minutes?|mins?|hours?|hrs?)\b""", RegexOption.IGNORE_CASE)
     private val atEn = Regex("""\b(?:at|by)\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.?|p\.m\.?|o'?clock)?(?:\s+(tomorrow|tonight|today|in the (?:morning|evening)|at night))?""", RegexOption.IGNORE_CASE)
-    private val own = Regex("""\b(?:remind|alarm|timer|wake me|meeting|event|appointment|calendar|book|every|daily)\b|அலாரம்|நினைவூட்டு|டைமர்|தினமும்""", RegexOption.IGNORE_CASE)
+    private val own = Regex("""\b(?:remind|alarm|timer|wake me|meeting|event|appointment|calendar|book|every|daily|for (?:tomorrow|today|tonight)|note)\b|அலாரம்|நினைவூட்டு|டைமர்|தினமும்""", RegexOption.IGNORE_CASE)
 
     /** When, and what to do then; null when it isn't an order for later. */
     fun parse(text: String, now: ZonedDateTime): Pair<ZonedDateTime, String>? {

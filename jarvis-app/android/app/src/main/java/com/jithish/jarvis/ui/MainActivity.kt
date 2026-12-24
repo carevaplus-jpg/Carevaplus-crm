@@ -164,8 +164,8 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
     LaunchedEffect(listenRequest) { if (listenRequest > 0) upgrade = UpgradeShown.None }
     LaunchedEffect(screenRequest) { if (screenRequest.first > 0) screen = screenRequest.second }
     // 3.0.0: a permission JARVIS turned out to need for what was just asked. Only its own ones, whoever sent the intent.
-    val needLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok -> if (!ok) engine.notice("Without that I can't do it. You can allow it under Check-up.") }
-    fun askFor(p: String) { if (p in setOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) needLauncher.launch(p) }
+    val needLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { got -> if (got.values.any { !it }) engine.notice("Without that I can't do it. You can allow it under Check-up.") }
+    fun askFor(p: String) { if (p in setOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) needLauncher.launch(if (p.endsWith("_CALENDAR")) arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR) else arrayOf(p)) }
     LaunchedEffect(permissionRequest) { if (permissionRequest.first > 0) askFor(permissionRequest.second) }
     LaunchedEffect(workbenchRequest) { if (workbenchRequest > 0) screen = Screen.Workbench }
     // 0.5.0: one tap on the home banner switches "Hey Jarvis" on, asking for the microphone if needed.

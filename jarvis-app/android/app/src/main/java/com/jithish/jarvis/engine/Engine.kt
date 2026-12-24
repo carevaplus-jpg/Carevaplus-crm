@@ -195,9 +195,9 @@ class Engine(private val context: Context) {
             return@ToolRunner "That didn't sound like you, and the phone is locked, so I've kept it. Unlock the phone and it's done; if it was you, tap \"That was me\" in JARVIS and I'll learn."
         }
         // 3.0.0: in a connected app too, only paying and deleting for good need one quick yes.
-        if (Tools.connected(call.name) && Tools.needsConfirm(call, s.askRules)) {
+        if (Tools.connected(call.name) && apps.desk.way(call.name.substringBefore("__")) != null && Tools.needsConfirm(call, s.askRules)) {
             val what = "${call.name.substringAfter("__").replace('_', ' ')} in ${apps.desk.name(call.name.substringBefore("__"))}"
-            if (!confirm("Should I go ahead: $what?", call.arguments.trim('{', '}').take(200), "Yes")) return@ToolRunner "The owner said no to that. Leave it."
+            if (!confirm("Should I go ahead: $what?", call.args().entries.joinToString(", ") { (k, v) -> "$k: ${v.toString().trim('"')}" }.take(200), "Yes")) return@ToolRunner "The owner said no to that. Leave it."
         }
         val out = actions.run(call)
         // 3.1.0: writing or calling back answers whoever was waiting.

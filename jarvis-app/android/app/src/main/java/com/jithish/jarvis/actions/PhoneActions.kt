@@ -101,7 +101,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.TAUGHT -> withContext(Dispatchers.Main) { engine.learner.jobTool(call.str("name").orEmpty(), call.str("values").orEmpty()) }
             Tools.BUSINESS -> engine.learner.bizTool(call.str("question").orEmpty())
             Tools.WAITING -> withContext(Dispatchers.Main) { engine.learner.waitingTool() }
-            else -> if (Tools.connected(call.name)) engine.apps.desk.run(call) else "I can't do that yet."
+            else -> if (call.name.startsWith("calendar__") && !engine.apps.calendarAllowed()) { engine.needs(android.Manifest.permission.READ_CALENDAR); "I need your OK for the calendar first. Allow it, then say it once more." } else if (Tools.connected(call.name)) engine.apps.desk.run(call) else "I can't do that yet."
         }
     }
 
@@ -218,7 +218,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         val packages: List<String>
         val intent = if (via == "whatsapp") {
             packages = chatApps["whatsapp"]!!.filter(::has)
-            if (packages.isEmpty()) return "I couldn't find WhatsApp on this phone. Say \"text $name\" to send an SMS instead."
+            if (packages.isEmpty()) return "I couldn't find WhatsApp on this phone. Say \"SMS $name\" to send an SMS instead."
             Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/${international(person.number)}?text=" + URLEncoder.encode(words, "UTF-8"))).setPackage(packages.first())
         } else {
             packages = smsPackages()
@@ -232,7 +232,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         return when (sent) {
             com.jithish.jarvis.services.Sent.Yes -> { screen.global("back"); "Sent to $name on $label: \"$words\"" }
             com.jithish.jarvis.services.Sent.Unsure -> "I pressed Send in $label, but the message is still in the box. Please check it."
-            com.jithish.jarvis.services.Sent.NotThere -> if (via == "whatsapp") "I couldn't open the chat with $name in WhatsApp. That number may not be on WhatsApp; say \"text $name\" and I'll send an SMS." else "I couldn't find the message in the $label screen."
+            com.jithish.jarvis.services.Sent.NotThere -> if (via == "whatsapp") "I couldn't open the chat with $name in WhatsApp. That number may not be on WhatsApp; say \"SMS $name\" and I'll send an SMS." else "I couldn't find the message in the $label screen."
             com.jithish.jarvis.services.Sent.NoButton -> "The message to $name is written in $label, but I couldn't find its Send button. Tap it once."
         }
     }
@@ -386,6 +386,13 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
 
     private suspend fun music(query: String): String {
         if (query.isBlank()) return "What should I play?"
+        if (query.endsWith(" on YouTube", true)) {
+            val what = query.dropLast(11).trim()
+            val there = Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + URLEncoder.encode(what, "UTF-8")))
+            if (!launch(Intent(there).setPackage("com.google.android.youtube")) && !launch(there)) return "I couldn't open YouTube."
+            if (JarvisAccessibility.instance == null || !engine.settings.value.hasCloudKey) return "Here's $what on YouTube. Tap the one you want."
+            return engine.startLive("YouTube is open on the results for \"$what\". Tap the first real video that fits, not an advert, and finish as soon as it plays.", false)
+        }
         val ok = launch(Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).putExtra(SearchManager.QUERY, query)) ||
             launch(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + URLEncoder.encode(query, "UTF-8"))))
         return if (ok) "Playing $query." else "I couldn't find a music app."
@@ -495,6 +502,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
                     else { if (service.screenshot()) "Screenshot taken." else "The screenshot didn't work." }
                 }
             }
+            "home", "back", "recents" -> if (a == "home" && launch(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)) || JarvisAccessibility.instance?.global(a) == true) "Done." else SCREEN_OFF
             "wifi", "internet", "bluetooth" -> { val sw = switches.getValue(if (a == "internet") "wifi" else a); if (launch(Intent(sw.page))) "Here's ${sw.label}." else "I couldn't open that." }
             else -> "I can lock the phone, take a screenshot, or open Wi-Fi, Bluetooth or internet settings."
         }
