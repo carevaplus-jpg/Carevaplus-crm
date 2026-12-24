@@ -1,8 +1,31 @@
-# JARVIS 2.0.0
+# JARVIS 3.0.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. Personal use only.
+
+## New in 3.0.0: it does what you say, works your TV and your apps, and knows you
+
+- **No more "I'm afraid".** Orders in English, Tamil and mixed are understood on the phone and done at once, with no
+  brain and no wait. Anything else goes to the brain with the few tools that fit; an excuse instead of an action is sent
+  back to work, and every result is checked. If something can't be done, it says the real reason and the next step.
+- **Acts without asking.** Messages are sent and calls ring as soon as you say so. One quick yes stays for paying and for
+  deleting for good, each with its own switch under Check-up. Text it reads on a screen, in a message or in a connected
+  app never starts anything; only your own words do. Passwords, card numbers and one-time codes stay yours to type.
+- **The TV.** One page with a remote, a one-tap test that names the fault and fixes what it can, and the pairing code.
+  It finds the TV again when the router gives it a new address, wakes it, and falls back between Sony's Simple IP
+  control, the Google TV remote and Sony's older web control.
+- **Connections.** Calendar (the phone's own), Gemini, ElevenLabs and Figma with a free key, Canva with a sign-in through
+  your own Canva developer app, Claude, ChatGPT and Adobe through their apps on the screen, and any service with an MCP address. Each card
+  says how it works, what it needs, and whether it works right now.
+- **Knows you.** Picks up what you say about yourself, your people and how you like things done. A page shows all of it;
+  change, confirm or delete any line. Kept encrypted on the phone; health, money, faith and politics are never kept.
+- **Later.** "Turn off the TV in 20 minutes" is done by itself.
+- **A voice mix-up blocks nothing ordinary.** On an unlocked phone Voice ID stops nothing; "that was me" teaches it.
+- **Check-up.** Everything JARVIS needs, what's missing, and the button that puts it right.
+- **A new icon**, also in one colour for tinted icons.
+- Tested on emulators with stand-ins for the TV, the brain and a connected service. A real TV, WhatsApp, Canva's sign-in
+  and the other apps need the real phone.
 
 ## New in 2.0.0: 3D studio, missions, routines, and a new look on every screen
 
