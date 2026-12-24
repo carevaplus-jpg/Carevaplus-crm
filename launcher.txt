@@ -1,0 +1,37 @@
+priority=0 preferredOrder=0 match=0x108000 specificIndex=-1 isDefault=false
+ActivityInfo:
+  name=com.jithish.jarvis.ui.MainActivity
+  packageName=com.jithish.jarvis
+  enabled=true exported=true directBootAware=false
+  taskAffinity=com.jithish.jarvis targetActivity=null persistableMode=PERSIST_ROOT_ONLY
+  launchMode=LAUNCH_SINGLE_TASK flags=0x10200 privateFlags=0x2 theme=0x7f0d010e
+  screenOrientation=-1 configChanges=0x3 softInputMode=0x10
+  lockTaskLaunchMode=LOCK_TASK_LAUNCH_MODE_DEFAULT
+  resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+  knownActivityEmbeddingCerts={}
+  ApplicationInfo:
+    name=com.jithish.jarvis.JarvisApp
+    packageName=com.jithish.jarvis
+    labelRes=0x7f0c001d nonLocalizedLabel=null icon=0x7f0b0000 banner=0x0
+    className=com.jithish.jarvis.JarvisApp
+    processName=com.jithish.jarvis
+    taskAffinity=com.jithish.jarvis
+    uid=10192 flags=0x30e83e44 privateFlags=0x8c001100 theme=0x7f0d010e
+    requiresSmallestWidthDp=0 compatibleWidthLimitDp=0 largestWidthLimitDp=0
+    sourceDir=/data/app/~~73sU0PD_5BOATH6PbNPMJQ==/com.jithish.jarvis-Av604u6THKpPR6peRQJR9g==/base.apk
+    seinfo=default:targetSdkVersion=35
+    seinfoUser=:complete
+    dataDir=/data/user/0/com.jithish.jarvis
+    deviceProtectedDataDir=/data/user_de/0/com.jithish.jarvis
+    credentialProtectedDataDir=/data/user/0/com.jithish.jarvis
+    enabled=true minSdkVersion=28 targetSdkVersion=35 versionCode=15 targetSandboxVersion=1
+    supportsRtl=true
+    fullBackupContent=true
+    crossProfile=false
+    networkSecurityConfigRes=0x7f0f0002
+    HiddenApiEnforcementPolicy=2
+    usesNonSdkApi=false
+    allowsPlaybackCapture=true
+    nativeHeapZeroInitialized=0
+    enableOnBackInvokedCallback=false
+    createTimestamp=47177
