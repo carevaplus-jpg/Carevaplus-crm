@@ -5,6 +5,7 @@ import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 
 /*
  * 3.2.0: a keyboard in the air. The front camera follows the hands; a fingertip hovers over glowing
@@ -211,7 +212,7 @@ class AirWords(own: List<String> = emptyList()) {
         val p = prefix(before); if (p.isEmpty()) return if (capital(before)) listOf("I", "The", "Hi") else listOf("the", "and", "you")
         val low = p.lowercase()
         val fits = list.filter { it.length > p.length && it.lowercase().startsWith(low) }.sortedByDescending { rank[it.lowercase()] ?: 0f }
-        val near = if (fits.size >= 2 || low.length < 3) emptyList() else list.filter { abs(it.length - low.length) <= 1 && it.lowercase() != low && slip(it.lowercase(), low) }.sortedByDescending { rank[it.lowercase()] ?: 0f }
+        val near = if (fits.size >= 2 || low.length < 3) emptyList() else list.mapNotNull { w -> val l = w.lowercase(); if (l == low || abs(l.length - low.length) > 2) null else apart(l, low).takeIf { it <= if (low.length < 5) 1f else 1.5f }?.let { w to it - (rank[l] ?: 0f) } }.sortedBy { it.second }.map { it.first }
         return (fits + near).distinct().take(3).map { w -> if (p.length > 1 && p.all { it.isUpperCase() }) w.uppercase() else if (p[0].isUpperCase()) w.replaceFirstChar { it.uppercase() } else w }
     }
 
@@ -223,15 +224,24 @@ class AirWords(own: List<String> = emptyList()) {
         return { c -> (sum[c.lowercaseChar()] ?: 0f) / top }
     }
 
-    /** One letter wrong, missing, extra, or two swapped. */
-    private fun slip(a: String, b: String): Boolean {
-        if (a.length == b.length) { val d = a.indices.filter { a[it] != b[it] }; return d.size == 1 || d.size == 2 && d[1] == d[0] + 1 && a[d[0]] == b[d[1]] && a[d[1]] == b[d[0]] }
-        val (l, s) = if (a.length > b.length) a to b else b to a; var i = 0; while (i < s.length && l[i] == s[i]) i++
-        return l.substring(i + 1) == s.substring(i)
+    /** How far apart two words are to a finger in the air: the key next door is half a mistake; a missed letter, an extra one or two swapped are one. */
+    private fun apart(a: String, b: String): Float {
+        val d = Array(a.length + 1) { FloatArray(b.length + 1) }
+        for (i in 0..a.length) for (j in 0..b.length) d[i][j] = when {
+            i == 0 -> j.toFloat(); j == 0 -> i.toFloat()
+            else -> {
+                var v = minOf(d[i - 1][j] + 1f, d[i][j - 1] + 1f, d[i - 1][j - 1] + if (a[i - 1] == b[j - 1]) 0f else if (beside(a[i - 1], b[j - 1])) 0.5f else 1f)
+                if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) v = min(v, d[i - 2][j - 2] + 1f)
+                v
+            }
+        }
+        return d[a.length][b.length]
     }
+    private fun beside(p: Char, q: Char): Boolean { val a = place[p] ?: return false; val b = place[q] ?: return false; return abs(a.cx - b.cx) < 0.12f && abs(a.cy - b.cy) < 0.25f }
+    private val place = AirBoard.letters.filter { it.types }.associateBy { it.id[0] }
 
     companion object {
-        private const val COMMON = "the and you to I a is in it that for of on have be this are with not will can me we my your please was at what do if so but just all call come send now today tomorrow okay yes no good morning thank thanks how when where who why which they he she his her from by an as or our us one get go know like time see make need want about up out there here some more new also only then than them would could should their been had has did does don't i'm i'll it's that's can't let's work home office order delivery payment meeting patient nurse doctor duty staff care health hospital price amount number address phone message reply video photo app website update open close start stop play music search map book ticket train bus flight hotel food water lunch dinner breakfast tea coffee money bank account pay paid bill invoice offer sale product soap skin brand customer company business team client project design logo poster story post share link download install check test change add remove delete save write read talk speak listen help show tell ask give take put keep find look think say said back again after before next last first second week month year day night evening afternoon Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December hello hi hey sir madam brother sister mom dad father mother friend family happy birthday congratulations welcome sorry great nice best better well fine sure right left wrong true false maybe already still very much many few little big small long short high low fast slow quick easy hard early late free busy ready done sent received coming going leaving reached waiting working looking making getting doing being having tonight yesterday minute minutes hour hours available possible important urgent confirm confirmed cancel cancelled reschedule arrive arrived pick drop near far road street city village house room door key car bike shop store market school college class exam study English Tamil India Chennai Salem Coimbatore Bangalore because through between without every each other another same different under over always never often once twice into until while during against both own such even most any anyone anything everyone everything someone something nothing people person man woman men women child children boy girl name age life world way thing things place part point problem question answer idea reason example case fact word words number line page list file folder document email password screen keyboard camera battery light sound voice volume brightness turn switch off set setting settings timer alarm reminder calendar event note notes weather rain sun hot cold news score match game movie song"
+        private const val COMMON = "the and you to I a is in it that for of on have be this are with not will can me we my your please was at what do if so but just all call come send now today tomorrow okay yes no good morning thank thanks how when where who why which they he she his her from by an as or our us one get go know like time see make need want about up out there here some more new also only then than them would could should their been had has did does don't i'm i'll it's that's can't let's work home office order delivery payment meeting patient nurse doctor duty staff care health hospital price amount number address phone message reply video photo app website update open close start stop play music search map book ticket train bus flight hotel food water lunch dinner breakfast tea coffee money bank account pay paid bill invoice offer sale product soap skin brand customer company business team client project design logo poster story post share link download install check test change add remove delete save write read talk speak listen help show tell ask give take put keep find look think say said back again after before next last first second week month year day night evening afternoon Monday Tuesday Wednesday Thursday Friday Saturday Sunday January February March April May June July August September October November December hello hi hey sir madam brother sister mom dad father mother friend family happy birthday congratulations welcome sorry great nice best better well fine sure right left wrong true false maybe already still very much many few little big small long short high low fast slow quick easy hard early late free busy ready done sent received coming going leaving reached waiting working looking making getting doing being having tonight yesterday minute minutes hour hours available possible important urgent confirm confirmed cancel cancelled reschedule arrive arrived pick drop near far road street city village house room door key car bike shop store market school college class exam study English Tamil India Chennai Salem Coimbatore Bangalore because through between without every each other another same different under over always never often once twice into until while during against both own such even most any anyone anything everyone everything someone something nothing people person man woman men women child children boy girl name age life world way thing things place part point problem question answer idea reason example case fact word words number line page list file folder document email password screen keyboard camera battery light sound voice volume brightness turn switch off set setting settings timer alarm reminder calendar event note notes weather rain sun hot cold news score match game movie song display size storage wifi bluetooth network photos maps"
     }
 }
 
