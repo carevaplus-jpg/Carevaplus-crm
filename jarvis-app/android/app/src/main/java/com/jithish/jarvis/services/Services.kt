@@ -422,6 +422,11 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 3.2.0 test hooks: stand-ins for OpenAI's sign-in and ElevenLabs; the interpreter without a microphone; how much work JARVIS has done.
             intent.hasExtra("planbase") -> e.apps.planBase = intent.getStringExtra("planbase").orEmpty()
             intent.hasExtra("elevenbase") -> e.apps.elevenBase = intent.getStringExtra("elevenbase").orEmpty()
+            // The air keyboard without a camera: a drawn hand types; and the hand reader on a picture from a file.
+            intent.hasExtra("air") -> if (intent.getStringExtra("air") == "close") e.air.close() else android.util.Log.i("JarvisAir", e.air.open())
+            intent.hasExtra("airtype") -> e.air.demo(intent.getStringExtra("airtype").orEmpty())
+            intent.hasExtra("airpic") -> kotlin.concurrent.thread { android.util.Log.i("JarvisAir", "picture: " + runCatching { com.jithish.jarvis.senses.HandCam.tryOn(context, java.io.File(context.getExternalFilesDir(null), intent.getStringExtra("airpic").orEmpty())) }.getOrElse { it.toString() }) }
+            intent.hasExtra("kept") -> e.settings.value.let { k -> android.util.Log.i("JarvisStore", "kept: openai=${k.openaiKey.isNotBlank()} brain=${k.customBaseUrl.isNotBlank()} lessons=${e.learner.lessons.all.size} upgraded=${k.upgraded32}") }
             intent.hasExtra("say") -> e.interpreter.heard(intent.getStringExtra("say").orEmpty(), if (intent.getStringExtra("tongue") == "ta") com.jithish.jarvis.core.Tongue.TAMIL else com.jithish.jarvis.core.Tongue.ENGLISH)
             intent.hasExtra("motion") -> runCatching { com.jithish.jarvis.core.Motion.valueOf(intent.getStringExtra("motion").orEmpty()) }.getOrNull()?.let(e::onMotion)
             else -> e.onWake()

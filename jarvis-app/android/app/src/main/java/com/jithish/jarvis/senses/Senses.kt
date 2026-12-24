@@ -57,6 +57,7 @@ class Senses(
     private var frame = 0L
     private var lastFrameAt = 0L
     private var provider: ProcessCameraProvider? = null
+    private var mine: Array<androidx.camera.core.UseCase> = emptyArray()
     @Volatile private var reading = SensesReading()
     @Volatile private var closed = false
 
@@ -140,7 +141,7 @@ class Senses(
                 analysis.setAnalyzer(executor) { image -> analyze(image) }
                 val useCases = mutableListOf<androidx.camera.core.UseCase>(analysis)
                 if (preview != null) useCases += Preview.Builder().build().also { it.surfaceProvider = preview.surfaceProvider }
-                p.unbindAll()
+                p.unbindAll(); mine = useCases.toTypedArray()
                 p.bindToLifecycle(owner, CameraSelector.DEFAULT_FRONT_CAMERA, *useCases.toTypedArray())
             } catch (e: Throwable) {
                 Log.e(TAG, "camera", e)
@@ -170,7 +171,7 @@ class Senses(
 
     fun close() {
         closed = true
-        runCatching { provider?.unbindAll() }
+        runCatching { provider?.unbind(*mine) } // only its own: the air keyboard may have the camera by now
         executor.execute {
             runCatching { recognizer?.close() }; runCatching { face?.close() }
             recognizer = null; face = null

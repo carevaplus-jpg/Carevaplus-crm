@@ -199,6 +199,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 door("My business", "CarevaPlus and Kojiba in numbers, read only.", BarsIcon, com.jithish.jarvis.engine.UiEvent.Business)
                 door("Replies", "Who still waits for your answer, with replies ready.", JIcons.Chat, com.jithish.jarvis.engine.UiEvent.Replies)
                 door("Live translator", "Tamil and English, face to face, out loud.", TalkIcon, com.jithish.jarvis.engine.UiEvent.Interpret)
+                door("Air keyboard", "Type on keys of light, in the air or by touch.", KeysIcon, com.jithish.jarvis.engine.UiEvent.AirKeys)
                 door("Check-up", "What's in my way, and when I still ask you first.", JIcons.Pulse, com.jithish.jarvis.engine.UiEvent.CheckUp)
                 door("Your TV", "The remote, the one-tap test and pairing.", JIcons.Tv, com.jithish.jarvis.engine.UiEvent.Tv)
                 door("Connections", "Calendar, Gemini, Claude, ChatGPT, Figma, ElevenLabs, Canva, Adobe and more.", JIcons.Link, com.jithish.jarvis.engine.UiEvent.Apps)

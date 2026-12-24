@@ -109,3 +109,6 @@ private fun Side(f: InterpretFace, me: Tongue, m: Modifier, tap: (Tongue) -> Uni
         }
     }
 }
+
+val KeysIcon: ImageVector by lazy { ImageVector.Builder("keys", 24.dp, 24.dp, 24f, 24f).apply { path(stroke = SolidColor(Color.White), strokeLineWidth = 1.7f, strokeLineJoin = StrokeJoin.Round, strokeLineCap = StrokeCap.Round) {
+    moveTo(4f, 8f); lineTo(20f, 8f); lineTo(21.5f, 18.5f); lineTo(2.5f, 18.5f); close(); moveTo(7f, 11.5f); lineTo(8f, 11.5f); moveTo(11.5f, 11.5f); lineTo(12.5f, 11.5f); moveTo(16f, 11.5f); lineTo(17f, 11.5f); moveTo(8f, 15.2f); lineTo(16f, 15.2f); moveTo(12f, 2.6f); lineTo(12f, 5f) } }.build() }

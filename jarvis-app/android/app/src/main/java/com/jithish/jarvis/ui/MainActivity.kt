@@ -165,7 +165,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
     LaunchedEffect(screenRequest) { if (screenRequest.first > 0) screen = screenRequest.second }
     // 3.0.0: a permission JARVIS turned out to need for what was just asked. Only its own ones, whoever sent the intent.
     val needLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { got -> if (got.values.any { !it }) engine.notice("Without that I can't do it. You can allow it under Check-up.") }
-    fun askFor(p: String) { if (p in setOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.RECORD_AUDIO, Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) needLauncher.launch(if (p.endsWith("_CALENDAR")) arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR) else arrayOf(p)) }
+    fun askFor(p: String) { if (p in setOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE, Manifest.permission.RECORD_AUDIO, Manifest.permission.CAMERA, Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)) needLauncher.launch(if (p.endsWith("_CALENDAR")) arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR) else arrayOf(p)) }
     LaunchedEffect(permissionRequest) { if (permissionRequest.first > 0) askFor(permissionRequest.second) }
     LaunchedEffect(workbenchRequest) { if (workbenchRequest > 0) screen = Screen.Workbench }
     // 0.5.0: one tap on the home banner switches "Hey Jarvis" on, asking for the microphone if needed.
@@ -209,6 +209,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 UiEvent.Replies -> screen = Screen.Replies
                 UiEvent.Interpret -> screen = Screen.Interpret
                 UiEvent.Home -> screen = Screen.Home
+                UiEvent.AirKeys -> engine.openAir()
                 is UiEvent.Workbench -> screen = if (e.open) Screen.Workbench else Screen.Home
             }
         }
@@ -262,7 +263,8 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 Screen.Memory -> MemoryScreen(engine, onBack = { screen = Screen.Settings })
             }
         }
-        if (sensesOn) SensesMirror(engine, settingsNow.gestures, settingsNow.eyeControl, settingsNow.showCameraMirror)
+        val airUp by engine.air.up.collectAsState()
+        if (sensesOn && !airUp) SensesMirror(engine, settingsNow.gestures, settingsNow.eyeControl, settingsNow.showCameraMirror)
         // Start-up readout, once per launch, on the HUD look.
         var booting by remember { mutableStateOf(!BootState.played && settingsNow.homeLook in setOf("hud", "god")) }
         // 0.5.0: the Liquid Glass look opens with a face-scan style animation instead.

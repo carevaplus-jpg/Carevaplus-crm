@@ -28,5 +28,15 @@ round() { local name=$1 apk=$2
   for i in 1 2 3 4 5; do adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 2; adb logcat -c; t=$(date +%s%3N); send "--es live 'open the Display settings'"
     for k in $(seq 1 240); do adb logcat -d -s JarvisLive | grep -q "end: Finished" && break; sleep 0.1; done; echo $(( $(date +%s%3N) - t )); sleep 3; done | tee -a "$OUT/raw.txt" | median > /tmp/job; put "$name job_ms $(cat /tmp/job)"
 }
+# Both signed alike, so the new one can go over the old one, as on the owner's phone.
+BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); rm -f /tmp/m.p12; keytool -genkeypair -keystore /tmp/m.p12 -storetype PKCS12 -storepass testtest -keypass testtest -alias t -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test" 2>/dev/null
+"$BT/apksigner" sign --ks /tmp/m.p12 --ks-pass pass:testtest --out /tmp/old.apk "$1"; "$BT/apksigner" sign --ks /tmp/m.p12 --ks-pass pass:testtest --out /tmp/new.apk "$2"
+# First: what the last version kept (keys, a lesson) is still there after the update.
+adb install /tmp/old.apk >/dev/null; for p in RECORD_AUDIO POST_NOTIFICATIONS; do adb shell pm grant $PKG android.permission.$p; done; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12
+send "--es brain 10.0.2.2:8000"; send "--es astrabase http://10.0.2.2:8000/v1"; sleep 1; send "--es ask 'when I say reading time, set the brightness to 5 percent'"; sleep 6
+adb install -r /tmp/new.apk | tail -1; adb logcat -c; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 10; send "--ez kept true"; sleep 2; adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 8; send "--ez kept true"; sleep 2
+adb logcat -d -s JarvisStore | grep kept | tee "$OUT/kept.txt"; adb exec-out screencap -p > "$OUT/after-update.png"
+[ "$(grep -c "openai=true brain=true lessons=[1-9]" "$OUT/kept.txt")" = 2 ] && put "update keeps_everything yes" || put "update keeps_everything NO"
+
 round old "$1"; round new "$2"; round old2 "$1"; round new2 "$2"
 kill $MOCK 2>/dev/null; exit 0

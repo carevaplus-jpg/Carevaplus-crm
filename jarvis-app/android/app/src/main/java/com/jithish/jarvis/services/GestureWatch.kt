@@ -62,7 +62,7 @@ class GestureWatchService : LifecycleService() {
     private fun refresh() {
         val engine = JarvisApp.engine
         val interactive = getSystemService(PowerManager::class.java).isInteractive
-        val want = engine.settings.value.handMotions && interactive && !engine.sensors.locked() && !engine.activityVisible && !engine.voiceScreenVisible
+        val want = engine.settings.value.handMotions && interactive && !engine.sensors.locked() && !engine.activityVisible && !engine.voiceScreenVisible && !engine.air.open
         if (want && senses == null) {
             android.util.Log.i("JarvisHands", "watching for waves and swipes")
             senses = Senses(this, gestures = true, eyes = false, onEvent = {}, onReading = {},

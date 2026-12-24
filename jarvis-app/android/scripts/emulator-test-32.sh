@@ -94,6 +94,17 @@ send "--es say 'Take 2 tablets in the morning' --es tongue en"; sleep 6; shot 41
 send "--es say 'இங்க வலிக்குது, 3 நாளா' --es tongue ta"; sleep 6; shot 42-to-english; expect "since 3 days"
 adb shell input keyevent 4; sleep 2
 
+# 6b. The air keyboard: the hand reader on a real photo, then a drawn hand typing into a real box in another app, and into JARVIS.
+adb shell mkdir -p /sdcard/Android/data/$PKG/files; for u in pointing_up thumb_up; do curl -sfL -m 30 -o "$OUT/hand-$u.jpg" "https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/$u.jpg" && { adb push "$OUT/hand-$u.jpg" /sdcard/Android/data/$PKG/files/hand-$u.jpg >/dev/null; send "--es airpic hand-$u.jpg"; sleep 4; }; done
+adb logcat -d | grep "JarvisAir: picture" | tee -a "$OUT/notes.txt"; adb logcat -d | grep -q "picture: hands 1" || miss "the hand reader sees a hand"
+adb shell pm grant $PKG android.permission.CAMERA; adb shell am force-stop com.android.settings; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; access
+dump; S=$(python3 "$HERE/ui.py" /tmp/ui.xml "Search settings" || python3 "$HERE/ui.py" /tmp/ui.xml "Search"); adb shell input tap $S; sleep 4; access; adb logcat -c
+ask "open the air keyboard"; wait_log "JarvisAir: open" 10; sleep 3; wait_log "JarvisAir: watching" 15; shot 45-air-open; film air 30; send "--es airtype 'display size'"; for i in 1 2 3 4 5 6; do sleep 1; shot 46-air-typing-$i; done
+wait_log "JarvisAir: shown" 40; sleep 1; shot 47-air-typed; cut_film air; dump; grep -qi 'text="display size"' /tmp/ui.xml || miss "air typing reaches the other app's box"
+adb logcat -d | grep "JarvisAir:" | grep -v pressed | tee -a "$OUT/notes.txt"
+ask "close the keyboard"; wait_log "JarvisAir: closed" 10; sleep 1; shot 48-air-closed
+home; tap "content-desc:Air keyboard"; sleep 3; send "--es airtype 'open settings'"; sleep 9; shot 49-air-jarvis; send "--es air close"; sleep 1
+
 # 7. Still signed in after a restart; a used-up plan says so and costs nothing; signing out.
 adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 7; access; send "--es planbase $M"; send "--es elevenbase $M/v1/mcp"; sleep 1
 home; ask "tell me something nice about rain"; said "through your ChatGPT plan"; shot 50-after-restart
