@@ -1,0 +1,32 @@
+12-24 11:50:02.801  4274  4274 I JarvisLearn: patterns: all 5 fine
+12-24 11:50:26.074  4274  4274 I JarvisLearn: told words/
+12-24 11:51:06.665  4274  4274 I JarvisLearn: learnt name/who
+12-24 11:51:29.445  4274  4542 I JarvisLearn: used lesson 2
+12-24 11:52:32.729  4274  4274 I JarvisLearn: watching
+12-24 11:53:02.937  4274  4274 I JarvisLearn: shown: 3 steps, hid=false
+12-24 11:53:18.526  4274  4542 I JarvisLearn: step 1 of 3
+12-24 11:53:22.812  4274  4542 I JarvisLearn: step 2 of 3
+12-24 11:53:31.786  4274  4542 I JarvisLearn: step 3 of 3
+12-24 11:53:34.355  4274  4274 I JarvisLearn: end Done
+12-24 11:53:43.567  4274  4542 I JarvisLearn: step 1 of 3
+12-24 11:53:48.075  4274  4542 I JarvisLearn: step 2 of 3
+12-24 11:53:56.740  4274  4542 I JarvisLearn: step 3 of 3
+12-24 11:53:59.409  4274  4274 I JarvisLearn: end Done
+12-24 11:54:18.444  4274  4274 I JarvisLearn: watching
+12-24 11:54:27.198  4274  4274 I JarvisLearn: afresh
+12-24 11:54:39.495  4274  4274 I JarvisLearn: shown: 2 steps, hid=false
+12-24 11:54:48.497  4274  4542 I JarvisLearn: step 1 of 2
+12-24 11:54:52.414  4274  4542 I JarvisLearn: step 2 of 2
+12-24 11:54:56.297  4274  4274 I JarvisLearn: end Done
+12-24 11:55:25.416  4274  4274 I JarvisLearn: watching
+12-24 11:55:44.589  4274  4274 I JarvisLearn: shown: 3 steps, hid=false
+12-24 11:55:56.836  4274  4542 I JarvisLearn: step 1 of 3
+12-24 11:56:03.154  4274  4542 I JarvisLearn: step 2 of 3
+12-24 11:56:07.810  4274  4542 I JarvisLearn: step 3 of 3
+12-24 11:56:19.055  4274  4274 I JarvisLearn: end Done
+12-24 11:56:53.039  4274  4274 I JarvisLearn: business kojiba connected
+12-24 11:56:56.602  4274  4274 I JarvisLearn: business careva connected
+12-24 11:58:19.713  4274  4274 I JarvisLearn: someone wrote
+12-24 11:58:19.902  4274  4274 I JarvisLearn: someone wrote
+12-24 11:58:20.141  4274  4274 I JarvisLearn: mention 1
+12-24 12:00:28.299  4274  5259 I JarvisLearn: reply sent

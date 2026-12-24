@@ -1,0 +1,17 @@
+12-24 11:50:02.801  4274  4274 I JarvisLearn: patterns: all 5 fine
+brightness 204, put right to 51
+reading time: 229 -> 12
+tel:*****88
+tel:*****88
+Display at 275 1802, dark theme row at 1698
+Night mode: yes
+12-24 11:53:02.937  4274  4274 I JarvisLearn: shown: 3 steps, hid=false
+Night mode: yes
+Night mode: yes
+phone icon 162 1970, contacts 675 2232
+12-24 11:55:44.589  4274  4274 I JarvisLearn: shown: 3 steps, hid=false
+while shown: paid 1, basket 1
+0|com.google.android.apps.messaging|0|com.google.android.apps.messaging:sms:1|10130
+-1|android|55|null|1000
+-1|android|2147483647|ranker_group|1000|ranker_group
+-1|android|19|null|1000
