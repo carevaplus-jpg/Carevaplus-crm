@@ -32,6 +32,8 @@ class Brain(
     private val routes: () -> List<Route>,
     /** How long a brain may stay silent before the next one is asked as well. */
     private val patienceMs: Long = 2600,
+    /** 3.2.0: whether the ChatGPT plan may also be used for things JARVIS does on its own. Only with the owner's word. */
+    private val planUnasked: () -> Boolean = { false },
     private val now: () -> Long = System::currentTimeMillis,
 ) {
     private val restingUntil = java.util.concurrent.ConcurrentHashMap<String, Long>()
@@ -47,7 +49,7 @@ class Brain(
 
     /** 0.8.0: warms the connection to the first route that isn't resting. */
     fun warm() {
-        val t = transport as? OkHttpTransport ?: return
+        val t = transport as? Warms ?: return
         routes().firstOrNull { (restingUntil[it.key] ?: 0) <= now() }?.let { t.warm(it) }
     }
 
@@ -59,8 +61,10 @@ class Brain(
         only: List<Route>? = null,
         /** 3.0.0: tool names, so a call the model wrote as text still counts. */
         known: Set<String> = emptySet(),
+        /** 3.2.0: JARVIS's own idea, with nobody waiting for it. */
+        unasked: Boolean = false,
     ): BrainResult {
-        val all = only ?: routes()
+        val all = (only ?: routes()).let { l -> if (unasked && !planUnasked()) l.filter { it.providerId != ChatGptPlan.PROVIDER } else l }
         if (all.isEmpty()) return BrainResult.NoKeys
         val reasons = java.util.Collections.synchronizedList(mutableListOf<String>())
         val waiting = ArrayDeque<Route>()
@@ -108,7 +112,7 @@ class Brain(
         try {
             while (true) {
                 if (running.isEmpty()) ask(waiting.removeFirstOrNull() ?: return@coroutineScope null)
-                val n = if (speaker == null && waiting.isNotEmpty() && running.size < 3) withTimeoutOrNull(if (running.keys.any { it.own }) slow * 6 else slow) { news.receive() } else news.receive()
+                val n = if (speaker == null && waiting.isNotEmpty() && running.size < 3) withTimeoutOrNull(slow * (running.keys.maxOfOrNull { it.patience } ?: 1)) { news.receive() } else news.receive()
                 when (n) {
                     null -> ask(waiting.removeFirst())
                     is News.Words -> { if (speaker == null && n.route in running) picks(n.route); if (speaker == n.route) onText(n.piece) }
@@ -143,6 +147,7 @@ class Brain(
     }
 
     internal fun restFor(f: TransportResult.Fail): Long = when {
+        f.restMs != null -> f.restMs
         f.code == 429 && f.retryAfterSec != null -> f.retryAfterSec.coerceIn(1, 24 * 3600) * 1000
         f.code == 429 && f.looksDaily -> 3 * 3600_000L
         f.code == 429 -> 60_000L
@@ -165,6 +170,7 @@ class Brain(
     }
 
     private fun describe(f: TransportResult.Fail): String = when {
+        f.line.isNotBlank() -> f.line
         f.code == 429 && f.looksDaily -> "daily free limit used up"
         f.code == 429 -> "free limit reached for now"
         f.code == 401 || f.code == 403 -> "key not accepted"

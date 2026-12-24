@@ -27,7 +27,7 @@ sealed class TransportResult {
     data class Ok(val text: String, val toolCalls: List<ToolCall>, val finishReason: String?) : TransportResult()
 
     /** [code] is the HTTP status, or -1 when the network failed. */
-    data class Fail(val code: Int, val message: String, val retryAfterSec: Long? = null, val textSoFar: String = "") : TransportResult() {
+    data class Fail(val code: Int, val message: String, val retryAfterSec: Long? = null, val textSoFar: String = "", /** 3.2.0: how long to leave this brain alone and why, when it said so itself. */ val restMs: Long? = null, val line: String = "") : TransportResult() {
         /** Daily limits (requests or tokens per day) mean waiting hours, not seconds. */
         val looksDaily: Boolean
             get() = message.contains("per day", true) || message.contains("RPD", false) ||
@@ -36,6 +36,8 @@ sealed class TransportResult {
 }
 
 /** Sends one chat request and streams the reply. Kept as an interface so tests can fake it. */
+interface Warms { fun warm(route: Route) }
+
 fun interface ChatTransport {
     suspend fun send(route: Route, body: JsonObject, onText: (String) -> Unit): TransportResult
 }
@@ -98,7 +100,7 @@ class OkHttpTransport(
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(45, TimeUnit.SECONDS)
         .build(),
-) : ChatTransport {
+) : ChatTransport, Warms {
     /** 0.8.0: a home server answers fast or not at all, so JARVIS gives up on it quickly and moves on. */
     private val homeClient: OkHttpClient by lazy { client.newBuilder().connectTimeout(1500, TimeUnit.MILLISECONDS).build() }
 
@@ -111,7 +113,7 @@ class OkHttpTransport(
      * 0.8.0: opens the connection to the brain while the owner is still talking, so the secure
      * handshake is done by the time the question is sent. Saves a few hundred milliseconds.
      */
-    fun warm(route: Route) {
+    override fun warm(route: Route) {
         val req = Request.Builder().url(route.baseUrl.trimEnd('/') + "/models").get()
             .apply { if (route.apiKey.isNotBlank()) header("Authorization", "Bearer ${route.apiKey}") }.build()
         runCatching {
@@ -177,7 +179,7 @@ class OkHttpTransport(
     }
 }
 
-private suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
+internal suspend fun Call.await(): Response = suspendCancellableCoroutine { cont ->
     enqueue(object : Callback {
         override fun onFailure(call: Call, e: IOException) { if (cont.isActive) cont.resumeWithException(e) }
         override fun onResponse(call: Call, response: Response) { cont.resume(response) }

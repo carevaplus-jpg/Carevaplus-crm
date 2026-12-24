@@ -426,6 +426,7 @@ class Jarvis(
         Tools.TAUGHT -> "Doing it the way you showed me"
         Tools.BUSINESS -> "Checking the business"
         Tools.WAITING -> "Checking who's waiting"
+        Tools.INK -> "Writing on your screen"
         else -> if (Tools.connected(c.name)) "Working in ${c.name.substringBefore("__").replace('_', ' ').replaceFirstChar { it.uppercase() }}" else "Working on it"
     }
 

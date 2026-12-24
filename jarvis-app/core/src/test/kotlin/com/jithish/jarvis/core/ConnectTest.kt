@@ -31,6 +31,11 @@ class ConnectTest {
         override suspend fun addEvent(title: String, start: Long, end: Long, place: String, note: String): Boolean { events += DayEvent(events.size + 1L, title, start, end, false, place); return true }
         override suspend fun changeEvent(e: DayEvent, title: String?, start: Long?, end: Long?, place: String?): Boolean { events.replaceAll { if (it.id != e.id) it else it.copy(title = title ?: it.title, start = start ?: it.start, end = end ?: it.end) }; return true }
         override suspend fun removeEvent(e: DayEvent) = events.removeAll { it.id == e.id }
+        val handed = mutableListOf<Triple<String, String, String>>(); var answer = Handed.READY; var plan = false
+        override suspend fun hand(card: AppCard, text: String, link: String): Handed { handed += Triple(card.id, text, link); return answer }
+        override fun planReady() = plan
+        override suspend fun planCheck() = AppCheck(true, "Using your plan.")
+        override suspend fun planAsk(q: String) = "Because of the air."
         override fun zone(): java.time.ZoneId = java.time.ZoneId.of("Asia/Kolkata")
     }
 
@@ -80,17 +85,31 @@ class ConnectTest {
     @Test fun onlySafeAddresses() { assertTrue(McpClient.safe("https://mcp.example.com/mcp")); assertFalse(McpClient.safe("http://mcp.example.com/mcp")); assertTrue(McpClient.safe("http://192.168.1.5:3000/mcp")); assertFalse(McpClient.safe("ftp://x")); assertFalse(McpClient.safe("nonsense")) }
 
     @Test fun everyCardIsHonest() {
-        for (c in Apps.all) { assertTrue(c.ways.isNotEmpty() && c.can.isNotBlank() && c.steps.isNotEmpty() && c.cost.isNotBlank(), c.id); if (Way.KEY in c.ways) assertTrue(c.page.startsWith("https://"), c.id); if (Way.APP in c.ways) assertTrue(c.packages.isNotEmpty(), c.id) }
-        assertEquals(listOf("calendar", "gemini", "claude", "chatgpt", "figma", "elevenlabs", "canva", "adobe"), Apps.all.map { it.id })
+        for (c in Apps.all) { assertTrue(c.uses.isNotBlank() && c.start.isNotBlank(), c.id); assertTrue(c.ways.isNotEmpty() && c.can.isNotBlank() && c.steps.isNotEmpty() && c.cost.isNotBlank(), c.id); if (Way.KEY in c.ways) assertTrue(c.page.startsWith("https://"), c.id); if (Way.APP in c.ways) assertTrue(c.packages.isNotEmpty(), c.id) }
+        assertEquals(listOf("calendar", "chatgpt", "claude", "gemini", "figma", "elevenlabs", "canva", "adobe"), Apps.all.map { it.id })
     }
 
     @Test fun appsWithoutAKeyAreWorkedOnTheScreen() = runBlocking {
-        val phone = Phone(setOf("claude", "adobe", "canva")); val keep = Keep(); val desk = AppDesk(keep, phone, AppApis())
-        assertEquals(Way.APP, desk.way("claude")); assertNull(desk.way("chatgpt")); assertNull(desk.way("figma")); assertEquals(listOf("Calendar", "Claude", "Canva", "Adobe"), desk.names())
-        assertEquals("On it, sir.", desk.run(ToolCall("1", "claude__ask", """{"question":"why is the sky blue"}"""))); assertContains(phone.jobs.single(), "why is the sky blue"); assertContains(phone.jobs.single(), "Claude app")
+        val phone = Phone(setOf("gemini", "adobe", "canva")); val keep = Keep(); val desk = AppDesk(keep, phone, AppApis())
+        assertEquals(Way.APP, desk.way("gemini")); assertNull(desk.way("chatgpt")); assertNull(desk.way("figma")); assertEquals(listOf("Calendar", "Gemini", "Canva", "Adobe"), desk.names())
+        assertEquals("On it, sir.", desk.run(ToolCall("1", "gemini__ask", """{"question":"why is the sky blue"}"""))); assertContains(phone.jobs.single(), "why is the sky blue"); assertContains(phone.jobs.single(), "Gemini app")
         desk.run(ToolCall("1", "canva__use_app", """{"job":"make a Pongal poster"}""")); assertContains(phone.jobs.last(), "Pongal poster")
-        assertContains(desk.check("chatgpt").line, "isn't on this phone"); assertEquals(listOf("canva__use_app"), desk.specs("make me a poster for Pongal").map(Toolbox::nameOf))
-        keep.offs += "claude"; assertNull(desk.way("claude"))
+        assertContains(desk.check("claude").line, "isn't on this phone"); assertEquals(listOf("canva__use_app"), desk.specs("make me a poster for Pongal").map(Toolbox::nameOf))
+        keep.offs += "gemini"; assertNull(desk.way("gemini"))
+    }
+
+    /** Where a company doesn't let others work inside its app, JARVIS writes the question, opens the app and leaves the send button. */
+    @Test fun claudeAndChatGptAreHandedOver() = runBlocking {
+        val phone = Phone(setOf("claude", "chatgpt", "figma")); val desk = AppDesk(Keep(), phone, AppApis())
+        for (id in listOf("claude", "chatgpt", "figma")) assertEquals(Way.HAND, desk.way(id), id)
+        val said = desk.run(ToolCall("1", "claude__ask", """{"question":"why is the sky blue"}""")); assertEquals(Triple("claude", "why is the sky blue", ""), phone.handed.single()); assertTrue(phone.jobs.isEmpty(), "never worked on the screen"); assertContains(said.lowercase(), "send"); assertFalse(ToolTalk.failed(said))
+        phone.answer = Handed.COPIED; assertContains(desk.run(ToolCall("1", "claude__ask", """{"question":"x"}""")).lowercase(), "paste"); phone.answer = Handed.NO; assertTrue(ToolTalk.failed(desk.run(ToolCall("1", "claude__ask", """{"question":"x"}"""))))
+        desk.run(ToolCall("1", "figma__open_file", """{"link":"https://www.figma.com/design/AbCdEf1234567890Xy/Home"}""")); assertContains(phone.handed.last().third, "figma.com/design")
+    }
+
+    @Test fun theChatGptPlanComesFirst() = runBlocking {
+        val phone = Phone(setOf("chatgpt")).apply { plan = true }; val keep = Keep().apply { keys["chatgpt"] = "k" }; val desk = AppDesk(keep, phone, AppApis())
+        assertEquals(Way.PLAN, desk.way("chatgpt")); assertEquals("Using your plan.", desk.check("chatgpt").line); assertContains(desk.run(ToolCall("1", "chatgpt__ask", """{"question":"sky"}""")), "Because of the air"); assertTrue(phone.handed.isEmpty())
     }
 
     @Test fun keysAreCheckedForReal() = runBlocking {

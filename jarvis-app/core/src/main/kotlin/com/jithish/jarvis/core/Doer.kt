@@ -100,6 +100,7 @@ object Toolbox {
         """3d|hologram|floor plan|model of|logo""" to listOf(Tools.STUDIO), """mission|research|compare|plan (?:my|a|the)|step by step|project|and then""" to listOf(Tools.MISSION),
         """screen|this page|this app|translate|read this|what(?:'s| is) this|scam|here|திரை""" to listOf(Tools.SCREEN_SENSE, Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN, Tools.SCREEN_ACTION),
         """how (?:do|can|to)|show me how|where (?:is|do) .*(?:setting|button|option)|guide""" to listOf(Tools.GUIDE),
+        """draw|circle|arrow|underline|highlight|point (?:out|at|to)|mark|(?:write|put) .*(?:screen|display)|clear the (?:screen|writing)|scribble|ezhudhu|ezhuthu|எழுது""" to listOf(Tools.INK),
         """tap|scroll|type|press|click|swipe|go back""" to listOf(Tools.SCREEN_ACTION),
         """remember|note that|my (?:name|birthday|wife|husband|mother|father|sister|brother|friend|boss|favou?rite)|i (?:like|love|hate|prefer|always|never|am|live|work)|ஞாபக|nyabagam|என்""" to listOf(Tools.REMEMBER, Tools.REMEMBER_PERSON),
         """forget|delete that|remove that""" to listOf(Tools.FORGET), """did i (?:say|tell)|what do you (?:know|remember)|last (?:time|week)|earlier|before|who is|when is .* birthday|recall""" to listOf(Tools.RECALL),
