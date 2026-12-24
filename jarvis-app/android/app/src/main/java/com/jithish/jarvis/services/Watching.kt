@@ -37,6 +37,8 @@ class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watc
     private val main = Handler(eyes.mainLooper)
     private val look = Runnable { runCatching { see() } }
     @Volatile var over = false
+    /** The screen as it stood before the next tap. */
+    @Volatile private var seen: com.jithish.jarvis.core.ScreenView? = null
 
     fun event(e: AccessibilityEvent) {
         if (over) return
@@ -46,7 +48,9 @@ class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watc
             when (e.eventType) {
                 AccessibilityEvent.TYPE_VIEW_CLICKED, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED -> {
                     val m = mark(e); watcher.tap(pkg, m, e.eventType == AccessibilityEvent.TYPE_VIEW_LONG_CLICKED)
-                    if (m.kind == "switch") e.source?.let { n -> main.postDelayed({ if (!over) runCatching { if (n.refresh()) watcher.turned(pkg, m, n.isChecked) } }, 600) }
+                    // Whether that turned a switch shows a moment later, and some pages are drawn anew for it.
+                    val before = seen
+                    if (before != null) for (ms in longArrayOf(700, 1700, 2800)) main.postDelayed({ if (!over) runCatching { com.jithish.jarvis.core.Finder.turned(m, before, eyes.snapshot(), eyes.resources.displayMetrics.heightPixels)?.let { on -> watcher.turned(pkg, m, on) } } }, ms)
                 }
                 AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
                     val n = e.source; val secret = e.isPassword || n?.isPassword == true
@@ -64,6 +68,7 @@ class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watc
     private fun see() {
         if (over) return
         val v = eyes.snapshot(); if (v.app.isBlank() || v.app == "JARVIS") return
+        seen = v
         val was = watcher.count
         val app = runCatching { eyes.packageManager.let { it.getApplicationLabel(it.getApplicationInfo(v.app, 0)).toString() } }.getOrDefault(v.app)
         watcher.screen(v.app, app, v.nodes.filter { !it.editable && !it.password }.map { it.label })
@@ -85,9 +90,7 @@ class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watc
         val id = n?.viewIdResourceName.orEmpty(); val m = eyes.resources.displayMetrics; val r = Rect().also { n?.getBoundsInScreen(it) }
         val only = id.isNotEmpty() && runCatching { eyes.rootInActiveWindow?.findAccessibilityNodeInfosByViewId(id)?.count { it.isVisibleToUser } == 1 }.getOrDefault(false)
         val turns = n?.isCheckable == true
-        // Android's own switches have turned by now; others are read again a moment later.
-        val turned = if (turns && e.className?.startsWith("android.widget.") == true) n?.isChecked else null
-        return Mark(id, label.lineSequence().firstOrNull().orEmpty().trim().take(60), if (field) "field" else if (turns) "switch" else "", if (r.isEmpty) 0.5f else r.exactCenterX() / m.widthPixels, if (r.isEmpty) 0.5f else r.exactCenterY() / m.heightPixels, only, turned)
+        return Mark(id, label.lineSequence().firstOrNull().orEmpty().trim().take(60), if (field) "field" else if (turns) "switch" else "", if (r.isEmpty) 0.5f else r.exactCenterX() / m.widthPixels, if (r.isEmpty) 0.5f else r.exactCenterY() / m.heightPixels, only)
     }
 }
 

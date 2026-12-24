@@ -114,10 +114,17 @@ class TaughtTest {
     }
 
     @Test fun anAppStartsAfreshWhileBeingShown() {
-        var t = 100_000L; val w = Watcher(now = { t }); w.screen("com.app", "App", listOf("Chat with Ravi", "Video call")); assertEquals("com.app", w.justOpened()); w.afresh()
+        var t = 100_000L; val w = Watcher(now = { t }); w.screen("com.app", "App", listOf("Chat with Ravi", "Video call")); assertNull(w.justOpened())
+        w.finish("y", 2); val z = Watcher(now = { t }); z.tap("com.launcher3", Mark("", "App")); t += 700; z.screen("com.app", "App", listOf("Chat with Ravi", "Video call")); assertEquals("com.app", z.justOpened()); w.afresh()
         t += 900; w.screen("com.app", "App", listOf("Chats", "Updates", "Calls")); t += 5000; w.screen("com.app", "App", listOf("Chats", "Updates", "Calls")); w.tap("com.app", Mark("", "Meena")); assertNull(w.justOpened())
         assertEquals(listOf("open", "tap"), w.finish("x", 1)!!.steps.map { it.act })
         // On the first page of Settings, "Dark theme, font size" under Display isn't the switch.
         assertNull(Finder.find(Mark("", "Dark theme", "switch", 0.9f, 0.7f, turned = true), ScreenView("com.android.settings", listOf(UiNode(1, "Display", "", "", 60, 1800, 600, 1860, true), UiNode(2, "Dark theme, font size, brightness", "", "", 60, 1870, 600, 1910, true))), 1080, 2400))
+    }
+
+    @Test fun aTapThatTurnedASwitchIsNoticed() {
+        fun page(on: Boolean, title: String = "Dark theme") = ScreenView("com.android.settings", listOf(UiNode(1, title, "", "", 60, 1100, 600, 1160, true), UiNode(2, "", "", "switch", 900, 1090, 1040, 1170, true, checked = on), UiNode(4, "", "", "switch", 900, 1290, 1040, 1370, true, checked = false)))
+        val m = Mark("", "Dark theme", "", 0.9f, 0.47f); assertEquals(true, Finder.turned(m, page(false), page(true), 2400)); assertEquals(false, Finder.turned(m, page(true), page(false), 2400)); assertNull(Finder.turned(m, page(true), page(true), 2400)); assertNull(Finder.turned(m, page(false), page(true, "Schedule"), 2400))
+        val w = Watcher(); w.screen("com.android.settings", "Settings", listOf("Display", "Dark theme")); w.tap("com.android.settings", m); w.turned("com.android.settings", m, true); assertEquals("Turn on \u201CDark theme\u201D", w.last)
     }
 }
