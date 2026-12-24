@@ -334,11 +334,12 @@ class Learner(private val e: Engine, private val context: Context, private val s
             onStep = { n, of, line -> log("step $n of $of"); bar("$n of $of · $line") }, rules = e.settings.value.askRules,
         )
         running = r; bar(job.name)
+        eyes0.attend(working = true); if (e.settings.value.workLight) eyes0.stage.work(true)
         runJob = scope.launch {
             com.jithish.jarvis.ui.VoiceActivity.current?.finish()
             delay(wait)
             val end = runCatching { withContext(Dispatchers.Default) { r.run(from) } }.getOrElse { if (it is kotlinx.coroutines.CancellationException) JobEnd.Stopped else JobEnd.Lost(0, "", "") }
-            if (running === r) { running = null; runJob = null }
+            if (running === r) { running = null; runJob = null; resting() }
             log("end ${end::class.simpleName}")
             when (end) {
                 JobEnd.Done -> { p.hide(); jobs.ran(job.id, true); save(JOBS); e.tell("Done, $who: ${job.name.replaceFirstChar(Char::lowercase)}.") }
@@ -355,7 +356,8 @@ class Learner(private val e: Engine, private val context: Context, private val s
     }
 
     private fun resume() { val p = paused ?: return; paused = null; run(p.job, p.values, p.next, 300) }
-    fun stopJob() { running?.stop(); running = null; runJob?.cancel(); runJob = null; if (watcher == null) pill?.hide() }
+    private fun resting() { JarvisAccessibility.instance?.let { it.stage.work(false); it.attend(working = it.stage.written) } }
+    fun stopJob() { if (running != null) resting(); running?.stop(); running = null; runJob?.cancel(); runJob = null; if (watcher == null) pill?.hide() }
 
     fun forgetJob(id: Long) { jobs.remove(id); save(JOBS) }
     fun renameJob(id: Long, name: String): Boolean = jobs.rename(id, name).also { save(JOBS) }
@@ -447,7 +449,7 @@ class Learner(private val e: Engine, private val context: Context, private val s
         if (w.draft.isNotBlank()) return w
         val s = e.settings.value; val theirs = w.theirs.joinToString("\n") { it.text }
         val private = Chats.delicate(theirs) || com.jithish.jarvis.core.PrivacyFilter(s.privateWords).reason(theirs) != null
-        val brain = if (private || !s.followCloud || !s.hasCloudKey) null else runCatching { e.brain.complete(listOf(Msg.system(Drafts.system(e.memory.all.filter { it.kind == "way" }.map { it.text })), Msg.user(Drafts.ask(w))), emptyList(), {}, temperature = 0.5) }.getOrNull()
+        val brain = if (private || !s.followCloud || !s.hasCloudKey) null else runCatching { e.brain.complete(listOf(Msg.system(Drafts.system(e.memory.all.filter { it.kind == "way" }.map { it.text })), Msg.user(Drafts.ask(w))), emptyList(), {}, temperature = 0.5, unasked = true) }.getOrNull()
         val t = (brain as? BrainResult.Ok)?.let { Drafts.fit(it.text) }
         waiting.draft(w.key, t ?: Drafts.simple(w), if (t != null) "brain" else "phone"); save(FOLLOW)
         return waiting.all.first { it.key == w.key }

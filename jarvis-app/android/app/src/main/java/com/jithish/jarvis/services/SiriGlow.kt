@@ -3,11 +3,9 @@ package com.jithish.jarvis.services
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.RectF
-import android.graphics.SweepGradient
 import android.graphics.Typeface
 import android.os.Build
 import android.provider.Settings
@@ -17,7 +15,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import com.jithish.jarvis.engine.Phase
-import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
 
@@ -42,11 +39,10 @@ class SiriGlowView(context: Context) : View(context) {
         Color.rgb(255, 138, 61), Color.rgb(255, 79, 163), Color.rgb(142, 91, 255),
         Color.rgb(61, 139, 255), Color.rgb(61, 224, 255), Color.rgb(255, 138, 61),
     )
-    private val band = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val edge = EdgeBand(colors)
     private val pill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val pillRim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 1.2f * density; color = Color.argb(90, 255, 255, 255) }
     private val text = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 15f * density; typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL) }
-    private val matrix = Matrix()
     private val rect = RectF()
     // A frame-by-frame loop (not an animator), so it still moves when the phone's animations are turned off.
     private var running = false
@@ -87,21 +83,8 @@ class SiriGlowView(context: Context) : View(context) {
         // A slow breathing even in silence, so it always looks alive.
         val breath = 0.5f + 0.5f * sin(t * 2.2f)
         val swell = 0.55f + smooth * 1.1f + breath * 0.15f
-        val corner = 44f * density
-        matrix.setRotate(spin, w / 2, h / 2)
-        val shader = SweepGradient(w / 2, h / 2, colors, null).apply { setLocalMatrix(matrix) }
-        band.shader = shader
-        // Wide and faint to narrow and bright passes make a soft, glowing band.
-        // 0.7.0: soft edges from many faint strokes instead of a blur filter, which some phones'
-        // renderers skip, leaving the glow invisible.
-        band.maskFilter = null
-        for ((width, alpha) in listOf(54f to 0.07f, 44f to 0.09f, 34f to 0.12f, 26f to 0.16f, 18f to 0.24f, 11f to 0.42f, 6f to 0.7f, 3f to 1f)) {
-            val sw = width * density * swell
-            band.strokeWidth = sw
-            band.alpha = (255 * alpha * shown).toInt().coerceIn(0, 255)
-            rect.set(0f, 0f, w, h)
-            c.drawRoundRect(rect, corner, corner, band)
-        }
+        // 3.2.0: the glow is one kept picture, coloured afresh each frame, instead of eight wide strokes and a new gradient every time.
+        edge.draw(c, width, height, density, spin, shown, (swell / 1.8f).coerceIn(0.2f, 1f))
         // The caption: a small glass pill near the bottom.
         val line = caption.ifBlank { when (phase) { Phase.Listening -> "Listening"; Phase.Thinking -> "Thinking"; Phase.Speaking -> "JARVIS"; else -> "" } }
         if (line.isNotBlank()) {

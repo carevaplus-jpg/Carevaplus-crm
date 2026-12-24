@@ -20,43 +20,46 @@ import javax.crypto.spec.GCMParameterSpec
 /**
  * Small encrypted store. The key lives in the phone's Android Keystore and never leaves it,
  * so API keys and JARVIS's memory of you are unreadable outside this app.
+ *
+ * 3.2.0: asking the Keystore takes many milliseconds each time, and JARVIS reads a dozen things as it
+ * starts. So the Keystore now guards one working key, opened once, and that key does the rest at once.
+ * What older versions kept is still read, and is kept the new way when it's next saved.
  */
 class SecureStore(context: Context) {
     private val prefs = context.getSharedPreferences("jarvis_secure", Context.MODE_PRIVATE)
 
-    private fun key(): SecretKey {
+    private val guard: SecretKey by lazy {
         val ks = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        (ks.getKey(ALIAS, null) as? SecretKey)?.let { return it }
-        val gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-        gen.init(
-            KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
-                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
-                .build(),
-        )
-        return gen.generateKey()
+        (ks.getKey(ALIAS, null) as? SecretKey) ?: KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore").run {
+            init(KeyGenParameterSpec.Builder(ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setKeySize(256).build())
+            generateKey()
+        }
     }
 
-    fun put(name: String, value: String?) {
+    private fun lock(key: SecretKey, data: ByteArray): String = Cipher.getInstance("AES/GCM/NoPadding").run { init(Cipher.ENCRYPT_MODE, key); Base64.encodeToString(iv + doFinal(data), Base64.NO_WRAP) }
+    private fun open(key: SecretKey, stored: String): ByteArray { val d = Base64.decode(stored, Base64.NO_WRAP); return Cipher.getInstance("AES/GCM/NoPadding").run { init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, d, 0, 12)); doFinal(d, 12, d.size - 12) } }
+
+    /** The working key: made once, kept locked by the Keystore. Null when the Keystore can't open it just now: then nothing is overwritten and the slow way is used. */
+    private val work: SecretKey? by lazy {
+        val kept = prefs.getString(WORK, null)
+        val raw = if (kept == null) ByteArray(32).also { java.security.SecureRandom().nextBytes(it); prefs.edit().putString(WORK, lock(guard, it)).commit() }
+            else (1..3).firstNotNullOfOrNull { n -> runCatching { open(guard, kept) }.getOrElse { Thread.sleep(40L * n); null } }
+        raw?.let { javax.crypto.spec.SecretKeySpec(it, "AES") }
+    }
+
+    @Synchronized fun put(name: String, value: String?) {
         if (value.isNullOrEmpty()) { prefs.edit().remove(name).apply(); return }
-        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.ENCRYPT_MODE, key())
-        val data = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
-        prefs.edit().putString(name, Base64.encodeToString(data, Base64.NO_WRAP)).apply()
+        val data = value.toByteArray(Charsets.UTF_8); val w = work
+        prefs.edit().putString(name, if (w != null) NEW + lock(w, data) else lock(guard, data)).apply()
     }
 
-    fun get(name: String): String? {
+    @Synchronized fun get(name: String): String? {
         val stored = prefs.getString(name, null) ?: return null
-        return runCatching {
-            val data = Base64.decode(stored, Base64.NO_WRAP)
-            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-            cipher.init(Cipher.DECRYPT_MODE, key(), GCMParameterSpec(128, data, 0, 12))
-            String(cipher.doFinal(data, 12, data.size - 12), Charsets.UTF_8)
-        }.getOrNull()
+        return runCatching { String(if (stored.startsWith(NEW)) open(work!!, stored.substring(NEW.length)) else open(guard, stored), Charsets.UTF_8) }.getOrNull()
     }
 
-    companion object { private const val ALIAS = "jarvis_main_key" }
+    companion object { private const val ALIAS = "jarvis_main_key"; private const val WORK = "_work"; private const val NEW = "2:" }
 }
 
 @Serializable
@@ -247,14 +250,33 @@ data class AppSettings(
     val followMinutes: Int = 120,
     /** Let the cloud brain write those replies; it never sees names, numbers or private messages. */
     val followCloud: Boolean = true,
+    // 3.2.0
+    /** Signed in with ChatGPT, and which of the plan's models to think with: a quick one for talk, a strong one for hard jobs. */
+    val planSignedIn: Boolean = false,
+    val planOn: Boolean = true,
+    val planModel: String = "",
+    val planName: String = "",
+    val planDeep: String = "",
+    val planDeepName: String = "",
+    /** At most this many requests a week from the plan; 0 for no ceiling of JARVIS's own. */
+    val planCap: Int = 500,
+    /** Let JARVIS use the plan for things it starts by itself. Off until the owner says so. */
+    val planUnasked: Boolean = false,
+    val planFirst: Boolean = true,
+    /** The purple light and the arrow while JARVIS works in other apps. */
+    val workLight: Boolean = true,
+    val upgraded32: Boolean = false,
 ) {
     val askRules get() = com.jithish.jarvis.core.AskRules(askPay, askErase, askReach)
 
-    fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision)
+    val planReady: Boolean get() = planSignedIn && planOn && planModel.isNotBlank()
+
+    fun brain() = BrainSettings(keys, models, customBaseUrl, customModel, customFirst, customVision,
+        plan = if (planReady) com.jithish.jarvis.core.ChatGptPlan.route(planModel, planName.ifBlank { planModel }) else null, planFirst = planFirst)
 
     val wakeThreshold: Float get() = when (wakeSensitivity) { 0 -> 0.7f; 2 -> 0.35f; else -> 0.5f }
 
-    val hasCloudKey: Boolean get() = Providers.all.any { keys[it.id]?.isNotBlank() == true } || customBaseUrl.isNotBlank()
+    val hasCloudKey: Boolean get() = Providers.all.any { keys[it.id]?.isNotBlank() == true } || customBaseUrl.isNotBlank() || planReady
 }
 
 /** All settings, saved encrypted, as a flow the screens can watch. */

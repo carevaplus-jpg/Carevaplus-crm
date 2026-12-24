@@ -162,7 +162,14 @@ class Speaker(
 
     val isSpeaking: Boolean get() = pending.get() > 0 || neural.isSpeaking || cloud.isSpeaking
 
-    private fun idleIfDone() { if (!isSpeaking) onIdle() }
+    /** 3.2.0: turns true the moment something is to be said, so nobody has to keep asking. */
+    private val _busy = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val busy: kotlinx.coroutines.flow.StateFlow<Boolean> get() = _busy
+
+    /** Puts [busy] right if an engine went quiet without saying so. */
+    fun calm() { if (!isSpeaking) _busy.value = false }
+
+    private fun idleIfDone() { if (!isSpeaking) { _busy.value = false; onIdle() } }
 
     /** How loud JARVIS is right now, 0 to 1, for the HUD. The phone's own voice gives no level, so it's imitated. */
     fun level(): Float {
@@ -213,6 +220,11 @@ class Speaker(
 
     fun speak(text: String): Boolean {
         if (text.isBlank()) return false
+        _busy.value = true
+        return say(text).also { if (!it) _busy.value = isSpeaking }
+    }
+
+    private fun say(text: String): Boolean {
         // 0.7.0: a sentence mixing Tamil and English is spoken in parts, each by a voice that can say it.
         val parts = com.jithish.jarvis.core.Mix.speechParts(text)
         if (parts.size > 1 && parts.any { it.first } && parts.any { !it.first }) {
@@ -258,7 +270,7 @@ class Speaker(
     fun stop() {
         neural.stop()
         cloud.stop()
-        pending.set(0)
+        pending.set(0); _busy.value = false
         if (ready) runCatching { tts.stop() }
     }
 

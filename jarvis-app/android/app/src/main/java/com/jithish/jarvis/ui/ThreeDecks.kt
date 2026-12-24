@@ -188,14 +188,21 @@ data class AppFace(
     val id: String, val name: String, val can: String, /** Null while nothing has been tried. */ val ok: Boolean?, val line: String, val busy: Boolean = false, val how: String = "",
     val steps: List<String> = emptyList(), val cost: String = "", val honest: String = "", val page: String = "", /** What to paste: label to what's there now. */ val boxes: List<Pair<String, String>> = emptyList(),
     val signIn: Boolean = false, val allow: Boolean = false, val on: Boolean = true, val removable: Boolean = false, val tools: List<String> = emptyList(),
+    // 3.2.0
+    /** What it runs on: a plan, a free account, the app on this phone. */
+    val uses: String = "", /** The words on its one button; empty when there's nothing left to press. */ val start: String = "", /** The way with a key, folded away. */ val keySteps: List<String> = emptyList(), val plan: PlanUse? = null, val out: String = "Remove",
 )
 
-class AppActs(val box: (String, Int, String) -> Unit, val check: (String) -> Unit, val signIn: (String) -> Unit, val allow: () -> Unit, val page: (String) -> Unit, val switch: (String, Boolean) -> Unit, val remove: (String) -> Unit, val add: (String, String, String) -> Unit)
+/** The ChatGPT plan on its card. */
+data class PlanUse(val model: String, val models: List<Pair<String, String>>, val used: Int, val cap: Int, val unasked: Boolean, val welcome: Boolean = false)
+
+class AppActs(val box: (String, Int, String) -> Unit, val check: (String) -> Unit, val signIn: (String) -> Unit, val allow: () -> Unit, val page: (String) -> Unit, val switch: (String, Boolean) -> Unit, val remove: (String) -> Unit, val add: (String, String, String) -> Unit,
+    val start: (String) -> Unit = {}, val model: (String) -> Unit = {}, val cap: (Int) -> Unit = {}, val unasked: (Boolean) -> Unit = {}, val seen: () -> Unit = {})
 
 @Composable
 fun AppsDeck(apps: List<AppFace>, adding: String, a: AppActs, inset: Modifier, open: String = "", onBack: () -> Unit) = Deck("Connections", "${apps.count { it.ok == true || it.ok == null && it.how.isNotBlank() }} of ${apps.size} ready", J.teal, inset, onBack) {
     var shown by remember { mutableStateOf(open) }
-    Text("Name the app and I work in it: \u201Cadd lunch with Ravi to my calendar at 1\u201D, \u201Cask Claude to write a caption\u201D, \u201Cmake a poster in Canva\u201D. Your keys stay encrypted on this phone and go only to the service they belong to.", color = J.text2, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(4.dp, 4.dp, 4.dp, 14.dp))
+    Text("One button each, using the plans and accounts you already have. Then just say it: \u201Cadd lunch with Ravi to my calendar at 1\u201D, \u201Cask ChatGPT for a caption\u201D, \u201Cmake a poster in Canva\u201D.", color = J.text2, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(4.dp, 4.dp, 4.dp, 14.dp))
     apps.forEachIndexed { i, x -> HoloRise(i) { AppCardView(x, shown == x.id, a) { shown = if (shown == x.id) "" else x.id } }; Spacer(Modifier.height(10.dp)) }
     HoloSection("Add another service", J.teal)
     ThreePanel {
@@ -210,31 +217,65 @@ fun AppsDeck(apps: List<AppFace>, adding: String, a: AppActs, inset: Modifier, o
 @Composable
 private fun AppCardView(x: AppFace, open: Boolean, a: AppActs, onTap: () -> Unit) = ThreePanel(strong = open) {
     val tint = when { !x.on -> J.text3; x.ok == true -> J.ok; x.ok == false -> J.amber; x.how.isNotBlank() -> J.ok; else -> J.text3 }
+    val ready = tint == J.ok
     Row(Modifier.fillMaxWidth().plainClick(onTap), verticalAlignment = Alignment.CenterVertically) {
         AppMark(x.name, tint); Spacer(Modifier.width(13.dp))
         Column(Modifier.weight(1f)) {
             Text(x.name, color = J.text, fontSize = 17.sp)
-            Text(if (x.busy) x.line.ifBlank { "Checking…" } else if (!x.on) "Switched off" else x.line.ifBlank { x.how.ifBlank { "Not connected" } }, color = if (x.ok == false && x.on) J.amber else J.text2, fontSize = 13.sp, lineHeight = 17.sp, maxLines = if (open) 6 else 2, overflow = TextOverflow.Ellipsis)
+            Text(if (x.busy) x.line.ifBlank { "Checking…" } else if (!x.on) "Switched off" else x.line.ifBlank { x.how.ifBlank { x.uses.ifBlank { "Not connected" } } }, color = if (x.ok == false && x.on) J.amber else J.text2, fontSize = 13.sp, lineHeight = 17.sp, maxLines = if (open) 6 else 2, overflow = TextOverflow.Ellipsis)
         }
-        if (x.busy) HoloRing(0.35f, J.teal, 24.dp, spinning = true) else Text(if (open) "Close" else if (tint == J.ok) "Open" else "Connect", color = J.teal, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
+        if (x.busy) HoloRing(0.35f, J.teal, 24.dp, spinning = true) else Text(if (open) "Close" else if (ready) "Open" else "Connect", color = J.teal, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(start = 8.dp))
     }
     AnimatedVisibility(open) { Column(Modifier.padding(top = 14.dp)) {
+        if (x.plan?.welcome == true) {
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(J.ok.copy(alpha = 0.12f)).border(1.dp, J.ok.copy(alpha = 0.45f), RoundedCornerShape(16.dp)).padding(14.dp)) {
+                Text("You're using your ChatGPT plan", color = J.text, fontSize = 16.sp); Text("What JARVIS asks counts towards your plan's weekly use.", color = J.text2, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 3.dp, bottom = 9.dp)); HoloChip("Got it", true, J.ok, onClick = a.seen)
+            }
+            Spacer(Modifier.height(12.dp))
+        }
         Text(x.can, color = J.text, fontSize = 14.5.sp, lineHeight = 20.sp)
-        if (x.cost.isNotBlank()) Text(x.cost, color = J.text2, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 8.dp))
-        if (x.honest.isNotBlank()) Text(x.honest, color = J.text2, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 6.dp))
-        if (x.steps.isNotEmpty() && !(x.ok == true && x.boxes.any { it.second.isNotBlank() })) x.steps.forEachIndexed { i, s -> Row(Modifier.padding(top = 9.dp)) { Text("${i + 1}", color = J.teal, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(20.dp)); Text(s, color = J.text, fontSize = 14.sp, lineHeight = 19.sp) } }
-        if (x.page.isNotBlank()) { Spacer(Modifier.height(10.dp)); HoloChip("Open the page", tint = J.teal, icon = JIcons.Share) { a.page(x.page) } }
-        x.boxes.forEachIndexed { i, (label, value) -> var v by remember(x.id, label) { mutableStateOf(value) }; DeckField(label, v, { v = it.trim(); a.box(x.id, i, v) }, "Paste it here", secret = true, tint = J.teal) }
+        if (x.uses.isNotBlank()) Fact2("Uses", x.uses); if (x.cost.isNotBlank()) Fact2("Costs", x.cost)
+        if (x.honest.isNotBlank()) Text(x.honest, color = J.text2, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 8.dp))
+        val plain = x.keySteps.isEmpty()
+        if (x.steps.isNotEmpty() && !ready) x.steps.forEachIndexed { i, s -> Row(Modifier.padding(top = 9.dp)) { if (x.steps.size > 1) Text("${i + 1}", color = J.teal, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(20.dp)); Text(s, color = J.text, fontSize = 14.sp, lineHeight = 19.sp) } }
+        if (x.start.isNotBlank()) { Spacer(Modifier.height(13.dp)); HoloButton(x.start, Modifier.fillMaxWidth(), J.teal, filled = !ready) { if (!x.busy) a.start(x.id) } }
+        if (x.start == "Continue with ChatGPT") Text("By continuing you accept OpenAI's terms for using your plan in other apps. The button opens OpenAI's page.", color = J.text3, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 7.dp))
+        x.plan?.let { PlanPart(it, a) }
+        if (plain) KeyBoxes(x, a)
         Spacer(Modifier.height(10.dp))
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (x.allow) HoloChip("Allow", true, J.teal, onClick = a.allow)
+            if (x.allow && x.start.isBlank()) HoloChip("Allow", true, J.teal, onClick = a.allow)
             if (x.signIn) HoloChip("Sign in", true, J.teal) { a.signIn(x.id) }
-            HoloChip("Check it", x.boxes.isNotEmpty() && !x.signIn, J.teal) { a.check(x.id) }
+            HoloChip("Check it", tint = J.teal) { a.check(x.id) }
             HoloChip(if (x.on) "Switch off" else "Switch on", tint = J.text2) { a.switch(x.id, !x.on) }
-            if (x.removable) HoloChip("Remove", tint = J.danger) { a.remove(x.id) }
+            if (x.removable) HoloChip(x.out, tint = J.danger) { a.remove(x.id) }
+        }
+        if (!plain) {
+            var more by remember(x.id) { mutableStateOf(false) }
+            Text(if (more) "Hide advanced" else "Advanced: use a key instead", color = J.text3, fontSize = 13.sp, modifier = Modifier.plainClick { more = !more }.padding(top = 14.dp, bottom = 4.dp))
+            AnimatedVisibility(more) { Column { x.keySteps.forEachIndexed { i, s -> Row(Modifier.padding(top = 8.dp)) { Text("${i + 1}", color = J.text3, fontSize = 13.sp, modifier = Modifier.width(18.dp)); Text(s, color = J.text2, fontSize = 13.sp, lineHeight = 18.sp) } }; KeyBoxes(x, a) } }
         }
         if (x.tools.isNotEmpty()) Text("Can do: ${x.tools.joinToString(", ")}", color = J.text3, fontSize = 12.5.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 10.dp), maxLines = 5, overflow = TextOverflow.Ellipsis)
     } }
+}
+
+@Composable
+private fun Fact2(name: String, value: String) = Row(Modifier.padding(top = 8.dp)) { Text(name, color = J.teal, fontSize = 13.sp, modifier = Modifier.width(48.dp)); Text(value, color = J.text2, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f)) }
+
+@Composable
+private fun KeyBoxes(x: AppFace, a: AppActs) {
+    if (x.page.isNotBlank() && x.boxes.isNotEmpty()) { Spacer(Modifier.height(10.dp)); HoloChip("Open the page", tint = J.teal, icon = JIcons.Share) { a.page(x.page) } }
+    x.boxes.forEachIndexed { i, (label, value) -> var v by remember(x.id, label) { mutableStateOf(value) }; DeckField(label, v, { v = it.trim(); a.box(x.id, i, v) }, "Paste it here", secret = true, tint = J.teal) }
+}
+
+@Composable
+private fun PlanPart(p: PlanUse, a: AppActs) = Column(Modifier.padding(top = 12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.size(8.dp).background(J.ok, CircleShape)); Spacer(Modifier.width(8.dp)); Text("Using ChatGPT plan", color = J.text, fontSize = 14.sp, modifier = Modifier.weight(1f)); HoloChip("Manage usage", tint = J.teal, icon = JIcons.Share) { a.page(com.jithish.jarvis.core.ChatGptPlan.USAGE) } }
+    Text("${p.used} ${if (p.used == 1) "request" else "requests"} from JARVIS this week" + if (p.cap > 0) ", of ${p.cap} you allow" else "", color = J.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp))
+    if (p.models.size > 1) { Text("Model for talking", color = J.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 11.dp, bottom = 6.dp)); Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { p.models.forEach { (slug, name) -> HoloChip(name, slug == p.model, J.teal) { a.model(slug) } } } }
+    Text("Most requests a week", color = J.text2, fontSize = 12.sp, modifier = Modifier.padding(top = 11.dp, bottom = 6.dp))
+    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { listOf(200, 500, 1500, 0).forEach { n -> HoloChip(if (n == 0) "No limit" else "$n", n == p.cap, J.teal) { a.cap(n) } } }
+    DeckSwitch("Things I start by myself", "Off: your plan is used only when you ask for something.", p.unasked, J.teal, a.unasked)
 }
 
 /** The app's first letter in a lit tile; the services' own logos aren't JARVIS's to draw. */
@@ -299,7 +340,7 @@ private fun FactLine(x: Fact, a: KnowActs) {
 data class CheckFace(val name: String, val ok: Boolean, val line: String, val fix: String, val must: Boolean)
 
 @Composable
-fun CheckDeck(list: List<CheckFace>, pay: Boolean, erase: Boolean, reach: Boolean, brain: String, inset: Modifier, onBack: () -> Unit, onFix: (String) -> Unit, onAsk: (String, Boolean) -> Unit, onBrain: () -> Unit, onAppInfo: () -> Unit) = Deck("Check-up", "What I can do, and what's in the way", J.cyan, inset, onBack) {
+fun CheckDeck(list: List<CheckFace>, pay: Boolean, erase: Boolean, reach: Boolean, brain: String, inset: Modifier, onBack: () -> Unit, onFix: (String) -> Unit, onAsk: (String, Boolean) -> Unit, onBrain: () -> Unit, onAppInfo: () -> Unit, did: List<com.jithish.jarvis.core.Proof> = emptyList()) = Deck("Check-up", "What I can do, and what's in the way", J.cyan, inset, onBack) {
     val must = list.filter { it.must }; val good = must.count { it.ok }; val all = good == must.size
     ThreePanel(strong = true) { Row(verticalAlignment = Alignment.CenterVertically) {
         HoloRing(good / must.size.coerceAtLeast(1).toFloat(), if (all) J.ok else J.amber, 78.dp, spinning = false) { Text("$good/${must.size}", color = J.text, fontSize = 17.sp) }
@@ -307,6 +348,10 @@ fun CheckDeck(list: List<CheckFace>, pay: Boolean, erase: Boolean, reach: Boolea
     } }
     Spacer(Modifier.height(12.dp))
     ThreePanel { list.sortedBy { it.ok }.forEach { c -> CheckLine(c.name, c.line, if (c.ok) J.ok else if (c.must) J.danger else tvGold, if (c.ok) null else "Fix") { onFix(c.fix) } } }
+    if (did.isNotEmpty()) {
+        HoloSection("What I did, and checked")
+        ThreePanel { did.take(6).forEach { d -> CheckLine(d.what, when (d.how) { com.jithish.jarvis.core.Checked.YES -> "Done. I looked, and it took."; com.jithish.jarvis.core.Checked.FIXED -> "Done, after ${d.note.ifBlank { "a second try" }}."; com.jithish.jarvis.core.Checked.NO -> "Not done: ${d.note.ifBlank { "it didn't take" }}."; else -> "Done, but the phone gives me no way to see it." }, when (d.how) { com.jithish.jarvis.core.Checked.YES -> J.ok; com.jithish.jarvis.core.Checked.FIXED -> J.cyan; com.jithish.jarvis.core.Checked.NO -> J.danger; else -> J.text3 }, null) {} } }
+    }
     HoloSection("When I still ask you first")
     ThreePanel {
         Text("Everything you ask for, I just do. These are the exceptions, one quick yes each.", color = J.text2, fontSize = 13.5.sp, lineHeight = 19.sp)

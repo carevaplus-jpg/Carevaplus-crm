@@ -187,11 +187,11 @@ class AgentProblem(message: String) : Exception(message)
  * The free brain: whatever routes the owner set up (Groq, Cerebras, OpenJarvis...). A step that
  * comes with a picture goes to [seeing] routes (free vision models) when there are any.
  */
-class BrainPlanner(private val brain: Brain, private val seeing: () -> List<Route> = { emptyList() }) : AgentPlanner {
+class BrainPlanner(private val brain: Brain, /** 3.2.0: which brains to ask for this job, best first; empty means the usual ones. */ private val first: () -> List<Route> = { emptyList() }, private val seeing: () -> List<Route> = { emptyList() }) : AgentPlanner {
     override suspend fun next(system: String, turn: String, image: String?): String {
         val vision = if (image != null) seeing().takeIf { it.isNotEmpty() } else null
         val msgs = listOf(Msg.system(system), Msg("user", turn, images = if (vision != null) listOf(image!!) else emptyList()))
-        return when (val r = brain.complete(msgs, emptyList(), {}, temperature = 0.2, only = vision)) {
+        return when (val r = brain.complete(msgs, emptyList(), {}, temperature = 0.2, only = vision ?: first().takeIf { it.isNotEmpty() })) {
             is BrainResult.Ok -> r.text
             is BrainResult.AllBusy -> throw AgentProblem("every free brain is busy just now")
             BrainResult.NoKeys -> throw AgentProblem("no brain key is set up")

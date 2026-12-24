@@ -43,7 +43,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         Tools.SCREEN_ACTION, Tools.REMEMBER, Tools.FORGET, Tools.CALENDAR,
         Tools.REMEMBER_PERSON, Tools.RECALL, Tools.SCREEN_SENSE, Tools.PC,
         Tools.FIND_FILES, Tools.READ_FILE, Tools.OPEN_FILE, Tools.GUIDE, Tools.LIVE,
-        Tools.TAUGHT, Tools.WAITING,
+        Tools.TAUGHT, Tools.WAITING, Tools.INK,
     )
 
     override suspend fun run(call: ToolCall): String {
@@ -100,6 +100,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             // 3.1.0
             Tools.TAUGHT -> withContext(Dispatchers.Main) { engine.learner.jobTool(call.str("name").orEmpty(), call.str("values").orEmpty()) }
             Tools.BUSINESS -> engine.learner.bizTool(call.str("question").orEmpty())
+            Tools.INK -> com.jithish.jarvis.core.InkTalk.of(call)?.let { engine.ink(it) } ?: "What should I write or point at?"
             Tools.WAITING -> withContext(Dispatchers.Main) { engine.learner.waitingTool() }
             else -> if (call.name.startsWith("calendar__") && !engine.apps.calendarAllowed()) { engine.needs(android.Manifest.permission.READ_CALENDAR); "I need your OK for the calendar first. Allow it, then say it once more." } else if (Tools.connected(call.name)) engine.apps.desk.run(call) else "I can't do that yet."
         }
@@ -130,15 +131,21 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         }
         if (special != null && launch(special)) return "Opening ${wanted.replaceFirstChar { it.uppercase() }}."
         val pm = context.packageManager
-        val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
-            .map { it.loadLabel(pm).toString() to it.activityInfo.packageName }
-            .filter { it.second != context.packageName }
-        val best = apps.map { (label, pkg) -> Triple(label, pkg, score(n, normalize(label))) }
-            .filter { it.third > 0 }.maxByOrNull { it.third }
-            ?: return "I couldn't find an app called $wanted on your phone."
+        val best = appFor(n) ?: return "I couldn't find an app called $wanted on your phone."
         val intent = pm.getLaunchIntentForPackage(best.second) ?: return "${best.first} can't be opened directly."
         return if (launch(intent)) "Opening ${best.first}." else "Android blocked opening ${best.first} from the background. Allow \"Display over other apps\" for JARVIS in Settings."
     }
+
+    // 3.2.0: reading every app's name takes a moment, so the list is kept for a few minutes.
+    @Volatile private var known: Pair<Long, List<Pair<String, String>>> = 0L to emptyList()
+    private fun appList(): List<Pair<String, String>> { val now = android.os.SystemClock.elapsedRealtime(); known.let { if (it.second.isNotEmpty() && now - it.first < 5 * 60_000) return it.second }
+        val pm = context.packageManager
+        return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).map { it.loadLabel(pm).toString() to it.activityInfo.packageName }.filter { it.second != context.packageName }.also { known = now to it } }
+    private fun appFor(n: String): Pair<String, String>? { fun pick() = appList().map { a -> a to score(n, normalize(a.first)) }.filter { it.second > 0 }.maxByOrNull { it.second }; val hit = pick()
+        // Not there: it may have been installed a moment ago.
+        return (if (hit == null || hit.second < 60) { known = 0L to emptyList(); pick() } else hit)?.first }
+    /** The app a name means, for looking whether it's in front. Null for the phone's own camera, dialler and settings, which differ from phone to phone. */
+    fun appPackage(name: String): String? = normalize(name).let { n -> if (n in setOf("camera", "settings", "phone settings", "dialer", "phone", "dial pad", "dialpad")) null else appFor(n)?.second }
 
     /** 3.1.0: whether this very name is saved, so putting one call right doesn't rename somebody else. */
     fun isContact(name: String): Boolean {
@@ -516,6 +523,8 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         val service = JarvisAccessibility.instance ?: return SCREEN_OFF
         val action = call.str("action").orEmpty().lowercase()
         val text = call.str("text").orEmpty()
+        // 3.2.0: some apps don't let others work inside them; there JARVIS only comes and goes.
+        if (action !in setOf("back", "home", "recents", "notifications")) service.frontApp()?.let(com.jithish.jarvis.core.HandsOff::name)?.let { return com.jithish.jarvis.core.HandsOff.why(it) }
         // 0.9.0: in guide mode JARVIS points at the button instead of tapping it.
         if (action == "tap" && engine.settings.value.guideMode) return withContext(Dispatchers.Main) { service.highlight(text, "Tap $text") }
         if (Tools.needsConfirm(call, rules)) {
@@ -533,8 +542,8 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             }
         }
         // 0.8.0: say what the screen shows now, so a longer task can go on step by step.
-        kotlinx.coroutines.delay(700)
-        val now = withContext(Dispatchers.Main) { service.screenText() }.orEmpty().take(1500)
+        kotlinx.coroutines.delay(500)
+        val now = if (service.frontApp()?.let(com.jithish.jarvis.core.HandsOff::name) != null) "" else withContext(Dispatchers.Main) { service.screenText() }.orEmpty().take(1500)
         return if (now.isBlank()) result else "$result\nScreen now:\n$now"
     }
 

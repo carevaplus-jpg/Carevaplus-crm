@@ -419,6 +419,10 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("bizbase") -> { e.learner.bizBase = intent.getStringExtra("bizbase").orEmpty(); e.learner.connect(intent.getStringExtra("biz").orEmpty(), "owner@example.com", "stand-in") }
             intent.hasExtra("taughtdone") -> e.learner.finish(null)
             intent.hasExtra("patterns") -> android.util.Log.i("JarvisLearn", "patterns: " + com.jithish.jarvis.core.SelfCheck.patterns())
+            // 3.2.0 test hooks: stand-ins for OpenAI's sign-in and ElevenLabs; the interpreter without a microphone; how much work JARVIS has done.
+            intent.hasExtra("planbase") -> e.apps.planBase = intent.getStringExtra("planbase").orEmpty()
+            intent.hasExtra("elevenbase") -> e.apps.elevenBase = intent.getStringExtra("elevenbase").orEmpty()
+            intent.hasExtra("say") -> e.interpreter.heard(intent.getStringExtra("say").orEmpty(), if (intent.getStringExtra("tongue") == "ta") com.jithish.jarvis.core.Tongue.TAMIL else com.jithish.jarvis.core.Tongue.ENGLISH)
             intent.hasExtra("motion") -> runCatching { com.jithish.jarvis.core.Motion.valueOf(intent.getStringExtra("motion").orEmpty()) }.getOrNull()?.let(e::onMotion)
             else -> e.onWake()
         }
@@ -446,9 +450,16 @@ class BootReceiver : android.content.BroadcastReceiver() {
  */
 class JarvisAccessibility : AccessibilityService() {
     private var bubble: TextView? = null
+    // 3.2.0: what's being listened for, when the screen last changed, and the glass pane over other apps.
+    internal var watching = false; internal var chats = false; internal var working = false
+    @Volatile private var changedAt = 0L
+    val stage by lazy { Stage(this) }
 
     override fun onServiceConnected() { instance = this; attend(watching = false, chats = JarvisApp.engine.settings.value.followUps) }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        if (working && event != null && event.packageName != packageName) changedAt = android.os.SystemClock.uptimeMillis()
+        // A drawing points at something on the page, so it goes when the page does.
+        if (event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || event?.eventType == AccessibilityEvent.TYPE_VIEW_SCROLLED) if (event.packageName != packageName && stage.written) stage.wipe(tied = true)
         // 3.1.0: the owner is showing JARVIS a job, or just pressed Send in a chat.
         if (event != null) JarvisApp.engine.learner.let { l ->
             l.hand?.event(event)
@@ -458,11 +469,12 @@ class JarvisAccessibility : AccessibilityService() {
         if (guide != null && event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) android.os.Handler(mainLooper).postDelayed({ removeGuide() }, 400)
     }
     override fun onInterrupt() {}
-    override fun onUnbind(intent: Intent?): Boolean { instance = null; removeBubble(); removeGuide(); hideLiveBar(); return super.onUnbind(intent) }
-    override fun onDestroy() { instance = null; removeBubble(); removeGuide(); hideLiveBar(); super.onDestroy() }
+    override fun onUnbind(intent: Intent?): Boolean { instance = null; removeBubble(); removeGuide(); hideLiveBar(); stage.close(); return super.onUnbind(intent) }
+    override fun onDestroy() { instance = null; removeBubble(); removeGuide(); hideLiveBar(); stage.close(); super.onDestroy() }
 
     fun screenText(): String? {
         val root = rootInActiveWindow ?: return null
+        com.jithish.jarvis.core.HandsOff.name(root.packageName?.toString().orEmpty())?.let { return "App: $it\n(${com.jithish.jarvis.core.HandsOff.why(it)})" }
         val lines = LinkedHashSet<String>()
         fun walk(node: AccessibilityNodeInfo?, depth: Int) {
             if (node == null || depth > 40 || lines.size > 400) return
@@ -496,9 +508,24 @@ class JarvisAccessibility : AccessibilityService() {
      */
     suspend fun capture(): android.graphics.Bitmap? {
         if (Build.VERSION.SDK_INT < 30) return null
+        // 3.2.0: Android 14 can picture just the app's own window, so JARVIS's light and arrow needn't blink out for it.
+        if (Build.VERSION.SDK_INT >= 34) appWindow()?.let { w -> shoot { ex, cb -> takeScreenshotOfWindow(w.id, ex, cb) }?.let { return it } }
+        withContext(Dispatchers.Main) { stage.hidden(true); liveBar?.visibility = android.view.View.INVISIBLE; FloatingOrb.setVisibleForCapture(false) }
+        delay(90)
+        return try { shoot { ex, cb -> takeScreenshot(android.view.Display.DEFAULT_DISPLAY, ex, cb) } }
+            finally { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { stage.hidden(false); liveBar?.visibility = android.view.View.VISIBLE; FloatingOrb.setVisibleForCapture(true) } }
+    }
+
+    /** The app the owner sees: the top application window, never JARVIS's own bars and rings. */
+    fun frontApp(): String? = (appWindow()?.root ?: rootInActiveWindow)?.packageName?.toString()
+
+    private fun appWindow() = windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstOrNull { it.root != null }
+
+    @androidx.annotation.RequiresApi(30)
+    private suspend fun shoot(take: (java.util.concurrent.Executor, TakeScreenshotCallback) -> Unit): android.graphics.Bitmap? {
         return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
             runCatching {
-                takeScreenshot(android.view.Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+                take(mainExecutor, object : TakeScreenshotCallback {
                     override fun onSuccess(result: ScreenshotResult) {
                         val bmp = runCatching {
                             val hw = android.graphics.Bitmap.wrapHardwareBuffer(result.hardwareBuffer, result.colorSpace)
@@ -522,7 +549,7 @@ class JarvisAccessibility : AccessibilityService() {
         return target.performAction(if (down) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD)
     }
 
-    fun tap(text: String): String {
+    suspend fun tap(text: String): String {
         if (text.isBlank()) return "Which item should I tap?"
         val root = rootInActiveWindow ?: return "I can't see the screen right now."
         val matches = root.findAccessibilityNodeInfosByText(text).filter { it.isVisibleToUser }
@@ -530,6 +557,7 @@ class JarvisAccessibility : AccessibilityService() {
             ?: matches.firstOrNull() ?: return "I couldn't find \"$text\" on the screen."
         var clickable: AccessibilityNodeInfo? = node
         while (clickable != null && !clickable.isClickable) clickable = clickable.parent
+        android.graphics.Rect().also { node.getBoundsInScreen(it) }.takeIf { !it.isEmpty }?.let { r -> stage.work(true); stage.glide(r.exactCenterX(), r.exactCenterY()); stage.press(); android.os.Handler(mainLooper).postDelayed({ if (!JarvisApp.engine.liveRunning) stage.work(false) }, 900) }
         return if (clickable?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) "Tapped $text." else "\"$text\" can't be tapped."
     }
 
@@ -556,10 +584,7 @@ class JarvisAccessibility : AccessibilityService() {
 
     /** A numbered list of what's on screen now: visible items with text, or that can be tapped or typed in. */
     fun snapshot(): com.jithish.jarvis.core.ScreenView {
-        // The app the owner sees: the top application window, never JARVIS's own bars and rings.
-        val appWindow = windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }
-            .sortedByDescending { it.layer }.firstOrNull { it.root != null }
-        val root = appWindow?.root ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
+        val root = appWindow()?.root ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
         val out = mutableListOf<com.jithish.jarvis.core.UiNode>()
         val map = HashMap<Int, AccessibilityNodeInfo>()
         val r = android.graphics.Rect()
@@ -609,18 +634,18 @@ class JarvisAccessibility : AccessibilityService() {
                 val args = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, step.text) }
                 val ok = node.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args)
                 if (ok && step.enter && Build.VERSION.SDK_INT >= 30) node.performAction(android.R.id.accessibilityActionImeEnter)
-                kotlinx.coroutines.delay(500)
+                settle(least = 120, most = 700)
                 if (ok) "typed" else "the box didn't take the text"
             }
             is com.jithish.jarvis.core.AgentStep.Scroll -> {
                 val target = step.id?.let { lastNodes[it] }?.takeIf { it.isScrollable } ?: findFirst(rootInActiveWindow) { it.isScrollable && it.isVisibleToUser }
                 val ok = target?.performAction(if (step.down) AccessibilityNodeInfo.ACTION_SCROLL_FORWARD else AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD) == true
                 if (!ok) swipe(step.down)
-                kotlinx.coroutines.delay(700)
+                settle(least = 200, most = 1100)
                 "scrolled"
             }
-            com.jithish.jarvis.core.AgentStep.Back -> { performGlobalAction(GLOBAL_ACTION_BACK); kotlinx.coroutines.delay(700); "went back" }
-            com.jithish.jarvis.core.AgentStep.Home -> { performGlobalAction(GLOBAL_ACTION_HOME); kotlinx.coroutines.delay(700); "went home" }
+            com.jithish.jarvis.core.AgentStep.Back -> { performGlobalAction(GLOBAL_ACTION_BACK); settle(least = 260, most = 1200); "went back" }
+            com.jithish.jarvis.core.AgentStep.Home -> { performGlobalAction(GLOBAL_ACTION_HOME); settle(least = 260, most = 1200); "went home" }
             is com.jithish.jarvis.core.AgentStep.Wait -> { kotlinx.coroutines.delay(step.seconds * 1000L); "waited" }
             else -> "nothing to do"
         }
@@ -629,12 +654,12 @@ class JarvisAccessibility : AccessibilityService() {
     private suspend fun pressNode(id: Int, view: com.jithish.jarvis.core.ScreenView, long: Boolean): String {
         val info = view.node(id) ?: return "there's no item $id on this screen"
         val node = lastNodes[id]
-        pointAt(info)
+        pointAt(info); stage.press(long)
         var target: AccessibilityNodeInfo? = node
         while (target != null && !(if (long) target.isLongClickable else target.isClickable)) target = target.parent
         val ok = target?.performAction(if (long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK) == true ||
             gestureTap((info.left + info.right) / 2f, (info.top + info.bottom) / 2f, if (long) 700 else 60)
-        kotlinx.coroutines.delay(900)
+        settle(least = 220, most = 1500)
         return if (ok) "${if (long) "held" else "tapped"} \"${info.label}\"" else "\"${info.label}\" didn't respond"
     }
 
@@ -665,23 +690,39 @@ class JarvisAccessibility : AccessibilityService() {
         }
     }
 
-    /** Shows the owner where JARVIS is about to tap: a quick glowing ring, like pointing. */
-    private suspend fun pointAt(n: com.jithish.jarvis.core.UiNode) {
-        val box = android.graphics.Rect(n.left, n.top, n.right, n.bottom)
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
-            removeGuide()
-            val wm = getSystemService(WindowManager::class.java)
-            val view = GuideRing(this@JarvisAccessibility, box, "", resources.displayMetrics.density)
-            val lp = WindowManager.LayoutParams(
-                WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
-                WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT,
-            ).apply { gravity = Gravity.TOP or Gravity.START }
-            runCatching { wm.addView(view, lp); guide = view }
+    /** Shows the owner where JARVIS is about to touch: its arrow glides there. */
+    private suspend fun pointAt(n: com.jithish.jarvis.core.UiNode) = stage.glide((n.left + n.right) / 2f, (n.top + n.bottom) / 2f)
+
+    /**
+     * 3.2.0: waits until the screen has stopped changing, and not a moment longer. A tap that changes
+     * nothing is over in half a second; a page that loads gets its time, up to [most].
+     */
+    suspend fun settle(least: Long = 200, most: Long = 1500, quiet: Long = 170) {
+        val from = android.os.SystemClock.uptimeMillis()
+        if (!working) { delay((least + most) / 2); return }
+        delay(least)
+        while (true) {
+            val now = android.os.SystemClock.uptimeMillis(); val heard = changedAt >= from
+            if (now - from >= most || (if (heard) now - changedAt >= quiet else now - from >= 480)) return
+            delay(35)
         }
-        kotlinx.coroutines.delay(450)
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { removeGuide() }
+    }
+
+    // ---------- 3.2.0: writing on the screen ----------
+
+    private var notePill: TopPill? = null
+    /** The small pill that takes the writing away with one tap. */
+    fun inkPill(on: Boolean) { if (on) (notePill ?: TopPill(this).also { notePill = it }).show("Written by JARVIS", false, "Clear" to { wipeInk() }) else { notePill?.hide(); notePill = null; if (!JarvisApp.engine.liveRunning) attend(working = false) } }
+    fun wipeInk() { stage.wipe(); inkPill(false) }
+
+    suspend fun draw(ink: com.jithish.jarvis.core.Ink): String {
+        val at = if (ink.target.isBlank()) null else com.jithish.jarvis.core.InkTalk.find(withContext(Dispatchers.Main) { snapshot() }, ink.target)
+        if (at != null || ink.mark == com.jithish.jarvis.core.InkMark.WRITE && ink.target.isBlank()) {
+            withContext(Dispatchers.Main) { attend(working = true) }
+            stage.put(ink, at?.let { android.graphics.Rect(it.left, it.top, it.right, it.bottom) })
+            withContext(Dispatchers.Main) { inkPill(true) }
+        }
+        return com.jithish.jarvis.core.InkTalk.said(ink, at != null)
     }
 
     // ---------- 1.0.0: the live bar ----------
@@ -695,7 +736,7 @@ class JarvisAccessibility : AccessibilityService() {
      * A slim bar at the bottom of the screen while JARVIS works in other apps: what it's doing,
      * and Stop. When it needs a yes, the bar shows the question with Yes and No.
      */
-    fun showLiveBar(text: String, question: Boolean, onStop: () -> Unit, onYes: () -> Unit, onNo: () -> Unit, stopLabel: String = "Stop", onTalk: (() -> Unit)? = null) {
+    fun showLiveBar(text: String, question: Boolean, onStop: () -> Unit, onYes: () -> Unit, onNo: () -> Unit, stopLabel: String = "Stop", onTalk: (() -> Unit)? = null, yesLabel: String = "Yes", noLabel: String = "No") {
         android.os.Handler(mainLooper).post {
             val dp = resources.displayMetrics.density
             fun pill(label: String, fill: Int, click: () -> Unit) = TextView(this).apply {
@@ -731,9 +772,9 @@ class JarvisAccessibility : AccessibilityService() {
             liveText?.text = text; liveCore?.step()
             liveButtons?.removeAllViews()
             if (question) {
-                liveButtons?.addView(pill("No", Color.argb(60, 255, 255, 255), onNo))
+                liveButtons?.addView(pill(noLabel, Color.argb(60, 255, 255, 255), onNo))
                 liveButtons?.addView(android.view.View(this), android.widget.LinearLayout.LayoutParams((10 * dp).toInt(), 1))
-                liveButtons?.addView(pill("Yes", Color.rgb(31, 168, 214), onYes))
+                liveButtons?.addView(pill(yesLabel, Color.rgb(31, 168, 214), onYes))
             } else {
                 onTalk?.let { talk ->
                     liveButtons?.addView(pill("Talk", Color.argb(60, 82, 216, 255), talk))

@@ -283,11 +283,11 @@ interface AppKeep {
 }
 
 /** The desk every connected app reports to: which are in, what they can do, and doing it. */
-class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private val apis: AppApis, private val voice: () -> String = { "" }, private val http: OkHttpClient = McpClient.client, private val now: () -> Long = System::currentTimeMillis) {
+class AppDesk(private val keep: AppKeep, private val phone: AppPhone, private val apis: AppApis, private val voice: () -> String = { "" }, private val http: OkHttpClient = McpClient.client, private val now: () -> Long = System::currentTimeMillis, /** For tests: a stand-in for a service. */ private val at: (String) -> String? = { null }) {
     private val signIn = SignIn(http, now)
     private val clients = java.util.concurrent.ConcurrentHashMap<String, McpClient>()
 
-    private fun url(id: String) = if (id == "canva") Apps.CANVA_MCP else if (id == "elevenlabs") Apps.ELEVEN_MCP else keep.extras().firstOrNull { it.id == id }?.url
+    fun url(id: String): String? = at(id) ?: if (id == "canva") Apps.CANVA_MCP else if (id == "elevenlabs") Apps.ELEVEN_MCP else keep.extras().firstOrNull { it.id == id }?.url
     fun name(id: String) = Apps.byId(id)?.name ?: keep.extras().firstOrNull { it.id == id }?.name ?: id
 
     /** How JARVIS gets into this app right now; null when it can't yet. */

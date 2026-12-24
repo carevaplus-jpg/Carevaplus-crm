@@ -1,8 +1,29 @@
-# JARVIS 3.1.0
+# JARVIS 3.2.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
-privately. Personal use only.
+privately. The code in this folder is under the MIT licence; see `NOTICE.md` for the parts that aren't.
+
+## New in 3.2.0: your own plans, and you can watch it work
+
+- **Connections without keys.** Calendar, ChatGPT, Claude, Gemini, Figma, ElevenLabs, Canva and Adobe each have one button.
+  ChatGPT signs in with the plan you already have (OpenAI's own "Sign in with ChatGPT" for open apps): JARVIS thinks with it
+  first and falls back to the free brains, never to anything billed. A weekly limit is yours to set. Claude has no such
+  sign-in for other apps, so JARVIS opens Claude with your request ready. ElevenLabs signs in by its own page. Keys still
+  work, folded away under Advanced.
+- **To the last step, exactly as said.** Jobs in other apps go on until every part of what you said is done. If JARVIS needs
+  to know something it asks, waits, and carries on. Before it says "done" it looks at the screen once more against your words.
+- **It checks its own work.** Alarms, brightness, messages, events and more are read back after they're set.
+  Check-up > What I did, and checked.
+- **You see it working.** A purple light round the edge, and a black arrow that glides to what it touches. Both go the moment
+  it stops, and neither gets in the way of your fingers. Settings > Show me working.
+- **It writes on the screen.** "Circle the total", "underline the date", "write buy milk", "draw an arrow to Battery",
+  "clear the screen".
+- **Live translator.** Put the phone between two people: Tamil on one side, English on the other, spoken aloud, with numbers
+  checked twice. What's said goes to your online brain and isn't kept.
+- **Lighter and faster.** Nothing polls while JARVIS rests, locked settings open in a moment, unused library code is left out.
+- Tested on emulators with stand-ins for OpenAI and ElevenLabs. The first real sign-ins need the real phone and accounts.
+
 
 ## New in 3.1.0: it learns from you, and knows your business
 

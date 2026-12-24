@@ -187,7 +187,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         item { Header("Settings", "JARVIS ${engine.updater.installedName}", onBack) }
 
         // ---------- 3.0.0 and 3.1.0: the new pages ----------
-        item { SectionTitle("JARVIS 3.1") }
+        item { SectionTitle("JARVIS 3.2") }
         item {
             GlassCard {
                 @Composable fun door(title: String, sub: String, icon: androidx.compose.ui.graphics.vector.ImageVector, to: com.jithish.jarvis.engine.UiEvent) = Row(Modifier.fillMaxWidth().plainClick { engine.show(to) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -198,6 +198,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                 door("What you've taught me", "Jobs you showed me, and what you put right.", ShownIcon, com.jithish.jarvis.engine.UiEvent.Taught)
                 door("My business", "CarevaPlus and Kojiba in numbers, read only.", BarsIcon, com.jithish.jarvis.engine.UiEvent.Business)
                 door("Replies", "Who still waits for your answer, with replies ready.", JIcons.Chat, com.jithish.jarvis.engine.UiEvent.Replies)
+                door("Live translator", "Tamil and English, face to face, out loud.", TalkIcon, com.jithish.jarvis.engine.UiEvent.Interpret)
                 door("Check-up", "What's in my way, and when I still ask you first.", JIcons.Pulse, com.jithish.jarvis.engine.UiEvent.CheckUp)
                 door("Your TV", "The remote, the one-tap test and pairing.", JIcons.Tv, com.jithish.jarvis.engine.UiEvent.Tv)
                 door("Connections", "Calendar, Gemini, Claude, ChatGPT, Figma, ElevenLabs, Canva, Adobe and more.", JIcons.Link, com.jithish.jarvis.engine.UiEvent.Apps)
