@@ -43,16 +43,16 @@ private fun Page(engine: Engine, state: UiState, content: @Composable (Modifier)
 
 @Composable
 fun TvScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
-    val s by engine.settings.flow.collectAsState(); val v by engine.tv.view.collectAsState(); val scope = rememberCoroutineScope()
+    val s by engine.settings.flow.collectAsState(); val v by engine.tv.view.collectAsState()
     var said by remember { mutableStateOf("") }
     Page(engine, state) { inset ->
         TvDeck(
             TvFace(s.tvName, s.tvAddress.isNotBlank(), s.tvGtvPin.isNotBlank(), v.line, v.busy, v.waitingCode, v.choices, v.checks, v.checking, s.tvAddress, said),
             TvActs(
-                find = { scope.launch { engine.tv.setUp() } }, test = { scope.launch { engine.tv.test() } },
-                pair = { scope.launch { if (engine.tv.pair() == null) engine.tv.setUp() } }, code = { c -> scope.launch { engine.tv.code(c) } },
-                choose = { h -> scope.launch { engine.tv.setUp(h) } }, press = { o: TvOrder -> scope.launch { said = "…"; said = engine.tv.order(o) } },
-                address = { at -> scope.launch { engine.tv.setUp(at) } }, forget = { engine.tv.forget(); said = "" },
+                find = { engine.go { engine.tv.setUp() } }, test = { engine.go { engine.tv.test() } },
+                pair = { engine.go { if (engine.tv.pair() == null) engine.tv.setUp() } }, code = { c -> engine.go { engine.tv.code(c) } },
+                choose = { h -> engine.go { engine.tv.setUp(h) } }, press = { o: TvOrder -> engine.go { said = "…"; said = engine.tv.order(o) } },
+                address = { at -> engine.go { engine.tv.setUp(at) } }, forget = { engine.tv.forget(); said = "" },
             ), inset, onBack,
         )
     }
@@ -139,5 +139,5 @@ internal fun homeDoors(engine: Engine): List<DockItem> {
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
     val wrong = remember(tick, s) { engine.checkUp().count { it.must && !it.ok } }
-    return listOf(DockItem("TV", JIcons.Tv, "Your TV") { engine.show(UiEvent.Tv) }, DockItem("Connections", JIcons.Link) { engine.show(UiEvent.Apps) }, DockItem("You", JIcons.You, "What I know about you") { engine.show(UiEvent.Know) }, DockItem(if (wrong == 0) "Check-up" else "Check-up: $wrong", JIcons.Pulse, "Check-up") { engine.show(UiEvent.CheckUp) })
+    return listOf(DockItem("TV", JIcons.Tv, "Your TV") { engine.show(UiEvent.Tv) }, DockItem("Apps", JIcons.Link, "Connections") { engine.show(UiEvent.Apps) }, DockItem("You", JIcons.You, "What I know about you") { engine.show(UiEvent.Know) }, DockItem(if (wrong == 0) "Check-up" else "$wrong to fix", JIcons.Pulse, "Check-up") { engine.show(UiEvent.CheckUp) })
 }

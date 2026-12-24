@@ -106,7 +106,7 @@ tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q
 adb shell input keyevent 3; sleep 2; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*20/100)) 300; sleep 3; shot 25-app-drawer
 
 adb logcat -d | grep -E "Jarvis(Tv|Later|Apps|Know|Send|Needs|Live|Brain)" > "$OUT/log.txt"
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" -A25 | head -150 > "$OUT/crashes.txt"
+adb logcat -d -b crash > "$OUT/crashes.txt"
 grep -q "Process: $PKG" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"
 kill $MOCK $MCP 2>/dev/null
 [ $fail = 0 ] && echo "ALL SEEN" | tee "$OUT/RESULT.txt" || { echo "PROBLEMS" | tee "$OUT/RESULT.txt"; cat "$OUT/problems.txt"; }

@@ -108,7 +108,7 @@ fi
 
 adb shell dumpsys gfxinfo $PKG | head -40 > "$OUT/frames.txt"
 adb logcat -d | grep -E "JarvisStudio|JarvisMission|JarvisPdf|JarvisRoutine" > "$OUT/log.txt"
-adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime" -A25 | head -120 > "$OUT/crashes.txt"
+adb logcat -d -b crash > "$OUT/crashes.txt"
 grep -q "Process: $PKG" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"
 kill $MOCK
 [ $fail = 0 ] && echo "ALL SEEN" | tee "$OUT/RESULT.txt" || { echo "PROBLEMS" | tee "$OUT/RESULT.txt"; cat "$OUT/problems.txt"; }

@@ -117,7 +117,9 @@ class TvRoom(private val context: Context, private val settings: SettingsRepo, p
     // ---------- setting up ----------
 
     /** Finds the TV (or uses [chosen]), learns every way into it, and pairs. */
-    suspend fun setUp(chosen: String? = null): String {
+    suspend fun setUp(chosen: String? = null): String = try { settingUp(chosen) } catch (e: kotlinx.coroutines.CancellationException) { _view.update { it.copy(busy = false, line = "") }; throw e }
+
+    private suspend fun settingUp(chosen: String?): String {
         val before = _view.value.choices
         _view.update { TvView(line = "Looking for your TV…", busy = true, checks = it.checks) }
         closePairing()

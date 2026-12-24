@@ -641,6 +641,8 @@ class Engine(private val context: Context) {
     fun submit(text: String) {
         val clean = text.trim()
         if (clean.isEmpty()) return
+        // 3.0.0: a yes or no, typed or said, answers the question on the screen and doesn't start something new.
+        if (_state.value.confirm != null) { YesNo.parse(clean)?.let { answerConfirm(it); return }; answerConfirm(false) }
         listener.stop()
         cancelTurn()
         speaker.stop()
@@ -1658,6 +1660,9 @@ class Engine(private val context: Context) {
         withContext(Dispatchers.Main) { found.forEach { memory.add(it.text, it.kind, "noticed", it.subject) }; if (memory.all.size != was) saveMemory() }
         android.util.Log.i("JarvisKnow", "looked back: ${memory.all.size - was} new")
     }
+
+    /** Work started from a page that should finish even when the page is left. */
+    fun go(work: suspend () -> Unit) { scope.launch { work() } }
 
     fun show(e: UiEvent) { _events.tryEmit(e) }
 
