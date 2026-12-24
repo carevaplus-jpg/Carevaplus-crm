@@ -13,7 +13,7 @@ pic() { adb exec-out screencap -p > "$OUT/$1.png"; }
 shot() { pic "$1"; dump; cp /tmp/ui.xml "$OUT/$1.xml"; }
 miss() { echo "MISSING: $1" | tee -a "$OUT/problems.txt"; fail=1; }
 seen() { echo "ok: $1" | tee -a "$OUT/passed.txt"; }
-expect() { for i in 1 2 3 4; do dump; grep -qiE -- "$1" /tmp/ui.xml && { seen "$1"; return 0; }; sleep 1; done; miss "$1"; return 1; }
+expect() { for i in 1 2 3 4; do dump; grep -q "responding" /tmp/ui.xml && { tap "Wait"; sleep 2; dump; }; grep -qiE -- "$1" /tmp/ui.xml && { seen "$1"; return 0; }; sleep 1; done; miss "$1"; return 1; }
 absent() { dump; if grep -qiE -- "$1" /tmp/ui.xml; then miss "should not show: $1"; else seen "not shown: $1"; fi; }
 tap() { for i in 1 2 3; do dump; if pos=$(python3 "$HERE/ui.py" /tmp/ui.xml "$1"); then adb shell input tap $pos; echo "tapped '$1'"; return 0; fi; sleep 1; done; miss "tap target '$1'"; return 1; }
 read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
@@ -37,6 +37,7 @@ BEFORE=$(code); echo "version before: $BEFORE" | tee -a "$OUT/passed.txt"
 
 # 1. A first install doesn't pretend to be an update.
 adb shell am start -n $PKG/.ui.MainActivity; sleep 8
+sleep 6
 for i in $(seq 1 20); do dump; if grep -q "responding" /tmp/ui.xml; then tap "Wait"; elif grep -q "Tap to talk" /tmp/ui.xml; then break; fi; sleep 4; done
 shot 01-first-open; expect "Tap to talk"; absent "SYSTEM UPGRADE"
 
