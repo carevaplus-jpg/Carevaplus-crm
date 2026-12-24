@@ -108,7 +108,7 @@ class EdgeBand(private val colors: IntArray) {
     private companion object { const val SMALL = 4; const val CORNER = 40f }
 }
 
-/** The purple light. It turns slowly at 30 pictures a second, and stands still on a phone that's saving battery. */
+/** The purple light. It turns slowly, so 20 pictures a second do once it's up, and stands still on a phone that's saving battery. */
 private class EdgeLight(context: Context) : View(context) {
     private val band = EdgeBand(intArrayOf(Color.rgb(139, 61, 255), Color.rgb(214, 92, 255), Color.rgb(104, 58, 255), Color.rgb(176, 122, 255), Color.rgb(88, 40, 230), Color.rgb(222, 140, 255), Color.rgb(139, 61, 255)))
     private val dp = resources.displayMetrics.density
@@ -118,7 +118,7 @@ private class EdgeLight(context: Context) : View(context) {
     private val frame = object : Choreographer.FrameCallback {
         override fun doFrame(n: Long) {
             if (!running) return
-            if (last != 0L && n - last < 30_000_000L) { Choreographer.getInstance().postFrameCallback(this); return }
+            if (last != 0L && n - last < (if (shown > 0.97f && target == 1f && flash == 0f) 46_000_000L else 30_000_000L)) { Choreographer.getInstance().postFrameCallback(this); return }
             val dt = if (last == 0L) 0.033f else ((n - last) / 1e9f).coerceIn(0.001f, 0.1f); last = n
             t += dt; shown += (target - shown) * min(1f, dt * 7f); flash = max(0f, flash - dt * 1.6f)
             if (target == 0f && shown < 0.015f) { shown = 0f; running = false; visibility = GONE; gone(); return }

@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         handle(intent)
+        if (savedInstanceState == null) window.decorView.viewTreeObserver.let { v -> v.addOnPreDrawListener(object : android.view.ViewTreeObserver.OnPreDrawListener { override fun onPreDraw(): Boolean { window.decorView.viewTreeObserver.removeOnPreDrawListener(this); android.util.Log.i("JarvisStart", "first picture ready ${android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()} ms after the process began"); return true } }) }
         setContent { JarvisTheme { JarvisRoot(engine, listenRequest.value, workbenchRequest.value, upgradeRequest.value, screenRequest.value, permissionRequest.value) } }
     }
 

@@ -1230,15 +1230,18 @@ class Engine(private val context: Context) {
         }
         fun eyesNow() = JarvisAccessibility.instance
         fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null) }
+        /** Looking (ms, times) and acting (ms), so a slow job can be told from a slow brain. */
+        val spent = LongArray(3)
         val agent = com.jithish.jarvis.core.LiveAgent(
             planner = planner,
             observe = { picture ->
-                val eyes = currentEyes()
-                var view = withContext(Dispatchers.Main) { eyes.snapshot() }
+                val from = android.os.SystemClock.elapsedRealtime(); val eyes = currentEyes()
+                var view = eyes.look()
                 // Between screens the app window can be briefly empty: look again.
-                repeat(4) { if (view.nodes.isEmpty() || view.app.isBlank()) { delay(400); view = withContext(Dispatchers.Main) { currentEyes().snapshot() } } }
+                repeat(10) { if (view.nodes.isEmpty() || view.app.isBlank()) { delay(150); view = currentEyes().look() } }
                 // 1.1.0: when an app shows little text (a game, a map, a web page), look at a picture too.
                 val wantPicture = picture || (astra == null && freeEyes.isNotEmpty() && view.nodes.count { it.label.isNotBlank() } < 4)
+                spent[0] += android.os.SystemClock.elapsedRealtime() - from; spent[1]++
                 if (!wantPicture) view else {
                     capturing = true
                     val bmp = try { runCatching { eyes.capture() }.getOrNull() } finally { capturing = false }
@@ -1246,10 +1249,11 @@ class Engine(private val context: Context) {
                 }
             },
             act = { step, view ->
+                val from = android.os.SystemClock.elapsedRealtime()
                 when (step) {
                     is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().settle(least = 500, most = 2600, quiet = 300) }
                     else -> currentEyes().agentAct(step, view)
-                }
+                }.also { spent[2] += android.os.SystemClock.elapsedRealtime() - from }
             },
             confirm = { question ->
                 eyesNow()?.showLiveBar(question, true, onStop = {}, onYes = { answerConfirm(true) }, onNo = { answerConfirm(false) })
@@ -1304,6 +1308,7 @@ class Engine(private val context: Context) {
             if (liveSessionOn) { lastLiveLog = agent.log; touchSession(); sessionBar() } else { lastLiveLog = agent.log; eyesNow()?.hideLiveBar() }
             val line = outcome.spoken(who)
             android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
+            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms")
             if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
                 configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line)
             }

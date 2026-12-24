@@ -326,7 +326,7 @@ class Learner(private val e: Engine, private val context: Context, private val s
         val p = TopPill(eyes0); pill?.hide(); pill = p
         fun bar(t: String) = p.show(t, false, "Stop" to { stopJob(); e.tell("Stopped, $who.") })
         val m = context.resources.displayMetrics
-        suspend fun look(): ScreenView { var v = withContext(Dispatchers.Main) { eyes().snapshot() }; repeat(4) { if (v.nodes.isEmpty() || v.app.isBlank()) { delay(350); v = withContext(Dispatchers.Main) { eyes().snapshot() } } }; return v }
+        suspend fun look(): ScreenView { var v = eyes().look(); repeat(4) { if (v.nodes.isEmpty() || v.app.isBlank()) { delay(350); v = eyes().look() } }; return v }
         val r = Replay(
             job, values, observe = { look() }, size = { m.widthPixels to m.heightPixels }, act = { s: AgentStep, v -> eyes().agentAct(s, v) },
             open = { s -> e.openPackage(s.pkg) && run { var t = 0; while (t < 9000 && look().app != s.pkg) { delay(300); t += 300 }; look().app == s.pkg } },

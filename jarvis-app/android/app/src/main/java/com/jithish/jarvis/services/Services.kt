@@ -585,10 +585,13 @@ class JarvisAccessibility : AccessibilityService() {
     // ---------- 1.0.0: the live agent's eyes and hands ----------
 
     /** The nodes of the last look, by number, so the agent's "tap 7" finds the same thing. */
-    private var lastNodes: Map<Int, AccessibilityNodeInfo> = emptyMap()
+    @Volatile private var lastNodes: Map<Int, AccessibilityNodeInfo> = emptyMap()
+
+    /** 3.2.0: reads the screen away from the thread that draws, so the light and the arrow never stutter for it. */
+    suspend fun look(): com.jithish.jarvis.core.ScreenView = withContext(Dispatchers.Default) { snapshot() }
 
     /** A numbered list of what's on screen now: visible items with text, or that can be tapped or typed in. */
-    fun snapshot(): com.jithish.jarvis.core.ScreenView {
+    @Synchronized fun snapshot(): com.jithish.jarvis.core.ScreenView {
         val root = appWindow()?.root ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
         val out = mutableListOf<com.jithish.jarvis.core.UiNode>()
         val map = HashMap<Int, AccessibilityNodeInfo>()
@@ -723,7 +726,7 @@ class JarvisAccessibility : AccessibilityService() {
     fun wipeInk() { stage.wipe(); inkPill(false) }
 
     suspend fun draw(ink: com.jithish.jarvis.core.Ink): String {
-        val at = if (ink.target.isBlank()) null else com.jithish.jarvis.core.InkTalk.find(withContext(Dispatchers.Main) { snapshot() }, ink.target)
+        val at = if (ink.target.isBlank()) null else com.jithish.jarvis.core.InkTalk.find(look(), ink.target)
         if (at != null || ink.mark == com.jithish.jarvis.core.InkMark.WRITE && ink.target.isBlank()) {
             withContext(Dispatchers.Main) { attend(working = true) }
             stage.put(ink, at?.let { android.graphics.Rect(it.left, it.top, it.right, it.bottom) })
