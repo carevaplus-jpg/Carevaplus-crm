@@ -1,0 +1,9 @@
+{
+  "client_id": "https://cdn.jsdelivr.net/gh/carevaplus-jpg/carevaplus-crm@jarvis-id/jarvis/client.json",
+  "client_name": "JARVIS",
+  "application_type": "native",
+  "redirect_uris": ["http://127.0.0.1:8917/jarvis"],
+  "grant_types": ["authorization_code", "refresh_token"],
+  "response_types": ["code"],
+  "token_endpoint_auth_method": "none"
+}
