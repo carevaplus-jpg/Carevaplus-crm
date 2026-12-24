@@ -13,7 +13,7 @@ import kotlinx.serialization.builtins.ListSerializer
 
 /** How to find the same thing again on another day's screen. */
 @Serializable
-data class Mark(val id: String = "", val label: String = "", val kind: String = "", val x: Float = 0.5f, val y: Float = 0.5f, /** The only thing with this id on its screen. */ val only: Boolean = false)
+data class Mark(val id: String = "", val label: String = "", val kind: String = "", val x: Float = 0.5f, val y: Float = 0.5f, /** The only thing with this id on its screen. */ val only: Boolean = false, /** For a switch or a tick box: how they left it. */ val turned: Boolean? = null)
 
 /**
  * One step the owner showed. [act]: open, tap, hold, type, scroll, back, home, owner (their secret
@@ -23,7 +23,7 @@ data class Mark(val id: String = "", val label: String = "", val kind: String = 
 data class JobStep(val act: String, val app: String = "", val pkg: String = "", val mark: Mark? = null, val text: String = "", /** Not empty: ask the owner for it each time, by this name. */ val ask: String = "", val see: List<String> = emptyList()) {
     fun line(): String = when (act) {
         "open" -> "Open $app"
-        "tap" -> "Tap ${where()}"
+        "tap" -> when (mark?.turned) { true -> "Turn on ${where()}"; false -> "Turn off ${where()}"; null -> "Tap ${where()}" }
         "hold" -> "Hold ${where()}"
         "type" -> if (ask.isNotEmpty()) "Type the ${ask.lowercase()} (I ask you each time)" else "Type \u201C${text.take(60)}\u201D" + (mark?.label?.takeIf { it.isNotEmpty() }?.let { " in $it" } ?: "")
         "scroll" -> if (text == "up") "Scroll up" else "Scroll down"
@@ -127,6 +127,9 @@ class Watcher(private val own: String = "com.jithish.jarvis", private val launch
         if (clean.kind == "field") return
         add(JobStep(if (long) "hold" else "tap", app, p, clean))
     }
+
+    /** How the switch they just tapped ended up, read a moment later. */
+    fun turned(p: String, mark: Mark, on: Boolean) { val i = steps.indexOfLast { it.act == "tap" }; val m = steps.getOrNull(i)?.mark ?: return; if (i >= steps.size - 2 && steps[i].pkg == p && m.kind == "switch" && m.id == mark.id && m.x == mark.x && m.y == mark.y) steps[i] = steps[i].copy(mark = m.copy(turned = on)) }
 
     fun type(p: String, mark: Mark, text: String, password: Boolean) {
         if (quiet(p) || launchers(p) || Secrets.closed(p)) return
@@ -234,11 +237,15 @@ object Finder {
     fun find(m: Mark, view: ScreenView, w: Int, h: Int): UiNode? {
         val want = norm(m.label); val sameId = if (m.id.isEmpty()) emptyList() else view.nodes.filter { it.viewId == m.id }
         fun near(n: UiNode): Double { val dx = ((n.left + n.right) / 2.0 / w.coerceAtLeast(1)) - m.x; val dy = ((n.top + n.bottom) / 2.0 / h.coerceAtLeast(1)) - m.y; return kotlin.math.hypot(dx, dy) }
+        fun middle(n: UiNode) = (n.top + n.bottom) / 2.0 / h.coerceAtLeast(1)
+        // A switch often has no words of its own: they stand in the same row.
+        val rows = if (m.kind == "switch" && want.isNotEmpty()) view.nodes.filter { norm(it.label) == want }.map(::middle) else emptyList()
         var best: UiNode? = null; var top = 0.0
         for (n in view.nodes) {
             if (m.kind == "field" && !n.editable) continue
             val has = norm(n.label); val id = m.id.isNotEmpty() && n.viewId == m.id
             var s = when {
+                n.checked != null && has.isEmpty() && rows.any { kotlin.math.abs(it - middle(n)) < 0.035 } -> 62.0
                 want.isEmpty() -> if (id) 40.0 else 0.0
                 has == want -> 62.0
                 has.isNotEmpty() && noNumbers(has) == noNumbers(want) && '#' in noNumbers(want) -> 50.0
@@ -246,6 +253,7 @@ object Finder {
                 has.isNotEmpty() && !n.editable && !(id && m.only && sameId.size == 1) -> 0.0
                 else -> 0.0
             }
+            if (m.kind == "switch" && n.checked != null && s >= 60) s += 25
             if (id) s += if (sameId.size == 1 && m.only) 46.0 else 14.0
             if (s <= 0.0) { if (want.isEmpty() && m.id.isEmpty() && n.clickable && near(n) < 0.04) s = 46.0 - near(n) * 100 else continue }
             if (m.kind == "field" && n.editable && s < 46 && view.nodes.count { it.editable } == 1) s += 30
@@ -306,6 +314,8 @@ class Replay(
                 "tap", "hold", "type" -> {
                     val mark = s.mark ?: Mark()
                     val (view, node) = look(mark, i) ?: if (skippable(i)) { i++; continue } else return lost(i)
+                    // Already the way they left it: a tap would undo it.
+                    if (s.act == "tap" && mark.turned != null && node.checked == mark.turned) { i++; continue }
                     val step = when (s.act) { "hold" -> AgentStep.LongPress(node.id); "type" -> AgentStep.Type(node.id, if (s.ask.isNotEmpty()) values[s.ask] ?: s.text else s.text); else -> AgentStep.Tap(node.id) }
                     AgentRisk.blocked(step, view)?.let { return JobEnd.Yours(it, i + 1) }
                     yes.question(step, view, owner)?.let { q -> if (!confirm(q)) return if (stopped) JobEnd.Stopped else JobEnd.Refused; if (stopped) return JobEnd.Stopped; yes.given(step, view) }

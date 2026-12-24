@@ -47,7 +47,7 @@ import kotlinx.coroutines.launch
 internal fun Page(engine: Engine, state: UiState, content: @Composable (Modifier) -> Unit) = Box(Modifier.fillMaxSize()) {
     content(Modifier.safeDrawingPadding().imePadding())
     // 3.1.0: what JARVIS says while a page is open can be read there too.
-    val before = remember { state.reply }; var words by remember { mutableStateOf("") }
+    val before = remember { if (state.phase == Phase.Idle) state.reply else "" }; var words by remember { mutableStateOf("") }
     LaunchedEffect(state.reply) { if (state.reply.isNotBlank() && state.reply != before) { words = state.reply; kotlinx.coroutines.delay(5000L + state.reply.length * 70L) }; words = "" }
     androidx.compose.animation.AnimatedVisibility(words.isNotBlank() && state.confirm == null, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).safeDrawingPadding().padding(14.dp), enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it / 2 }, exit = androidx.compose.animation.fadeOut()) {
         Box(Modifier.background(Color(0xF7081420), RoundedCornerShape(22.dp))) { ThreePanel(strong = true) { androidx.compose.material3.Text(words.ifBlank { state.reply }, color = J.text, fontSize = 15.sp, lineHeight = 21.sp, maxLines = 8, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().plainClick { words = "" }) } }

@@ -44,7 +44,10 @@ class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watc
         val was = watcher.count
         runCatching {
             when (e.eventType) {
-                AccessibilityEvent.TYPE_VIEW_CLICKED, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED -> watcher.tap(pkg, mark(e), e.eventType == AccessibilityEvent.TYPE_VIEW_LONG_CLICKED)
+                AccessibilityEvent.TYPE_VIEW_CLICKED, AccessibilityEvent.TYPE_VIEW_LONG_CLICKED -> {
+                    val m = mark(e); watcher.tap(pkg, m, e.eventType == AccessibilityEvent.TYPE_VIEW_LONG_CLICKED)
+                    if (m.kind == "switch") e.source?.let { n -> main.postDelayed({ if (!over) runCatching { if (n.refresh()) watcher.turned(pkg, m, n.isChecked) } }, 600) }
+                }
                 AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
                     val n = e.source; val secret = e.isPassword || n?.isPassword == true
                     // A password's own text is never even read here.
@@ -80,7 +83,10 @@ class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watc
             else words(n).ifEmpty { n?.let { inside(it) }.orEmpty() }.ifEmpty { e.contentDescription?.toString() ?: e.text.firstOrNull()?.toString().orEmpty() }
         val id = n?.viewIdResourceName.orEmpty(); val m = eyes.resources.displayMetrics; val r = Rect().also { n?.getBoundsInScreen(it) }
         val only = id.isNotEmpty() && runCatching { eyes.rootInActiveWindow?.findAccessibilityNodeInfosByViewId(id)?.count { it.isVisibleToUser } == 1 }.getOrDefault(false)
-        return Mark(id, label.lineSequence().firstOrNull().orEmpty().trim().take(60), if (field) "field" else "", if (r.isEmpty) 0.5f else r.exactCenterX() / m.widthPixels, if (r.isEmpty) 0.5f else r.exactCenterY() / m.heightPixels, only)
+        val turns = n?.isCheckable == true
+        // Android's own switches have turned by now; others are read again a moment later.
+        val turned = if (turns && e.className?.startsWith("android.widget.") == true) n?.isChecked else null
+        return Mark(id, label.lineSequence().firstOrNull().orEmpty().trim().take(60), if (field) "field" else if (turns) "switch" else "", if (r.isEmpty) 0.5f else r.exactCenterX() / m.widthPixels, if (r.isEmpty) 0.5f else r.exactCenterY() / m.heightPixels, only, turned)
     }
 }
 

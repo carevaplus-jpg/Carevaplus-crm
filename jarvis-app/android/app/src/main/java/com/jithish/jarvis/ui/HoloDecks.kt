@@ -150,7 +150,7 @@ fun HomeDeck(
                 Spacer(Modifier.height(10.dp)) }
             extra()
             // 3.1.0: a second row, where the screen is tall enough for both; the same pages are under Settings.
-            if (dock && doors.isNotEmpty()) { doors.chunked(4).take(if (tall < 720.dp) 1 else 2).forEach { row -> Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } } }; Spacer(Modifier.height(4.dp)) }
+            if (dock && doors.isNotEmpty()) { doors.chunked(4).take(if (tall < 720.dp || v.caption.length > 70) 1 else 2).forEach { row -> Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } } }; Spacer(Modifier.height(4.dp)) }
             if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk)
             Spacer(Modifier.height(if (short) 8.dp else 14.dp))
         }

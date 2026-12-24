@@ -104,4 +104,12 @@ class TaughtTest {
         val y = assertIs<JobEnd.Yours>(replay(p, job(tap("Continue"), JobStep("owner", text = "type your upi pin"), tap("Continue"))).run()); assertEquals(2, y.next)
         assertIs<JobEnd.Done>(replay(p, job(tap("Continue"), JobStep("owner", text = "x"), tap("Continue"))).run(2)); assertIs<JobEnd.Yours>(replay(p, job(JobStep("type", mark = Mark("", "UPI PIN", "field"), text = "1"))).run())
     }
+
+    @Test fun aSwitchIsLeftTheWayTheyLeftIt() = runTest {
+        fun page(on: Boolean) = ScreenView("com.android.settings", listOf(UiNode(1, "Dark theme", "", "", 60, 1100, 600, 1160, true), UiNode(2, "", "", "switch", 900, 1090, 1040, 1170, true, checked = on), UiNode(3, "Screen saver", "", "", 60, 1300, 600, 1360, true), UiNode(4, "", "", "switch", 900, 1290, 1040, 1370, true, checked = false)))
+        val m = Mark("", "Dark theme", "switch", 0.9f, 0.47f); assertEquals(2, Finder.find(m, page(false), 1080, 2400)!!.id); assertEquals(1, Finder.find(m.copy(kind = ""), page(false), 1080, 2400)!!.id)
+        val w = Watcher(); w.screen("com.android.settings", "Settings", listOf("Display", "Dark theme")); w.tap("com.android.settings", m); w.turned("com.android.settings", m, true)
+        val job = w.finish("Dark look", 1)!!; assertEquals(listOf("Open Settings", "Turn on \u201CDark theme\u201D"), job.steps.map { it.line() })
+        for (start in listOf(false, true)) { var on = start; val end = Replay(job, emptyMap(), { page(on) }, { 1080 to 2400 }, { s, _ -> if (s is AgentStep.Tap && s.id == 2) on = !on; "Tapped" }, { true }, { true }, tick = 1).run(); assertEquals(JobEnd.Done, end); assertTrue(on) }
+    }
 }
