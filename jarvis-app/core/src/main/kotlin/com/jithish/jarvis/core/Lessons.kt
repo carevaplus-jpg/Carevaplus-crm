@@ -266,8 +266,9 @@ object LessonTalk {
 
     /** How a rule is kept: with what it was about, so it isn't used for everything. */
     fun ruleText(rule: String, last: LastTurn?): String {
-        val t = rule.trim().replaceFirstChar(Char::uppercase)
-        val alone = last == null || Regex("""\b(?:next time|from now on|in future)\b.*\b(?:when|if|for|to|in|on|with)\b""", RegexOption.IGNORE_CASE).containsMatchIn(t)
+        val whole = rule.trim()
+        val t = whole.replace(Regex("""^(?:next time|from now on|in future|from next time)[,\s]+(?=\S+\s+\S)""", RegexOption.IGNORE_CASE), "").replaceFirstChar(Char::uppercase)
+        val alone = last == null || Regex("""\b(?:next time|from now on|in future)\b.*\b(?:when|if|for|to|in|on|with)\b""", RegexOption.IGNORE_CASE).containsMatchIn(whole)
         return if (alone) t else "About \"${last!!.said.take(70)}\": $t"
     }
 

@@ -46,6 +46,14 @@ class FollowUpsTest {
         val c = FollowBook.fromJson(b.toJson(), b.muted.joinToString("\n")) { t }; assertTrue(c.open().isEmpty()); assertEquals(1, c.muted.size); assertTrue(FollowBook.fromJson("x").all.isEmpty())
     }
 
+    @Test fun aReplyInTheirOwnWordsGoesToWhoeverWaits() {
+        val b = book(); b.came("com.whatsapp", "Ravi Kumar", "Can you come at 6?", t, false); b.came("com.whatsapp", "Meena", "Where are you?", t, false)
+        fun a(s: String) = b.addressed(s)?.let { it.first.who + " | " + it.second }
+        assertEquals("Ravi Kumar | Yes, I will come at 6", a("reply to Ravi Kumar yes, I will come at 6")); assertEquals("Ravi Kumar | On my way", a("Reply to Ravi: on my way")); assertEquals("Meena | I'm at the office", a("jarvis, reply Meena that I'm at the office"))
+        assertEquals("Meena | ", a("reply to Meena")); assertEquals("Ravi Kumar | varen", a("Ravi-ku varen nu reply pannu")); assertEquals("Meena | வரேன்", a("மீனாவுக்கு வரேன்னு ரிப்ளை பண்ணு"))
+        assertNull(a("reply to Karthik I'm late")); assertNull(a("reply with that")); assertNull(a("call Ravi")); assertNull(a("reply"))
+    }
+
     @Test fun privateMessagesNeverReachABrain() {
         for (s in listOf("Patient Lakshmi needs a new catheter, can you come?", "அம்மாவுக்கு காய்ச்சல், என்ன மருந்து?", "send me the OTP", "Can you lend me for the loan?", "BP is 180, what to do?", "My account number is 123456789012")) assertTrue(Chats.delicate(s), s)
         for (s in listOf("Are you coming tomorrow?", "Shall we meet at 5?", "பட்டியல் அனுப்புங்க")) assertFalse(Chats.delicate(s), s)

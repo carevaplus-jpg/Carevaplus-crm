@@ -7,10 +7,15 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -19,7 +24,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.jithish.jarvis.core.Apps
@@ -38,6 +46,12 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun Page(engine: Engine, state: UiState, content: @Composable (Modifier) -> Unit) = Box(Modifier.fillMaxSize()) {
     content(Modifier.safeDrawingPadding().imePadding())
+    // 3.1.0: what JARVIS says while a page is open can be read there too.
+    val before = remember { state.reply }; var words by remember { mutableStateOf("") }
+    LaunchedEffect(state.reply) { if (state.reply.isNotBlank() && state.reply != before) { words = state.reply; kotlinx.coroutines.delay(5000L + state.reply.length * 70L) }; words = "" }
+    androidx.compose.animation.AnimatedVisibility(words.isNotBlank() && state.confirm == null, Modifier.align(androidx.compose.ui.Alignment.BottomCenter).safeDrawingPadding().padding(14.dp), enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.slideInVertically { it / 2 }, exit = androidx.compose.animation.fadeOut()) {
+        Box(Modifier.background(Color(0xF7081420), RoundedCornerShape(22.dp))) { ThreePanel(strong = true) { androidx.compose.material3.Text(words.ifBlank { state.reply }, color = J.text, fontSize = 15.sp, lineHeight = 21.sp, maxLines = 8, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth().plainClick { words = "" }) } }
+    }
     state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
 }
 

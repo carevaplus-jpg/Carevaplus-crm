@@ -112,15 +112,17 @@ class Learner(private val e: Engine, private val context: Context, private val s
             if (now() - a.at < 3 * MIN && Reflex.parse(text) !is Reflex.Stop && Orders.all(text) == null) { e.onPhone(text, HERE) { begin(a.job, a.values + (a.what to value(text, a.what))) }; return true }
         }
         if (!again) {
+            // The whole of it, said clearly, comes before any guess about what went before.
+            if (e.settings.value.learnFixes && !(locked && e.voiceGate.strangerTalking)) Corrections.whenISay(text)?.let { w -> wrongAt = null; e.onPhone(text, HERE) { means(w, ta) }; return true }
             // An answer to "what should I have done?".
             wrongAt?.let { at -> wrongAt = null; if (now() - at < 2 * MIN && last != null && Reflex.parse(text) !is Reflex.Stop) { correct(text, Fix.Right(text.trim().trimEnd('.'))); return true } }
             val f = follow
             if (f != null && now() - f.at < 6 * MIN) FollowWord.parse(text, f.ready)?.let { talkOf(text, it, ta); return true }
             if (e.settings.value.followUps && FollowWord.asks(text)) { talkOf(text, FollowWord.Who, ta); return true }
+            if (e.settings.value.followUps) waiting.addressed(text)?.let { (w, words) -> replyTo(text, w, words, ta); return true }
             if (LessonTalk.asks.matches(text.trim())) { if (e.activityVisible) e.show(UiEvent.Taught); e.onPhone(text, HERE) { today(ta) }; return true }
             if (LessonTalk.undo.matches(text.trim())) undo()?.let { line -> e.onPhone(text, HERE) { line }; return true }
             if (e.settings.value.learnFixes && !(locked && e.voiceGate.strangerTalking)) {
-                Corrections.whenISay(text)?.let { w -> e.onPhone(text, HERE) { means(w, ta) }; return true }
                 val l = last
                 if (l != null && now() - l.at < 2 * MIN) {
                     // JARVIS asked which of several people: the answer is worth keeping.
@@ -135,6 +137,8 @@ class Learner(private val e: Engine, private val context: Context, private val s
             }
             Teach.start(text)?.let { name -> teach(text, name, ta); return true }
         }
+        // "The daily report at 6 pm": kept for then.
+        if (!again) com.jithish.jarvis.core.Later.parse(text, java.time.ZonedDateTime.now()) { jobs.find(it) != null }?.let { (at, what) -> if (jobs.find(what) != null) { e.onPhone(text, Tools.LATER) { LaterAlarms.add(context, at, what) }; return true } }
         // A job they showed, by its name; a number said with it is this time's amount.
         val amount = Regex("""(?<!\d)\d[\d,]*(?:\.\d+)?(?!\d)""").find(text)
         (jobs.find(text) ?: amount?.let { jobs.find(text.replace(it.value, " ").replace(Regex("""₹|\b(?:rs\.?|rupees|for|of|ரூபாய்)\b""", RegexOption.IGNORE_CASE), " ")) })?.let { j ->
@@ -463,6 +467,16 @@ class Learner(private val e: Engine, private val context: Context, private val s
 
     private fun talkOf(text: String, word: FollowWord, ta: Boolean) = e.runTurn(text, listenAfter = true) { onText, onStatus ->
         val t = if (e.sensors.locked()) LOCKED else { onStatus("Checking who's waiting"); reply(word, ta) }
+        onText(t); hushed(text, t, Tools.WAITING)
+    }
+
+    /** "Reply to Ravi I'll come at six": their own words, so they go at once. */
+    private fun replyTo(text: String, w: Waiting, words: String, ta: Boolean) = e.runTurn(text, listenAfter = words.isEmpty()) { onText, onStatus ->
+        val t = when {
+            e.sensors.locked() -> LOCKED
+            words.isEmpty() -> { val r = ready(w); follow = Follow(listOf(r.key), 0, true, now()); FollowTalk.one(r, now(), ta) }
+            else -> { onStatus("Replying to ${w.who}"); waiting.draft(w.key, words, "owner"); send(waiting.all.first { it.key == w.key }) }
+        }
         onText(t); hushed(text, t, Tools.WAITING)
     }
 

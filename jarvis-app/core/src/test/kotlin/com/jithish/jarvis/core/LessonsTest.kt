@@ -60,6 +60,11 @@ class LessonsTest {
         assertEquals("Prime Video", mend("open Prime", "no, Prime Video")!!.calls!!.single().str("name"))
     }
 
+    @Test fun aRuleIsKeptWithoutItsNextTime() {
+        assertEquals("Answer in short sentences", LessonTalk.ruleText("next time, answer in short sentences", null)); assertEquals("When you call Mom use WhatsApp", LessonTalk.ruleText("next time when you call Mom use WhatsApp", LastTurn("call Mom", emptyList(), "")))
+        val now = java.time.ZonedDateTime.of(2026, 12, 24, 10, 0, 0, 0, java.time.ZoneId.of("Asia/Kolkata")); assertEquals("Daily report", Later.parse("daily report at 6 pm", now) { it.lowercase() == "daily report" }?.second); assertNull(Later.parse("daily report at 6 pm", now))
+    }
+
     @Test fun anotherNumberIsTheSameOrder() {
         for ((a, b, c) in listOf(Triple("set the brightness to 80 percent", "no, I meant 20 percent", "20"), Triple("set a timer for 5 minutes", "no, I said 15 minutes", "900"), Triple("brightness 50 vei", "illa, 30", "30"))) { val m = assertNotNull(mend(a, b), "$a: ${Orders.all(a)} ${Corrections.read(b)}"); assertEquals("", m.kind); val call = m.calls!!.single(); assertEquals(Orders.all(a)!!.single().name, call.name); assertTrue(c in call.arguments, call.arguments) }
     }

@@ -152,12 +152,15 @@ object Later {
     private val own = Regex("""\b(?:remind|alarm|timer|wake me|meeting|event|appointment|calendar|book|every|daily|for (?:tomorrow|today|tonight)|note)\b|அலாரம்|நினைவூட்டு|டைமர்|தினமும்""", RegexOption.IGNORE_CASE)
 
     /** When, and what to do then; null when it isn't an order for later. */
-    fun parse(text: String, now: ZonedDateTime): Pair<ZonedDateTime, String>? {
+    fun parse(text: String, now: ZonedDateTime, known: (String) -> Boolean = { false }): Pair<ZonedDateTime, String>? {
         val t = Orders.clean(text)
-        if (t.length > 160 || own.containsMatchIn(t) || t.endsWith("?") || Regex("""^(?:what|who|when|where|why|how|which|is|are|will|does|do|did|enna|என்ன)\b""", RegexOption.IGNORE_CASE).containsMatchIn(t)) return null
+        if (t.length > 160 || t.endsWith("?") || Regex("""^(?:what|who|when|where|why|how|which|is|are|will|does|do|did|enna|என்ன)\b""", RegexOption.IGNORE_CASE).containsMatchIn(t)) return null
         val (at, rest) = whenIn(t, now) ?: return null
         val ask = rest.replace(Regex("""\b(?:tomorrow|tonight|today)\b""", RegexOption.IGNORE_CASE), " ").replace(Regex("""\s+"""), " ").trim().trim(',', '.').trim()
         if (ask.length < 4 || !at.isAfter(now)) return null
+        // The name of a job they showed counts whatever words it has in it.
+        if (known(ask)) return at to ask.replaceFirstChar(Char::uppercase)
+        if (own.containsMatchIn(t)) return null
         // It has to be something to do, and the words of a message stay in the message.
         if (Orders.all(ask) == null && !Wants.done(ask)) return null
         (Orders.one(ask) as? QuickCommands.Quick.Tool)?.let { if (it.call.name == Tools.MESSAGE && !Regex("""^\s*(?:at|in|after|by)\b""", RegexOption.IGNORE_CASE).containsMatchIn(t)) return null }

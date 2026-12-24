@@ -100,6 +100,22 @@ class FollowBook(initial: List<Waiting> = emptyList(), quiet: Set<String> = empt
     fun told(keys: Collection<String>) { val t = now(); keys.forEach { k -> change(k) { it.copy(told = t) } } }
 
     /** Who the owner means: "Ravi", "ரவி", "the first one". */
+    /** "Reply to Ravi I'll come at six": who it's for and what to say, when somebody by that name is waiting. No words means "read me what's ready". */
+    fun addressed(text: String): Pair<Waiting, String>? {
+        val t = text.trim(); if (t.length > 440) return null
+        toTa.find(t)?.let { m -> find(m.groupValues[1].trim())?.let { return it to FollowWord.whole(m.groupValues[2], t) } }
+        val rest = toEn.find(t)?.groupValues?.get(1)?.trim() ?: return null
+        val words = rest.split(Regex("""\s+"""))
+        for (n in minOf(4, words.size) downTo 1) {
+            val name = words.take(n).joinToString(" ").trimEnd(',', ':', '.')
+            val w = find(name)?.takeIf { Translit.match(name, it.who) >= 68 } ?: continue
+            return w to words.drop(n).joinToString(" ").replace(Regex("""^(?:that|saying|say|with|and say)[,:]?\s+""", RegexOption.IGNORE_CASE), "").trim().trim('"', '\u201C', '\u201D').replaceFirstChar(Char::uppercase)
+        }
+        return null
+    }
+    private val toEn = Regex("""^(?:hey\s+)?(?:jarvis[,\s]+)?(?:please\s+)?(?:reply|answer|respond|write back)(?:\s+back)?(?:\s+to)?\s+(.+)$""", RegexOption.IGNORE_CASE)
+    private val toTa = Regex("""^(?:hey\s+)?(?:jarvis[,\s]+)?(.{2,30}?)\s*-?\s*(?:ukku|vukku|kku|ku|வுக்கு|உக்கு|க்கு)\s+(.{2,300}?)\s*-?\s*(?:nnu|nu|ன்னு|னு|என்று)\s+(?:reply|ரிப்ளை)\s*(?:pannu\w*|anuppu\w*|kudu\w*|பண்ணு\S*|அனுப்பு\S*|கொடு\S*)[\s.!]*$""", RegexOption.IGNORE_CASE)
+
     fun find(name: String, among: List<Waiting> = open()): Waiting? = among.map { it to Translit.match(name, it.who) }.filter { it.second >= 68 }.maxByOrNull { it.second }?.first
 
     fun toJson(): String = JarvisJson.encodeToString(ListSerializer(Waiting.serializer()), list)
@@ -184,6 +200,8 @@ sealed class FollowWord {
         private val mute = r("""(?:don['’]?t|do not|never|stop) (?:remind(?:ing)? me|tell(?:ing)? me)(?: (?:about|for))?(?: (?:him|her|them|this|this person|this chat|that))?(?: again| any ?more)?""")
         private val stop = r("""stop|cancel|enough|that['’]?s (?:all|enough)|done|never ?mind|podhum|pothum|போதும்""")
 
+        /** "வரேன்னு" is வரேன் and னு: the verb keeps its own last letter. */
+        internal fun whole(said: String, from: String): String { val x = said.trim(); return if (Regex("[ேெ]$").containsMatchIn(x) && (x + "ன்னு") in from) x + "ன்" else x }
         /** Asked any time. */
         fun asks(text: String) = who.matches(text.trim())
         /** Asked while the waiting messages are being talked about. [ready] when a draft has just been read out. */
@@ -192,7 +210,7 @@ sealed class FollowWord {
             if (who.matches(t)) return Who; if (stop.matches(t)) return Stop; if (mute.matches(t)) return Mute; if (sendAll.matches(t)) return Send(all = true)
             if (!ready && read.matches(t)) return Read
             send.matchEntire(t)?.let { m -> val n = m.groupValues[1].trim(); return if (Regex("^(?:him|her|them|it)$", I).matches(n)) Send() else Send(n) }
-            if (ready) (change.find(t) ?: changeTa.find(t))?.let { return Change(it.groupValues[1].trim().trim('"', '\u201C', '\u201D').replaceFirstChar(Char::uppercase)) }
+            if (ready) (change.find(t)?.groupValues?.get(1) ?: changeTa.find(t)?.groupValues?.get(1)?.let { whole(it, t) })?.let { return Change(it.trim().trim('"', '\u201C', '\u201D').replaceFirstChar(Char::uppercase)) }
             if (skip.matches(t)) return Skip; if (read.matches(t)) return Read
             return null
         }
