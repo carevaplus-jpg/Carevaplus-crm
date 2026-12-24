@@ -33,7 +33,7 @@ fun JarvisAccessibility.attend(watching: Boolean, chats: Boolean) {
 }
 
 /** Turns Android's events into what the core Watcher understands. */
-class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watcher, private val changed: () -> Unit) {
+class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watcher, private val fresh: (String) -> Unit, private val changed: () -> Unit) {
     private val main = Handler(eyes.mainLooper)
     private val look = Runnable { runCatching { see() } }
     @Volatile var over = false
@@ -67,8 +67,9 @@ class WatchHand(private val eyes: JarvisAccessibility, private val watcher: Watc
         val was = watcher.count
         val app = runCatching { eyes.packageManager.let { it.getApplicationLabel(it.getApplicationInfo(v.app, 0)).toString() } }.getOrDefault(v.app)
         watcher.screen(v.app, app, v.nodes.filter { !it.editable && !it.password }.map { it.label })
-        if (watcher.count != was) changed()
+        if (watcher.count != was) { watcher.justOpened()?.let { p -> if (begun.add(p)) { watcher.afresh(); fresh(p) } }; changed() }
     }
+    private val begun = mutableSetOf<String>()
 
     private fun words(n: AccessibilityNodeInfo?): String = n?.let { (it.text ?: it.contentDescription)?.toString()?.trim() }.orEmpty()
     private fun inside(n: AccessibilityNodeInfo, depth: Int = 0): String {

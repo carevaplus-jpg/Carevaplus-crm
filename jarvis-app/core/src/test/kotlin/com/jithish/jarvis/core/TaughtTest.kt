@@ -112,4 +112,12 @@ class TaughtTest {
         val job = w.finish("Dark look", 1)!!; assertEquals(listOf("Open Settings", "Turn on \u201CDark theme\u201D"), job.steps.map { it.line() })
         for (start in listOf(false, true)) { var on = start; val end = Replay(job, emptyMap(), { page(on) }, { 1080 to 2400 }, { s, _ -> if (s is AgentStep.Tap && s.id == 2) on = !on; "Tapped" }, { true }, { true }, tick = 1).run(); assertEquals(JobEnd.Done, end); assertTrue(on) }
     }
+
+    @Test fun anAppStartsAfreshWhileBeingShown() {
+        var t = 100_000L; val w = Watcher(now = { t }); w.screen("com.app", "App", listOf("Chat with Ravi", "Video call")); assertEquals("com.app", w.justOpened()); w.afresh()
+        t += 900; w.screen("com.app", "App", listOf("Chats", "Updates", "Calls")); t += 5000; w.screen("com.app", "App", listOf("Chats", "Updates", "Calls")); w.tap("com.app", Mark("", "Meena")); assertNull(w.justOpened())
+        assertEquals(listOf("open", "tap"), w.finish("x", 1)!!.steps.map { it.act })
+        // On the first page of Settings, "Dark theme, font size" under Display isn't the switch.
+        assertNull(Finder.find(Mark("", "Dark theme", "switch", 0.9f, 0.7f, turned = true), ScreenView("com.android.settings", listOf(UiNode(1, "Display", "", "", 60, 1800, 600, 1860, true), UiNode(2, "Dark theme, font size, brightness", "", "", 60, 1870, 600, 1910, true))), 1080, 2400))
+    }
 }

@@ -87,6 +87,12 @@ class Watcher(private val own: String = "com.jithish.jarvis", private val launch
     private fun quiet(p: String) = p.isEmpty() || p == own || Regex("inputmethod|keyboard|swiftkey|gboard|honeyboard|systemui", RegexOption.IGNORE_CASE).containsMatchIn(p)
     private fun owner(what: String) { skipped = true; add(JobStep("owner", app, pkg, text = what)) }
 
+    private var calmTill = 0L
+    /** The app just opened, when nothing has been done in it yet: JARVIS starts it afresh, as it will when it repeats the job. */
+    fun justOpened(): String? = steps.lastOrNull()?.takeIf { typing == null && it.act == "open" && it.pkg == pkg && !Secrets.closed(it.pkg) }?.pkg
+    /** What moves in the next moments is that fresh start, not something the owner did. */
+    fun afresh(ms: Long = 2_600) { calmTill = now() + ms; pages.clear() }
+
     /** The screen as it stands after something changed. */
     fun screen(p: String, name: String, labels: List<String>) {
         if (quiet(p)) return
@@ -104,6 +110,7 @@ class Watcher(private val own: String = "com.jithish.jarvis", private val launch
             return
         }
         if (home || Secrets.closed(p) || marks.size < 2) return
+        if (now() < calmTill) { pages.clear(); pages.addLast(marks); return }
         val here = pages.lastOrNull() ?: run { pages.addLast(marks); return }
         if (alike(here, marks) > 0.45) { pages[pages.size - 1] = marks; return }
         if (now() - acted > 3_500) {
@@ -243,13 +250,15 @@ object Finder {
         var best: UiNode? = null; var top = 0.0
         for (n in view.nodes) {
             if (m.kind == "field" && !n.editable) continue
+            // A switch is only itself: never the page of the same name, nor a list that mentions it.
+            if (m.kind == "switch" && m.turned != null && n.checked == null) continue
             val has = norm(n.label); val id = m.id.isNotEmpty() && n.viewId == m.id
             var s = when {
                 n.checked != null && has.isEmpty() && rows.any { kotlin.math.abs(it - middle(n)) < 0.035 } -> 62.0
                 want.isEmpty() -> if (id) 40.0 else 0.0
                 has == want -> 62.0
                 has.isNotEmpty() && noNumbers(has) == noNumbers(want) && '#' in noNumbers(want) -> 50.0
-                want.length >= 4 && (has.startsWith("$want ") || has.startsWith("$want,")) -> 46.0
+                want.length >= 4 && (has.startsWith("$want ") || has.startsWith("$want,")) && near(n) < 0.35 -> 46.0
                 has.isNotEmpty() && !n.editable && !(id && m.only && sameId.size == 1) -> 0.0
                 else -> 0.0
             }
