@@ -118,16 +118,19 @@ private class EdgeLight(context: Context) : View(context) {
     private val frame = object : Choreographer.FrameCallback {
         override fun doFrame(n: Long) {
             if (!running) return
-            val pause = if (shown > 0.97f && target == 1f && flash == 0f) 46_000_000L else 30_000_000L
-            if (last != 0L && n - last < pause) { Choreographer.getInstance().postFrameCallback(this); return }
-            val dt = if (last == 0L) 0.033f else ((n - last) / 1e9f).coerceIn(0.001f, 0.1f); last = n
+            // The job comes first: on a phone that's falling behind, the light takes fewer pictures and leaves the time to the app being opened.
+            if (last != 0L) late += ((n - last - due) / 1e6f - 17f).coerceIn(0f, 150f).let { (it - late) * (if (it > late) 0.5f else 0.2f) }
+            val dt = if (last == 0L) 0.033f else ((n - last) / 1e9f).coerceIn(0.001f, 0.25f); last = n
             t += dt; shown += (target - shown) * min(1f, dt * 7f); flash = max(0f, flash - dt * 1.6f)
             if (target == 0f && shown < 0.015f) { shown = 0f; running = false; visibility = GONE; gone(); return }
             invalidate()
+            due = (if (shown > 0.97f && target == 1f && flash == 0f) 46_000_000L else 30_000_000L) + (late * 3f).toLong().coerceAtMost(200) * 1_000_000L
             if (calm && flash == 0f && kotlin.math.abs(target - shown) < 0.01f) { running = false; return }
-            Choreographer.getInstance().postFrameCallback(this)
+            Choreographer.getInstance().postFrameCallbackDelayed(this, (due / 1_000_000L - 12).coerceAtLeast(0))
         }
     }
+    /** How far behind the phone is, in ms, and when the next picture is due after the last. */
+    private var late = 0f; private var due = 30_000_000L
     fun show(on: Boolean) { target = if (on) 1f else 0f; if (on) { visibility = VISIBLE } else { flash = 0.6f }; if (!running) { running = true; last = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
     val lit get() = target > 0f
     override fun onDetachedFromWindow() { running = false; super.onDetachedFromWindow() }
