@@ -1,0 +1,331 @@
+--------- beginning of main
+12-24 05:28:59.486   525  3329 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+--------- beginning of system
+12-24 05:28:59.487   525   553 D OomAdjuster: Not killing cached processes
+12-24 05:28:59.487   525  3329 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-24 05:28:59.499   525   543 I ActivityManager: Broadcast completed: result=0
+12-24 05:28:59.502  3596  3716 D TrafficStats: tagSocket(81) with statsTag=0xffffffff, statsUid=-1
+12-24 05:28:59.502  3596  3719 D TrafficStats: tagSocket(126) with statsTag=0xffffffff, statsUid=-1
+12-24 05:28:59.531  3596  9740 D TrafficStats: tagSocket(81) with statsTag=0xffffffff, statsUid=-1
+12-24 05:28:59.828  3596  3733 D EGL_emulation: app_time_stats: avg=31.99ms min=20.86ms max=44.30ms count=32
+12-24 05:29:00.034  3596  9740 D TrafficStats: tagSocket(81) with statsTag=0xffffffff, statsUid=-1
+12-24 05:29:00.035   838   907 D EGL_emulation: app_time_stats: avg=6726.73ms min=6726.73ms max=6726.73ms count=1
+12-24 05:29:00.037  1556  1871 I AiAiEcho: Predicting[0]: 
+12-24 05:29:00.037  1556  1871 I AiAiEcho: EchoTargets: 
+12-24 05:29:00.037  1556  1871 I AiAiEcho: Filtered by AiAi flag check: 
+12-24 05:29:00.037  1556  1871 I AiAiEcho: Ranked targets strategy: SORT, count: 0, ranking metadata: 
+12-24 05:29:00.037  1556  1871 I AiAiEcho: #postPredictionTargets: Sending updates to UISurface lockscreen with targets# 0 (types=[])
+12-24 05:29:00.043   838   838 W PageIndicator: Total number of pages invalid: 0. Assuming 1 page.
+12-24 05:29:00.536  3596  9740 D TrafficStats: tagSocket(81) with statsTag=0xffffffff, statsUid=-1
+12-24 05:29:00.829  3596  3733 D EGL_emulation: app_time_stats: avg=33.33ms min=29.14ms max=37.15ms count=30
+12-24 05:29:01.040  3596  3596 I JarvisTv: simple ip: true
+12-24 05:29:01.186  3596  9740 D TrafficStats: tagSocket(141) with statsTag=0xffffffff, statsUid=-1
+12-24 05:29:01.189  3596  3596 I JarvisTv: google tv: the TV's Google TV remote service didn't answer at 10.0.2.2
+12-24 05:29:01.189  3596  3596 I JarvisTv: Your TV is set up through Sony's Simple IP control, sir: power, volume, inputs and the remote buttons work. Opening apps needs the TV's Google link, which didn't answer just now. Restart the TV and tap Test my TV to add it.
+12-24 05:29:01.833  3596  3733 D EGL_emulation: app_time_stats: avg=32.28ms min=23.39ms max=39.64ms count=31
+12-24 05:29:02.863  3596  3733 D EGL_emulation: app_time_stats: avg=33.24ms min=29.47ms max=36.90ms count=31
+12-24 05:29:03.294   838   838 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 05:29:03.897  3596  3733 D EGL_emulation: app_time_stats: avg=33.32ms min=28.32ms max=37.17ms count=31
+--------- beginning of kernel
+12-24 05:29:04.232     0     0 W healthd : battery l=100 v=5000 t=25.0 h=2 st=2 c=900000 fc=3000000 cc=10 chg=a
+12-24 05:29:04.929  3596  3733 D EGL_emulation: app_time_stats: avg=33.29ms min=31.03ms max=36.89ms count=31
+12-24 05:29:05.951  3596  3733 D EGL_emulation: app_time_stats: avg=25.91ms min=19.83ms max=35.58ms count=38
+12-24 05:29:06.979  3596  3733 D EGL_emulation: app_time_stats: avg=31.85ms min=21.27ms max=36.29ms count=32
+12-24 05:29:08.013  3596  3733 D EGL_emulation: app_time_stats: avg=33.34ms min=28.37ms max=37.23ms count=31
+12-24 05:29:09.047  3596  3733 D EGL_emulation: app_time_stats: avg=33.33ms min=29.91ms max=36.30ms count=31
+12-24 05:29:09.082   838   838 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 05:29:10.025   525  3329 D OomAdjuster: Not killing cached processes
+12-24 05:29:10.047  3596  3733 D EGL_emulation: app_time_stats: avg=33.35ms min=29.62ms max=37.63ms count=30
+12-24 05:29:10.203   525   611 D ActivityManager: freezing 3097 com.google.android.gms.unstable
+12-24 05:29:11.079  3596  3733 D EGL_emulation: app_time_stats: avg=33.26ms min=27.64ms max=36.71ms count=31
+12-24 05:29:11.182   158  9738 I keystore2: system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-24 05:29:11.749     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9742 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 05:29:11.781     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9745 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 05:29:11.618   525  3329 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+12-24 05:29:11.618   525  3329 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-24 05:29:11.619   525   543 I ActivityManager: Broadcast completed: result=0
+12-24 05:29:11.620  3596  9740 D TrafficStats: tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 05:29:12.081  3596  3733 D EGL_emulation: app_time_stats: avg=33.39ms min=29.78ms max=41.30ms count=30
+12-24 05:29:12.084   838   838 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 05:29:12.125  3596  9740 D TrafficStats: tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-24 05:29:12.143   525   611 D ActivityManager: freezing 5294 com.google.android.gms
+12-24 05:29:12.628  3596  3596 I JarvisTv: volume up: ok (NOTHING): TV volume 23.
+12-24 05:29:12.628  3596  3596 I JarvisTv: tv said: TV volume 23.
+12-24 05:29:13.112  3596  3733 D EGL_emulation: app_time_stats: avg=33.18ms min=22.66ms max=45.93ms count=31
+12-24 05:29:13.295   838   838 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 05:29:14.114  3596  3733 D EGL_emulation: app_time_stats: avg=33.38ms min=31.03ms max=36.90ms count=30
+12-24 05:29:15.148  3596  3733 D EGL_emulation: app_time_stats: avg=33.35ms min=27.17ms max=39.36ms count=31
+12-24 05:29:15.847     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9753 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 05:29:15.688   525  3329 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+12-24 05:29:15.689   525   553 D OomAdjuster: Not killing cached processes
+12-24 05:29:15.690   525  3329 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-24 05:29:15.694  3596  9740 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-24 05:29:15.695   525   543 I ActivityManager: Broadcast completed: result=0
+12-24 05:29:16.163  3596  3733 D EGL_emulation: app_time_stats: avg=33.72ms min=24.91ms max=44.58ms count=30
+12-24 05:29:16.199  3596  9740 D TrafficStats: tagSocket(100) with statsTag=0xffffffff, statsUid=-1
+12-24 05:29:16.701  3596  3596 I JarvisTv: home: ok (NOTHING): Going to the TV's home screen.
+12-24 05:29:16.701  3596  3596 I JarvisTv: tv said: Going to the TV's home screen.
+12-24 05:29:17.196  3596  3733 D EGL_emulation: app_time_stats: avg=33.32ms min=30.42ms max=37.51ms count=31
+12-24 05:29:18.196  3596  3733 D EGL_emulation: app_time_stats: avg=33.33ms min=29.03ms max=37.79ms count=30
+12-24 05:29:19.230  3596  3733 D EGL_emulation: app_time_stats: avg=33.34ms min=29.86ms max=36.24ms count=31
+12-24 05:29:19.925     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9762 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-24 05:29:19.764   525  3258 W ActivityTaskManager: callingPackage for (uid=2000, pid=9767) has no WPC
+12-24 05:29:19.766   525  3258 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.jithish.jarvis/.ui.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-24 05:29:19.776   838   857 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity}
+12-24 05:29:19.776   838  3780 D KeyguardService: setOccluded(false)
+12-24 05:29:19.776   838  3780 D KeyguardViewMediator: setOccluded(false)
+12-24 05:29:19.776   838   838 D KeyguardViewMediator: handleSetOccluded(false)
+12-24 05:29:20.265  3596  3733 D EGL_emulation: app_time_stats: avg=32.12ms min=22.50ms max=43.36ms count=32
+12-24 05:29:20.790   838   906 D ControlsListingControllerImpl: Subscribing callback, service count: 0
+12-24 05:29:20.792   838   906 D ControlsListingControllerImpl: Unsubscribing callback
+12-24 05:29:21.095   838   838 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 05:29:21.296  3596  3733 D EGL_emulation: app_time_stats: avg=33.25ms min=29.44ms max=37.39ms count=31
+12-24 05:29:21.805  1102  1102 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=160.0, y[0]=320.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=626740, downTime=626740, deviceId=-1, source=0x1002, displayId=0, eventId=-908342103 }
+12-24 05:29:22.229  3596  3596 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-24 05:29:22.229  3596  3596 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-24 05:29:22.302  3596  3733 D EGL_emulation: app_time_stats: avg=32.36ms min=8.43ms max=51.11ms count=31
+12-24 05:29:23.006  1102  1102 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=160.0, y[0]=320.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=627941, downTime=626740, deviceId=-1, source=0x1002, displayId=0, eventId=-811888379 }
+12-24 05:29:23.307   838   838 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-24 05:29:23.308   838   907 D EGL_emulation: app_time_stats: avg=23271.13ms min=23271.13ms max=23271.13ms count=1
+12-24 05:29:23.314  3596  3733 D EGL_emulation: app_time_stats: avg=32.23ms min=9.66ms max=34.66ms count=31
+12-24 05:29:24.314  3596  3733 D EGL_emulation: app_time_stats: avg=33.33ms min=31.83ms max=35.21ms count=30
+12-24 05:29:24.767   525   546 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-24 05:29:25.347  3596  3733 D EGL_emulation: app_time_stats: avg=33.30ms min=32.36ms max=34.13ms count=31
+12-24 05:29:26.076  9778  9778 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-24 05:29:26.077  9778  9778 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-24 05:29:26.279     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-24 05:29:26.087   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 05:29:26.087  9778  9779 I Gralloc4: mapper 4.x is not supported
+12-24 05:29:26.246  9780  9780 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-24 05:29:26.250  9780  9780 I AndroidRuntime: Using default boot image
+12-24 05:29:26.250  9780  9780 I AndroidRuntime: Leaving lock profiling enabled
+12-24 05:29:26.252  9780  9780 I app_process: Core platform API reporting enabled, enforcing=false
+12-24 05:29:26.252  9780  9780 I app_process: Using CollectorTypeCC GC.
+12-24 05:29:26.296  9780  9780 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-24 05:29:26.302  9780  9780 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-24 05:29:26.302  9780  9780 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-24 05:29:26.306  9780  9780 W app_process: Unexpected CPU variant for x86: x86_64.
+12-24 05:29:26.306  9780  9780 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 05:29:26.308  9780  9780 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-24 05:29:26.308  9780  9780 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-24 05:29:26.319  9780  9780 W main    : type=1400 audit(0.0:442): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-24 05:29:26.324  9780  9780 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-24 05:29:26.326  9780  9780 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-24 05:29:26.326  9780  9780 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-24 05:29:26.323  9780  9780 W main    : type=1400 audit(0.0:443): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-24 05:29:26.328  9780  9780 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-24 05:29:26.331  9780  9780 D UiAutomationConnection: Created on user UserHandle{0}
+12-24 05:29:26.331  9780  9780 I UiAutomation: Initialized for user 0 on display 0
+12-24 05:29:26.331  9780  9780 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-24 05:29:26.323  9780  9780 W main    : type=1400 audit(0.0:444): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-24 05:29:26.333   525  1590 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-24 05:29:26.333   525  1590 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 3640:com.google.android.rkpdapp/u0a183 (adj 985): empty #17
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 2005:com.google.android.as.oss/u0a120 (adj 985): empty #18
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 2703:com.android.chrome/u0a150 (adj 995): empty #19
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 2031:android.process.media/u0a86 (adj 995): empty #20
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 2487:com.google.android.apps.wallpaper/u0a161 (adj 999): empty #21
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 3470:com.google.android.configupdater/u0a129 (adj 999): empty #22
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 5081:com.google.android.webview/u0a134 (adj 999): empty #23
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 1778:com.google.android.partnersetup/u0a126 (adj 999): empty #24
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 4232:com.google.android.healthconnect.controller/u0a175 (adj 999): empty #25
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 4109:com.android.emergency/u0a163 (adj 999): empty #26
+12-24 05:29:26.334   525  1590 I ActivityManager: Killing 2894:com.android.providers.calendar/u0a89 (adj 999): empty #27
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3064:com.google.android.documentsui/u0a99 (adj 999): empty #28
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 2794:com.android.externalstorage/u0a85 (adj 999): empty #29
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3930:com.google.android.packageinstaller/u0a94 (adj 999): empty #30
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 2168:com.google.android.devicelockcontroller/u0a170 (adj 999): empty #31
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3437:com.android.dynsystem:dynsystem/1000 (adj 999): empty #32
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3438:com.android.shell/2000 (adj 999): empty #33
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3375:com.android.dynsystem/1000 (adj 999): empty #34
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 1285:com.google.android.cellbroadcastreceiver/u0a189 (adj 999): empty #35
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 1325:com.android.cellbroadcastreceiver/u0a91 (adj 999): empty #36
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 2604:com.android.imsserviceentitlement/u0a117 (adj 999): empty #37
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3337:com.android.camera2/u0a147 (adj 999): empty #38
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 2351:com.android.managedprovisioning/u0a98 (adj 999): empty #39
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3277:com.google.android.onetimeinitializer/u0a125 (adj 999): empty #40
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3229:com.android.traceur/u0a115 (adj 999): empty #41
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 2723:com.google.android.webview:webview_service/u0a134 (adj 999): empty #42
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 3125:com.android.carrierdefaultapp/u0a108 (adj 999): empty #43
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 1124:com.android.bluetooth/1002 (adj 999): empty #44
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 1812:com.android.printspooler/u0a104 (adj 999): empty #45
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 2498:com.android.localtransport/1000 (adj 999): empty #46
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 1749:com.google.android.googlesdksetup/u0a157 (adj 999): empty #47
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 1914:com.android.carrierconfig/u0a164 (adj 999): empty #48
+12-24 05:29:26.335   525  1590 I ActivityManager: Killing 1951:com.android.keychain/1000 (adj 999): empty #49
+12-24 05:29:26.338   525  1590 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 05:29:26.340  9780  9794 V UiAutomation: Init UiAutomation@5103cbd[id=141, displayId=0, flags=0]
+12-24 05:29:26.341   525   555 I libprocessgroup: Successfully killed process cgroup uid 10183 pid 3640 in 5ms
+12-24 05:29:26.350   525  3258 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 05:29:26.352  3596  3733 D EGL_emulation: app_time_stats: avg=33.50ms min=28.72ms max=40.78ms count=30
+12-24 05:29:26.385   338   338 I Zygote  : Process 3437 exited due to signal 9 (Killed)
+12-24 05:29:26.385   338   338 I Zygote  : Process 1325 exited due to signal 9 (Killed)
+12-24 05:29:26.386   525   544 D DisplayManagerService: Drop pending events for gone uid 10091
+12-24 05:29:26.386   338   338 I Zygote  : Process 3337 exited due to signal 9 (Killed)
+12-24 05:29:26.387   525   544 D DisplayManagerService: Drop pending events for gone uid 10147
+12-24 05:29:26.387   525   544 D DisplayManagerService: Drop pending events for gone uid 10161
+12-24 05:29:26.388   338   338 I Zygote  : Process 2487 exited due to signal 9 (Killed)
+12-24 05:29:26.388   525   544 D DisplayManagerService: Drop pending events for gone uid 10164
+12-24 05:29:26.388   338   338 I Zygote  : Process 3375 exited due to signal 9 (Killed)
+12-24 05:29:26.389   338  6149 I Zygote  : Process 1914 exited due to signal 9 (Killed)
+12-24 05:29:26.401   525   544 D DisplayManagerService: Drop pending events for gone uid 10175
+12-24 05:29:26.402   338   338 I Zygote  : Process 4232 exited due to signal 9 (Killed)
+12-24 05:29:26.423   525  3263 I StatusBarManagerService: binder died for pkg=com.google.android.googlesdksetup
+12-24 05:29:26.431   338   338 I Zygote  : Process 1124 exited due to signal 9 (Killed)
+12-24 05:29:26.431   338   338 I Zygote  : Process 3277 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 1749 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 1778 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 1812 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 1951 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 2498 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 2794 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 3125 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 3229 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 3930 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 5081 exited due to signal 9 (Killed)
+12-24 05:29:26.432   338   338 I Zygote  : Process 2894 exited due to signal 9 (Killed)
+12-24 05:29:26.616     0     0 I binder  : undelivered transaction 131167, process died.
+12-24 05:29:26.617     0     0 I binder  : undelivered transaction 138479, process died.
+12-24 05:29:26.618     0     0 I binder  : undelivered transaction 138706, process died.
+12-24 05:29:26.620     0     0 I binder  : undelivered transaction 313241, process died.
+12-24 05:29:26.621     0     0 I binder  : undelivered transaction 313574, process died.
+12-24 05:29:26.622     0     0 I binder  : undelivered transaction 320710, process died.
+12-24 05:29:26.623     0     0 I binder  : undelivered transaction 320734, process died.
+12-24 05:29:26.624     0     0 I binder  : undelivered transaction 320816, process died.
+12-24 05:29:26.627     0     0 I binder  : undelivered transaction 321159, process died.
+12-24 05:29:26.434   338   338 I Zygote  : Process 1285 exited due to signal 9 (Killed)
+12-24 05:29:26.434   338   338 I Zygote  : Process 2005 exited due to signal 9 (Killed)
+12-24 05:29:26.434   338   338 I Zygote  : Process 2168 exited due to signal 9 (Killed)
+12-24 05:29:26.434   338   338 I Zygote  : Process 3640 exited due to signal 9 (Killed)
+12-24 05:29:26.436   525   555 I libprocessgroup: Successfully killed process cgroup uid 10120 pid 2005 in 0ms
+12-24 05:29:26.436   525   555 I libprocessgroup: Successfully killed process cgroup uid 10150 pid 2703 in 0ms
+12-24 05:29:26.436   338   338 I Zygote  : Process 2351 exited due to signal 9 (Killed)
+12-24 05:29:26.436   338   338 I Zygote  : Process 2723 exited due to signal 9 (Killed)
+12-24 05:29:26.437   338   338 I Zygote  : Process 2031 exited due to signal 9 (Killed)
+12-24 05:29:26.437   338   338 I Zygote  : Process 2604 exited due to signal 9 (Killed)
+12-24 05:29:26.437   338   338 I Zygote  : Process 3064 exited due to signal 9 (Killed)
+12-24 05:29:26.437   338   338 I Zygote  : Process 3438 exited due to signal 9 (Killed)
+12-24 05:29:26.437   338   338 I Zygote  : Process 4109 exited due to signal 9 (Killed)
+12-24 05:29:26.438   525   544 D DisplayManagerService: Drop pending events for gone uid 10157
+12-24 05:29:26.438   338   338 I Zygote  : Process 2703 exited due to signal 9 (Killed)
+12-24 05:29:26.438   338   338 I Zygote  : Process 3470 exited due to signal 9 (Killed)
+12-24 05:29:26.629     0     0 I binder  : undelivered transaction 352668, process died.
+12-24 05:29:26.442   525   544 D DisplayManagerService: Drop pending events for gone uid 10129
+12-24 05:29:26.443   525   555 I libprocessgroup: Successfully killed process cgroup uid 10086 pid 2031 in 0ms
+12-24 05:29:26.443   525   555 I libprocessgroup: Successfully killed process cgroup uid 10161 pid 2487 in 0ms
+12-24 05:29:26.443   525   555 I libprocessgroup: Successfully killed process cgroup uid 10129 pid 3470 in 0ms
+12-24 05:29:26.443   525   555 I libprocessgroup: Successfully killed process cgroup uid 10134 pid 5081 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10126 pid 1778 in 1ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10175 pid 4232 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10163 pid 4109 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10089 pid 2894 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10099 pid 3064 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10085 pid 2794 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10094 pid 3930 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10170 pid 2168 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 3437 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 2000 pid 3438 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 3375 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10189 pid 1285 in 0ms
+12-24 05:29:26.444   525   555 I libprocessgroup: Successfully killed process cgroup uid 10091 pid 1325 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10117 pid 2604 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10147 pid 3337 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10098 pid 2351 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10125 pid 3277 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10115 pid 3229 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10134 pid 2723 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10108 pid 3125 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 1002 pid 1124 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10104 pid 1812 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 2498 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10157 pid 1749 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 10164 pid 1914 in 0ms
+12-24 05:29:26.445   525   555 I libprocessgroup: Successfully killed process cgroup uid 1000 pid 1951 in 0ms
+12-24 05:29:26.446   525  2248 W ActivityManager: Scheduling restart of crashed service com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService in 1000ms for connection
+12-24 05:29:26.446   525   544 D DisplayManagerService: Drop pending events for gone uid 10150
+12-24 05:29:26.447   525   544 D DisplayManagerService: Drop pending events for gone uid 10098
+12-24 05:29:26.448   525   544 D DisplayManagerService: Drop pending events for gone uid 10163
+12-24 05:29:26.450   525   544 D DisplayManagerService: Drop pending events for gone uid 10099
+12-24 05:29:26.450   525   544 D DisplayManagerService: Drop pending events for gone uid 10117
+12-24 05:29:26.451   525   544 D DisplayManagerService: Drop pending events for gone uid 2000
+12-24 05:29:26.451   525   544 D DisplayManagerService: Drop pending events for gone uid 10086
+12-24 05:29:26.451   525   544 D DisplayManagerService: Drop pending events for gone uid 10183
+12-24 05:29:26.451   525   544 D DisplayManagerService: Drop pending events for gone uid 10089
+12-24 05:29:26.452   525   544 D DisplayManagerService: Drop pending events for gone uid 10170
+12-24 05:29:26.452   525   544 D DisplayManagerService: Drop pending events for gone uid 10094
+12-24 05:29:26.452   525   544 D DisplayManagerService: Drop pending events for gone uid 10120
+12-24 05:29:26.452   525   544 D DisplayManagerService: Drop pending events for gone uid 10126
+12-24 05:29:26.453   525   544 D DisplayManagerService: Drop pending events for gone uid 10108
+12-24 05:29:26.453   525   544 D DisplayManagerService: Drop pending events for gone uid 10125
+12-24 05:29:26.453   525   544 D DisplayManagerService: Drop pending events for gone uid 10189
+12-24 05:29:26.455   525   544 D DisplayManagerService: Drop pending events for gone uid 10134
+12-24 05:29:26.457   525   544 D DisplayManagerService: Drop pending events for gone uid 10085
+12-24 05:29:26.457   525   544 D DisplayManagerService: Drop pending events for gone uid 10104
+12-24 05:29:26.458   525   544 D DisplayManagerService: Drop pending events for gone uid 10115
+12-24 05:29:27.098   838   838 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-24 05:29:27.341  9780  9780 W AccessibilityNodeInfoDumper: Fetch time: 1ms
+12-24 05:29:27.347   525  3206 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 05:29:27.347   525  3206 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-24 05:29:27.349   525   525 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-24 05:29:27.351  9780  9780 D AndroidRuntime: Shutting down VM
+12-24 05:29:27.382  3596  3733 D EGL_emulation: app_time_stats: avg=33.20ms min=26.95ms max=36.73ms count=31
+12-24 05:29:27.446   525   553 D CompatibilityChangeReporter: Compat change id reported: 135634846; UID 10150; state: DISABLED
+12-24 05:29:27.447   525   554 D CompatibilityChangeReporter: Compat change id reported: 143937733; UID 10150; state: ENABLED
+12-24 05:29:27.449   338   338 I Zygote  : Entering forkRepeatedly native zygote loop
+12-24 05:29:27.452   338   338 D Zygote  : Forked child process 9796
+12-24 05:29:27.452   525   554 I ActivityManager: Start proc 9796:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+12-24 05:29:27.473  9796  9796 I .android.chrome: Using CollectorTypeCC GC.
+12-24 05:29:27.474  9796  9796 W .android.chrome: Unexpected CPU variant for x86: x86_64.
+12-24 05:29:27.474  9796  9796 W .android.chrome: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-24 05:29:27.475  9796  9796 E .android.chrome: Not starting debugger since process cannot load the jdwp agent.
+12-24 05:29:27.482   525  3206 D CompatibilityChangeReporter: Compat change id reported: 168419799; UID 10150; state: DISABLED
+12-24 05:29:27.482   525  3206 D CompatibilityChangeReporter: Compat change id reported: 273564678; UID 10150; state: DISABLED
+12-24 05:29:27.484   525   604 D CompatibilityChangeReporter: Compat change id reported: 265195908; UID 10150; state: ENABLED
+12-24 05:29:27.504  9796  9796 D CompatibilityChangeReporter: Compat change id reported: 171979766; UID 10150; state: ENABLED
+12-24 05:29:27.504  9796  9796 D CompatibilityChangeReporter: Compat change id reported: 242716250; UID 10150; state: ENABLED
+12-24 05:29:27.505   525  3206 D CompatibilityChangeReporter: Compat change id reported: 170503758; UID 10150; state: ENABLED
+12-24 05:29:27.506  9796  9796 W ziparchive: Unable to open '/data/app/~~wkMGaVJdFOUHGyF6BK2iuQ==/com.google.android.trichromelibrary_567263637-EPYHWfKTiQgLyseciAJdew==/TrichromeLibrary.dm': No such file or directory
+12-24 05:29:27.506  9796  9796 W ziparchive: Unable to open '/data/app/~~wkMGaVJdFOUHGyF6BK2iuQ==/com.google.android.trichromelibrary_567263637-EPYHWfKTiQgLyseciAJdew==/TrichromeLibrary.dm': No such file or directory
+12-24 05:29:27.506  9796  9796 W .android.chrome: Entry not found
+12-24 05:29:27.506  9796  9796 D nativeloader: Configuring clns-6 for other apk /data/app/~~wkMGaVJdFOUHGyF6BK2iuQ==/com.google.android.trichromelibrary_567263637-EPYHWfKTiQgLyseciAJdew==/TrichromeLibrary.apk. target_sdk_version=34, uses_libraries=ALL, library_path=/data/app/~~UWyxFm1fvryHCOGgIl7ZPA==/com.android.chrome-1YkmJxDIMQMXcB5WGHSifA==/lib/x86_64:/data/app/~~UWyxFm1fvryHCOGgIl7ZPA==/com.android.chrome-1YkmJxDIMQMXcB5WGHSifA==/Chrome.apk!/lib/x86_64:/data/app/~~wkMGaVJdFOUHGyF6BK2iuQ==/com.google.android.trichromelibrary_567263637-EPYHWfKTiQgLyseciAJdew==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.chrome
+12-24 05:29:27.513  9796  9796 D nativeloader: Configuring clns-7 for other apk /data/app/~~UWyxFm1fvryHCOGgIl7ZPA==/com.android.chrome-1YkmJxDIMQMXcB5WGHSifA==/Chrome.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~UWyxFm1fvryHCOGgIl7ZPA==/com.android.chrome-1YkmJxDIMQMXcB5WGHSifA==/lib/x86_64:/data/app/~~UWyxFm1fvryHCOGgIl7ZPA==/com.android.chrome-1YkmJxDIMQMXcB5WGHSifA==/Chrome.apk!/lib/x86_64:/data/app/~~wkMGaVJdFOUHGyF6BK2iuQ==/com.google.android.trichromelibrary_567263637-EPYHWfKTiQgLyseciAJdew==/TrichromeLibrary.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.android.chrome
+12-24 05:29:27.519  9796  9796 V GraphicsEnvironment: Currently set values for:
+12-24 05:29:27.519  9796  9796 V GraphicsEnvironment:   angle_gl_driver_selection_pkgs=[]
+12-24 05:29:27.519  9796  9796 V GraphicsEnvironment:   angle_gl_driver_selection_values=[]
+12-24 05:29:27.519  9796  9796 V GraphicsEnvironment: ANGLE GameManagerService for com.android.chrome: false
+12-24 05:29:27.519  9796  9796 V GraphicsEnvironment: com.android.chrome is not listed in per-application setting
+12-24 05:29:27.519  9796  9796 V GraphicsEnvironment: Neither updatable production driver nor prerelease driver is supported.
+12-24 05:29:27.520  9796  9796 I LoadedApk: No resource references to update in package com.google.android.trichromelibrary
+12-24 05:29:27.520  9796  9796 I cr_SplitCompatApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=true processName=com.android.chrome isIsolated=false
+12-24 05:29:27.531  5250  5290 I FontLog : Received query Google Sans, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 05:29:27.532  5250  5290 I FontLog : Query [Google Sans] resolved to {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 05:29:27.532   525  3206 D CompatibilityChangeReporter: Compat change id reported: 161145287; UID 10150; state: ENABLED
+12-24 05:29:27.532  5250  5290 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 05:29:27.532  5250  5290 I FontLog : Fetch {Google Sans, wdth 100.0, wght 400, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 05:29:27.533  9796  9816 I cr_LibraryLoader: Loading monochrome_64 from within /data/app/~~UWyxFm1fvryHCOGgIl7ZPA==/com.android.chrome-1YkmJxDIMQMXcB5WGHSifA==/Chrome.apk
+12-24 05:29:27.535  9796  9816 I cr_Linker: loadLibraryImplLocked: monochrome_64, relroMode=1
+12-24 05:29:27.536   525  3206 I ActivityManager: Flag disabled. Ignoring finishAttachApplication from uid: 10150. pid: 9796
+12-24 05:29:27.539  9796  9811 D CompatibilityChangeReporter: Compat change id reported: 183155436; UID 10150; state: ENABLED
+12-24 05:29:27.547   525  2213 I ActivityManager: Killing 1860:com.google.process.gapps/u0a131 (adj 975): empty #17
+12-24 05:29:27.549  9796  9811 W DynamiteModule: Local module descriptor class for com.google.android.gms.googlecertificates not found.
+12-24 05:29:27.554   525   555 I libprocessgroup: Successfully killed process cgroup uid 10131 pid 1860 in 5ms
+12-24 05:29:27.555  5250  5290 I FontLog : Pulling font file for id = 7, cache size = 7 [CONTEXT service_id=132 ]
+12-24 05:29:27.559   338   338 I Zygote  : Process 1860 exited due to signal 9 (Killed)
+12-24 05:29:27.563  5250  5738 I FontLog : Received query Google Sans:500, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 05:29:27.563  5250  5738 I FontLog : Query [Google Sans:500] resolved to {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 05:29:27.563  9796  9816 I cr_LibraryLoader: Successfully loaded native library
+12-24 05:29:27.564  9796  9816 I cr_CachingUmaRecorder: Flushed 22 samples from 21 histograms.
+12-24 05:29:27.564  9796  9811 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-24 05:29:27.564  9796  9811 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000002/DynamiteLoader.dm': No such file or directory
+12-24 05:29:27.566  9796  9811 I DynamiteModule: Considering local module com.google.android.gms.googlecertificates:0 and remote module com.google.android.gms.googlecertificates:7
+12-24 05:29:27.566  9796  9811 I DynamiteModule: Selected remote version of com.google.android.gms.googlecertificates, version >= 7
+12-24 05:29:27.567  5250  5738 I FontLog : Font PFD returned from cache for {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 05:29:27.567  5250  5738 I FontLog : Fetch {Google Sans, wdth 100.0, wght 500, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 05:29:27.570  5250  5738 I FontLog : Pulling font file for id = 8, cache size = 8 [CONTEXT service_id=132 ]
+12-24 05:29:27.572  5250  5738 I FontLog : Received query Google Sans:700, URI content://com.google.android.gms.fonts [CONTEXT service_id=132 ]
+12-24 05:29:27.572  5250  5738 I FontLog : Query [Google Sans:700] resolved to {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} [CONTEXT service_id=132 ]
+12-24 05:29:27.572  5250  5738 I FontLog : Fetch {Google Sans, wdth 100.0, wght 700, ital 0.0, bestEffort false} end status Status{statusCode=SUCCESS, resolution=null} [CONTEXT service_id=132 ]
+12-24 05:29:27.574  5250  5738 I FontLog : Pulling font file for id = 9, cache size = 7 [CONTEXT service_id=132 ]
+12-24 05:29:27.583  9796  9811 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.dm': No such file or directory
+12-24 05:29:27.583  9796  9811 W ziparchive: Unable to open '/data/user_de/0/com.google.android.gms/app_chimera/m/00000005/GoogleCertificates.dm': No such file or directory
+12-24 05:29:28.386     0     0 I logd    : logdr: UID=2000 GID=2000 PID=9824 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns

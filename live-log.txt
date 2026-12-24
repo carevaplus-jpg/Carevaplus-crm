@@ -1,0 +1,37 @@
+12-24 05:27:11.768  3596  3596 I JarvisLive: start: open the Display settings
+12-24 05:27:13.490  3596  3596 I JarvisLive: step 1: open Settings
+12-24 05:27:15.595  3596  3596 I JarvisLive: step 2: scroll down
+12-24 05:27:17.603  3596  3596 I JarvisLive: step 3: scroll down
+12-24 05:27:19.181  3596  3596 I JarvisLive: step 4: tap "Display"
+12-24 05:27:21.085  3596  3596 I JarvisLive: end: Finished: The Display settings are open, sir.
+12-24 05:27:31.517  3596  3596 I JarvisLive: start astra: open the Display settings
+12-24 05:27:33.505  3596  3596 I JarvisLive: step 1: open Settings
+12-24 05:27:35.529  3596  3596 I JarvisLive: step 2: tap "Display"
+12-24 05:27:38.508  3596  3596 I JarvisLive: step 3: tap "Display"
+12-24 05:27:39.741  3596  3596 I JarvisLive: end: Stopped: Stopped, sir.
+12-24 05:27:39.742  3596  3596 I JarvisLive: stopped
+12-24 05:27:39.742  3596  3596 I JarvisLive: start: scroll through the settings forever
+12-24 05:27:41.489  3596  3596 I JarvisLive: step 1: scroll down
+12-24 05:27:42.707  3596  3596 I JarvisLive: step 2: scroll down
+12-24 05:27:43.916  3596  3596 I JarvisLive: step 3: scroll down
+12-24 05:27:45.130  3596  3596 I JarvisLive: step 4: scroll down
+12-24 05:27:46.926  3596  3596 I JarvisLive: reflex Stop
+12-24 05:27:46.927  3596  3596 I JarvisLive: end: Stopped: Stopped, sir.
+12-24 05:27:46.927  3596  3596 I JarvisLive: stopped
+12-24 05:27:53.724  3596  3596 I JarvisLive: session start
+12-24 05:28:00.872  3596  3596 I JarvisLive: start: scroll through the settings forever
+12-24 05:28:02.664  3596  3596 I JarvisLive: step 1: scroll down
+12-24 05:28:03.446  3596  3596 I JarvisLive: step 2: scroll down
+12-24 05:28:04.215  3596  3596 I JarvisLive: step 3: scroll down
+12-24 05:28:04.928  3596  3596 I JarvisLive: reflex Pause
+12-24 05:28:10.027  3596  3596 I JarvisLive: reflex Resume
+12-24 05:28:10.652  3596  3596 I JarvisLive: step 4: scroll down
+12-24 05:28:11.903  3596  3596 I JarvisLive: step 5: scroll down
+12-24 05:28:12.667  3596  3596 I JarvisLive: step 6: scroll down
+12-24 05:28:13.515  3596  3596 I JarvisLive: reflex Stop
+12-24 05:28:13.515  3596  3596 I JarvisLive: stopped
+12-24 05:28:13.518  3596  3596 I JarvisLive: end: Stopped: Stopped, sir.
+12-24 05:28:15.896  3596  3596 I JarvisLive: reflex Recap
+12-24 05:28:22.001  3596  3596 I JarvisLive: reflex Do
+12-24 05:28:24.465  3596  3596 I JarvisLive: reflex EndSession
+12-24 05:28:24.466  3596  3596 I JarvisLive: session end
