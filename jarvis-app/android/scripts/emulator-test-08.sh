@@ -108,7 +108,8 @@ sleep 6
 # After "Daddy's home" JARVIS may still be listening for an answer; a tap would then stop it.
 for i in 1 2 3 4 5 6; do dump; grep -q "content-desc=\"Talk\"" /tmp/ui.xml && break; sleep 4; done
 adb shell input tap $X $Y; sleep 1
-expect "LISTENING|couldn.t|catch|recognizer|microphone"
+# The first talk of a morning starts with the briefing.
+expect "LISTENING|couldn.t|catch|recognizer|microphone|Good morning, sir"
 shot 11-listening
 adb shell input tap $X $Y; sleep 2
 
