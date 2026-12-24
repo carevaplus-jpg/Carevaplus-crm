@@ -139,5 +139,5 @@ internal fun homeDoors(engine: Engine): List<DockItem> {
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
     val wrong = remember(tick, s) { engine.checkUp().count { it.must && !it.ok } }
-    return listOf(DockItem("TV", JIcons.Tv, "Your TV") { engine.show(UiEvent.Tv) }, DockItem("Connections", JIcons.Link) { engine.show(UiEvent.Apps) }, DockItem("You", JIcons.You, "What I know about you") { engine.show(UiEvent.Know) }, DockItem(if (wrong == 0) "Check-up" else "Check-up: $wrong", JIcons.Pulse, "Check-up") { engine.show(UiEvent.CheckUp) })
+    return listOf(DockItem("TV", JIcons.Tv, "Your TV") { engine.show(UiEvent.Tv) }, DockItem("Apps", JIcons.Link, "Connections") { engine.show(UiEvent.Apps) }, DockItem("You", JIcons.You, "What I know about you") { engine.show(UiEvent.Know) }, DockItem(if (wrong == 0) "Check-up" else "$wrong to fix", JIcons.Pulse, "Check-up") { engine.show(UiEvent.CheckUp) })
 }

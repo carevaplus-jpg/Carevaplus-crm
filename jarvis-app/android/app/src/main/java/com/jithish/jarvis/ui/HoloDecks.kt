@@ -149,7 +149,7 @@ fun HomeDeck(
                 Box(Modifier.size(44.dp).springClick(onDismiss).semantics { contentDescription = "Dismiss" }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) } }
                 Spacer(Modifier.height(10.dp)) }
             extra()
-            if (dock && doors.isNotEmpty()) { Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) { doors.forEach { d -> HoloChip(d.label, tint = v.tint, icon = d.icon, onClick = d.onClick) } }; Spacer(Modifier.height(12.dp)) }
+            if (dock && doors.isNotEmpty()) { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { doors.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }; Spacer(Modifier.height(12.dp)) }
             if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk)
             Spacer(Modifier.height(if (short) 8.dp else 14.dp))
         }
@@ -171,6 +171,13 @@ fun MissionStrip(m: Mission, onClick: () -> Unit) {
 }
 
 private fun missionWord(s: MissionStage) = when (s) { MissionStage.Planning -> "Planning"; MissionStage.Working -> "Working"; MissionStage.Checking -> "Checking the work"; MissionStage.Done -> "Done"; MissionStage.Stopped -> "Stopped"; MissionStage.Failed -> "Couldn't start" }
+
+/** 3.0.0: one small door on the home screen: its picture and one word, all four side by side. */
+@Composable
+private fun DoorTile(d: DockItem, tint: Color, modifier: Modifier) = Row(modifier.height(46.dp).springClick(d.onClick).clip(RoundedCornerShape(15.dp)).background(tint.copy(alpha = 0.09f)).border(1.dp, tint.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).semantics { contentDescription = d.description }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+    Icon(d.icon, null, tint = lerp(tint, Color.White, 0.5f), modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp))
+    Text(d.label, color = J.text, fontSize = 12.sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false)
+}
 
 // ---------- missions and routines ----------
 

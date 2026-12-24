@@ -145,7 +145,7 @@ object Insight {
 
 /** "Turn off the TV in 20 minutes", "10 maniku light off pannu": an order kept for later. */
 object Later {
-    private val inTa = Regex("""(\d{1,3})\s*(?:nimish\w*|nimida\w*|minutes?|mins?|நிமிட[\p{L}\p{M}]*|நிமிஷ[\p{L}\p{M}]*)\s*(?:la|le|kalichu|kazhichu|kazhithu|aprom|கழித்து|கழிச்சு|ல)\b?""", RegexOption.IGNORE_CASE)
+    private val inTa = Regex("""(\d{1,3})\s*(?:nimish\w*|nimida\w*|minutes?|mins?|நிமிட[\p{L}\p{M}]*|நிமிஷ[\p{L}\p{M}]*)\s*(?:la|le|kalichu|kazhichu|kazhithu|aprom|கழித்து|கழிச்சு|ல)""", RegexOption.IGNORE_CASE)
     private val atTa = Regex("""(?:(kaalai\w*|saayang?\w*|maalai|raath?i?ri|night|evening|morning|காலை|மாலை|இரவு|ராத்திரி)\s+)?(\d{1,2})(?:[:.](\d{2}))?\s*(?:maniku|manikku|mani-?ku|மணிக்கு)""", RegexOption.IGNORE_CASE)
     private val inEn = Regex("""\b(?:in|after)\s+(\d+|an?|one|two|three|five|ten|fifteen|twenty|thirty|half an)\s*(minutes?|mins?|hours?|hrs?)\b""", RegexOption.IGNORE_CASE)
     private val atEn = Regex("""\b(?:at|by)\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.?|p\.m\.?|o'?clock)?(?:\s+(tomorrow|tonight|today|in the (?:morning|evening)|at night))?""", RegexOption.IGNORE_CASE)
