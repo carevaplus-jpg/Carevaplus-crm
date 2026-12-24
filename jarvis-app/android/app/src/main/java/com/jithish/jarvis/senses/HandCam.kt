@@ -108,7 +108,8 @@ class HandCam(private val context: Context, private val onHands: (List<AirHand>,
     /** The phone was turned. */
     fun turned(rotation: Int) { analysis?.targetRotation = rotation }
 
-    private fun look(image: ImageProxy) = image.use {
+    private fun look(image: ImageProxy) { image.use { read(it) } }
+    private fun read(it: ImageProxy) {
         val now = SystemClock.uptimeMillis()
         // A reader that never answered is given up on after a while.
         if (closed || busy && now - busyAt < 700) return
@@ -120,7 +121,6 @@ class HandCam(private val context: Context, private val onHands: (List<AirHand>,
         Canvas(to).drawBitmap(src, Matrix().apply { postTranslate(-src.width / 2f, -src.height / 2f); postRotate(deg.toFloat()); postTranslate(w / 2f, h / 2f) }, plain)
         last = stamp; busy = true; busyAt = now; count++
         try { (if (pair || count % 7 == 0L) two else one)?.detectAsync(BitmapImageBuilder(to).build(), stamp) } catch (e: Throwable) { busy = false; Log.w(TAG, "look", e) }
-        Unit
     }
 
     /** When the camera took it, on the clock everything else here uses; cameras count in one of two ways. */
