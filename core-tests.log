@@ -1,0 +1,28 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.14.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources NO-SOURCE
+> Task :processTestResources
+> Task :compileKotlin
+> Task :compileJava NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :jar
+
+> Task :compileTestKotlin
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/ConnectTest.kt:38:38 The corresponding parameter in the supertype 'AppPhone' is named 'question'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/ConnectTest.kt:47:31 The corresponding parameter in the supertype 'Dispatcher' is named 'request'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/PlanTest.kt:41:31 The corresponding parameter in the supertype 'Dispatcher' is named 'request'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:119:357 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:122:34 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:122:76 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:126:79 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:167:150 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:167:187 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses
+> Task :test
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798223788178.json
+
+BUILD SUCCESSFUL in 1m 6s
+5 actionable tasks: 5 executed
