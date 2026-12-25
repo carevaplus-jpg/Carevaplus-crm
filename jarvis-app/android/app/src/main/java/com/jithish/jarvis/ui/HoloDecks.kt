@@ -133,7 +133,7 @@ fun HomeDeck(
                 val shown by animateFloatAsState(if (v.caption.isNotBlank()) 1f else 0f, tween(if (v.caption.isNotBlank()) 250 else 600), label = "caption")
                 var last by remember { mutableStateOf("") }; if (v.caption.isNotBlank()) last = v.caption
                 // 3.6.0: where a finished file or a job leaves little room, smaller letters rather than fewer words.
-                val tight = space < (if (last.length > 120) 112.dp else if (last.length > 70) 68.dp else 56.dp); val small = short || last.length > 90
+                val need = if (last.length > 120) 112.dp else if (last.length > 70) 68.dp else 56.dp; val tight = need > space; val small = short || last.length > 90
                 Text(if (v.hearing) "\u201C$last\u201D" else last, color = if (v.hearing) lerp(v.tint, Color.White, 0.6f) else J.text, fontSize = if (tight) 15.sp else if (small) 16.5.sp else 20.sp, lineHeight = if (tight) 19.sp else if (small) 22.sp else 27.sp, textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light, modifier = Modifier.alpha(shown))
                 if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(horizontalAlignment = Alignment.CenterHorizontally) {
