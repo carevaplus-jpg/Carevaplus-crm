@@ -102,7 +102,7 @@ class TvPilotTest {
 
     @Test fun theModelsManyWordsMeanOneThing() {
         fun t(a: String, v: String = "") = TvPilot.tidy(TvOrder(a, v))
-        assertEquals(TvOrder("volume", "up"), t("volume_up")); assertEquals(TvOrder("volume", "+5"), t("Volume Up", "5")); assertEquals(TvOrder("input", "hdmi 2"), t("hdmi2")); assertEquals(TvOrder("find", "cooking|youtube"), t("youtube", "cooking")); assertEquals(TvOrder("on"), t("turn on")); assertEquals(TvOrder("open_app", "Hotstar"), t("launch app", "Hotstar"))
+        assertEquals(TvOrder("volume", "up"), t("volume_up")); assertEquals(TvOrder("volume", "+5"), t("Volume Up", "5")); assertEquals(TvOrder("input", "hdmi 2"), t("hdmi2")); assertEquals(TvOrder("watch", "cooking|youtube"), t("youtube", "cooking")); assertEquals(TvOrder("on"), t("turn on")); assertEquals(TvOrder("open_app", "Hotstar"), t("launch app", "Hotstar"))
     }
 
     @Test fun wakingAndKnocking() = runBlocking {

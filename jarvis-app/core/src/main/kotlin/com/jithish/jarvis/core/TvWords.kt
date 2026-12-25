@@ -84,24 +84,40 @@ object TvWords {
 
     fun namesTv(text: String) = tvName.containsMatchIn(text)
 
+    /** 3.5.0: "play it on the TV", said of what's on the phone. */
+    private val fromPhone = Regex("""^(?:(?:play|put|send|cast|move|show|continue|throw|open|watch|bring|start|mirror)\s+)?(?:this|that|it|what(?:'s|s| is)? (?:playing|on)(?: (?:on|in) (?:my|the) phone)?|what i'?m (?:watching|listening to|playing)|what(?:'s| is) on (?:my|the) phone|the (?:song|video|music)(?: (?:on|from) (?:my|the) phone)?|(?:this|that) (?:song|video|one|film|movie|music)|(?:my )?phone(?:'s)? (?:song|video|music))(?:\s+(?:song|video))?(?:\s+(?:up|over|playing|here))?\s+(?:(?:on|onto|to|in)\s+)?(?:to\s+)?(?:the |my |our )?§(?:\s*(?:la|le|ல|ku))?(?:\s+(?:put|play|do|open))*$|^(?:idha|idhu|ithu|itha|idhai|adha|இத|இதை|இது|அதை|அத)\s+(?:song|video|paattu|பாட்டு|வீடியோ)?\s*§(?:\s*(?:la|le|ல|ku))?(?:\s+(?:put|play|do|on|open))+$""", RegexOption.IGNORE_CASE)
+
     /**
      * The TV orders in a sentence, or null when it isn't a TV command. [recent] is true for a
      * little while after a TV command, when "louder" or "turn it off" still means the TV; [last]
      * is what was done then, for "a bit more" and "again".
      */
-    fun parse(text: String, recent: Boolean = false, last: TvOrder? = null): List<TvOrder>? {
-        val whole = text.trim()
+    fun parse(text: String, recent: Boolean = false, last: TvOrder? = null): List<TvOrder>? = read(Stations.hide(text.trim()), recent, last)?.map { if (it.action == "watch" || it.action == "find") it.copy(value = Stations.show(it.value)) else it }
+
+    /** "On the TV, play …" is "play … on the TV". */
+    private val first = Regex("""^(?:on|in) (?:the |my |our )?(?:tv|television)[,\s]+(?=(?:play|watch|show|put|open|search|find)\b)(.+)$""", RegexOption.IGNORE_CASE)
+    private val unless = Regex("""\b(?:remind|every (?:day|morning|evening|night|week))\b|நினைவு|தினமும்""", RegexOption.IGNORE_CASE)
+    private fun titled(whole: String) = plain(whole).let { Regex("""^(?:play|watch|put on)\s|\s(?:put|play)(?: do)?$""").containsMatchIn(it) && !Regex("""^(?:how|why|when|what|which|who|should|is|are|does|did)\b""").containsMatchIn(it) }
+
+    private fun read(said: String, recent: Boolean, last: TvOrder?): List<TvOrder>? {
+        val whole = first.matchEntire(said.replace(lead, ""))?.let { it.groupValues[1].trimEnd('.', '!', ' ') + " on the TV" } ?: said
         if (whole.isEmpty() || whole.length > 160) return null
-        val named = namesTv(whole)
+        // "Sun TV podu": a station's name is enough to mean the TV.
+        val named = namesTv(whole) || station(whole)
         if (!named && !recent) return null
-        if (about.containsMatchIn(whole) || later.containsMatchIn(whole)) return null
+        // A title may hold any word ("play Who Am I on the TV"); only a wish for later or for every day still counts.
+        if ((if (titled(whole)) unless else about).containsMatchIn(whole) || later.containsMatchIn(whole)) return null
         // "Turn on the TV and open Netflix": each part on its own, the later ones still about the TV.
         val parts = split(whole)
+        // "Play Tom and Jerry on the TV": the TV is named only at the very end, so it's one title.
+        if (parts.size == 2 && !namesTv(parts[0]) && namesTv(parts[1]) && Regex("""^(?:play|watch|put on)\s""").containsMatchIn(plain(parts[0])) && !PlainWords.asks(parts[1])) one(whole, true, recent, last)?.takeIf { it.action == "watch" }?.let { return listOf(it) }
         if (parts.size in 2..5 && (recent || namesTv(parts[0]))) several(parts, last)?.let { return it }
         // Something else is asked for as well: that needs more than the TV.
         if (parts.size > 1 && namesTv(parts[0]) && one(parts[0], true, true, last) != null) return null
         return one(whole, named, recent, last)?.let { listOf(it) }
     }
+
+    private fun station(whole: String): Boolean = Stations.show(plain(whole)).lowercase().let { p -> Regex("""^(?:(?:play|put on|put|watch|show(?: me)?|open|change to|switch to|go to)\s+)?(.+?)(?:\s+(?:put|play|do|open|on))*$""").matchEntire(p)?.let { m -> m.groupValues[1] != p && Stations.of(m.groupValues[1]) != null } } == true
 
     private fun several(parts: List<String>, last: TvOrder?): List<TvOrder>? {
         val out = mutableListOf<TvOrder>()
@@ -113,18 +129,25 @@ object TvWords {
     private val remote = setOf("turn", "switch", "put", "on", "off", "volume", "sound", "up", "down", "more", "bit", "less", "mute", "unmute", "silence", "pause", "resume", "play", "continue", "stop", "home", "back", "go", "next", "previous", "skip", "forward", "fast",
         "rewind", "ok", "select", "enter", "left", "right", "again", "repeat", "make", "now", "set", "channel", "hdmi", "input", "source", "press", "move", "scroll", "wake", "hold", "exit", "return", "subtitles", "subtitle", "captions", "menu", "settings", "options", "close", "start", "last", "one", "much", "too", "loud", "for", "me", "screen", "black", "max", "maximum", "full", "change")
 
+    /** What's on now, after a title was asked for: "next song", "pause the video". */
+    private val playing = setOf("song", "songs", "video", "track", "movie", "film", "episode", "music", "ad", "ads", "advert", "trailer", "paattu", "பாட்டு")
+
     internal fun split(s: String): List<String> = s.split(Regex("""\s*(?:,|;|\band then\b|\bthen\b|\band also\b|\band\b|\bafter that\b|\bapp?uram\b|\bapra?m\b|அப்புறம்|பிறகு|மற்றும்|அப்பறம்)\s*""", RegexOption.IGNORE_CASE)).map { it.trim() }.filter { it.isNotBlank() }
 
     private fun one(raw: String, named: Boolean, recent: Boolean, last: TvOrder?, chained: Boolean = false): TvOrder? {
         val o = read(raw, named, recent, last, chained) ?: return null
         if (named) return o
+        if (elsewhere.containsMatchIn(raw)) return null
         return when (o.action) {
-            "find" -> o.takeIf { chained || last?.action == "find" || last?.action == "open_app" }
+            "find", "watch" -> o.takeIf { chained || last?.action in setOf("find", "watch", "open_app") || Regex("""\b(?:trailer|songs?|movie|video)\b""").containsMatchIn(plain(raw)) && last?.action in setOf("on", "play", "pause", "next", "volume") }
             "open_app" -> o.takeIf { it.value !in setOf("chrome", "play store", "aurora", "aurora home") }
             "type" -> o
-            else -> o.takeIf { plain(raw).split(Regex("""[\s%]+""")).all { w -> w in remote || w in small || w in numbers || w.toIntOrNull() != null } }
+            else -> o.takeIf { plain(raw).split(Regex("""[\s%]+""")).all { w -> w in remote || last?.action == "watch" && w in playing || w in small || w in numbers || w.toIntOrNull() != null } }
         }
     }
+
+    /** Named another place to play it, or something that isn't watched. */
+    private val elsewhere = Regex("""\b(?:on|in|from) (?:my |the |this )?(?:phone|mobile|computer|pc|laptop|speaker|spotify|earphones|headphones)\b|\bgames?\b|\bwith me\b|\bphone ?(?:la|le)\b|ஃபோன்ல|போன்ல""", RegexOption.IGNORE_CASE)
 
     private val small = setOf("the", "my", "our", "this", "that", "it", "a", "an", "some", "little", "of", "by", "to", "do", "is", "be", "percent", "level", "")
 
@@ -139,6 +162,9 @@ object TvWords {
         fun has(vararg x: String) = x.any { q -> Regex("""(?<![$L\p{N}])${Regex.escape(q)}(?![$L\p{N}])""").containsMatchIn(t) }
         val n = number(t)
         val up = has("up", "more", "raise") ; val down = has("down", "less")
+
+        // 3.5.0: whatever the phone is playing, over to the TV.
+        if (named && fromPhone.matches(said.replace(tvName, "§"))) return TvOrder("watch", TvWish.PHONE)
 
         // Setting up and checking.
         if (named) {
@@ -169,21 +195,24 @@ object TvWords {
         if (has("hdmi", "input", "source")) return TvOrder("input", Regex("""hdmi\s*(\d)""").find(t)?.groupValues?.get(1)?.let { "hdmi $it" } ?: n?.takeIf { it in 1..4 }?.let { "hdmi $it" }.orEmpty())
         if (has("channel") && !has("youtube", "subscribe")) return when { n != null -> TvOrder("channel", "$n"); has("next") || up -> TvOrder("channel_up"); has("previous", "last", "back") || down -> TvOrder("channel_down"); else -> null }
 
+        // 3.5.0: an advert's Skip button waits for OK.
+        if (has("ad", "ads", "advert", "advertisement") && has("skip", "next", "close", "stop")) return TvOrder("ok")
+
         // Opening apps, and finding something to watch.
         val app = apps.firstOrNull { has(it) }
         val on = " " + said.replace(tvName, "tv").replace(Regex("""\s+tv( (la|le|ல))?$"""), "") + " "
-        Regex("""^(?:play|put on|put|search(?: for)?|find|show(?: me)?|watch|look up)\s+(.+)$""").find(said.replace(tvName, "tv"))?.let { m ->
-            var q = m.groupValues[1].replace(Regex("""\s+(?:on|in|from)\s+(?:the |my )?tv\b.*$"""), "").replace(Regex("""\btv\b\s*(?:la|le)?"""), "").trim()
+        Regex("""^(play|put on|put|search(?: for)?|find|show(?: me)?|watch|look up)\s+(.+)$""").find(said.replace(tvName, "tv"))?.let { m ->
+            var q = m.groupValues[2].replace(Regex("""\s+(?:on|in|from)\s+(?:the |my )?tv\b.*$"""), "").replace(Regex("""\btv\b(?:\s*(?:la|le)(?![$L]))?"""), "").trim()
             val site = app ?: ""
             if (site.isNotBlank()) q = q.replace(Regex("""\s*(?:(?:on|in|from)\s+)?(?:the )?${Regex.escape(site)}(?: app)?\b"""), "").trim()
             q = q.replace(Regex("""^(?:for|some|the|a)\s+"""), "").trim()
-            if (q.isNotBlank() && q !in setOf("video", "it", "that", "again", "movie", "tv", "music", "song", "on", "off", "do", "the", "my")) return TvOrder("find", keep(raw, q) + if (site.isNotBlank() && site != "youtube") "|$site" else "")
+            if (q.isNotBlank() && q !in setOf("video", "it", "that", "again", "it again", "that again", "movie", "tv", "music", "song", "on", "off", "do", "the", "my")) return TvOrder(if (Regex("^(?:search|find|look)").containsMatchIn(m.groupValues[1])) "find" else "watch", keep(raw, q) + if (site.isNotBlank() && site != "youtube") "|$site" else "")
         }
         // Tamil order: "<what> youtube la podu", "<what> tv la podu".
         if (Regex("""\b(put|play|search)( do)?$""").containsMatchIn(on.trim())) {
-            val q = on.replace(Regex("""\btv\b(\s+(la|le|லே|ல))?"""), " ").let { s -> if (app != null) s.replace(Regex("""\b${Regex.escape(app)}\b(\s*(la|le|ல))?"""), " ") else s }
+            val q = on.replace(Regex("""\btv\b(\s+(la|le|லே|ல)(?![$L]))?"""), " ").let { s -> if (app != null) s.replace(Regex("""\b${Regex.escape(app)}\b(\s*(la|le|ல)(?![$L]))?"""), " ") else s }
                 .replace(Regex("""\b(put|play|search|do|on|open|bit)\b"""), " ").replace(Regex("""\s+"""), " ").trim()
-            if (q.length > 2 && q !in setOf("video", "song", "music") && !has("off", "volume")) return TvOrder("find", keep(raw, q) + if (app != null && app != "youtube") "|$app" else "")
+            if (q.length > 2 && q !in setOf("video", "song", "music") && !has("off", "volume")) return TvOrder(if (Regex("""\bsearch\b""").containsMatchIn(on)) "find" else "watch", keep(raw, q) + if (app != null && app != "youtube") "|$app" else "")
         }
         if (app != null) return if (has("close", "exit", "stop", "quit", "off")) TvOrder("home") else TvOrder("open_app", app)
 
@@ -194,6 +223,7 @@ object TvWords {
 
         // The remote's own buttons.
         val short = w.size <= 4
+        if (short && last?.action == "watch" && has("again", "repeat")) return last
         if (short) {
             when {
                 has("pause", "hold") -> return TvOrder("pause"); has("resume", "continue", "play", "unpause") -> return TvOrder("play"); has("stop") -> return TvOrder("stop")
@@ -205,7 +235,7 @@ object TvWords {
                 has("left") -> return TvOrder("left"); has("right") -> return TvOrder("right")
             }
             // "A bit more", "again": the last thing once more.
-            if (last != null && (has("again", "repeat") || t == "more" || t == "bit more" || t == "more bit" || t == "bit")) return last.takeIf { it.action in setOf("volume", "channel_up", "channel_down", "up", "down", "left", "right", "next", "forward", "rewind", "back", "ok") }?.let { if (it.action == "volume" && it.value.toIntOrNull() != null && it.value[0].isDigit()) null else it }
+            if (last != null && (has("again", "repeat") || t == "more" || t == "bit more" || t == "more bit" || t == "bit")) return last.takeIf { it.action in setOf("watch", "volume", "channel_up", "channel_down", "up", "down", "left", "right", "next", "forward", "rewind", "back", "ok") }?.let { if (it.action == "volume" && it.value.toIntOrNull() != null && it.value[0].isDigit()) null else it }
             // "Turn it up", "louder": volume, unless they were moving about the screen.
             if (up || down) return if (last != null && last.action in setOf("up", "down", "left", "right", "ok") && t in setOf("up", "down")) TvOrder(t) else if (named && t in setOf("up", "down") && Regex("""\b(go|move|scroll|press)\b""").containsMatchIn(said)) TvOrder(t) else if (t in setOf("up", "down", "turn up", "turn down", "up do", "down do", "more up", "more down", "bit up", "bit down", "up bit", "down bit", "up more", "down more") || w.size <= 3) TvOrder("volume", if (up && !down) "up" else "down") else null
         }

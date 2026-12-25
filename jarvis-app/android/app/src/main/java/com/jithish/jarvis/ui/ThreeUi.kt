@@ -58,15 +58,15 @@ internal fun Page(engine: Engine, state: UiState, content: @Composable (Modifier
 @Composable
 fun TvScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
     val s by engine.settings.flow.collectAsState(); val v by engine.tv.view.collectAsState()
-    var said by remember { mutableStateOf("") }
+    var said by remember { mutableStateOf("") }; val context = LocalContext.current
     Page(engine, state) { inset ->
         TvDeck(
-            TvFace(s.tvName, s.tvAddress.isNotBlank(), s.tvGtvPin.isNotBlank(), v.line, v.busy, v.waitingCode, v.choices, v.checks, v.checking, s.tvAddress, said),
+            TvFace(s.tvName, s.tvAddress.isNotBlank(), s.tvGtvPin.isNotBlank(), v.line, v.busy, v.waitingCode, v.choices, v.checks, v.checking, s.tvAddress, said, v.trail, s.appKeys[com.jithish.jarvis.engine.TvRoom.YOUTUBE].orEmpty(), v.key),
             TvActs(
                 find = { engine.go { engine.tv.setUp() } }, test = { engine.go { engine.tv.test() } },
                 pair = { engine.go { if (engine.tv.pair() == null) engine.tv.setUp() } }, code = { c -> engine.go { engine.tv.code(c) } },
                 choose = { h -> engine.go { engine.tv.setUp(h) } }, press = { o: TvOrder -> engine.go { said = "…"; said = engine.tv.order(o) } },
-                address = { at -> engine.go { engine.tv.setUp(at) } }, forget = { engine.tv.forget(); said = "" },
+                address = { at -> engine.go { engine.tv.setUp(at) } }, forget = { engine.tv.forget(); said = "" }, key = { k -> engine.go { engine.tv.youtubeKey(k) } }, page = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
             ), inset, onBack,
         )
     }

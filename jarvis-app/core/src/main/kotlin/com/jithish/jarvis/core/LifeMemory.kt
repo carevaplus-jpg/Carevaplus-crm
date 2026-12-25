@@ -195,6 +195,7 @@ class LifeMemory(initial: LifeData = LifeData(), private val now: () -> Long = S
             Tools.CALL -> s("who").takeIf { it.isNotBlank() }?.let { "call:${it.lowercase()}" to "call $it" }
             Tools.MESSAGE -> s("to").takeIf { it.isNotBlank() }?.let { "msg:${it.lowercase()}" to "message $it" }
             Tools.TV -> if (s("action") == "open_app" && s("value").isNotBlank()) "tv:${s("value").lowercase()}" to "open ${s("value")} on the TV"
+                else if (s("action") == "watch" && s("value").isNotBlank() && s("value") != TvWish.PHONE) "tvplay:${s("value").lowercase()}" to "play ${s("value").substringBefore('|')} on the TV"
                 else if (s("action") == "on") "tv:on" to "turn the TV on" else null
             else -> null
         }

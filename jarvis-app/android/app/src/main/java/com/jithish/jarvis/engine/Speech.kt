@@ -146,11 +146,28 @@ class Speaker(
     private var volume = 1f
     private val progress = object : UtteranceProgressListener() {
         override fun onStart(utteranceId: String?) {}
-        override fun onDone(utteranceId: String?) { if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() } }
+        override fun onDone(utteranceId: String?) { if (utteranceId?.startsWith("file") == true) { files.remove(utteranceId)?.complete(true); return }; if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() } }
         @Deprecated("Deprecated in Java")
-        override fun onError(utteranceId: String?) { onDone(utteranceId) }
-        override fun onError(utteranceId: String?, errorCode: Int) { onDone(utteranceId) }
-        override fun onStop(utteranceId: String?, interrupted: Boolean) { pending.set(0); idleIfDone() }
+        override fun onError(utteranceId: String?) { onError(utteranceId, -1) }
+        override fun onError(utteranceId: String?, errorCode: Int) { if (utteranceId?.startsWith("file") == true) { files.remove(utteranceId)?.complete(false); return }; onDone(utteranceId) }
+        override fun onStop(utteranceId: String?, interrupted: Boolean) { if (utteranceId?.startsWith("file") == true) { files.remove(utteranceId)?.complete(false); return }; pending.set(0); idleIfDone() }
+    }
+
+    /** 3.5.0: words being made into a file instead of being said aloud. */
+    private val files = java.util.concurrent.ConcurrentHashMap<String, kotlinx.coroutines.CompletableDeferred<Boolean>>()
+    private val cache = context.applicationContext.cacheDir
+
+    /** [text] in the phone's own English voice, silently, in the form a TV's assistant takes; null when the phone has no such voice. */
+    suspend fun asSound(text: String): ByteArray? {
+        if (!ready) return null
+        val id = "file${counter.incrementAndGet()}"; val to = java.io.File(cache, "$id.wav"); val done = kotlinx.coroutines.CompletableDeferred<Boolean>(); files[id] = done
+        return try {
+            val at = listOf(Locale("en", "IN"), Locale.US, Locale.UK).firstOrNull { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE } ?: return null
+            tts.language = at; tts.setSpeechRate(0.95f); tts.setPitch(1f)
+            if (tts.synthesizeToFile(text, Bundle(), to, id) != TextToSpeech.SUCCESS) return null
+            if (kotlinx.coroutines.withTimeoutOrNull(5000) { done.await() } != true) return null
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.jithish.jarvis.core.TvSound.fromWav(to.readBytes()) }?.takeIf { it.size > 4000 }
+        } catch (e: java.io.IOException) { null } finally { files.remove(id); to.delete() }
     }
 
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status -> onInit(status) }

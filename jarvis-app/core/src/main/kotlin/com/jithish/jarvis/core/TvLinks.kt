@@ -8,8 +8,8 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
-import java.security.KeyStore
 import java.security.MessageDigest
+import java.security.Principal
 import java.security.PrivateKey
 import java.security.SecureRandom
 import java.security.Signature
@@ -22,9 +22,10 @@ import java.util.Base64
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
-import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
 import javax.net.ssl.SSLSocket
+import javax.net.ssl.X509ExtendedKeyManager
 import javax.net.ssl.X509TrustManager
 
 /*
@@ -281,13 +282,27 @@ class TvIdentity(val key: PrivateKey, val cert: X509Certificate) {
     fun save(): String = Base64.getEncoder().encodeToString(key.encoded) + "." + Base64.getEncoder().encodeToString(cert.encoded)
 
     fun sslContext(trust: X509TrustManager): SSLContext {
-        val ks = runCatching { KeyStore.getInstance("PKCS12") }.getOrElse { KeyStore.getInstance(KeyStore.getDefaultType()) }
-        ks.load(null, null)
-        val pw = "jarvis".toCharArray()
-        ks.setKeyEntry("jarvis", key, pw, arrayOf(cert))
-        val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, pw) }
-        return SSLContext.getInstance("TLS").apply { init(kmf.keyManagers, arrayOf(trust), SecureRandom()) }
+        return SSLContext.getInstance("TLS").apply { init(arrayOf(Mine()), arrayOf(trust), SecureRandom()) }
     }
+
+    /**
+     * 3.5.0: always shows JARVIS's certificate. The usual key manager shows it only when the TV names
+     * its issuer, and a TV that already knows another phone names just that one: then nothing was
+     * shown, and the TV turned JARVIS away.
+     */
+    private inner class Mine : X509ExtendedKeyManager() {
+        override fun getClientAliases(type: String?, issuers: Array<out Principal>?) = arrayOf("jarvis")
+        override fun getServerAliases(type: String?, issuers: Array<out Principal>?) = arrayOf("jarvis")
+        override fun chooseClientAlias(types: Array<out String>?, issuers: Array<out Principal>?, socket: Socket?) = "jarvis"
+        override fun chooseEngineClientAlias(types: Array<out String>?, issuers: Array<out Principal>?, engine: SSLEngine?) = "jarvis"
+        override fun chooseServerAlias(type: String?, issuers: Array<out Principal>?, socket: Socket?) = "jarvis".takeIf { type == null || "RSA" in type }
+        override fun chooseEngineServerAlias(type: String?, issuers: Array<out Principal>?, engine: SSLEngine?) = "jarvis".takeIf { type == null || "RSA" in type }
+        override fun getCertificateChain(alias: String?): Array<X509Certificate> = arrayOf(cert)
+        override fun getPrivateKey(alias: String?): PrivateKey = key
+    }
+
+    /** Says what newer TVs look for in a phone's certificate. Ones made before 3.5.0 don't. */
+    val full: Boolean get() = cert.basicConstraints >= 0
 
     companion object {
         fun load(saved: String): TvIdentity? = runCatching {
@@ -298,7 +313,7 @@ class TvIdentity(val key: PrivateKey, val cert: X509Certificate) {
         }.getOrNull()
 
         /** A new RSA 2048 key with a self-signed certificate, built by hand (no extra libraries). */
-        fun create(name: String = "JARVIS"): TvIdentity {
+        fun create(name: String = "JARVIS-%04X".format(SecureRandom().nextInt(0x10000))): TvIdentity {
             val kp = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
             val alg = der(0x30, der(0x06, byteArrayOf(0x2A, 0x86.toByte(), 0x48, 0x86.toByte(), 0xF7.toByte(), 0x0D, 0x01, 0x01, 0x0B)) + der(0x05, ByteArray(0)))
             val cn = der(0x30, der(0x31, der(0x30, der(0x06, byteArrayOf(0x55, 0x04, 0x03)) + der(0x0C, name.toByteArray()))))
@@ -306,11 +321,19 @@ class TvIdentity(val key: PrivateKey, val cert: X509Certificate) {
             val from = fmt.format(Date(System.currentTimeMillis() - 86_400_000L))
             val validity = der(0x30, der(0x17, from.toByteArray()) + der(0x17, "491231235959Z".toByteArray()))
             val serial = BigInteger(63, SecureRandom()).add(BigInteger.ONE).toByteArray()
-            val tbs = der(0x30, der(0xA0, der(0x02, byteArrayOf(2))) + der(0x02, serial) + alg + cn + validity + cn + kp.public.encoded)
+            val tbs = der(0x30, der(0xA0, der(0x02, byteArrayOf(2))) + der(0x02, serial) + alg + cn + validity + cn + kp.public.encoded + extensions(name))
             val sig = Signature.getInstance("SHA256withRSA").apply { initSign(kp.private); update(tbs) }.sign()
             val certDer = der(0x30, tbs + alg + der(0x03, byteArrayOf(0) + sig))
             val cert = CertificateFactory.getInstance("X.509").generateCertificate(certDer.inputStream()) as X509Certificate
             return TvIdentity(kp.private, cert)
+        }
+
+        /** "This is its own authority" and the name once more, as Google's own remote apps write them. */
+        private fun extensions(name: String): ByteArray {
+            fun oid(last: Int) = der(0x06, byteArrayOf(0x55, 0x1D, last.toByte()))
+            val authority = der(0x30, oid(19) + der(0x04, der(0x30, der(0x01, byteArrayOf(-1)) + der(0x02, byteArrayOf(0)))))
+            val names = der(0x30, oid(17) + der(0x04, der(0x30, der(0x82, name.toByteArray()))))
+            return der(0xA3, der(0x30, authority + names))
         }
 
         private fun der(tag: Int, body: ByteArray): ByteArray {
@@ -350,6 +373,11 @@ object GoogleTv {
     const val FEATURES = 1L + 2 + 32 + 64 + 512
     /** Typing on the TV and seeing which app is open. Only asked for when needed: while it's on, some TVs hide their own keyboard. */
     const val IME = 4L
+    /** 3.5.0: speaking to the TV's own assistant, as a remote with a microphone does. */
+    const val VOICE = 8L
+    /** The TV takes sound in pieces of exactly this size: 16-bit, one channel, 8000 a second. */
+    const val PIECE = 20 * 1024
+    const val SOUND = 16_000
     private const val OK = 200L
 
     fun outer(build: Pb.() -> Unit): ByteArray = Pb().int(1, 2).int(2, OK).apply(build).build()
@@ -452,7 +480,7 @@ class GoogleTvPairing(private val host: String, private val id: TvIdentity, priv
  * The Google TV remote link. 3.0.0: the line stays open for a few minutes after a command, so the
  * next one acts at once, and a dropped line is opened again without a word.
  */
-class GoogleTvRemote(private val host: String, private val id: TvIdentity, private val serverPin: String?, private val port: Int = GoogleTv.REMOTE_PORT, private val typing: Boolean = false, private val idleMs: Long = 4 * 60_000L) : TvWay {
+class GoogleTvRemote(private val host: String, private val id: TvIdentity, private val serverPin: String?, private val port: Int = GoogleTv.REMOTE_PORT, private val typing: Boolean = false, private val idleMs: Long = if (typing) 2 * 60_000L else 4 * 60_000L) : TvStage {
     data class Info(val vendor: String, val model: String)
     enum class State { Ready, NotPaired, Stranger, NoAnswer }
 
@@ -463,6 +491,11 @@ class GoogleTvRemote(private val host: String, private val id: TvIdentity, priva
     @Volatile var isOn: Boolean? = null; private set
     /** The app in front on the TV (only when [typing] is on). */
     @Volatile var app: String? = null; private set
+    /** Whether the TV's assistant can be spoken to over this line; null until the TV has said. */
+    @Volatile var hears: Boolean? = null; private set
+    @Volatile private var voice: java.util.concurrent.CompletableFuture<Long>? = null
+    @Volatile private var voiceOver = false
+    val alive: Boolean get() = line?.let { it.open && System.currentTimeMillis() - it.lastHeard < 16_000 } == true
     @Volatile private var ime = 0L
     @Volatile private var field = 0L
 
@@ -474,13 +507,13 @@ class GoogleTvRemote(private val host: String, private val id: TvIdentity, priva
         fun send(m: ByteArray) = synchronized(this) { Pb.send(s.outputStream, m) }
         fun close() { open = false; ready.countDown(); runCatching { s.close() } }
         fun listen() = Thread {
-            var supported = GoogleTv.FEATURES or GoogleTv.IME
-            fun mine() = (GoogleTv.FEATURES or if (typing) GoogleTv.IME else 0L) and supported
+            var supported = GoogleTv.FEATURES or GoogleTv.IME or GoogleTv.VOICE
+            fun mine() = (GoogleTv.FEATURES or if (typing) GoogleTv.IME or GoogleTv.VOICE else 0L) and supported
             runCatching {
                 while (open) {
                     val m = Pb.parse(Pb.receive(s.inputStream) ?: break); lastHeard = System.currentTimeMillis()
                     m.sub(1)?.let { cfg ->
-                        greeted = true; cfg.num(1)?.let { if (it != 0L) supported = it }
+                        greeted = true; cfg.num(1)?.let { if (it != 0L) supported = it }; hears = supported and GoogleTv.VOICE != 0L
                         cfg.sub(2)?.let { d -> info = Info(d.text(2).orEmpty(), d.text(1).orEmpty()) }
                         send(Pb().msg(1, Pb().int(1, mine()).msg(2, Pb().int(3, 1).str(4, "1").str(5, "atvremote").str(6, "1.0.0"))).build())
                     }
@@ -488,6 +521,8 @@ class GoogleTvRemote(private val host: String, private val id: TvIdentity, priva
                     m.sub(8)?.let { p -> send(Pb().msg(9, Pb().int(1, p.num(1) ?: 0)).build()); if (System.currentTimeMillis() - lastUsed > idleMs) open = false }
                     m.sub(20)?.let { k -> k.sub(1)?.let { a -> a.text(12)?.let { app = it }; a.num(1)?.let { ime = it } }; k.sub(2)?.num(1)?.let { field = it } }
                     m.sub(22)?.sub(2)?.num(1)?.let { field = it }
+                    m.sub(30)?.let { v -> val id = v.num(1) ?: 0L; val w = voice; if (w != null && !w.isDone) w.complete(id) else voiceOver = true }
+                    m.sub(32)?.let { voiceOver = true }
                     m.sub(40)?.let { st -> isOn = (st.num(1) ?: 0L) != 0L; ready.countDown() }
                     m.sub(50)?.let { v -> val max = (v.num(6) ?: 0).toInt(); if (max > 0) volume = (v.num(7) ?: 0).toInt() to max; muted = (v.num(8) ?: 0L) != 0L }
                 }
@@ -508,7 +543,7 @@ class GoogleTvRemote(private val host: String, private val id: TvIdentity, priva
         catch (e: Exception) { runCatching { s.close() }; throw e }
         val l = Line(s); l.listen()
         l.ready.await(6, java.util.concurrent.TimeUnit.SECONDS)
-        if (l.open && l.ready.count == 0L) { Thread.sleep(150); line = l; return l }
+        if (l.open && l.ready.count == 0L) { Thread.sleep(350); line = l; return l } // Some TVs drop what comes in the first moment.
         val told = l.greeted; l.close()
         // Hung up before a word: the TV has forgotten this phone.
         throw if (!told) NotPairedException() else java.io.IOException("the TV didn't get ready")
@@ -545,6 +580,43 @@ class GoogleTvRemote(private val host: String, private val id: TvIdentity, priva
     fun press(code: Int, times: Int = 1) = session { send -> repeat(times) { send(keyMsg(code)); Thread.sleep(if (times > 1) 110 else 30) } }
 
     fun openLink(link: String) = session { send -> send(Pb().msg(90, Pb().str(1, link)).build()) }
+
+    // ---------- 3.5.0: what playing something by name needs ----------
+
+    override fun front(): String? = app
+    override fun hearsVoice(): Boolean = typing && hears == true
+    override suspend fun reach(): TvDone = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { session { }; TvDone.Ok("") as TvDone }.getOrElse { said(it) } }
+    override suspend fun open(link: String): TvDone = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { openLink(link); TvDone.Ok("") as TvDone }.getOrElse { said(it) } }
+
+    /** Presses the assistant's button and gives it [sound] (16-bit, one channel, 8000 a second), as if it were said into a remote. */
+    override suspend fun speak(sound: ByteArray): TvDone = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+        runCatching {
+            session { }
+            if (!hearsVoice()) return@runCatching TvDone.Cant("This TV doesn't let me speak to its assistant.")
+            val wait = java.util.concurrent.CompletableFuture<Long>(); voice = wait; voiceOver = false
+            press(84)
+            val id = runCatching { wait.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrNull() ?: return@runCatching TvDone.Cant("The TV's assistant didn't start listening.")
+            session { send -> send(Pb().msg(30, Pb().int(1, id)).build()) }
+            // A little quiet at the end tells the assistant that the sentence is over.
+            val all = sound + ByteArray(GoogleTv.SOUND)
+            var at = 0
+            while (at < all.size && !voiceOver) {
+                val piece = all.copyOfRange(at, minOf(at + GoogleTv.PIECE, all.size)).copyOf(GoogleTv.PIECE); at += GoogleTv.PIECE
+                session { send -> send(Pb().msg(31, Pb().int(1, id).bytes(2, piece)).build()) }
+                // At the pace of speech, less a little, so the TV never waits for more.
+                Thread.sleep(GoogleTv.PIECE * 1000L / GoogleTv.SOUND / 2)
+            }
+            session { send -> send(Pb().msg(32, Pb().int(1, id)).build()) }
+            TvDone.Ok("") as TvDone
+        }.getOrElse { said(it) }.also { voice = null }
+    }
+
+    /** What went wrong, for the owner. */
+    private fun said(e: Throwable): TvDone = when (stateOf(e)) {
+        State.Stranger -> TvDone.NotPaired("The TV's identity changed, so I stopped. Say \"set up my TV\" to pair again.")
+        State.NotPaired -> TvDone.NotPaired("The TV has forgotten this phone, so it needs pairing again. Say \"set up my TV\" and read me the code on its screen.")
+        else -> TvDone.NoAnswer(TvTalk.problem(host, e))
+    }
 
     /** Types into the box that's open on the TV. Needs [typing]. */
     fun typeText(text: String) = session { send ->
@@ -599,11 +671,7 @@ class GoogleTvRemote(private val host: String, private val id: TvIdentity, priva
                     press(code); TvDone.Ok(if (a == "home") "Going to the TV's home screen." else "Done on the TV.")
                 }
             }
-        }.getOrElse { e -> when (stateOf(e)) {
-            State.Stranger -> TvDone.NotPaired("The TV's identity changed, so I stopped. Say \"set up my TV\" to pair again.")
-            State.NotPaired -> TvDone.NotPaired("The TV has forgotten this phone, so it needs pairing again. Say \"set up my TV\" and read me the code on its screen.")
-            else -> TvDone.NoAnswer(TvTalk.problem(host, e))
-        } }
+        }.getOrElse { said(it) }
     }
 }
 
@@ -612,7 +680,7 @@ object GoogleTvApps {
     val keys = mapOf(
         "home" to 3, "back" to 4, "return" to 4, "up" to 19, "down" to 20, "left" to 21, "right" to 22,
         "ok" to 23, "select" to 23, "enter" to 23, "confirm" to 23, "volume_up" to 24, "louder" to 24, "volume_down" to 25, "quieter" to 25,
-        "menu" to 82, "search" to 84, "play" to 85, "pause" to 85, "play_pause" to 85, "stop" to 86, "next" to 87, "skip" to 87,
+        "menu" to 82, "search" to 84, "play" to 126, "pause" to 127, "play_pause" to 85, "stop" to 86, "next" to 87, "skip" to 87,
         "previous" to 88, "rewind" to 89, "forward" to 90, "fast_forward" to 90, "channel_up" to 166, "channel_down" to 167,
         "settings" to 176, "options" to 176, "input" to 178, "source" to 178, "subtitles" to 175, "wake" to 224, "sleep" to 223,
         "0" to 7, "1" to 8, "2" to 9, "3" to 10, "4" to 11, "5" to 12, "6" to 13, "7" to 14, "8" to 15, "9" to 16,
@@ -623,7 +691,7 @@ object GoogleTvApps {
     private val apps = listOf(
         App(listOf("youtube music"), null, "com.google.android.youtube.tvmusic", "YouTube Music"), App(listOf("youtube kids"), null, "com.google.android.youtube.tvkids", "YouTube Kids"),
         App(listOf("youtube"), "https://www.youtube.com", "com.google.android.youtube.tv", "YouTube"), App(listOf("netflix"), "https://www.netflix.com/title", "com.netflix.ninja", "Netflix"),
-        App(listOf("prime", "amazon"), "https://app.primevideo.com", "com.amazon.amazonvideo.livingroom", "Prime Video"), App(listOf("hotstar", "disney"), "https://www.hotstar.com", "in.startv.hotstar", "Hotstar"),
+        App(listOf("prime video", "prime", "amazon"), "https://app.primevideo.com", "com.amazon.amazonvideo.livingroom", "Prime Video"), App(listOf("hotstar", "disney"), "https://www.hotstar.com", "in.startv.hotstar", "JioHotstar"),
         App(listOf("spotify"), "spotify://", "com.spotify.tv.android", "Spotify"), App(listOf("sonyliv", "sony liv"), "https://www.sonyliv.com", "com.sonyliv", "SonyLIV"), App(listOf("zee5", "zee 5"), "https://www.zee5.com", "com.graymatrix.did", "ZEE5"),
         App(listOf("sun nxt", "sunnxt"), "https://www.sunnxt.com", "com.suntv.sunnxt", "Sun NXT"), App(listOf("jiocinema", "jio cinema"), "https://www.jiocinema.com", "com.jio.media.stb.ondemand", "JioCinema"),
         App(listOf("apple tv"), "https://tv.apple.com", "com.apple.atve.androidtv.appletv", "Apple TV"), App(listOf("plex"), "plex://", "com.plexapp.android", "Plex"), App(listOf("kodi"), null, "org.xbmc.kodi", "Kodi"), App(listOf("vlc"), null, "org.videolan.vlc", "VLC"),
@@ -642,6 +710,9 @@ object GoogleTvApps {
     fun linkFor(name: String): String? = linksFor(name).firstOrNull()
     fun packageOf(name: String): String? = find(name)?.pkg
     fun niceName(name: String): String = find(name)?.nice ?: name
+
+    /** What people call the app with this package. */
+    fun nameOf(pkg: String): String? = apps.firstOrNull { it.pkg == pkg }?.nice
 
     fun searchLink(what: String, where: String): String? {
         val q = java.net.URLEncoder.encode(what, "UTF-8")

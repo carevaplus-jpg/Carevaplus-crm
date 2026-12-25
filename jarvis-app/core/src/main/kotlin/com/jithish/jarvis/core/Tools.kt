@@ -122,8 +122,8 @@ object Tools {
         add(fn(RECALL, "Search what the owner told you in earlier conversations, and the people you know, when they ask what they said before or about someone.",
             "query" to "Words to look for"))
         if (tv) add(fn(TV, "Control the owner's TV on the home Wi-Fi. You do control it: it finds, wakes and pairs with the TV by itself.",
-            "action" to "on, off, volume, mute, unmute, open_app, find, type, input, channel, home, back, up, down, left, right, ok, play, pause, stop, next, previous, forward, rewind, options, subtitles, status, setup or test",
-            "value" to "volume: up, down, +5, -5 or 0-100. open_app: the app. find: what to watch, then |app if named. type: the words. input: hdmi 1-4. channel: the number",
+            "action" to "on, off, volume, mute, unmute, watch (starts a title), open_app, find (only searches), type, input, channel, home, back, up, down, left, right, ok, play, pause, stop, next, previous, forward, rewind, options, subtitles, status, setup or test",
+            "value" to "volume: up, down, +5, -5 or 0-100. open_app: the app. watch or find: the title as said, then |app if they named one; watch @phone plays on the TV what the phone is playing. type: the words. input: hdmi 1-4. channel: the number",
             required = listOf("action")))
         if (pc) add(fn(PC, "Control the owner's Windows computer on the home Wi-Fi.",
             "action" to "One of lock, sleep, shutdown, restart, cancel_shutdown, volume_up, volume_down, mute, play_pause, next, previous, open_url, open_app, search, show_desktop, screenshot, battery, say, find_files, open_file, type_text, clipboard, active_window",

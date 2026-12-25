@@ -405,6 +405,9 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
                 kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { e.tv.setUp() } }
             // 3.0.0: as if the router had given the TV another address since.
             intent.hasExtra("tvaddr") -> e.settings.update { it.copy(tvAddress = intent.getStringExtra("tvaddr").orEmpty()) }
+            // 3.5.0: a stand-in for YouTube's search, and something for the phone to be playing.
+            intent.hasExtra("ytbase") -> { e.tv.youtubeBase = intent.getStringExtra("ytbase").orEmpty(); e.settings.update { it.copy(appKeys = it.appKeys + (com.jithish.jarvis.engine.TvRoom.YOUTUBE to intent.getStringExtra("ytkey").orEmpty())) } }
+            intent.hasExtra("phoneplays") -> PhonePlays.start(context, intent.getStringExtra("phoneplays").orEmpty())
             intent.hasExtra("tvdo") -> kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { android.util.Log.i("JarvisTv", "tv said: " + e.tvTool(intent.getStringExtra("tvdo").orEmpty(), intent.getStringExtra("tvvalue").orEmpty())) }
             intent.hasExtra("updatetest") -> e.updater.testInfo = com.jithish.jarvis.core.UpdateInfo(99, "9.9.9-test", intent.getStringExtra("updatetest").orEmpty(),
                 intent.getStringExtra("updatesha").orEmpty(), intent.getLongExtra("updatesize", 0L), "Test update")
@@ -431,6 +434,20 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("say") -> e.interpreter.heard(intent.getStringExtra("say").orEmpty(), if (intent.getStringExtra("tongue") == "ta") com.jithish.jarvis.core.Tongue.TAMIL else com.jithish.jarvis.core.Tongue.ENGLISH)
             intent.hasExtra("motion") -> runCatching { com.jithish.jarvis.core.Motion.valueOf(intent.getStringExtra("motion").orEmpty()) }.getOrNull()?.let(e::onMotion)
             else -> e.onWake()
+        }
+    }
+}
+
+/** For the emulator test: the phone "playing" a song, as any music app says it does. */
+internal object PhonePlays {
+    private var session: android.media.session.MediaSession? = null
+    fun start(context: Context, title: String) {
+        session?.release()
+        session = android.media.session.MediaSession(context.applicationContext, "test").apply {
+            fun state(s: Int) = setPlaybackState(android.media.session.PlaybackState.Builder().setActions(android.media.session.PlaybackState.ACTION_PAUSE or android.media.session.PlaybackState.ACTION_PLAY).setState(s, 95_000, if (s == android.media.session.PlaybackState.STATE_PLAYING) 1f else 0f).build())
+            setMetadata(android.media.MediaMetadata.Builder().putString(android.media.MediaMetadata.METADATA_KEY_TITLE, title).putString(android.media.MediaMetadata.METADATA_KEY_ARTIST, "Sony Music South").build())
+            setCallback(object : android.media.session.MediaSession.Callback() { override fun onPause() { state(android.media.session.PlaybackState.STATE_PAUSED); android.util.Log.i("JarvisTv", "the phone was paused") } })
+            state(android.media.session.PlaybackState.STATE_PLAYING); isActive = true
         }
     }
 }
@@ -1004,6 +1021,24 @@ class NotificationReader : NotificationListenerService() {
     }
 
     companion object {
+        // 3.5.0: what the phone is playing, so it can go on on the TV. Android shows it to an app that may read notifications.
+        private fun session(context: Context): android.media.session.MediaController? = runCatching {
+            val all = context.getSystemService(android.media.session.MediaSessionManager::class.java).getActiveSessions(android.content.ComponentName(context, NotificationReader::class.java))
+            fun state(c: android.media.session.MediaController) = c.playbackState?.state
+            all.firstOrNull { state(it) == android.media.session.PlaybackState.STATE_PLAYING } ?: all.firstOrNull { state(it) in setOf(android.media.session.PlaybackState.STATE_PAUSED, android.media.session.PlaybackState.STATE_BUFFERING) }
+        }.getOrNull()
+
+        fun playing(context: Context): com.jithish.jarvis.core.TvPhone? {
+            val c = session(context) ?: return null; val m = c.metadata ?: return null
+            fun t(k: String) = m.getText(k)?.toString()?.trim().orEmpty()
+            val title = t(android.media.MediaMetadata.METADATA_KEY_TITLE).ifBlank { t(android.media.MediaMetadata.METADATA_KEY_DISPLAY_TITLE) }.ifBlank { return null }
+            val p = c.playbackState; val on = p?.state == android.media.session.PlaybackState.STATE_PLAYING
+            val at = if (p == null) 0L else p.position + if (on && p.lastPositionUpdateTime > 0) android.os.SystemClock.elapsedRealtime() - p.lastPositionUpdateTime else 0L
+            return com.jithish.jarvis.core.TvPhone(title, t(android.media.MediaMetadata.METADATA_KEY_ARTIST).ifBlank { t(android.media.MediaMetadata.METADATA_KEY_ALBUM_ARTIST) }, c.packageName, at.coerceAtLeast(0))
+        }
+
+        fun pausePlaying(context: Context) { session(context)?.takeIf { it.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING }?.transportControls?.pause() }
+
         @Volatile var instance: NotificationReader? = null
     }
 }
