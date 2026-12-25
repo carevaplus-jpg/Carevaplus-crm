@@ -55,7 +55,9 @@ wait_log "JarvisLive: breath" 30; wait_log "JarvisLive: end: Finished: .*told Ra
 n=$(grep -c '"action": "type"' "$OUT/openai.txt"); [ "$n" = 1 ] || miss "one thought for writing and sending (it took $n)"
 dump; grep -q "start without me" /tmp/ui.xml || miss "the message is on the page"
 # 2. The same again, with a hand on the screen while it takes its breath: nothing goes.
-chat 2; send "--es live 'tell Ravi I am running late'"; wait_log "JarvisLive: breath" 40; adb shell input tap $((W/2)) $((H*30/100)); wait_log "JarvisLive: yours" 5; shot 12-yours; wait_log "JarvisLive: end: Finished: .*held it back" 40; sleep 1; dump; [ "$(grep -o "start without me" /tmp/ui.xml | wc -l)" -le 2 ] || miss "a held message isn't sent"; grep -E 'class="android.view.View".*start without me|text="I.m running late, start without me".*TextView' /tmp/ui.xml | head -2 >> "$OUT/notes.txt"
+# The phone itself waits for the breath and taps at once: it lasts a second, less than a look from here can take.
+chat 2; adb shell "logcat -T 1 -s JarvisLive | while read l; do case \"\$l\" in *'JarvisLive: breath'*) input tap $((W/2)) $((H*30/100)); break;; esac; done" & HAND=$!; sleep 1
+send "--es live 'tell Ravi I am running late'"; wait_log "JarvisLive: breath" 40; wait_log "JarvisLive: yours" 5; shot 12-yours; wait_log "JarvisLive: end: Finished: .*held it back" 40; kill $HAND 2>/dev/null; sleep 1; dump; [ "$(grep -o "start without me" /tmp/ui.xml | wc -l)" -le 2 ] || miss "a held message isn't sent"; grep -E 'class="android.view.View".*start without me|text="I.m running late, start without me".*TextView' /tmp/ui.xml | head -2 >> "$OUT/notes.txt"
 
 # 3. The app named in the words is opened before the brain has said anything.
 adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; clear; : > "$OUT/mark.txt"; a=$(grep -c "plan model" "$OUT/openai.txt"); film job 45
