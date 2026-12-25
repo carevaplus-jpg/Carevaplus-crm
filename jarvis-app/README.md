@@ -1,8 +1,25 @@
-# JARVIS 3.2.0
+# JARVIS 3.3.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. The code in this folder is under the MIT licence; see `NOTICE.md` for the parts that aren't.
+
+## New in 3.3.0: a livelier cursor, and work that flows
+
+- **The cursor.** It swings to its target on a slight bend, leans into the way, leaves a short trail of light and lands softly.
+  A frame closes round what it's about to touch, a few words beside it say what it's doing, it becomes a text bar while it
+  types, pulls the page when it scrolls, and breathes while JARVIS thinks.
+- **Several steps on one thought.** The brain can hand over the next steps it's sure of. Each one is looked up on the real
+  screen by its own words before it's done, and one that isn't plainly there sends JARVIS back to thinking. Paying, deleting,
+  passwords and private boxes are held exactly as before.
+- **It starts at once.** The app you named opens before the brain has answered; in a live session, while you're still talking.
+- **Your hand comes first.** Touch the screen and JARVIS waits, then goes on from how you left it.
+- **A breath before sending.** A ring runs down for two seconds before a message goes. It isn't a question: say "wait" or
+  touch the screen to hold it. Settings has a switch.
+- **Calm, steady or fast.** In Settings, or say "faster" or "slow down" in the middle of a job.
+- **A small panel at the top** shows the step and what comes next, with Stop and a line to type in. Drag it where you like.
+- **"Check for updates"** also asks GitHub directly, so a version published a minute ago is seen.
+- The way it works follows what OpenAI and reviewers have published about Skydive. No code, art or name of theirs is used.
 
 ## New in 3.2.0: your own plans, and you can watch it work
 

@@ -10,11 +10,11 @@ put() { echo "$1" | tee -a "$OUT/numbers.txt"; }
 ticks() { adb shell cat /proc/$(adb shell pidof $PKG | tr -d '\r')/stat | awk '{print $14+$15}'; }
 # Five times the same job, and the middle one of the five.
 jobs() {
-  for i in 1 2 3 4 5; do adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 2; adb logcat -c; t=$(date +%s%3N); send "--es live 'open the Display settings'"
+  local what="${2:-open the Display settings}"; for i in 1 2 3 4 5; do adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 2; adb logcat -c; t=$(date +%s%3N); send "--es live '$what'"
     for k in $(seq 1 240); do adb logcat -d -s JarvisLive | grep -q "end: Finished" && break; sleep 0.1; done; echo $(( $(date +%s%3N) - t )); adb logcat -d -s JarvisLive | grep -E 'look' | cut -c40- >> "$OUT/raw.txt"; sleep 3; done | tee -a "$OUT/raw.txt" | median > /tmp/job; put "$name $1 $(cat /tmp/job)"
 }
 opens() { for i in $(seq 1 $1); do adb shell am force-stop $PKG; sleep 2; adb shell am start -W -n $PKG/.ui.MainActivity | grep -oE "TotalTime: [0-9]+" | cut -d' ' -f2; sleep 2; done | tee -a "$OUT/raw.txt" | median; }
-python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock.txt" 2>&1 & MOCK=$!
+MOCK_THINK=1 python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock.txt" 2>&1 & MOCK=$!
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; adb shell settings put global stay_on_while_plugged_in 7
 round() { local name=$1 apk=$2
   adb uninstall $PKG >/dev/null 2>&1; adb install "$apk" >/dev/null || { put "$name: install failed"; return; }
@@ -30,7 +30,7 @@ round() { local name=$1 apk=$2
   a=$(ticks); sleep 30; b=$(ticks); put "$name front_cpu_pct $(awk "BEGIN{printf \"%.1f\", ($b-$a)/30}")"
   adb shell input keyevent 3; sleep 8; a=$(ticks); sleep 45; b=$(ticks); put "$name rest_cpu_pct $(awk "BEGIN{printf \"%.2f\", ($b-$a)/45}")"
   put "$name rest_mem_kb $(adb shell dumpsys meminfo $PKG | grep -m1 -E "TOTAL PSS|TOTAL" | grep -oE "[0-9]+" | head -1)"
-  jobs job_ms
+  jobs job_ms; jobs long_job_ms "open the Screen timeout page in the Display settings"
   # The new one again with "Show me working" off, to tell the light's cost from the work's.
   case $name in new*) send "--es light off"; sleep 1; jobs job_plain_ms; send "--es light on";; esac
 }

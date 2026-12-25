@@ -124,7 +124,8 @@ class Updater(private val context: Context) {
         watched = !auto && JarvisApp.engine.activityVisible
         state.value = state.value.copy(busy = true, failed = false, confirm = null, progress = -1f, stage = UpgradeStage.Scan, stoppedAt = null, status = "Checking for updates")
         val since = System.currentTimeMillis()
-        val info = testInfo ?: withContext(Dispatchers.IO) { runCatching { get(Updates.FEED) }.getOrNull()?.let(Updates::parse) }
+        val info = testInfo ?: withContext(Dispatchers.IO) { fun read(url: String) = runCatching { get(url) }.getOrNull()?.let(Updates::parse); val usual = read(Updates.FEED)
+            if (auto || Updates.isNewer(usual, installedCode)) usual else Updates.newest(usual, read(Updates.FRESH)) }
         if (watched) delay((1_800 - (System.currentTimeMillis() - since)).coerceAtLeast(0))
         if (info == null) return fail("I couldn't reach the update file. Tap Try again, or I'll try later.")
         if (testInfo == null && !Updates.isNewer(info, installedCode)) return done("You have the newest JARVIS, version $installedName.", null, stage = UpgradeStage.Current)
@@ -179,6 +180,7 @@ class Updater(private val context: Context) {
 
     private fun get(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
+        if (url == Updates.FRESH) c.setRequestProperty("Accept", "application/vnd.github.raw+json")
         c.connectTimeout = 10_000; c.readTimeout = 15_000; c.setRequestProperty("Cache-Control", "no-cache")
         return c.inputStream.use { it.readBytes().decodeToString() }.also { c.disconnect() }
     }

@@ -94,8 +94,15 @@ sealed class AgentStep {
     }
 }
 
+/** A planned step in a few words, before its thing has been found. */
+internal fun AgentMove.short(): String = if (target.isBlank()) step.short().replace(Regex(" #-?\\d+"), "") else step.short().replace("#-1", "\"$target\"")
+
 /** What the brain said for one step. */
-data class AgentMove(val step: AgentStep, val say: String = "", val thought: String = "")
+data class AgentMove(val step: AgentStep, val say: String = "", val thought: String = "",
+    /** 3.3.0: for a step planned ahead, the words on the thing it means, on a screen the brain hasn't seen yet. */
+    val target: String = "",
+    /** The steps it's already sure of after this one. */
+    val then: List<AgentMove> = emptyList())
 
 object AgentParser {
     /** Reads the brain's JSON, even with extra words or a code fence around it. */
@@ -105,13 +112,23 @@ object AgentParser {
         val end = text.lastIndexOf('}')
         if (start < 0 || end <= start) return null
         val o = runCatching { JarvisJson.parseToJsonElement(text.substring(start, end + 1)) as? JsonObject }.getOrNull() ?: return null
+        val move = read(o, ahead = false) ?: return null
+        // One step it can't read ends the plan there; what came before still holds.
+        val then = when (val t = o["then"]) { is JsonArray -> t.toList(); is JsonObject -> listOf(t); else -> emptyList() }
+            .take(Chain.MOST).map { (it as? JsonObject)?.let { e -> read(e, ahead = true) } }.takeWhile { it != null }.filterNotNull()
+        return if (move.step is AgentStep.Done || move.step is AgentStep.Ask) move else move.copy(then = then)
+    }
+
+    private fun read(o: JsonObject, ahead: Boolean): AgentMove? {
         fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
         fun i(k: String) = (o[k] as? JsonPrimitive)?.intOrNull ?: s(k).removePrefix("#").toIntOrNull()
         val action = s("action").lowercase().replace(' ', '_')
+        val target = if (ahead) s("target") else ""
+        fun which() = if (target.isNotEmpty()) -1 else i("id")
         val step: AgentStep = when (action) {
-            "tap", "click", "press" -> AgentStep.Tap(i("id") ?: return null)
-            "long_press", "hold" -> AgentStep.LongPress(i("id") ?: return null)
-            "type", "write", "enter_text" -> AgentStep.Type(i("id"), s("text").ifEmpty { return null }, (o["enter"] as? JsonPrimitive)?.booleanOrNull ?: false)
+            "tap", "click", "press" -> AgentStep.Tap(which() ?: return null)
+            "long_press", "hold" -> AgentStep.LongPress(which() ?: return null)
+            "type", "write", "enter_text" -> AgentStep.Type(which(), s("text").ifEmpty { return null }, (o["enter"] as? JsonPrimitive)?.booleanOrNull ?: false)
             "scroll", "scroll_down", "swipe_up" -> AgentStep.Scroll(!(s("direction").lowercase() == "up" || action == "scroll_up"), i("id"))
             "scroll_up", "swipe_down" -> AgentStep.Scroll(false, i("id"))
             "open_app", "open", "launch" -> AgentStep.OpenApp(s("app").ifEmpty { s("text") }.ifEmpty { return null })
@@ -122,7 +139,7 @@ object AgentParser {
             "done", "finish", "stop" -> AgentStep.Done(s("summary").ifEmpty { s("say") })
             else -> return null
         }
-        return AgentMove(step, s("say"), s("thought"))
+        return AgentMove(step, s("say"), s("thought"), target)
     }
 }
 
@@ -146,9 +163,10 @@ object AgentPrompt {
         You are JARVIS, operating the owner's Android phone for them, live, one step at a time, like a skilled human assistant would.
         Each turn you get the job, what you've done so far, and the current screen as a numbered list (and sometimes a picture).
         Reply with ONE JSON object and nothing else:
-        {"thought": "<a few words on your plan>", "say": "<optional very short spoken update for the owner, at most 8 words, or empty>", "action": "<tap|long_press|type|scroll|open_app|back|home|wait|ask|done>", "id": <item number for tap, long_press, type or scroll>, "text": "<for type>", "enter": <true to press enter after typing>, "direction": "<down|up>", "app": "<for open_app>", "seconds": <for wait>, "question": "<for ask>", "summary": "<for done: one spoken sentence on what you did>"}
+        {"thought": "<a few words on your plan>", "say": "<optional very short spoken update for the owner, at most 8 words, or empty>", "action": "<tap|long_press|type|scroll|open_app|back|home|wait|ask|done>", "id": <item number for tap, long_press, type or scroll>, "text": "<for type>", "enter": <true to press enter after typing>, "direction": "<down|up>", "app": "<for open_app>", "seconds": <for wait>, "question": "<for ask>", "summary": "<for done: one spoken sentence on what you did>", "then": [<optional: the next steps you're already sure of, in order, up to 6, same format, but naming the thing by "target": "<its exact words on that screen>" instead of id>]}
         Rules:
-        - One step per reply. Use only item numbers from the current screen.
+        - Use only item numbers from the current screen.
+        - Go as far as you can in one reply: when you know what comes next (tap the search box, type, tap the result), put those steps in then. The phone holds each one against the real screen and comes back to you as soon as something looks different. Leave then out when you have to see the next screen first, and before anything that pays or deletes.
         - To start in an app, use open_app with its name. Use back to undo a wrong turn.
         - If the app in front is JARVIS itself, use open_app (or back, to return to the app the owner was in).
         - If something you need isn't visible, scroll before giving up.
@@ -312,6 +330,17 @@ class LiveAgent(
     private val prove: Boolean = false,
     /** 3.2.0: puts a question to the owner in the middle of a job and brings back what they said, so it can go on; null when nobody answered. */
     private val wait: (suspend (String) -> String?)? = null,
+    /** 3.3.0: an app the owner named, opened before the first thought. */
+    private val opening: String? = null,
+    /** How long a message is held before it's sent, so the owner can say "wait"; 0 for not at all. */
+    private val breath: () -> Long = { 0L },
+    /** Shows that breath (how long), or takes it away (0). */
+    private val onBreath: suspend (Long, UiNode?) -> Unit = { _, _ -> },
+    /** The owner's hand is on the screen (true), or has let go (false). */
+    private val onHand: (Boolean) -> Unit = {},
+    /** What comes after the step in hand, in a few words; empty when that's still to be thought out. */
+    private val onNext: (String) -> Unit = {},
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) {
     /** The owner's words, when they say more than the job line. */
     private fun words(goal: String) = owner.trim().take(400).takeIf { it.length >= 12 && !it.equals(goal.trim(), true) }.orEmpty()
@@ -326,6 +355,13 @@ class LiveAgent(
     /** "Hold on": finishes the step in hand, then waits until [resume] or [stop]. */
     fun pause() { paused = true }
     fun resume() { paused = false }
+
+    /** 3.3.0: the owner touched the screen: JARVIS lets them, and goes on once the hand has been off it for a moment. */
+    fun touched() { handAt = clock(); hands++ }
+    @Volatile private var handAt = 0L; @Volatile private var hands = 0
+    var letGoMs = 1_800L
+    /** Steps done without a thought of their own. */
+    var ahead = 0; private set
 
     /** What was done, one line per step, for "what did you do?". */
     val log: List<String> get() = steps.toList()
@@ -350,8 +386,22 @@ class LiveAgent(
         val said = words(goal)
         // A job that is still moving gets more steps; one that's stuck doesn't.
         var limit = maxSteps; var n = 0
+        val queue = ArrayDeque<AgentMove>(); var planned = ScreenView("", emptyList()); var lastStep: AgentStep? = null
+        if (opening != null && !stopped) {
+            val first = AgentStep.OpenApp(opening); onStep(1, first.short())
+            val result = runCatching { act(first, planned) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; "That didn't work: ${it.message}" }
+            history += "${first.short()} -> $result"; steps += "${first.short()}: $result"
+        }
         while (n < limit) {
             n++
+            // The owner's hand comes first. What was planned was for the screen as it was, so that goes.
+            if (handAt != 0L) {
+                queue.clear(); onHand(true)
+                while (!stopped && clock() - handAt < letGoMs) kotlinx.coroutines.delay(60)
+                handAt = 0L; onHand(false)
+                note = (note + " The owner has just been using the screen themselves. Go on from how it is now, and don't undo what they did.").trim()
+            }
+            val handsBefore = hands
             if (n == limit && limit < maxSteps * 2 && sameCount == 0) limit = maxSteps * 2
             while (paused && !stopped) kotlinx.coroutines.delay(200)
             if (stopped) return AgentOutcome.Stopped(n - 1)
@@ -361,11 +411,16 @@ class LiveAgent(
             if (off != null) note = (note + " $off is in front. You can't see it or do anything in it: open another app, go home or finish.").trim()
             val print = view.fingerprint()
             sameCount = if (print == lastPrint && n > 1) sameCount + 1 else 0
+            // A step that changed nothing: the plan was made for another screen.
+            if (off != null || sameCount > 0 && lastStep !is AgentStep.Wait && lastStep !is AgentStep.Type) queue.clear()
             lastPrint = print
             if (sameCount == 2) note = "$note The last steps didn't change the screen. Try something else.".trim()
             if (sameCount == 4) note = "$note Still nothing changes. Go back or home and try a completely different way.".trim()
             if (sameCount >= 7) return AgentOutcome.Failed("the screen stopped changing", n - 1)
-            generateSequence { notes.poll() }.toList().takeIf { it.isNotEmpty() }?.let { note = (note + " The owner just said: " + it.joinToString(" / ")).trim() }
+            generateSequence { notes.poll() }.toList().takeIf { it.isNotEmpty() }?.let { queue.clear(); note = (note + " The owner just said: " + it.joinToString(" / ")).trim() }
+            var move = queue.removeFirstOrNull()?.takeIf { it.step !is AgentStep.Done || prove }?.let { Chain.resolve(it, planned, view) }
+            if (move != null) ahead++ else {
+            queue.clear(); onNext("")
             val raw = try { planner.next(system, AgentPrompt.turn(goal, view, history, note, said), view.image) }
                 catch (e: AgentProblem) {
                     // A busy brain is usually back in a moment: wait for it instead of dropping the job.
@@ -375,12 +430,17 @@ class LiveAgent(
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
                 catch (e: Exception) { return AgentOutcome.Failed("the brain didn't answer", n - 1) }
             if (stopped) return AgentOutcome.Stopped(n - 1)
-            val move = AgentParser.parse(raw)
+            move = AgentParser.parse(raw)
             if (move == null) {
                 if (++badReplies >= 3) return AgentOutcome.Failed("the brain's answers didn't make sense", n - 1)
                 note = "Your last reply wasn't one valid JSON object. Reply with JSON only."
                 continue
             }
+            // The owner touched or spoke while it was thinking: look again before doing anything.
+            if (hands != handsBefore || notes.isNotEmpty()) { n--; continue }
+            queue += move.then; planned = view
+            }
+            onNext(queue.take(3).joinToString(", then ") { it.short() })
             note = ""
             when (val step = move.step) {
                 is AgentStep.Done -> {
@@ -414,12 +474,27 @@ class LiveAgent(
             }
             if (move.say.isNotBlank()) narrate(move.say)
             onStep(n, move.step.short(view))
-            yes.question(move.step, view, owner.ifBlank { goal })?.let { sure ->
+            val sure = yes.question(move.step, view, owner.ifBlank { goal })
+            if (sure != null) {
                 if (!confirm(sure)) return AgentOutcome.Stopped(n - 1)
                 if (stopped) return AgentOutcome.Stopped(n - 1)
                 yes.given(move.step, view)
+            } else if (breath() > 0 && Consent.weigh(move.step, view) == Weight.REACHES) {
+                // Not a question: it goes by itself, unless the owner says a word or touches the screen first.
+                val ms = breath(); onBreath(ms, view.node((move.step as? AgentStep.Tap)?.id)); val until = clock() + ms
+                while (clock() < until && !stopped && !paused && notes.isEmpty() && hands == handsBefore) kotlinx.coroutines.delay(40)
+                onBreath(0, null)
+                if (stopped) return AgentOutcome.Stopped(n - 1)
+                if (paused || notes.isNotEmpty() || hands != handsBefore) {
+                    queue.clear(); n--; lastPrint = 0
+                    history += "held back from ${move.step.short(view)}, because the owner stepped in"; steps += "held back: ${move.step.short(view)}"
+                    continue
+                }
             }
+            if (hands != handsBefore) { n--; continue }
             val result = runCatching { act(move.step, view) }.getOrElse { "That didn't work: ${it.message}" }
+            lastStep = move.step
+            if (Chain.failed(result)) queue.clear()
             history += "${move.step.short(view)} -> $result"
             steps += "${move.step.short(view)}: $result"
         }
@@ -438,6 +513,8 @@ sealed class Reflex {
     data class Do(val step: AgentStep, val reply: String) : Reflex()
     data object Recap : Reflex()
     data object EndSession : Reflex()
+    /** 3.3.0: work quicker or slower. */
+    data class Speed(val up: Boolean) : Reflex()
 
     companion object {
         private val lead = """^(?:(?:hey\s+)?jarvis[,.!]?\s*)?(?:please\s+)?"""
@@ -452,6 +529,9 @@ sealed class Reflex {
         private val recap = r("""what did you (?:do|just do)|what have you done|recap|what happened""")
         private val end = r("""that'?s all|that is all|end (?:the )?(?:live )?session|stop listening|goodbye|bye|thanks,? that'?s all|we'?re done""")
 
+        private val faster = r("""(?:go |work |do it )?(?:a bit )?(?:faster|quicker)|speed up|hurry(?: up)?|seekiram""")
+        private val slower = r("""(?:go |work |do it )?(?:a bit )?slow(?:er|ly)|slow down|take it slow(?:ly)?|medhuva""")
+
         fun parse(text: String): Reflex? {
             val t = text.trim()
             if (t.isEmpty() || t.length > 60) return null
@@ -461,6 +541,8 @@ sealed class Reflex {
                 pause.matches(t) -> Pause
                 resume.matches(t) -> Resume
                 recap.matches(t) -> Recap
+                faster.matches(t) -> Speed(true)
+                slower.matches(t) -> Speed(false)
                 back.matches(t) -> Do(AgentStep.Back, "Back.")
                 home.matches(t) -> Do(AgentStep.Home, "Home.")
                 up.matches(t) -> Do(AgentStep.Scroll(false), "Up.")

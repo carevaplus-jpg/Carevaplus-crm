@@ -87,6 +87,9 @@ object Updates {
 
     const val REPO = "carevaplus-jpg/Carevaplus-crm"
     const val FEED = "https://raw.githubusercontent.com/$REPO/jarvis-updates/jarvis/update.json"
+    /** 3.3.0: the feed's own host can hand out a copy five minutes old, so a check the owner asks for also reads it from here, straight from the source. */
+    const val FRESH = "https://api.github.com/repos/$REPO/contents/jarvis/update.json?ref=jarvis-updates"
+    fun newest(a: UpdateInfo?, b: UpdateInfo?) = listOfNotNull(a, b).maxByOrNull { it.versionCode }
 }
 
 /** 0.6.0: microphone loudness on a decibel scale and a test for "the phone is giving us silence". */

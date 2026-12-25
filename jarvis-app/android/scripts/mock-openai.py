@@ -21,6 +21,11 @@ def move(turn):
     """The live agent's brain for the jobs in the test."""
     job = re.search(r"Job: ([^\n]*)", turn).group(1).lower(); did = turn.split("Done so far:")[1].split("Current screen:")[0]; screen = turn.split("Current screen:")[1]
     def item(w): m = re.search(r"\[(\d+)\] [^\n]*\"" + w, screen); return int(m.group(1)) if m else None
+    if "running late" in job:
+        # 3.3.0: writing and sending in one thought, on the little chat page below.
+        if "held back" in did: return {"action": "done", "summary": "I held it back, sir. Nothing was sent."}
+        if 'tapped "Send' in did: return {"action": "done", "summary": "I told Ravi, sir."}
+        i = item("Message"); return {"action": "type", "id": i, "text": "I'm running late, start without me", "then": [{"action": "tap", "target": "Send"}, {"action": "done", "summary": "I told Ravi, sir."}]} if i else {"action": "wait", "seconds": 2}
     if "com.android.settings" not in screen and "open Settings" not in did: return {"say": "Opening Settings", "action": "open_app", "app": "Settings"}
     if "name" in job and "asked the owner" not in did: return {"action": "ask", "question": "What should I look for?"}
     if "display" in job:
@@ -41,6 +46,10 @@ def answer(req):
         return "It hurts here, since 3 days." if "3" in last else "Thank you very much."
     return "Good evening, sir. This answer came through your ChatGPT plan."
 
+CHAT = """<!doctype html><meta name=viewport content="width=device-width"><title>Ravi</title><style>body{margin:0;font:17px sans-serif;background:#f3efe9;height:100vh;display:flex;flex-direction:column}
+header{background:#fff;padding:16px;font-weight:600}#t{flex:1;padding:14px}#t div{max-width:75%;padding:10px 14px;margin:8px 0;border-radius:16px;background:#fff}#t .me{margin-left:auto;background:#d9f7c4}footer{display:flex;padding:10px 10px 46vh;gap:8px}input{flex:1;font:inherit;padding:13px 16px;border:0;border-radius:24px}button{font:inherit;border:0;border-radius:24px;padding:0 20px;background:#128c5a;color:#fff}</style>
+<header>Ravi</header><div id=t><div>Are you coming? We start at six.</div></div><footer><input id=m aria-label=Message placeholder=Message><button onclick="var d=document.createElement('div');d.className='me';d.textContent=m.value;t.append(d);m.value=''">Send</button></footer>"""
+
 class H(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(self, *a): pass
@@ -60,6 +69,7 @@ class H(BaseHTTPRequestHandler):
             codes["c1"] = (q["nonce"], cid)
             return self.out(302, b"", "text/plain", [("Location", q["redirect_uri"] + "?" + urlencode({"code": "c1", "state": q["state"], "client_id": cid}))])
         if u.path == "/v1/models": return self.out(200, {"models": [{"slug": "gpt-test-luna", "display_name": "GPT Test Luna", "visibility": "list"}, {"slug": "gpt-test-sol", "display_name": "GPT Test Sol", "visibility": "list"}]}) if self.headers.get("Authorization", "").startswith("Bearer plan-") else self.out(401, {})
+        if u.path == "/chat": return self.out(200, CHAT, "text/html; charset=utf-8")
         if u.path == "/full": full["on"] = True; return self.out(200, "ok", "text/plain")
         # ElevenLabs: signs in apps by their public page about themselves.
         if u.path.startswith("/.well-known/oauth-protected-resource"): return self.out(200, {"resource": ROOT + "/v1/mcp", "authorization_servers": [ROOT], "scopes_supported": ["creative"]})

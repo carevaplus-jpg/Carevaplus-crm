@@ -333,6 +333,7 @@ class Engine(private val context: Context) {
     }
 
     private fun beginRecognizer() {
+        openedEarly = false
         val s = settings.value
         listener.bothLanguages = s.listenBoth
         listener.quickTurns = s.quickTurns
@@ -342,7 +343,12 @@ class Engine(private val context: Context) {
             override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
             override fun onPartial(text: String) {
                 _state.update { it.copy(heard = text) }
-                if (liveSessionOn && live == null) sessionBar()
+                if (liveSessionOn && live == null) {
+                    sessionBar()
+                    // 3.3.0: "open YouTube and..." is enough to open YouTube, before the sentence is over.
+                    if (!openedEarly && !settings.value.voiceId) com.jithish.jarvis.core.HeadStart.early(text, actions::named)?.let { app -> openedEarly = true; android.util.Log.i("JarvisLive", "early: $app")
+                        scope.launch { actions.run(ToolCall("early", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(app).toString() + "}")) } }
+                }
             }
             override fun onFinal(text: String) {
                 sessionErrors = 0
@@ -1239,7 +1245,10 @@ class Engine(private val context: Context) {
             throw com.jithish.jarvis.core.AgentProblem("Screen access was switched off")
         }
         fun eyesNow() = JarvisAccessibility.instance
-        fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null) }
+        fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null, onWords = { submitTyped(it) }, onWriting = { on -> if (on) live?.pause() else live?.resume() }) }
+        // The app the owner named, unless it's the one in front already.
+        val opener = (com.jithish.jarvis.core.HeadStart.app(lastSaid, actions::named) ?: com.jithish.jarvis.core.HeadStart.app(job, actions::named))
+            ?.takeIf { name -> val front = eyesNow()?.frontApp(); front == null || front != (if (name.equals("settings", true)) "com.android.settings" else actions.appPackage(name)) }
         /** Looking (ms, times) and acting (ms), so a slow job can be told from a slow brain. */
         val spent = LongArray(3)
         // The last look, while nothing has been touched since: the check before "done" needn't read a still screen twice.
@@ -1264,6 +1273,7 @@ class Engine(private val context: Context) {
             },
             act = { step, view ->
                 val from = android.os.SystemClock.elapsedRealtime(); last = null
+                if (settings.value.workLight) eyesNow()?.stage?.say(with(com.jithish.jarvis.core.StepWords) { step.beside(view) }, busy = step is com.jithish.jarvis.core.AgentStep.OpenApp || step is com.jithish.jarvis.core.AgentStep.Wait)
                 when (step) {
                     is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().settle(least = 500, most = 2600, quiet = 300) }
                     else -> currentEyes().agentAct(step, view)
@@ -1285,7 +1295,16 @@ class Engine(private val context: Context) {
                     if (!speaker.isSpeaking) { configureVoice(); speaker.speak(line) }
                 }
             },
-            onStep = { n, what -> android.util.Log.i("JarvisLive", "step $n: $what"); bar("JARVIS · step $n · $what") },
+            onStep = { n, what -> android.util.Log.i("JarvisLive", "step $n: $what"); bar(what.replaceFirstChar { it.uppercase() }) },
+            // 3.3.0: the app you named opens at once; several steps go on one thought; your hand comes first; a message gets a breath.
+            opening = opener,
+            breath = { settings.value.let { if (it.sendBreath) com.jithish.jarvis.core.Pace.of(it.pace).breathMs else 0L } },
+            onBreath = { ms, on ->
+                if (ms > 0) { bar("Sending. Say wait to hold it."); on?.let { eyesNow()?.pointAt(it) }; android.util.Log.i("JarvisLive", "breath $ms") }
+                if (settings.value.workLight) eyesNow()?.stage?.breath(ms)
+            },
+            onHand = { on -> android.util.Log.i("JarvisLive", if (on) "yours" else "mine again"); if (on) bar("Yours. I'll go on when you let go."); if (settings.value.workLight) eyesNow()?.stage?.yours(on) },
+            onNext = { t -> eyesNow()?.let { e -> e.panel.next(t); if (t.isEmpty() && settings.value.workLight) e.stage.say("Thinking", busy = true) } },
             addressAs = who,
             maxSteps = s.liveMaxSteps.coerceIn(5, 90),
             pictures = astra != null,
@@ -1322,13 +1341,18 @@ class Engine(private val context: Context) {
             if (liveSessionOn) { lastLiveLog = agent.log; touchSession(); sessionBar() } else { lastLiveLog = agent.log; eyesNow()?.hideLiveBar() }
             val line = outcome.spoken(who)
             android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
-            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms")
+            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms, ${agent.ahead} steps ahead")
             if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
                 configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line)
             }
         }
         return if (astra != null) "On it, $who. This one goes to Astra." else "On it, $who."
     }
+
+    /** 3.3.0: the owner's hand is on the screen while a job runs: JARVIS gives way at once. */
+    fun handOnScreen() { live?.touched() }
+    /** An app opened while the owner was still talking, once for each time they talk. */
+    private var openedEarly = false
 
     /** What the job in hand is waiting for the owner to say. */
     @Volatile private var asked: CompletableDeferred<String>? = null
@@ -1416,6 +1440,8 @@ class Engine(private val context: Context) {
             com.jithish.jarvis.core.Reflex.Pause -> if (agent != null) { agent.pause(); say("Holding, $who.") } else say("Standing by, $who.")
             com.jithish.jarvis.core.Reflex.Resume -> if (agent != null) { agent.resume(); say("Carrying on.") } else say("Nothing to carry on with, $who.")
             com.jithish.jarvis.core.Reflex.Recap -> say(com.jithish.jarvis.core.Reflex.recap(agent?.log ?: lastLiveLog, who))
+            is com.jithish.jarvis.core.Reflex.Speed -> { val now = com.jithish.jarvis.core.Pace.of(settings.value.pace); val to = if (r.up) now.quicker() else now.slower()
+                settings.update { it.copy(pace = to.name.lowercase()) }; say(if (to == now) "That's as ${if (r.up) "fast" else "calm"} as I go, $who." else if (r.up) "Quicker, $who." else "Slower, $who.") }
             is com.jithish.jarvis.core.Reflex.Do -> {
                 val eyes = JarvisAccessibility.instance ?: run { say("I need Screen access for that."); return true }
                 scope.launch {

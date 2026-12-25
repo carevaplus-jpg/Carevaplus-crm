@@ -2,14 +2,25 @@
 """A stand-in OpenJarvis server for the emulator test: /v1/models, streamed
 /v1/chat/completions and /v1/audio/speech (raw 24 kHz PCM), like `jarvis serve`
 plus a Kokoro-style voice server. Usage: mock-openjarvis.py <port>"""
-import json, math, re, struct, sys, time
+import json, math, os, re, struct, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REPLY = "Good evening, sir. The OpenJarvis brain on your computer is answering, and the voice server is speaking."
 
-def agent_move(turn):
+THINK = float(os.environ.get("MOCK_THINK", "0"))  # how long a real brain would take for one step
+
+def agent_move(turn, ahead=False):
     """1.0.0: a stand-in for the live agent's brain. Job 'open the Display settings':
     open Settings, tap Display, then done. Any other job just keeps scrolling."""
+    if "Screen timeout page" in turn:
+        # 3.3.0: a job of several steps; a brain that may plan ahead gives them in one go.
+        def item(w): m = re.search(r'\[(\d+)\] [^\n]*"' + w, turn); return int(m.group(1)) if m else None
+        end = {"action": "done", "summary": "The screen timeout page is open, sir."}
+        if 'tapped "Screen timeout' in turn: return end
+        if "App in front: com.android.settings" not in turn: return {"action": "open_app", "app": "Settings"}
+        if 'tapped "Display' in turn: i = item("Screen timeout"); return {"action": "tap", "id": i} if i else {"action": "scroll", "direction": "down"}
+        i = item("Display"); one = {"action": "tap", "id": i} if i else {"action": "scroll", "direction": "down"}
+        return {**one, "then": [{"action": "tap", "target": "Screen timeout"}, end]} if ahead and i else one
     if "Display settings" not in turn:
         return {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
     if 'tapped "Display' in turn:
@@ -67,7 +78,7 @@ class H(BaseHTTPRequestHandler):
             if msgs and "operating the owner's Android phone" in str(msgs[0].get("content", "")):
                 last = msgs[-1].get("content", "")
                 if isinstance(last, list): last = " ".join(p.get("text", "") for p in last if isinstance(p, dict))
-                reply = json.dumps(agent_move(last))
+                reply = json.dumps(agent_move(last, '"then"' in str(msgs[0].get("content", "")))); time.sleep(THINK)
                 front = re.search(r"App in front: [^\n]*", last)
                 sys.stdout.write("mock: agent [%s] -> %s\n" % (front.group(0) if front else "?", reply)); sys.stdout.flush()
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()

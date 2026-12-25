@@ -266,6 +266,9 @@ data class AppSettings(
     /** The purple light and the arrow while JARVIS works in other apps. */
     val workLight: Boolean = true,
     val upgraded32: Boolean = false,
+    /** 3.3.0: how quickly it works in other apps, and whether a message is held for a breath before it goes. */
+    val pace: String = "steady",
+    val sendBreath: Boolean = true,
 ) {
     val askRules get() = com.jithish.jarvis.core.AskRules(askPay, askErase, askReach)
 

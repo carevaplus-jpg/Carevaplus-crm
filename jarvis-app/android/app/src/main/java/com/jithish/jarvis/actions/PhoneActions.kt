@@ -158,6 +158,8 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         val wanted = normalize(name); if (wanted.length < 2) return false
         return runCatching { context.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY), null, null, null)?.use { c -> var hit = false; while (!hit && c.moveToNext()) hit = c.getString(0)?.let { normalize(it) == wanted || com.jithish.jarvis.core.Translit.match(name, it) >= 90 } == true; hit } }.getOrNull() == true
     }
+    /** Whether this very name is an app here, from the list that's already in hand. */
+    fun named(name: String): Boolean = normalize(name).let { n -> n == "settings" || n == "camera" || n.length > 1 && appList().any { normalize(it.first) == n } }
     fun isApp(name: String): Boolean { val n = normalize(name); val pm = context.packageManager; return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).any { normalize(it.loadLabel(pm).toString()) == n } }
     /** Opens an app at its first page, the way it opens fresh from the home screen. */
     suspend fun openPackage(pkg: String): Boolean = context.packageManager.getLaunchIntentForPackage(pkg)?.let { launch(it.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)) } == true

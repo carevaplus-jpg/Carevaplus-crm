@@ -113,7 +113,7 @@ adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.MainActivi
 home; ask "tell me something nice about rain"; said "through your ChatGPT plan"; shot 50-after-restart
 curl -s http://127.0.0.1:8097/full; home; ask "tell me something nice about tea"; sleep 9; shot 51-plan-full; grep -q "mock: full" "$OUT/openai.txt" || miss "the plan was asked"
 home; tap "content-desc:Connections"; sleep 3; find_tap "ChatGPT"; sleep 2; find_tap "Sign out"; wait_file "revoked" "$OUT/openai.txt" 15; sleep 2; shot 52-signed-out
-home; tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3.2" /tmp/ui.xml && break; down; done; shot 53-settings; expect "Live translator"
+home; tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3.3" /tmp/ui.xml && break; down; done; shot 53-settings; expect "Live translator"
 grep -q REFUSED "$OUT/openai.txt" && miss "a request OpenAI's plan use doesn't allow"
 
 adb logcat -d | grep -E "Jarvis(Stage|Live|Apps|Plan|Interpret|Brain|Send)" > "$OUT/log.txt"

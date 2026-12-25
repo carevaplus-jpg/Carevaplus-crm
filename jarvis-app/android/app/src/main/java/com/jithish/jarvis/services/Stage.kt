@@ -2,8 +2,6 @@ package com.jithish.jarvis.services
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
-import android.animation.AnimatorSet
-import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Bitmap
@@ -29,6 +27,7 @@ import android.view.Choreographer
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
 import android.widget.FrameLayout
 import com.jithish.jarvis.core.Ink
@@ -113,6 +112,10 @@ private class EdgeLight(context: Context) : View(context) {
     private val band = EdgeBand(intArrayOf(Color.rgb(139, 61, 255), Color.rgb(214, 92, 255), Color.rgb(104, 58, 255), Color.rgb(176, 122, 255), Color.rgb(88, 40, 230), Color.rgb(222, 140, 255), Color.rgb(139, 61, 255)))
     private val dp = resources.displayMetrics.density
     private val calm = context.getSystemService(PowerManager::class.java).isPowerSaveMode
+    /** How strong it is while up: it steps back when the owner takes over. */
+    var level = 1f; set(v) { field = v; if (target > 0f && !running) { running = true; last = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
+    private var strong = 1f
+    val lagging get() = late > 22f
     private var shown = 0f; private var target = 0f; private var t = 0f; private var last = 0L; private var running = false; private var flash = 0f
     var gone: () -> Unit = {}
     private val frame = object : Choreographer.FrameCallback {
@@ -121,11 +124,11 @@ private class EdgeLight(context: Context) : View(context) {
             // The job comes first: on a phone that's falling behind, the light takes fewer pictures and leaves the time to the app being opened.
             if (last != 0L) late += ((n - last - due) / 1e6f - 17f).coerceIn(0f, 150f).let { (it - late) * (if (it > late) 0.5f else 0.2f) }
             val dt = if (last == 0L) 0.033f else ((n - last) / 1e9f).coerceIn(0.001f, 0.25f); last = n
-            t += dt; shown += (target - shown) * min(1f, dt * 7f); flash = max(0f, flash - dt * 1.6f)
+            t += dt; shown += (target - shown) * min(1f, dt * 7f); flash = max(0f, flash - dt * 1.6f); strong += (level - strong) * min(1f, dt * 6f)
             if (target == 0f && shown < 0.015f) { shown = 0f; running = false; visibility = GONE; gone(); return }
             invalidate()
             due = (if (shown > 0.97f && target == 1f && flash == 0f) 46_000_000L else 30_000_000L) + (late * 3f).toLong().coerceAtMost(200) * 1_000_000L
-            if (calm && flash == 0f && kotlin.math.abs(target - shown) < 0.01f) { running = false; return }
+            if (calm && flash == 0f && kotlin.math.abs(target - shown) < 0.01f && kotlin.math.abs(level - strong) < 0.02f) { running = false; return }
             Choreographer.getInstance().postFrameCallbackDelayed(this, (due / 1_000_000L - 12).coerceAtLeast(0))
         }
     }
@@ -134,27 +137,7 @@ private class EdgeLight(context: Context) : View(context) {
     fun show(on: Boolean) { target = if (on) 1f else 0f; if (on) { visibility = VISIBLE } else { flash = 0.6f }; if (!running) { running = true; last = 0L; Choreographer.getInstance().postFrameCallback(frame) } }
     val lit get() = target > 0f
     override fun onDetachedFromWindow() { running = false; super.onDetachedFromWindow() }
-    override fun onDraw(c: Canvas) = band.draw(c, width, height, dp, t * 46f, shown * (0.86f + 0.14f * sin(t * 2.1f)) + flash * shown * 0.2f, 0.62f + 0.22f * sin(t * 1.7f) + flash * 0.4f)
-}
-
-/** JARVIS's own arrow: black with a white rim, so it shows on any page. Drawn once; only moved after that. */
-private class Arrow(context: Context) : View(context) {
-    private val dp = resources.displayMetrics.density
-    private val shape = Path().apply { moveTo(0f, 0f); lineTo(0.6f, 20.4f); lineTo(5.3f, 16.1f); lineTo(9.1f, 24.6f); lineTo(12.9f, 22.9f); lineTo(9.2f, 14.6f); lineTo(15.4f, 14.1f); close() }
-    private val rim = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Color.WHITE; strokeWidth = 3.4f; strokeJoin = Paint.Join.ROUND; setShadowLayer(3.2f, 0.6f, 1.7f, Color.argb(120, 0, 0, 0)) }
-    private val body = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.BLACK; style = Paint.Style.FILL_AND_STROKE; strokeWidth = 0.9f; strokeJoin = Paint.Join.ROUND }
-    init { setLayerType(LAYER_TYPE_HARDWARE, null) }
-    override fun onDraw(c: Canvas) { c.translate(PAD * dp, PAD * dp); c.scale(dp * SIZE, dp * SIZE); c.drawPath(shape, rim); c.drawPath(shape, body) }
-    companion object { const val PAD = 6f; const val SIZE = 1.18f; const val BOX = 44f }
-}
-
-/** The ring that spreads from a tap. */
-private class Ripple(context: Context) : View(context) {
-    private val dp = resources.displayMetrics.density
-    private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(70, 150, 80, 255) }
-    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.6f * dp; color = Color.rgb(168, 96, 255) }
-    init { setLayerType(LAYER_TYPE_HARDWARE, null); alpha = 0f }
-    override fun onDraw(c: Canvas) { val r = width / 2f - 2 * dp; c.drawCircle(width / 2f, height / 2f, r, fill); c.drawCircle(width / 2f, height / 2f, r, line) }
+    override fun onDraw(c: Canvas) = band.draw(c, width, height, dp, t * 46f, strong * shown * (0.86f + 0.14f * sin(t * 2.1f)) + flash * shown * 0.2f, 0.62f + 0.22f * sin(t * 1.7f) + flash * 0.4f)
 }
 
 /** What JARVIS writes and draws, stroke by stroke, like a marker on glass: purple with a white edge, readable on any page. */
@@ -202,11 +185,14 @@ private class Glass(context: Context) : View(context) {
 private suspend fun play(a: Animator, ms: Long) { withTimeoutOrNull(ms + 400) { suspendCancellableCoroutine<Unit> { k -> a.addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(x: Animator) { if (k.isActive) k.resume(Unit) } }); k.invokeOnCancellation { a.cancel() }; a.start() } } ?: a.end() }
 
 class Stage(private val eyes: JarvisAccessibility) {
+    private companion object { const val HALO = 74f }
     private val dp = eyes.resources.displayMetrics.density
     private val wm = eyes.getSystemService(WindowManager::class.java)
     private val main = Handler(eyes.mainLooper)
     private var pane: FrameLayout? = null
     private var light: EdgeLight? = null; private var arrow: Arrow? = null; private var ripple: Ripple? = null; private var glass: Glass? = null
+    private var halo: Halo? = null; private var tail: Tail? = null; private var lock: Lock? = null; private var caption: Caption? = null
+    private var hx = 0f; private var hy = 0f; private var flight: ValueAnimator? = null
     private val here = IntArray(2)
     private var x = 0f; private var y = 0f
     val written: Boolean get() = glass?.empty == false
@@ -226,48 +212,132 @@ class Stage(private val eyes: JarvisAccessibility) {
         val all = FrameLayout.LayoutParams.MATCH_PARENT
         glass = Glass(eyes).also { p.addView(it, all, all) }
         light = EdgeLight(eyes).also { it.visibility = View.GONE; it.gone = { tidy() }; p.addView(it, all, all) }
+        tail = Tail(eyes).also { p.addView(it, all, all) }
+        lock = Lock(eyes).also { p.addView(it, 1, 1) }
+        halo = Halo(eyes).also { p.addView(it, (HALO * dp).toInt(), (HALO * dp).toInt()) }
         ripple = Ripple(eyes).also { p.addView(it, (54 * dp).toInt(), (54 * dp).toInt()) }
+        caption = Caption(eyes).also { p.addView(it, (260 * dp).toInt(), (32 * dp).toInt()) }
         arrow = Arrow(eyes).also { it.alpha = 0f; p.addView(it, (Arrow.BOX * dp).toInt(), (Arrow.BOX * dp).toInt()) }
-        val m = eyes.resources.displayMetrics; x = m.widthPixels * 0.62f; y = m.heightPixels * 0.6f
+        val m = eyes.resources.displayMetrics; x = m.widthPixels * 0.62f; y = m.heightPixels * 0.6f; hx = x; hy = y
         pane = p
         return true
     }
 
     /** Takes the pane away as soon as there's nothing on it. */
     private fun tidy() { if (light?.lit == true || written || (arrow?.alpha ?: 0f) > 0.01f) return; close() }
-    fun close() { pane?.let { v -> runCatching { wm.removeView(v) } }; pane = null; light = null; arrow = null; ripple = null; glass = null }
+    fun close() { pane?.let { v -> runCatching { wm.removeView(v) } }; flight?.cancel(); flight = null; pane = null; light = null; arrow = null; ripple = null; glass = null; halo = null; tail = null; lock = null; caption = null }
 
     /** The purple light, on while JARVIS works. The arrow leaves with it. */
     fun work(on: Boolean) = main.post {
-        if (on) { if (open()) light?.show(true) } else if (pane != null) { light?.show(false); arrow?.animate()?.alpha(0f)?.setDuration(260)?.withEndAction { tidy() }?.start() }
+        if (on) { if (open()) { light?.level = 1f; light?.show(true) } }
+        else if (pane != null) { light?.show(false); leave(260) }
         android.util.Log.i("JarvisStage", if (on) "light on" else "light off")
+    }
+
+    private fun leave(ms: Long) {
+        flight?.cancel(); flight = null; halo?.breathe(false); ripple?.countdown(0); tail?.clear()
+        for (v in listOf(halo, lock, caption)) v?.animate()?.alpha(0f)?.setDuration(ms)?.start()
+        arrow?.animate()?.alpha(0f)?.setDuration(ms)?.withEndAction { tidy() }?.start()
     }
 
     private fun place(v: View, px: Float, py: Float, off: Float) { v.translationX = px - here[0] - off; v.translationY = py - here[1] - off }
 
-    /** Glides to a place on the screen: quick over a long way, unhurried over a short one, and never in a dead straight line. */
-    suspend fun glide(tx: Float, ty: Float) = withContext(Dispatchers.Main) {
+    /** Puts the arrow at a point, its light a little behind it and its words beside it, inside the screen. */
+    private fun move(px: Float, py: Float, follow: Float = 1f) {
+        val a = arrow ?: return; x = px; y = py; place(a, px, py, Arrow.PAD * dp)
+        hx += (px + 5 * dp - hx) * follow; hy += (py + 9 * dp - hy) * follow; halo?.let { place(it, hx, hy, HALO / 2 * dp) }
+        caption?.let { c -> val w = pane?.width?.toFloat()?.takeIf { it > 0 } ?: return; val h = pane!!.height.toFloat(); val lx = px - here[0]; val ly = py - here[1]
+            val right = lx + 24 * dp; c.translationX = (if (right + c.wide < w - 8 * dp) right else lx - c.wide - 10 * dp).coerceIn(8 * dp, max(8 * dp, w - c.wide - 8 * dp)); c.translationY = (if (ly + 24 * dp + c.tall < h - 12 * dp) ly + 24 * dp else ly - c.tall - 14 * dp).coerceAtLeast(8 * dp) }
+    }
+
+    private fun appear() {
+        val a = arrow ?: return; a.animate().cancel(); a.animate().startDelay = 0
+        if (a.alpha < 0.05f) { a.typing = false; a.rotation = 0f; a.scaleX = 1f; a.scaleY = 1f; hx = x; hy = y; move(x, y) }
+        a.alpha = 1f; halo?.let { if (it.alpha < 1f) it.animate().alpha(1f).setDuration(160).start() }
+    }
+
+    /** What JARVIS is doing, in a few words beside the arrow. [busy]: it's thinking, so its light breathes. */
+    fun say(words: String, busy: Boolean = false) = main.post {
+        if (light?.lit != true) return@post
+        val c = caption ?: return@post; appear()
+        c.say(words, busy); halo?.breathe(busy); move(x, y); c.animate().cancel(); c.animate().alpha(1f).setDuration(120).start()
+        if (busy) arrow?.typing = false
+    }
+
+    /** The owner's hand is on the screen: JARVIS steps back and waits. */
+    fun yours(on: Boolean) = main.post {
+        if (light?.lit != true) return@post
+        light?.level = if (on) 0.35f else 1f
+        if (on) { flight?.cancel(); halo?.breathe(false); lock?.alpha = 0f; ripple?.countdown(0); caption?.say("Yours", false); caption?.animate()?.alpha(1f)?.setDuration(120)?.start(); arrow?.animate()?.alpha(0.4f)?.setDuration(160)?.start() } else appear()
+        android.util.Log.i("JarvisStage", if (on) "yours" else "back to work")
+    }
+
+    /** The breath before a message goes: a ring that runs down round the arrow's tip. */
+    fun breath(ms: Long) = main.post {
+        val r = ripple ?: return@post
+        if (ms > 0) { appear(); place(r, x, y, 27 * dp); caption?.say("Sending. Say wait to hold it", false); android.util.Log.i("JarvisStage", "breath $ms ms") }
+        r.countdown(ms)
+    }
+
+    /**
+     * Glides to a place on the screen, on a slight bend like a hand would, leaning into the way and landing softly.
+     * [box] is what's about to be touched: a frame closes round it. [travel] stretches or shortens the way there.
+     */
+    suspend fun glide(tx: Float, ty: Float, box: Rect? = null, typing: Boolean = false, travel: Float = 1f) = withContext(Dispatchers.Main) {
         if (!open()) return@withContext
-        val a = arrow ?: return@withContext; val off = Arrow.PAD * dp
-        if (a.alpha < 0.05f) { place(a, x, y, off); a.scaleX = 1f; a.scaleY = 1f }
-        a.animate().cancel(); a.alpha = 1f
-        val far = hypot(tx - x, ty - y) / dp
-        val ms = (190 + far * 0.36f).toLong().coerceIn(200, 440)
-        play(AnimatorSet().apply { playTogether(
-            ObjectAnimator.ofFloat(a, View.TRANSLATION_X, tx - here[0] - off).apply { interpolator = PathInterpolator(0.30f, 0.05f, 0.12f, 1f) },
-            ObjectAnimator.ofFloat(a, View.TRANSLATION_Y, ty - here[1] - off).apply { interpolator = PathInterpolator(0.42f, 0f, 0.16f, 1f) }); duration = ms }, ms)
+        val a = arrow ?: return@withContext; appear(); flight?.cancel(); halo?.breathe(false)
+        val x0 = x; val y0 = y; val dx = tx - x0; val dy = ty - y0; val way = hypot(dx, dy); val far = way / dp
+        lock?.let { l -> l.animate().cancel(); l.animate().startDelay = 0; l.alpha = 0f }
+        if (typing) a.typing = false
+        if (far > 3f) {
+            // The bend: to the side the arrow would swing from, less for a short hop.
+            val bend = min(way * 0.17f, 84 * dp); val cx = (x0 + tx) / 2 + dy / way * bend * (if (dx >= 0) 1 else -1); val cy = (y0 + ty) / 2 - kotlin.math.abs(dx) / way * bend
+            val ms = ((165 + far * 0.34f) * travel).toLong().coerceIn(130, 900); val rich = light?.lagging != true
+            var px = x0; var py = y0; var lean = 0f
+            withTimeoutOrNull(ms + 400) { suspendCancellableCoroutine<Unit> { k ->
+                flight = ValueAnimator.ofFloat(0f, 1f).apply { duration = ms; interpolator = PathInterpolator(0.34f, 0.02f, 0.14f, 1f)
+                    addUpdateListener { val f = it.animatedValue as Float; val u = 1 - f; val nx = u * u * x0 + 2 * u * f * cx + f * f * tx; val ny = u * u * y0 + 2 * u * f * cy + f * f * ty
+                        // Leaning: more the faster it goes, upright again by the time it lands.
+                        lean += (((nx - px) / dp * 0.9f).coerceIn(-17f, 17f) - lean) * 0.45f; a.rotation = lean * min(1f, u * 3f); val quick = min(1f, hypot(nx - px, ny - py) / dp / 34f); a.scaleX = 1f - 0.08f * quick; a.scaleY = 1f + 0.06f * quick
+                        px = nx; py = ny; move(nx, ny, 0.42f); if (rich) tail?.add(nx - here[0], ny - here[1])
+                        // It has arrived for the eye before the last soft millimetres, and the tap needn't wait for those.
+                        if (f > 0.985f && k.isActive) k.resume(Unit) }
+                    addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(z: Animator) { if (k.isActive) k.resume(Unit) } }); start() }
+                k.invokeOnCancellation { main.post { flight?.cancel() } } } }
+            android.util.Log.i("JarvisStage", "arrow at ${tx.toInt()},${ty.toInt()} in $ms ms")
+        } else android.util.Log.i("JarvisStage", "arrow at ${tx.toInt()},${ty.toInt()} in 0 ms")
         x = tx; y = ty
-        android.util.Log.i("JarvisStage", "arrow at ${tx.toInt()},${ty.toInt()} in $ms ms")
+        if (typing) { a.typing = true; a.rotation = 0f }
+        val m = eyes.resources.displayMetrics
+        if (box != null && box.width() > 8 && box.height() in 9 until m.heightPixels / 3) lock?.let { l ->
+            val q = (5 * dp).toInt(); l.layoutParams = FrameLayout.LayoutParams(box.width() + 2 * q, box.height() + 2 * q); l.translationX = (box.left - here[0] - q).toFloat(); l.translationY = (box.top - here[1] - q).toFloat()
+            l.scaleX = 1.07f; l.scaleY = 1.12f; l.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(110).withEndAction { l.animate().alpha(0f).setStartDelay(260).setDuration(220).start() }.start()
+        }
     }
 
     /** The press itself: the arrow dips and a ring spreads. It doesn't hold the tap up. */
     fun press(long: Boolean = false) = main.post {
         val a = arrow ?: return@post; val r = ripple ?: return@post
-        a.pivotX = Arrow.PAD * dp; a.pivotY = Arrow.PAD * dp
-        a.animate().scaleX(0.82f).scaleY(0.82f).setDuration(80).withEndAction { a.animate().scaleX(1f).scaleY(1f).setStartDelay(if (long) 500 else 0).setDuration(160).withEndAction(null).start() }.start()
-        place(r, x, y, 27 * dp); r.animate().cancel(); r.scaleX = 0.25f; r.scaleY = 0.25f; r.alpha = 1f
+        a.animate().cancel(); a.animate().startDelay = 0; a.animate().scaleX(0.8f).scaleY(0.8f).rotation(0f).setDuration(70).withEndAction { a.animate().scaleX(1f).scaleY(1f).setStartDelay(if (long) 500 else 0).setDuration(170).start() }.start()
+        r.countdown(0); place(r, x, y, 27 * dp); r.scaleX = 0.25f; r.scaleY = 0.25f; r.alpha = 1f
         r.animate().scaleX(1.25f).scaleY(1.25f).alpha(0f).setDuration(if (long) 800 else 420).start()
     }
+
+    /** The text bar runs along the box as the words go in. */
+    fun typed(letters: Int, right: Float) = main.post {
+        val to = min(x + letters * 7.5f * dp, right - 12 * dp); if (to <= x) return@post; val from = x
+        flight?.cancel(); flight = ValueAnimator.ofFloat(from, to).apply { duration = (120 + letters * 9L).coerceAtMost(460); interpolator = LinearInterpolator(); addUpdateListener { move(it.animatedValue as Float, y, 0.6f) }; start() }
+    }
+
+    /** The arrow pulls the page the way a finger would, while it scrolls. */
+    fun pull(down: Boolean, travel: Float) = main.post {
+        if (!open()) return@post; appear(); halo?.breathe(false); val m = eyes.resources.displayMetrics; val mid = m.heightPixels * 0.55f; val sx = m.widthPixels * 0.78f; val d = 92 * dp * (if (down) 1 else -1)
+        val x0 = x; val y0 = y; flight?.cancel()
+        flight = ValueAnimator.ofFloat(0f, 1f).apply { duration = (430 * travel).toLong(); interpolator = LinearInterpolator()
+            addUpdateListener { val f = it.animatedValue as Float
+                if (f < 0.38f) { val e = PULL.getInterpolation(f / 0.38f); move(x0 + (sx - x0) * e, y0 + (mid + d - y0) * e, 0.5f) } else { val e = PULL.getInterpolation((f - 0.38f) / 0.62f); move(sx, mid + d - 2 * d * e, 0.4f); tail?.add(x - here[0], y - here[1]) } }; start() }
+    }
+    private val PULL = PathInterpolator(0.3f, 0f, 0.2f, 1f)
 
     /** Hides everything for a moment, for a picture JARVIS takes to think with. */
     fun hidden(on: Boolean) { pane?.visibility = if (on) View.INVISIBLE else View.VISIBLE }
@@ -278,7 +348,8 @@ class Stage(private val eyes: JarvisAccessibility) {
         if (!open()) return@withContext
         val g = glass ?: return@withContext; val m = eyes.resources.displayMetrics; val w = m.widthPixels.toFloat(); val h = max(m.heightPixels, pane!!.height).toFloat()
         val was = light?.lit == true; val seat = ++clears
-        fun pen(px: Float, py: Float) { arrow?.let { a -> x = px + here[0]; y = py + here[1]; place(a, x, y, Arrow.PAD * dp) } }
+        fun pen(px: Float, py: Float) = move(px + here[0], py + here[1], 0.5f)
+        caption?.animate()?.alpha(0f)?.setDuration(80)?.start()
         val b = box?.let { RectF(it).apply { offset(-here[0].toFloat(), -here[1].toFloat()) } }
         if (ink.mark == InkMark.WRITE || b == null) {
             val wide = (w - 56 * dp).toInt(); val size = when { ink.text.length < 24 -> 40f; ink.text.length < 70 -> 31f; else -> 24f }; val tall = g.height(ink.text, wide, size)
@@ -292,7 +363,7 @@ class Stage(private val eyes: JarvisAccessibility) {
                 g.write(ink.text, left, top, wide, size, true, ::pen) }
         }
         android.util.Log.i("JarvisStage", "drew ${ink.mark.name.lowercase()}")
-        if (!was) { delay(350); if (light?.lit != true) arrow?.animate()?.alpha(0f)?.setDuration(300)?.start() }
+        if (!was) { delay(350); if (light?.lit != true) leave(300) }
         // Nothing stays for ever if it's forgotten.
         main.postDelayed({ if (clears == seat && written) { wipe(); eyes.inkPill(false) } }, if (ink.mark == InkMark.WRITE) 5 * 60_000L else 60_000L)
     }
