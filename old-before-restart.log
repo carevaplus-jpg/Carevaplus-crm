@@ -1,0 +1,10 @@
+12-25 18:51:07.724  3696  3696 I JarvisLive: start: scroll through the settings forever
+12-25 18:51:07.741  3696  3696 I JarvisStage: light on
+12-25 18:51:07.901  3696  3696 I JarvisLive: panel: Aa at 786 207
+12-25 18:51:08.583  3696  3696 I JarvisLive: look: 486 ms, 27 things
+12-25 18:51:09.254  3696  3696 I JarvisLive: step 1: scroll down
+12-25 18:51:10.257  3696  3696 I JarvisLive: look: 224 ms, 31 things
+12-25 18:51:11.047  3696  3696 I JarvisLive: step 2: scroll down
+12-25 18:51:11.122  3696  3696 I JarvisLive: touch: mine, flags 2048, tool 0, 31 ms ago
+12-25 18:51:13.307  3696  3696 I JarvisLive: look: 898 ms, 30 things
+12-25 18:51:13.951  3696  3696 I JarvisLive: step 3: scroll down
