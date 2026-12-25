@@ -1,8 +1,17 @@
-# JARVIS 3.3.0
+# JARVIS 3.4.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. The code in this folder is under the MIT licence; see `NOTICE.md` for the parts that aren't.
+
+## New in 3.4.0: working in the open, whatever you ask
+
+- **The light and the arrow for everything on the phone.** Opening an app, a message, a switch, an alarm, music, a search: each shows what JARVIS is doing beside the arrow, and how it went. The show runs beside the work and doesn't hold it up. With Screen access off it still comes up, from "Display over other apps".
+- **It stays.** The light is up from the first moment of a job to the last word about it. A job that stops early says why on the panel, with Try again. If Android restarts Screen access in the middle of a job, the light and the panel come back with it; if Android takes it away, or closes JARVIS in the middle of a job, JARVIS says so.
+- **Jobs from their own words.** "Open Settings, open Display and turn on Dark theme" is done step by step with no thought in between. When a page isn't as the words say, the brain goes on from there. "Open Instagram and follow ..." is one job now, not two apps to open.
+- **Straight to work.** A job in an app you name starts at once instead of being talked over first, and an app is worked in as soon as its page is still. Fast is the usual speed; it's one tap to slow down.
+- **A press by eye.** Where an app's buttons can't be read, a brain that can see says where to press, and the arrow goes there. Paying and deleting still wait for a yes.
+- **Where Android doesn't let it work:** apps that hide their screen (many bank and payment apps), password and PIN boxes, the lock screen, and the Claude, ChatGPT and Figma apps, whose terms leave the inside to you. JARVIS says so instead of trying.
 
 ## New in 3.3.0: a livelier cursor, and work that flows
 

@@ -66,10 +66,10 @@ class Showcase(private val context: Context, private val e: Engine, private val 
 
     fun finish(n: Int, end: String = "") {
         if (n < 0) return
-        synchronized(this) { open-- }
+        val last: Int; synchronized(this) { open = maxOf(0, open - 1); last = seat }
         if (end.isNotEmpty() && !e.liveRunning) { used?.say(end); used?.press(); JarvisAccessibility.instance?.let { if (!e.liveSessionOn && !e.activityVisible) it.panel.say(end) } }
         // It stays until the owner has seen, and heard, how it went; the next step takes it over without a blink.
-        scope.launch(Dispatchers.Main) { delay(if (end.isEmpty()) 250 else HOLD); if (end.isNotEmpty()) e.whileTalking(); if (synchronized(this@Showcase) { open <= 0 && (seat == n || end.isEmpty()) }) down() }
+        scope.launch(Dispatchers.Main) { delay(if (end.isEmpty() && last == n) 250 else HOLD); if (end.isNotEmpty() || last != n) e.whileTalking(); if (synchronized(this@Showcase) { open == 0 && seat == last }) down() }
     }
 
     private fun down() {

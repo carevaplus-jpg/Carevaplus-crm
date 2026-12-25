@@ -11,7 +11,7 @@ page() { adb shell input keyevent 3; adb shell am force-stop com.android.setting
 # What the log says of one job, in ms: light up, light gone, the end of the job.
 read_log() { adb logcat -d -v epoch -s JarvisStage JarvisLive JarvisGlow > "$OUT/$1.log"; python3 - "$OUT/$1.log" "$1" <<'PY' | tee -a "$OUT/stays.txt"
 import re, sys
-on = off = start = end = None; ends = ""; hands = lost = 0
+on = off = start = end = glow = dark = None; ends = ""; hands = lost = 0
 for l in open(sys.argv[1], errors="ignore"):
     m = re.match(r"\s*(\d+\.\d+)\s+\d+\s+\d+ \w (\w+)\s*: (.*)", l)
     if not m: continue
@@ -21,8 +21,10 @@ for l in open(sys.argv[1], errors="ignore"):
     if w.startswith("light off"): off = off or t
     if w.startswith("end:"): end = t; ends = w[5:60]
     if w == "yours": hands += 1
+    if tag == "JarvisGlow" and w == "show": glow = glow or t
+    if tag == "JarvisGlow" and w == "hide": dark = t
 f = lambda a, b: "never" if a is None else "still up" if b is None else "%d ms" % (b - a)
-print("%s: light stayed %s, job took %s, after the end %s, hands seen %d %s" % (sys.argv[2], f(on, off), f(start, end), f(end, off) if end else "-", hands, ends))
+print("%s: light stayed %s, job took %s, after the end %s, hands seen %d, listening glow %s. %s" % (sys.argv[2], f(on, off), f(start, end), f(end, off) if end else "-", hands, f(glow, dark), ends))
 PY
 }
 stay() { python3 - "$OUT/$1.log" <<'PY'
@@ -45,6 +47,8 @@ round() { local v=$1; adb uninstall $PKG >/dev/null 2>&1; adb install "$2" >/dev
   page; run "$v-one-press" "--es ask 'Press the Display row'" 9
   # 2. An app opened by its name.
   adb shell input keyevent 3; sleep 1; run "$v-open-app" "--es ask 'open Clock'" 7
+  # The same words the owner was given to try.
+  adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 1; run "$v-display" "--es ask 'open the Display settings'" 14; adb shell dumpsys activity activities | grep -m1 ResumedActivity | tee -a "$OUT/stays.txt"
   # 3. A job whose brain stops answering, and one that turns out to be done already.
   page; run "$v-brain-lost" "--es live 'the brain falls over'" 18; page; run "$v-done-at-once" "--es live 'is it already done'" 9
   # 4. An ordinary job, start to finish.
@@ -56,7 +60,7 @@ round() { local v=$1; adb uninstall $PKG >/dev/null 2>&1; adb install "$2" >/dev
 round old "$1"; round new "$2"
 adb logcat -d -b crash > "$OUT/crashes.txt"; kill $MOCK 2>/dev/null
 # This version: never gone in a moment, and there from start to finish.
-for n in one-press open-app brain-lost done-at-once whole-job; do s=$(stay "new-$n"); [ "$s" -ge 2400 ] || { echo "MISSING: $n stays in view ($s ms)" | tee -a "$OUT/problems.txt"; fail=1; }; done
+for n in one-press open-app display brain-lost done-at-once whole-job; do s=$(stay "new-$n"); [ "$s" -ge 2400 ] || { echo "MISSING: $n stays in view ($s ms)" | tee -a "$OUT/problems.txt"; fail=1; }; done
 [ "$(grep -c 'light on' "$OUT/new-restart.log")" -ge 1 ] || { echo "MISSING: the light after a restart" | tee -a "$OUT/problems.txt"; fail=1; }
 grep -q "Process: $PKG" "$OUT/crashes.txt" && { echo "MISSING: no crash" | tee -a "$OUT/problems.txt"; fail=1; }
 [ $fail = 0 ] && echo "ALL SEEN" > "$OUT/RESULT.txt" || echo "PROBLEMS" > "$OUT/RESULT.txt"; exit $fail
