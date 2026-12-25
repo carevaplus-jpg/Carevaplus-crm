@@ -88,9 +88,11 @@ class LivePanel(private val eyes: JarvisAccessibility) {
         words?.text = text; words?.maxLines = if (question) 5 else 2; core?.step(); onWords = talk; onWriting = writing
         if (question) { after?.visibility = View.GONE; write(false) }
         val into = if (question) under else side; val other = if (question) side else under
-        other?.removeAllViews(); under?.visibility = if (question) View.VISIBLE else View.GONE
+        if (other?.childCount != 0) other?.removeAllViews(); under?.visibility = if (question) View.VISIBLE else View.GONE
         val all = if (!question && talk != null) listOf(Button("Aa", false) { write(box?.visibility != View.VISIBLE) }) + buttons else buttons
         into?.let { r ->
+            // The same buttons stay where they are, so a press that's under way isn't lost when the words change.
+            if (r.childCount == all.size && all.indices.all { (r.getChildAt(it) as TextView).text == all[it].label }) { all.forEachIndexed { i, b -> r.getChildAt(i).setOnClickListener { b.click() } }; return@let }
             r.removeAllViews()
             all.forEach { b -> r.addView(pill(b).apply { if (b.label == "Aa") contentDescription = "Type to JARVIS" }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = px(8f) }) }
         }

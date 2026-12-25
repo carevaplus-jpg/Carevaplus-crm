@@ -690,10 +690,10 @@ class JarvisAccessibility : AccessibilityService() {
         v.nodes.any { it.viewId.contains("verbose_status") && it.text.equals("Preview", true) }
 
     private suspend fun gestureTap(x: Float, y: Float, ms: Long): Boolean {
-        mineUntil = android.os.SystemClock.uptimeMillis() + ms + 3_000
+        mineFrom = android.os.SystemClock.uptimeMillis(); mineUntil = mineFrom + ms + 3_000; android.util.Log.i("JarvisLive", "by gesture")
         val covered = withContext(Dispatchers.Main) { panel.covers(x, y).also { if (it) panel.through(true) } }
         if (covered) delay(60)
-        return try { sendTap(x, y, ms) } finally { mineUntil = android.os.SystemClock.uptimeMillis() + 700; if (covered) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { panel.through(false) } }
+        return try { sendTap(x, y, ms) } finally { mineUntil = android.os.SystemClock.uptimeMillis() + 60; if (covered) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { panel.through(false) } }
     }
 
     private suspend fun sendTap(x: Float, y: Float, ms: Long): Boolean = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
@@ -709,7 +709,7 @@ class JarvisAccessibility : AccessibilityService() {
     suspend fun tapAt(x: Float, y: Float): Boolean = gestureTap(x, y, 60)
 
     private suspend fun swipe(down: Boolean) {
-        mineUntil = android.os.SystemClock.uptimeMillis() + 3_000
+        mineFrom = android.os.SystemClock.uptimeMillis(); mineUntil = mineFrom + 3_000
         val m = resources.displayMetrics
         val x = m.widthPixels / 2f
         val (a, b) = if (down) m.heightPixels * 0.72f to m.heightPixels * 0.3f else m.heightPixels * 0.3f to m.heightPixels * 0.72f
@@ -722,7 +722,7 @@ class JarvisAccessibility : AccessibilityService() {
                 }, null)
             if (!sent && cont.isActive) cont.resumeWith(Result.success(Unit))
         }
-        mineUntil = android.os.SystemClock.uptimeMillis() + 500
+        mineUntil = android.os.SystemClock.uptimeMillis() + 60
     }
 
     /** Shows the owner where JARVIS is about to touch: its arrow glides there. */
@@ -782,12 +782,16 @@ class JarvisAccessibility : AccessibilityService() {
     fun hideLiveBar() { panel.hide() }
 
     /** JARVIS's own taps and swipes until this moment aren't the owner's. */
-    @Volatile private var mineUntil = 0L
+    @Volatile private var mineUntil = 0L; @Volatile private var mineFrom = 0L
     /** Android drops JARVIS's gesture the moment a real finger touches the glass. */
     private fun cutIn() { mineUntil = 0L; JarvisApp.engine.handOnScreen() }
     /** A touch somewhere outside the panel. Android gives no place for touches in other apps, only for JARVIS's own windows. */
     fun handSeen(e: android.view.MotionEvent) {
-        if (e.rawX != 0f || e.rawY != 0f || android.os.SystemClock.uptimeMillis() < mineUntil) return
+        val own = e.rawX != 0f || e.rawY != 0f
+        // Android marks a gesture that came from an accessibility service; the time it was made settles the rest, however late it's heard of.
+        val mine = e.flags and MADE_BY_ACCESS != 0 || e.eventTime in mineFrom..mineUntil
+        if (!own) android.util.Log.i("JarvisLive", "touch: ${if (mine) "mine" else "the owner's"}, flags ${e.flags}, tool ${e.getToolType(0)}, ${android.os.SystemClock.uptimeMillis() - e.eventTime} ms ago")
+        if (own || mine) return
         JarvisApp.engine.handOnScreen()
     }
 
@@ -866,6 +870,8 @@ class JarvisAccessibility : AccessibilityService() {
     }
 
     companion object {
+        /** MotionEvent.FLAG_IS_ACCESSIBILITY_EVENT, which Android doesn't list for apps. */
+        private const val MADE_BY_ACCESS = 0x800
         @Volatile var instance: JarvisAccessibility? = null
     }
 }

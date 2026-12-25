@@ -13,7 +13,6 @@ import android.graphics.Shader
 import android.graphics.Typeface
 import android.os.SystemClock
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import android.view.animation.LinearInterpolator
 import kotlin.math.hypot
 import kotlin.math.max
@@ -123,19 +122,15 @@ internal class Caption(context: Context) : View(context) {
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(200, 160, 255) }
     private val r = RectF(); private var from = 0L
     var words = ""; private set
-    private var busy = false; private var stretch: ValueAnimator? = null
+    private var busy = false;
     var wide = 0f; private set
-    /** How wide it will be once it has stretched: that's what has to fit on the screen. */
-    var full = 0f; private set
     val tall = 30f * dp
     init { alpha = 0f }
     fun say(text: String, busy: Boolean) {
         if (text == words && busy == this.busy) return
         val t = if (ink.measureText(text) <= 210 * dp) text else text.take(ink.breakText(text, true, 200 * dp, null)).trim() + "…"
         if (busy && !this.busy) from = SystemClock.uptimeMillis()
-        words = t; this.busy = busy; val to = ink.measureText(t) + (if (busy) 46 else 24) * dp; full = to; stretch?.cancel()
-        // The pill stretches to its new words instead of jumping.
-        if (alpha < 0.05f || wide == 0f) wide = to else stretch = ValueAnimator.ofFloat(wide, to).apply { duration = 140; interpolator = DecelerateInterpolator(); addUpdateListener { wide = it.animatedValue as Float; invalidate() }; start() }
+        words = t; this.busy = busy; wide = ink.measureText(t) + (if (busy) 46 else 24) * dp
         contentDescription = t; invalidate()
     }
     override fun onDraw(c: Canvas) {

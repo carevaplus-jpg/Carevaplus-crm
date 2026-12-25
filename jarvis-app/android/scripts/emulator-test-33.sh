@@ -37,6 +37,7 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $P
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12
+clear() { adb logcat -d | grep -E 'Jarvis(Stage|Live|Brain|Needs)|AndroidRuntime' >> "$OUT/log.txt"; adb logcat -c; }
 M=http://10.0.2.2:8097
 film() { adb shell "rm -f /sdcard/$1.mp4"; timeout 100 "$ADB" shell "screenrecord --size 540x1200 --bit-rate 8000000 --time-limit $2 /sdcard/$1.mp4" & FILM=$!; sleep 1; }
 cut_film() { adb shell pkill -INT screenrecord; wait $FILM 2>/dev/null; sleep 2; adb pull "/sdcard/$1.mp4" "$OUT/$1.mp4" >/dev/null; }
@@ -46,7 +47,7 @@ access; send "--es planbase $M"
 tap "content-desc:Connections"; sleep 3; find_tap "ChatGPT"; sleep 2; find_tap "Continue with ChatGPT"
 for i in 1 2 3 4 5 6; do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 2; break; }; done; done
 wait_log "plan sign-in: true" 30; sleep 2
-chat() { adb shell am start -a android.intent.action.VIEW -d "$M/chat?$1" com.android.chrome >/dev/null; sleep 7; dump; cp /tmp/ui.xml "$OUT/chat.xml"; grep -q "start at six" /tmp/ui.xml || { for w in "Use without an account" "Accept & continue" "No thanks" "Not now" "Got it"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 3; }; done; }; access; adb logcat -c; }
+chat() { adb shell am start -a android.intent.action.VIEW -d "$M/chat?$1" com.android.chrome >/dev/null; sleep 7; dump; cp /tmp/ui.xml "$OUT/chat.xml"; grep -q "start at six" /tmp/ui.xml || { for w in "Use without an account" "Accept & continue" "No thanks" "Not now" "Got it"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 3; }; done; }; access; clear; }
 
 # 1. Write and send, all on one thought: the text bar, the frame, the breath, the tap.
 chat 1; film chat 40; send "--es live 'tell Ravi I am running late'"; for i in 1 2 3 4 5 6 7 8 9 10 11 12; do shot 10-chat-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
@@ -57,13 +58,13 @@ dump; grep -q "start without me" /tmp/ui.xml || miss "the message is on the page
 chat 2; send "--es live 'tell Ravi I am running late'"; wait_log "JarvisLive: breath" 40; adb shell input tap $((W/2)) $((H*30/100)); wait_log "JarvisLive: yours" 5; shot 12-yours; wait_log "JarvisLive: end: Finished: .*held it back" 40; sleep 1; dump; [ "$(grep -o "start without me" /tmp/ui.xml | wc -l)" -le 2 ] || miss "a held message isn't sent"; grep -E 'class="android.view.View".*start without me|text="I.m running late, start without me".*TextView' /tmp/ui.xml | head -2 >> "$OUT/notes.txt"
 
 # 3. The app named in the words is opened before the brain has said anything.
-adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; adb logcat -c; : > "$OUT/mark.txt"; a=$(grep -c "plan model" "$OUT/openai.txt"); film job 45
+adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; clear; : > "$OUT/mark.txt"; a=$(grep -c "plan model" "$OUT/openai.txt"); film job 45
 send "--es live 'open the Display settings'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-job-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
 wait_log "JarvisLive: end: Finished" 40; adb logcat -d | grep -m1 "step 1: open Settings" || miss "opened Settings first"; b=$(grep -c "plan model" "$OUT/openai.txt"); note "thoughts for the Display job: $((b-a))"; [ $((b-a)) -le 4 ] || miss "at most four thoughts (it took $((b-a)))"; sleep 2; cut_film job
 
 # 4. A hand on the screen in the middle of a job: it gives way, then goes on. Then a word typed on the panel, and the speed.
-adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; adb logcat -c; film hand 45; send "--es live 'scroll through the settings forever'"; wait_log "JarvisLive: step 3" 40
-adb shell input swipe $((W*30/100)) $((H*70/100)) $((W*30/100)) $((H*55/100)) 300; wait_log "JarvisLive: yours" 5; shot 30-yours; wait_log "JarvisLive: mine again" 10; adb logcat -c; wait_log "JarvisLive: step" 15; shot 31-back
+adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; clear; film hand 45; send "--es live 'scroll through the settings forever'"; wait_log "JarvisLive: step 3" 40
+adb shell input swipe $((W*30/100)) $((H*70/100)) $((W*30/100)) $((H*55/100)) 300; wait_log "JarvisLive: yours" 5; shot 30-yours; wait_log "JarvisLive: mine again" 10; clear; wait_log "JarvisLive: step" 15; shot 31-back
 D=$(adb shell wm density | tail -1 | grep -oE "[0-9]+"); S=$(adb shell dumpsys window | grep -oE "statusBars.*frame=\[0,0\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE "[0-9]+\]$" | tr -d ']'); S=${S:-128}; dpx() { echo $(( $1 * D / 160 )); }
 adb shell dumpsys window windows | grep -A6 "JARVIS panel" | grep -E "frame|Frame" | head -3 | tee -a "$OUT/notes.txt"
 adb shell input tap $(( (W + 400*D/160 < W*2 ? (W + 400*D/160)/2 : W - 10*D/160) - $(dpx 112) )) $(( S + $(dpx 32) )); sleep 2; shot 32-panel-open; adb shell input text "go%sfaster"; sleep 1; shot 33-panel-typed; adb shell input keyevent 66; sleep 2; shot 34-panel-sent
@@ -74,7 +75,7 @@ adb logcat -d | grep -E "JarvisStage|JarvisLive" | tail -60 >> "$OUT/notes.txt"
 # 5. The settings for it.
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3; home; tap "content-desc:Settings"; sleep 3; for i in $(seq 1 25); do dump; grep -q "How quickly I work" /tmp/ui.xml && break; down; done; down; shot 40-settings; expect "Steady"; expect "A breath before I send"
 
-adb logcat -d | grep -E "Jarvis(Stage|Live|Brain)" > "$OUT/log.txt"; adb logcat -d -b crash > "$OUT/crashes.txt"
+adb logcat -d | grep -E "Jarvis(Stage|Live|Brain)" >> "$OUT/log.txt"; adb logcat -d -b crash > "$OUT/crashes.txt"
 grep -q "Process: $PKG" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"
 adb logcat -d | grep "ANR in $PKG" | tee -a "$OUT/crashes.txt" | grep -q . && miss "JARVIS never stalls"
 kill $OAI 2>/dev/null
