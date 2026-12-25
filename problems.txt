@@ -1,0 +1,6 @@
+MISSING: 8:00 AM
+MISSING: Tell me the time
+MISSING: tap target 'content-desc:Conversation'
+MISSING: what time is it
+MISSING: tap target 'content-desc:Look with the camera'
+MISSING: tap target 'content-desc:Settings'

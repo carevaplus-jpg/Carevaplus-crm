@@ -1,0 +1,18 @@
+mock: chat model=qwen3:8b stream=True
+mock: mission -> {"name": "Quotation", "output": "answer", "parts": [{"id": 1 
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: mission -> The website is 2,999 and two apps are 15,000.50 each. 
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: mission ->  make_pdf
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: mission -> The quotation is saved: Saved "Quotation for website and app 
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: mission -> {"report": "The quotation is ready, sir. It comes to 37,760  
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
