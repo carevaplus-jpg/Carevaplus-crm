@@ -64,6 +64,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -150,7 +151,9 @@ fun HoloTop(title: String, sub: String = "", onBack: (() -> Unit)?, backIcon: Im
     Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 8.dp).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
         if (onBack != null) { HoloIconButton(backIcon ?: JIcons.Back, "Back", onBack); Spacer(Modifier.width(14.dp)) }
         Column(Modifier.weight(1f)) {
-            Text(title, color = J.text, fontSize = 23.sp, letterSpacing = 1.2.sp, fontWeight = FontWeight.Light, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // A heading is large already, so with large letters it grows only a little and keeps its last word.
+            val scale = LocalDensity.current.fontScale
+            Text(title, color = J.text, fontSize = (23f * minOf(scale, 1.1f) / scale).sp, letterSpacing = if (scale > 1.15f) 0.sp else 1.2.sp, fontWeight = FontWeight.Light, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (sub.isNotBlank()) Text(sub, color = tint.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         end()

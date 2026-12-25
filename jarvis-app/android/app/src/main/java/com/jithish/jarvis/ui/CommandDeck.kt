@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -173,17 +172,17 @@ private fun Table(f: CommandFace, open: List<Mission>, colour: Map<Long, Color>,
         val high = (maxWidth * 0.86f).coerceAtMost(450.dp); val centre = 0.42f
         // The way of each line of light is worked out once, and only its glow moves.
         Box(Modifier.fillMaxWidth().height(high).drawWithCache { val cy = size.height * centre; val beams = beams(size, density, ring, names, cy); onDrawBehind { table(clock.value, ring, names, shown, cy, beams) } })
-        Column(Modifier.fillMaxWidth().offset(y = high * centre - 38.dp).height(76.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Box(Modifier.fillMaxWidth().height(high * centre * 2), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (all == 0) Text(if (open.isEmpty()) "READY" else "PLANNING", color = J.text, fontSize = 13.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Medium)
             else { Row(verticalAlignment = Alignment.Bottom) { Text("$done", color = J.text, fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.Light); Text("/$all", color = J.text2, fontSize = 18.sp, lineHeight = 30.sp, fontWeight = FontWeight.Light) }
                 Text(if (busy > 0) "$busy AT ONCE" else "PARTS DONE", color = J.cyan, fontSize = 10.5.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold) }
-        }
+        } }
     }
     // The brains' names stand under their own sockets.
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
         if (shown.isEmpty()) Text("No brain is set up yet. Add a free key in Settings.", color = J.amber, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         shown.forEachIndexed { i, l -> Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(names[i], color = if (l.restsUntil > 0) J.text3 else J.text, fontSize = 11.5.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text(names[i], color = if (l.restsUntil > 0) J.text3 else J.text, fontSize = 11.5.sp, lineHeight = 14.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(when { l.restsUntil > 0 -> "rests to\n${MissionTalk.clock(l.restsUntil).replace(" ", "\u00A0")}"; l.busy > 0 -> "working"; else -> "ready" }, color = if (l.restsUntil > 0) J.amber else if (l.busy > 0) J.cyan else J.text3, fontSize = 10.5.sp, lineHeight = 13.sp, textAlign = TextAlign.Center, maxLines = 2, softWrap = false)
         } }
     }
@@ -195,28 +194,34 @@ private const val DEG = (PI / 180).toFloat()
 /** How many pieces of a line its spark lights up behind it. */
 private const val SPARK = 12f
 
-private class Beam(val tint: Color, val seed: Float, val way: Path, val dots: List<Offset>)
+private class Beam(val tint: Color, val seed: Float, val live: Boolean, val way: Path, val dots: List<Offset>)
 
 private fun sockets(size: Size, density: Float, n: Int): List<Offset> { val pad = 10 * density; val wide = (size.width - 2 * pad) / n.coerceAtLeast(1); return List(n) { Offset(pad + wide * (it + 0.5f), size.height - 11 * density) } }
 
 /** Each working part's line: up from its brain, on to an orbit round the ring, along it the short way, and in to the part. */
 private fun beams(size: Size, density: Float, ring: List<Piece>, names: List<String>, cy: Float): List<Beam> {
     val c = Offset(size.width / 2, cy); val r = cy * 0.80f; val thick = r * 0.17f; val socket = sockets(size, density, names.size); val used = HashMap<Int, Int>()
-    return ring.mapNotNull { p -> val s = p.step ?: return@mapNotNull null; if (s.state != StepState.Working || p.still) return@mapNotNull null
-        val i = names.indexOf(s.brain); if (i < 0) return@mapNotNull null
+    fun beam(i: Int, mid0: Float, tint: Color, seed: Float, live: Boolean): Beam {
         val nth = used.merge(i, 1, Int::plus)!! - 1; val a = Offset(socket[i].x + (if (nth == 0) 0f else if (nth % 2 == 1) 3.2f else -3.2f) * density, socket[i].y); val orbit = r * (1.17f + 0.030f * ((i + nth * 2) % 4))
         fun at(deg: Float, rad: Float) = Offset(c.x + cos(deg * DEG) * rad, c.y + sin(deg * DEG) * rad)
-        val mid = (p.from + p.sweep / 2).let { d -> var x = d; while (x < -90f) x += 360f; while (x > 270f) x -= 360f; x }
+        val mid = mid0.let { d -> var x = d; while (x < -90f) x += 360f; while (x > 270f) x -= 360f; x }
         // Where it joins the orbit: as near below its own socket as the orbit goes.
-        val side = ((a.x - c.x) / orbit).coerceIn(-0.93f, 0.93f); val join = 90f - (asin(side) / DEG)
+        val side = ((a.x - c.x) / orbit).coerceIn(-0.80f, 0.80f); val join = 90f - (asin(side) / DEG)
         val dots = mutableListOf<Offset>(); val j = at(join, orbit); val turn = if (mid < join) -1f else 1f
         val lead = (a.y - j.y).coerceAtLeast(8 * density); val k1 = Offset(a.x, a.y - lead * 0.55f); val k2 = Offset(j.x - turn * -sin(join * DEG) * lead * 0.45f, j.y - turn * cos(join * DEG) * lead * 0.45f)
-        for (k in 0..14) { val q = k / 14f; val u = 1 - q; dots += Offset(u * u * u * a.x + 3 * u * u * q * k1.x + 3 * u * q * q * k2.x + q * q * q * j.x, u * u * u * a.y + 3 * u * u * q * k1.y + 3 * u * q * q * k2.y + q * q * q * j.y) }
+        fun curve(b1: Offset, b2: Offset, to: Offset, n: Int) { for (k in 0..n) { val q = k / n.toFloat(); val u = 1 - q; dots += Offset(u * u * u * a.x + 3 * u * u * q * b1.x + 3 * u * q * q * b2.x + q * q * q * to.x, u * u * u * a.y + 3 * u * u * q * b1.y + 3 * u * q * q * b2.y + q * q * q * to.y) } }
+        fun done() = Beam(tint, seed, live, Path().apply { moveTo(dots[0].x, dots[0].y); dots.drop(1).forEach { lineTo(it.x, it.y) } }, dots)
+        // Nearly above its own socket: straight in.
+        if (!live || kotlin.math.abs(mid - join) < 16f) { val e = at(mid, r + thick * 0.52f); curve(Offset(a.x, a.y - (a.y - e.y) * 0.60f), at(mid, r * 1.30f), e, 20); return done() }
+        curve(k1, k2, j, 14)
         // Round the orbit, and in with a small bend.
         val bend = 7f; val far = kotlin.math.abs(mid - join); if (far > bend) { val n = ((far - bend) / 3f).toInt().coerceAtLeast(1); for (k in 1..n) dots += at(join + turn * (far - bend) * k / n, orbit) }
         val e0 = dots.last(); val e1 = at(mid, orbit); val e2 = at(mid, r + thick * 0.52f); for (k in 1..7) { val q = k / 7f; val u = 1 - q; dots += Offset(u * u * e0.x + 2 * u * q * e1.x + q * q * e2.x, u * u * e0.y + 2 * u * q * e1.y + q * q * e2.y) }
-        Beam(p.tint, s.id * 0.23f, Path().apply { moveTo(dots[0].x, dots[0].y); dots.drop(1).forEach { lineTo(it.x, it.y) } }, dots)
+        return done()
     }
+    // With nothing on, every brain is joined to the empty ring, waiting.
+    if (ring.isEmpty()) return names.indices.map { beam(it, 90f + (names.size / 2f - it - 0.5f) * 30f, J.cyan, 0f, false) }
+    return ring.mapNotNull { p -> val s = p.step ?: return@mapNotNull null; val i = names.indexOf(s.brain); if (s.state != StepState.Working || p.still || i < 0) null else beam(i, p.from + p.sweep / 2, p.tint, s.id * 0.23f, true) }
 }
 
 private fun DrawScope.table(t: Float, ring: List<Piece>, names: List<String>, lanes: List<LaneView>, cy: Float, beams: List<Beam>) {
@@ -229,12 +234,13 @@ private fun DrawScope.table(t: Float, ring: List<Piece>, names: List<String>, la
     for (k in 0 until 72) { val long = k % 6 == 0; val d = k * 5f; drawLine(Color.White.copy(alpha = if (long) 0.26f else 0.11f), at(d, r * 0.69f), at(d, r * (if (long) 0.655f else 0.672f)), px) }
     arc(J.cyan.copy(alpha = 0.22f), 0f, 360f, r * 0.80f, px)
     if (working) { arc(J.cyan.copy(alpha = 0.75f), t * 40f, 46f, r * 0.80f, 2 * px, StrokeCap.Round); arc(J.cyan.copy(alpha = 0.40f), 180f - t * 26f, 70f, r * 0.74f, px, StrokeCap.Round) }
-    if (ring.isEmpty()) arc(Color.White.copy(alpha = 0.10f), 0f, 360f, r, thick)
+    if (ring.isEmpty()) for (k in 0 until 24) { arc(J.cyan.copy(alpha = 0.10f), k * 15f + 0.9f, 13.2f, r, thick); arc(J.cyan.copy(alpha = 0.40f), k * 15f + 0.9f, 13.2f, r - thick * 0.48f, px) }
 
     // Sockets along the bottom, one for each brain.
     val wide = (size.width - 20.dp.toPx()) / names.size.coerceAtLeast(1); val socket = sockets(size, density, names.size)
     // The lines of light, under the ring; a spark runs along each from the brain to its part.
     for (b in beams) {
+        if (!b.live) { drawPath(b.way, b.tint.copy(alpha = 0.26f), style = Stroke(px, cap = StrokeCap.Round, join = StrokeJoin.Round)); continue }
         drawPath(b.way, b.tint.copy(alpha = 0.12f), style = Stroke(6 * px, cap = StrokeCap.Round, join = StrokeJoin.Round)); drawPath(b.way, b.tint.copy(alpha = 0.62f), style = Stroke(1.5f * px, cap = StrokeCap.Round, join = StrokeJoin.Round))
         val n = b.dots.size - 1; val head = ((t * 0.62f + b.seed) % 1f) * (n + SPARK); for (k in 1..n) { val back = head - k; if (back < 0 || back > SPARK) continue; val hot = 1 - back / SPARK
             drawLine(lerp(b.tint, Color.White, 0.9f * hot).copy(alpha = hot), b.dots[k - 1], b.dots[k], (1.5f + 1.6f * hot) * px) }
