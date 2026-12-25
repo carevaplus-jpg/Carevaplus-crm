@@ -1,0 +1,28 @@
+--------- beginning of main
+12-25 21:54:42.904  3774  3884 I JarvisMission: Working: Waiting, Waiting
+12-25 21:54:42.954  3774  3884 I JarvisMission: note: Split into 2 parts.
+12-25 21:54:42.955  3774  3884 I JarvisMission: Working: Working, Waiting
+12-25 21:54:49.077  3774  3889 I JarvisMission: Working: Done, Waiting
+12-25 21:54:49.127  3774  3889 I JarvisMission: Working: Done, Working
+12-25 21:54:55.171  3774  3889 I JarvisMission: Working: Done, Done
+12-25 21:54:55.181  3774  3889 I JarvisMission: Checking: Done, Done
+12-25 21:54:56.996  3774  3889 I JarvisMission: Done: Done, Done
+12-25 21:54:57.179  3774  3889 I JarvisMission: times: 2 parts, together 1, work 12160 ms, clock 12212 ms, whole 16285 ms
+12-25 21:55:31.243  3774  3885 I JarvisMission: Working: Waiting, Waiting
+12-25 21:55:31.339  3774  3885 I JarvisMission: note: Split into 2 parts.
+12-25 21:55:31.340  3774  3885 I JarvisMission: Working: Working, Waiting
+12-25 21:55:37.479  3774  3885 I JarvisMission: Working: Done, Waiting
+12-25 21:55:38.462  3774  3885 I JarvisMission: Working: Done, Working
+12-25 21:55:44.997  3774  3884 I JarvisMission: Working: Done, Done
+12-25 21:55:45.243  3774  3884 I JarvisMission: Checking: Done, Done
+12-25 21:55:46.952  3774  3885 I JarvisMission: Done: Done, Done
+12-25 21:55:47.005  3774  3885 I JarvisMission: times: 2 parts, together 1, work 12253 ms, clock 13655 ms, whole 17807 ms
+12-25 21:56:21.179  3774  4815 I JarvisMission: Working: Waiting, Waiting
+12-25 21:56:21.238  3774  4815 I JarvisMission: note: Split into 2 parts.
+12-25 21:56:21.238  3774  4815 I JarvisMission: Working: Working, Waiting
+12-25 21:56:27.292  3774  3885 I JarvisMission: Working: Done, Waiting
+12-25 21:56:27.699  3774  3885 I JarvisMission: Working: Done, Working
+12-25 21:56:33.760  3774  3884 I JarvisMission: Working: Done, Done
+12-25 21:56:33.766  3774  3884 I JarvisMission: Checking: Done, Done
+12-25 21:56:35.427  3774  3884 I JarvisMission: Done: Done, Done
+12-25 21:56:35.451  3774  3884 I JarvisMission: times: 2 parts, together 1, work 12074 ms, clock 12517 ms, whole 16341 ms
