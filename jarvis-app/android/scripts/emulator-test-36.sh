@@ -21,8 +21,9 @@ ask() { echo "ask: $1"; send "--es ask '$1'"; }
 ticks() { adb shell cat /proc/$(adb shell pidof $PKG | tr -d '\r')/stat | awk '{print $14+$15}'; }
 cpu() { local a=$(ticks) t=$(date +%s%3N); sleep "$2"; local b=$(ticks) u=$(date +%s%3N); put "$1 cpu_pct $(awk "BEGIN{printf \"%.1f\", ($b-$a)*1000/($u-$t)}")"; }
 mem() { put "$1 mem_kb $(adb shell dumpsys meminfo $PKG | grep -m1 -E "TOTAL PSS|TOTAL" | grep -oE "[0-9]+" | head -1)"; }
-centre() { adb shell am start -n $PKG/.ui.MainActivity --ez missions true >/dev/null; sleep 2; }
+centre() { adb shell am start -n $PKG/.ui.MainActivity --ez missions true >/dev/null; sleep 2; top; }
 read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
+top() { for k in 1 2; do adb shell input swipe $((W/2)) $((H*30/100)) $((W/2)) $((H*85/100)) 200; done; sleep 1; }
 up() { for k in $(seq 1 ${1:-1}); do adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*30/100)) 400; sleep 1; done; }
 
 python3 "$HERE/mock-brains.py" 8036 > "$OUT/brains.txt" 2>&1 & BRAINS=$!
@@ -36,29 +37,32 @@ adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
 for i in 1 2 3 4 5 6; do look; grep -q "Command" /tmp/ui.xml && break; sleep 5; done; sleep 3; shot 01-home
 send "--es lanes $(echo $B | sed s/127.0.0.1/10.0.2.2/) --ei n 4"; sleep 1
 
+cpu home_front 10
+
 # 1. The command centre with nothing to do: how it looks, and what it costs to leave open.
 tap "Command"; sleep 4; shot 02-nothing-on; expect "Ready for a big job"; expect "Tell me the job"
-cpu centre_idle 20; mem centre_idle
+sleep 4; cpu centre_idle 20; mem centre_idle; adb shell dumpsys gfxinfo $PKG reset >/dev/null
 
 # 2. One big job, split into parts that run together, filmed.
 mark; adb shell screenrecord --bit-rate 8000000 --time-limit 60 /sdcard/film.mp4 & FILM=$!
 sleep 1; ask "plan the opening of a small tea shop"
 wait_log "note: Split into 8 parts, 6 of them at once" 20; sleep 3; shot 03-one-job; sleep 3; shot 04-one-job-later; expect "at work now|AT ONCE"
-sleep 2; ask "start a mission to compare three phones for travel"; sleep 7; shot 05-two-jobs; expect "2 jobs"
+ask "start a mission to compare three phones for travel"; sleep 3; shot 05-two-jobs; expect "2 jobs"
 cpu centre_working 10; mem centre_working
 wait_log "times: 8 parts" 120; wait_log "times: 4 parts" 90; wait $FILM; adb pull /sdcard/film.mp4 "$OUT/film.mp4" >/dev/null 2>&1
 adb logcat -d -s JarvisMission | grep "times:" | sed 's/.*times: /two at once: /' | tee -a "$OUT/numbers.txt"
 put "asked at the same moment: $(curl -s $B/seen)"
-sleep 2; centre; shot 06-finished; expect "Open the document"; up 1; shot 07-finished-below
+adb shell dumpsys gfxinfo $PKG | head -20 > "$OUT/frames-centre.txt"
+sleep 2; centre; shot 06-finished; expect "Three phones compared"; up 2; tap "Tea shop opening"; sleep 1; up 1; shot 07-finished-below; expect "Open the document"
 adb shell ls "/sdcard/Download/JARVIS/" | tee "$OUT/downloads.txt"; grep -qi "tea shop" "$OUT/downloads.txt" || miss "the document in Downloads"; adb pull "/sdcard/Download/JARVIS/." "$OUT/files" >/dev/null 2>&1
 
 # 3. The same job alone, on four brains and then on one, to see what the others bring.
 for n in 4 1; do curl -s $B/calm >/dev/null; sleep 61; send "--es lanes http://10.0.2.2:8036 --ei n $n"; mark; ask "plan the opening of a small tea shop"; wait_log "times: 8 parts" 240; adb logcat -d -s JarvisMission | grep "times:" | sed "s/.*times: /$n brain(s): /" | tee -a "$OUT/numbers.txt"; done
-curl -s $B/calm >/dev/null; send "--es lanes http://10.0.2.2:8036 --ei n 4"
+curl -s $B/calm >/dev/null; send "--es lanes http://10.0.2.2:8036 --ei n 4"; sleep 61
 
 # 4. One brain reaches its limit in the middle: the part goes on in another, and the job says so.
-curl -s "$B/spend?model=120b&for=900" >/dev/null; mark; ask "start a mission to compare three phones for travel"
-wait_log "note: .*(limit|busy).*Another brain took over" 40; centre; shot 08-another-brain; expect "rests to"; wait_log "Done: Done" 90
+curl -s "$B/spend?model=120b&for=100" >/dev/null; mark; ask "start a mission to compare three phones for travel"
+wait_log "note: .*(limit|busy).*Another brain took over" 40; centre; shot 08-another-brain; expect "rests to"; wait_log "Done: Done" 90; sleep 30
 
 # 5. Told what to do in the middle: how is it going, pause, go on, change, stop.
 curl -s $B/calm >/dev/null; mark; ask "plan the opening of a small tea shop"; wait_log "Working: .*Working" 25; sleep 2
@@ -73,7 +77,7 @@ adb shell input keyevent 3; sleep 1; adb shell dumpsys battery unplug; adb shell
 wait_log "sleeping: goes on in" 90; adb shell dumpsys deviceidle get deep | tee -a "$OUT/doze.txt"; adb shell dumpsys power | grep -i "jarvis:mission" > "$OUT/wakelock-asleep.txt"; [ -s "$OUT/wakelock-asleep.txt" ] && miss "the processor let go while the job sleeps"
 cpu asleep 20
 wait_log "going on: Resting" 200; adb shell dumpsys deviceidle get deep | tee -a "$OUT/doze.txt"; wait_log "Done: Done" 120
-adb logcat -d -s JarvisMission | grep -E "sleeping|going on|times" | sed 's/.*JarvisMission: /asleep: /' | tee -a "$OUT/numbers.txt"
+sleep 3; adb logcat -d -s JarvisMission | grep -E "sleeping|going on|times" | sed 's/.*JarvisMission: /asleep: /' | tee -a "$OUT/numbers.txt"
 adb shell dumpsys deviceidle unforce >/dev/null; adb shell dumpsys battery reset; adb shell input keyevent 224; adb shell wm dismiss-keyguard; sleep 2; shot 12-after-sleep
 
 # 7. Closed by Android in the middle: it goes on where it was, and nothing is done twice.

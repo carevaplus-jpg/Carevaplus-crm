@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.jithish.jarvis.core.DailyRoutine
+import com.jithish.jarvis.core.JobClock
 import com.jithish.jarvis.core.LaneView
 import com.jithish.jarvis.core.Mission
 import com.jithish.jarvis.core.MissionRunner
@@ -124,11 +125,14 @@ fun CommandDeck(f: CommandFace, a: CommandActs, inset: Modifier) {
             Box(Modifier.padding(horizontal = 18.dp)) { HoloTop("Command centre", headline(open), a.back) { HoloIconButton(JIcons.Plus, "New job", a.tell) } }
             Table(f, open, colour, clock)
             Column(Modifier.padding(horizontal = 18.dp)) {
+                // With nothing on, the work that was just finished comes first; a job that waits for the owner's word comes before the others.
+                val fresh = if (open.isEmpty()) past.maxByOrNull { it.end }?.takeIf { f.now - it.end < 12 * 3_600_000L } else null
+                if (fresh != null) { DoneCard(fresh, true, a); Spacer(Modifier.height(12.dp)) }
                 if (open.isEmpty()) Welcome(a)
-                open.forEachIndexed { i, m -> HoloRise(i) { JobCard(m, colour[m.id] ?: J.cyan, f.now, a) }; Spacer(Modifier.height(12.dp)) }
+                open.sortedBy { if (it.stage == MissionStage.Asking || it.steps.any { s -> s.state == StepState.Held }) 0 else if (it.running) 1 else 2 }.forEachIndexed { i, m -> HoloRise(i) { JobCard(m, colour[m.id] ?: J.cyan, f.now, a) }; Spacer(Modifier.height(12.dp)) }
                 if (open.isNotEmpty() && open.size < 4) HoloButton("Give me another job", Modifier.fillMaxWidth(), J.cyan, filled = false, icon = JIcons.Mic, onClick = a.tell)
                 if (f.tv != null || f.biz.isNotEmpty()) { HoloSection("Your house and business", J.cyan); f.tv?.let { TvTile(it, a); Spacer(Modifier.height(10.dp)) }; BizTiles(f.biz, a) }
-                if (past.isNotEmpty()) { HoloSection("Finished", J.violet); past.forEachIndexed { i, m -> DoneCard(m, i == 0 && open.isEmpty(), a); Spacer(Modifier.height(10.dp)) } }
+                (past - setOfNotNull(fresh)).let { l -> if (l.isNotEmpty()) { HoloSection("Finished", J.violet); l.forEach { m -> DoneCard(m, false, a); Spacer(Modifier.height(10.dp)) } } }
                 Times(f, a)
                 Spacer(Modifier.height(40.dp))
             }
@@ -180,12 +184,13 @@ private fun Table(f: CommandFace, open: List<Mission>, colour: Map<Long, Color>,
                 Text(if (busy > 0) "$busy AT ONCE" else "PARTS DONE", color = J.cyan, fontSize = 10.5.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold) }
         } }
     }
-    // The brains' names stand under their own sockets.
+    // The brains' names stand under their own sockets. One whose part is reading a page is still at work on it.
+    fun at(i: Int) = shown[i].busy > 0 || ring.any { !it.still && it.step?.state == StepState.Working && it.step.brain == names[i] }
     Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp)) {
         if (shown.isEmpty()) Text("No brain is set up yet. Add a free key in Settings.", color = J.amber, fontSize = 13.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         shown.forEachIndexed { i, l -> Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(names[i], color = if (l.restsUntil > 0) J.text3 else J.text, fontSize = 11.5.sp, lineHeight = 14.sp, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(when { l.restsUntil > 0 -> "rests to\n${MissionTalk.clock(l.restsUntil).replace(" ", "\u00A0")}"; l.busy > 0 -> "working"; else -> "ready" }, color = if (l.restsUntil > 0) J.amber else if (l.busy > 0) J.cyan else J.text3, fontSize = 10.5.sp, lineHeight = 13.sp, textAlign = TextAlign.Center, maxLines = 2, softWrap = false)
+            Text(when { l.restsUntil > 0 -> "rests to\n${MissionTalk.clock(l.restsUntil).replace(" ", "\u00A0")}"; at(i) -> "working"; else -> "ready" }, color = if (l.restsUntil > 0) J.amber else if (at(i)) J.cyan else J.text3, fontSize = 10.5.sp, lineHeight = 13.sp, textAlign = TextAlign.Center, maxLines = 2, softWrap = false)
         } }
     }
     if (f.lanes.size > shown.size) Text("and ${f.lanes.size - shown.size} more ${if (f.lanes.size - shown.size == 1) "brain" else "brains"}", color = J.text3, fontSize = 10.5.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 3.dp))
@@ -261,7 +266,7 @@ private fun DrawScope.table(t: Float, ring: List<Piece>, names: List<String>, la
         }
     }
     // The sockets themselves.
-    socket.forEachIndexed { i, o -> val l = lanes[i]; val lit = ring.firstOrNull { !it.still && it.step?.state == StepState.Working && it.step.brain == names[i] }?.tint
+    socket.forEachIndexed { i, o -> val l = lanes[i]; val lit = ring.firstOrNull { !it.still && it.step?.state == StepState.Working && it.step.brain == names[i] }?.tint ?: if (l.busy > 0) J.cyan else null
         val tint = lit ?: if (l.restsUntil > 0) J.amber else Color.White
         drawLine(Color.White.copy(alpha = 0.12f), Offset(o.x - wide * 0.34f, o.y + 6 * px), Offset(o.x + wide * 0.34f, o.y + 6 * px), px)
         if (lit != null) drawCircle(tint.copy(alpha = 0.22f), 11 * px, o); drawCircle(ink, 6 * px, o); drawCircle(tint.copy(alpha = if (lit != null) 1f else if (l.restsUntil > 0) 0.7f else 0.35f), 6 * px, o, style = Stroke(1.6f * px)); if (lit != null) drawCircle(lerp(tint, Color.White, 0.5f), 2.8f * px, o) }
@@ -315,9 +320,7 @@ private fun ChangeBox(text: String, set: (String) -> Unit, tint: Color, say: () 
 /** Every part on one clock: bars that lie over each other were worked on at the same moment. */
 @Composable
 private fun TimeLanes(m: Mission, tint: Color, now: Long) {
-    val first = m.steps.filter { it.from > 0 }.minOfOrNull { it.from } ?: now
-    val last = (if (m.running || m.steps.any { it.state == StepState.Working }) now else m.steps.maxOf { maxOf(it.to, it.from) }).coerceAtLeast(first + 4_000)
-    val whole = (last - first).toFloat()
+    val line = JobClock(m.steps, now)
     m.steps.forEach { s ->
         val c = when (s.state) { StepState.Failed -> J.amber; StepState.Held -> Color.White; else -> tint }
         Column(Modifier.fillMaxWidth().padding(vertical = 5.dp).semantics(mergeDescendants = true) {}) {
@@ -329,7 +332,7 @@ private fun TimeLanes(m: Mission, tint: Color, now: Long) {
             }
             Canvas(Modifier.fillMaxWidth().padding(top = 4.dp).height(5.dp)) {
                 val y = size.height / 2; drawLine(Color.White.copy(alpha = 0.09f), Offset(0f, y), Offset(size.width, y), size.height * 0.4f, StrokeCap.Round)
-                if (s.from > 0) { val x0 = (s.from - first) / whole * size.width; val x1 = ((if (s.to > 0) s.to else now) - first) / whole * size.width; val w = maxOf(x1, x0 + size.height)
+                if (s.from > 0 && s.state != StepState.Waiting && s.state != StepState.Held) { val x0 = line.at(s.from) * size.width; val x1 = line.at(if (s.to > 0) s.to else now) * size.width; val w = maxOf(x1, x0 + size.height)
                     drawLine(c.copy(alpha = if (s.state == StepState.Working) 1f else 0.72f), Offset(x0 + size.height / 2, y), Offset((w - size.height / 2).coerceAtLeast(x0 + size.height / 2), y), size.height, StrokeCap.Round)
                     if (s.state == StepState.Working) drawCircle(Color.White, size.height * 0.62f, Offset(w - size.height / 2, y)) }
             }

@@ -119,6 +119,7 @@ class WebLookup(
     suspend fun ask(question: String, today: LocalDate = LocalDate.now(), long: Boolean = false): String = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
         if (!available) return@withContext NO_KEY
         // 3.6.0: each model has a free limit of its own, so when one is used up the other searches.
+        var back = Long.MAX_VALUE
         for ((i, model) in listOf(MODEL, SPARE).withIndex()) {
             val req = Request.Builder().url(baseUrl.trimEnd('/') + "/chat/completions").header("Authorization", "Bearer $key")
                 .post(body(question, today, long, model).toString().toRequestBody("application/json".toMediaType())).build()
@@ -126,9 +127,10 @@ class WebLookup(
                 val r = http.newCall(req).await()
                 r.use {
                     val text = r.body?.string().orEmpty()
+                    if (r.code == 429) r.header("retry-after")?.trim()?.toDoubleOrNull()?.toLong()?.let { back = minOf(back, it + 1) }
                     if (r.code == 429 && i == 0) null
                     else if (!r.isSuccessful) when (r.code) {
-                        429 -> LIMIT
+                        429 -> limit(back)
                         401, 403 -> "Groq didn't accept the key for web search."
                         else -> "Web search didn't work just now (error ${r.code})."
                     } else {
@@ -139,13 +141,17 @@ class WebLookup(
                 }
             } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { "I couldn't reach web search just now." } ?: continue
         }
-        LIMIT
+        limit(back)
     }
 
     companion object {
         const val MODEL = "openai/gpt-oss-120b"
         const val SPARE = "openai/gpt-oss-20b"
         const val LIMIT = "The free web search limit is used up for now."
+        /** With the time it's back, when the service said so. */
+        fun limit(seconds: Long): String = if (seconds == Long.MAX_VALUE) LIMIT else LIMIT + if (seconds < 100) " Try again in $seconds seconds." else " Try again in ${(seconds + 59) / 60} minutes."
+        /** How long until searching works again, in milliseconds, read back from [limit]. */
+        fun back(said: String): Long? = Regex("""Try again in (\d+) (seconds|minutes)""").find(said)?.let { it.groupValues[1].toLong() * if (it.groupValues[2] == "seconds") 1000 else 60_000 }
         const val NO_KEY = "Live web answers need a free Groq key. Add one in Settings."
     }
 }

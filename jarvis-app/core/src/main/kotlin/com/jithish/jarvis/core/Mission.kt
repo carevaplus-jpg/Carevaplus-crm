@@ -40,7 +40,7 @@ data class MissionStep(
     /** Belongs in the finished document. */ val show: Boolean = true,
     /** Holds words from the web, a message or a file: nothing that comes after may take them for the owner's. */ val read: Boolean = false,
     /** Has already done something that can't simply be done again, like sending a message. */ val acted: Boolean = false,
-    /** Not before this time, and how often it has had to wait. */ val restUntil: Long = 0, val rests: Int = 0,
+    /** Not before this time, and how often it has had to wait. */ val restUntil: Long = 0, val rests: Int = 0, /** What stands over its text in the finished document. */ val head: String = "",
 )
 
 enum class MissionStage { Planning, Working, Checking, Done, Stopped, Failed, /** 3.6.0 */ Paused, /** Every free brain is at its limit; it goes on by itself. */ Resting, /** Only parts that need the owner's word are left. */ Asking }
@@ -147,10 +147,10 @@ class MissionRunner(
         fun heed(r: Rein) {
             when (r) {
                 is Rein.Change -> set(note("You added: ${r.text}").copy(changes = m.changes + r.text))
-                is Rein.Screen -> if (r.ok) set(step(r.part) { if (it.state == StepState.Held) it.copy(state = StepState.Waiting, note = YOURS) else it }) else set(step(r.part) { if (it.state == StepState.Held) it.copy(state = StepState.Failed, note = "You didn't want your screen used for it.") else it })
+                is Rein.Screen -> if (r.ok) set(step(r.part) { if (it.state == StepState.Held) it.copy(state = StepState.Waiting, from = 0, to = 0, note = YOURS) else it }) else set(step(r.part) { if (it.state == StepState.Held) it.copy(state = StepState.Failed, note = "You didn't want your screen used for it.") else it })
                 Rein.Pause -> { pausing = true
                     // What is only thinking or reading stops at once; a part that has already sent or changed something finishes first.
-                    for (s in m.steps) if (s.state == StepState.Working && !s.acted) { live.remove(s.id)?.cancel(); set(step(s.id) { it.copy(state = StepState.Waiting, note = "", brain = "") }) }
+                    for (s in m.steps) if (s.state == StepState.Working && !s.acted) { live.remove(s.id)?.cancel(); set(step(s.id) { it.copy(state = StepState.Waiting, from = 0, to = 0, note = "", brain = "") }) }
                     live.remove(PLAN)?.cancel(); live.remove(CHECK)?.cancel()
                 }
             }
@@ -216,7 +216,7 @@ class MissionRunner(
                             is Out.Failed -> set(step(n.id) { it.copy(state = StepState.Failed, note = o.why.take(300), read = o.read, to = now()) })
                             is Out.Rest -> { val s = m.steps.first { it.id == n.id }
                                 if (s.rests >= RESTS) set(step(n.id) { it.copy(state = StepState.Failed, note = "I waited $RESTS times and ${o.why}.", to = now()) })
-                                else { set(step(n.id) { it.copy(state = StepState.Waiting, restUntil = o.until, rests = it.rests + if (Lanes.OFFLINE in o.why) 0 else 1, note = "Waiting: ${o.why}", brain = "") }); set(note("\"${s.title}\" waits until ${hour(o.until)}: ${o.why}.")) } }
+                                else { set(step(n.id) { it.copy(state = StepState.Waiting, from = 0, to = 0, restUntil = o.until, rests = it.rests + if (Lanes.OFFLINE in o.why) 0 else 1, note = "Waiting: ${o.why}", brain = "") }); set(note("\"${s.title}\" waits until ${hour(o.until)}: ${o.why}.")) } }
                             Out.NoKeys -> { noKeys = true; set(step(n.id) { it.copy(state = StepState.Failed, note = "No brain is set up.", to = now()) }); live.keys.toList().forEach { live.remove(it)?.cancel() } }
                         } }
                     is News.Again -> { live.remove(AGAIN) ?: continue
@@ -228,7 +228,7 @@ class MissionRunner(
                             while (true) { val more = m.steps.filter { s -> s.id !in redo && !s.acted && s.needs.any { it in redo } }.map { it.id }; if (more.isEmpty()) break; redo += more }
                             val drop = m.steps.filter { it.id in r.drop && !it.acted && it.id !in redo }.map { it.id }.toSet()
                             (redo + drop).forEach { live.remove(it)?.cancel() }
-                            set(m.copy(steps = m.steps.filterNot { it.id in drop }.map { s -> (if (s.id in redo) s.copy(state = StepState.Waiting, note = "", rests = 0, restUntil = 0) else s).copy(needs = s.needs - drop) } + r.add.map { it.step() }))
+                            set(m.copy(steps = m.steps.filterNot { it.id in drop }.map { s -> (if (s.id in redo) s.copy(state = StepState.Waiting, from = 0, to = 0, note = "", rests = 0, restUntil = 0) else s).copy(needs = s.needs - drop) } + r.add.map { it.step() }))
                             val k = redo.size + r.add.size; set(note(if (k == 0) "Nothing had to be done again for that." else "$k ${if (k == 1) "part is" else "parts are"} being done for that."))
                         }
                         extra = false }
@@ -253,7 +253,7 @@ class MissionRunner(
 
     /** The plan as the brain gave it. */
     data class Planned(val name: String, val output: String, val parts: List<Part>) {
-        data class Part(val id: Int, val title: String, val kind: PartKind, val needs: List<Int>, val show: Boolean) { fun step() = MissionStep(title, id = id, kind = kind, needs = needs, show = show) }
+        data class Part(val id: Int, val title: String, val kind: PartKind, val needs: List<Int>, val show: Boolean, val head: String = "") { fun step() = MissionStep(title, id = id, kind = kind, needs = needs, show = show, head = head) }
     }
     data class Replan(val redo: Set<Int>, val drop: Set<Int>, val add: List<Planned.Part>)
 
@@ -262,7 +262,7 @@ class MissionRunner(
             Msg.system("You plan jobs for JARVIS, an assistant on an Android phone. Now: ${stamp()}. JARVIS has several brains that work at the same time.\n" +
                 "Split the owner's job into 2 to 8 parts that together finish it. Parts that don't need each other's results run at the same time, so make as many of those as makes sense, and let a part need another only when it can't be done without its result. A job that is really one thing is one part.\n" + KINDS +
                 "Don't add parts the owner didn't ask for, and none for confirming with the owner or for making the final file: the parts' texts are put together into one document by the app. Where the owner's own business figures would be needed, you can't see them; the text leaves a marked gap for the owner to fill.\n" +
-                "Answer with only JSON: {\"name\": \"2 to 4 words for the job\", \"output\": \"document, list or answer\", \"parts\": [{\"id\": 1, \"title\": \"under 50 characters, starting with a verb\", \"kind\": \"look\", \"needs\": [], \"show\": false}, {\"id\": 2, \"title\": \"...\", \"kind\": \"write\", \"needs\": [1], \"show\": true}]}. show is true when the part's text belongs in what the owner gets. Write titles in the owner's language."),
+                "Answer with only JSON: {\"name\": \"2 to 4 words for the job\", \"output\": \"document, list or answer\", \"parts\": [{\"id\": 1, \"title\": \"under 50 characters, starting with a verb\", \"heading\": \"1 to 4 words over its text, like Menu or Starting costs\", \"kind\": \"look\", \"needs\": [], \"show\": false}, {\"id\": 2, \"title\": \"...\", \"heading\": \"...\", \"kind\": \"write\", \"needs\": [1], \"show\": true}]}. show is true when the part's text belongs in what the owner gets. Write titles and headings in the owner's language."),
             Msg.user((m.goal + m.changes.joinToString("") { "\nAlso: $it" }).take(4000))), temperature = 0.2, maxTokens = 1200, onMove = { f, why -> news.trySend(News.Moved(moved(f, "the planning", why))) })
         return when (r) {
             is Lanes.Answer.Ok -> News.Plan(planned(r.result.text, m.goal), null)
@@ -348,7 +348,9 @@ class MissionRunner(
         for (n in 0..waits.size) {
             val out = web.withPermit { guard.run(more) }
             if (WebLookup.LIMIT !in out) return out
-            waits.getOrNull(n)?.let { delay(it) }
+            val back = WebLookup.back(out)
+            if (back != null && back > Lanes.SHORT) return Out.Rest(now() + back, "the free web searches are used up for now")
+            waits.getOrNull(n)?.let { delay(back ?: it) }
         }
         return Out.Rest(now() + 15 * 60_000, "the free web searches are used up for now")
     }
@@ -407,7 +409,10 @@ class MissionRunner(
 
         /** After a pause, a sleep or a restart: a part that was cut off starts again, unless it had already sent or changed something. */
         fun woken(m: Mission): Mission = m.copy(end = 0, steps = m.steps.mapIndexed { i, s -> val x = if (s.id == 0) s.copy(id = i + 1) else s
-            if (x.state != StepState.Working) x else if (x.acted) x.copy(state = StepState.Failed, note = "It was cut off after it had begun, so I didn't do it a second time. Please check it.") else x.copy(state = StepState.Waiting, note = "", brain = "") })
+            if (x.state != StepState.Working) x else if (x.acted) x.copy(state = StepState.Failed, note = "It was cut off after it had begun, so I didn't do it a second time. Please check it.") else x.copy(state = StepState.Waiting, from = 0, to = 0, note = "", brain = "") })
+
+        /** "Work out the starting costs" as a heading: "Starting costs". */
+        fun bare(title: String): String = title.replace(Regex("""^(?:write|look up|look for|find out|find|work out|plan|make|draft|prepare|create|research|list|set|design|gather|collect)\s+(?:(?:the|a|an|some|your)\s+)?(?=\S{3})""", RegexOption.IGNORE_CASE), "").replaceFirstChar { it.uppercase() }
 
         /** The finished work: what the owner asked for, and under it, always, what didn't work. */
         fun compose(m: Mission, report: String): String {
@@ -415,7 +420,7 @@ class MissionRunner(
             val failed = m.steps.filter { it.state == StepState.Failed }
             return buildString {
                 if (m.output == "document" && report.isNotBlank()) { appendLine("# In short"); appendLine(report.trim()); appendLine() }
-                for (s in shown) { if (shown.size > 1 || m.output == "document") appendLine("# ${s.title}"); appendLine(s.result.trim()); appendLine() }
+                for (s in shown) { if (shown.size > 1 || m.output == "document") appendLine("# ${s.head.ifBlank { bare(s.title) }}"); appendLine(s.result.trim()); appendLine() }
                 if (failed.isNotEmpty()) { appendLine("# What I couldn't do"); failed.forEach { appendLine("- ${it.title}: ${it.note}") } }
             }.trim()
         }
@@ -433,7 +438,7 @@ class MissionRunner(
             val ids = raw.mapIndexed { i, (_, _, id) -> (id ?: (first + i)) to first + i }.toMap()
             return raw.mapIndexed { i, (o, t, _) -> val me = first + i
                 val needs = (o["needs"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.toIntOrNull() }.mapNotNull { n -> ids[n] ?: n.takeIf { it in known } }.filter { it != me }.distinct()
-                Planned.Part(me, t, kind(o.str("kind")), needs, o.str("show") != "false") }
+                Planned.Part(me, t, kind(o.str("kind")), needs, o.str("show") != "false", o.str("heading")?.trim()?.trim('#', '.', ' ')?.take(60).orEmpty()) }
         }
 
         /** The plan in the brain's answer; a plain list of steps is done in its own order. */
@@ -462,7 +467,7 @@ class MissionRunner(
             put("log", buildJsonArray { m.log.forEach { l -> add(buildJsonObject { put("at", l.at); put("t", l.text) }) } })
             // The parts' own texts are kept while they can still be needed for a change; older jobs keep the finished work.
             put("steps", buildJsonArray { m.steps.forEach { s -> add(buildJsonObject { put("t", s.title); put("s", s.state.name); put("n", s.note)
-                put("i", s.id); put("k", s.kind.name); put("w", s.needs.joinToString(",")); if (m.open || i < 4) put("r", s.result); put("b", s.brain); put("f", s.from); put("e", s.to); put("sh", s.show); put("rd", s.read); put("ac", s.acted); put("ru", s.restUntil); put("rs", s.rests) }) } })
+                put("i", s.id); put("k", s.kind.name); put("w", s.needs.joinToString(",")); if (m.open || i < 4) put("r", s.result); put("b", s.brain); put("f", s.from); put("e", s.to); put("sh", s.show); put("rd", s.read); put("ac", s.acted); put("ru", s.restUntil); put("rs", s.rests); put("h", s.head) }) } })
         }) } }.toString()
 
         private const val KEEP = 12
@@ -472,13 +477,34 @@ class MissionRunner(
             (JarvisJson.parseToJsonElement(s ?: return emptyList()) as JsonArray).mapNotNull { e -> runCatching {
                 val o = e as JsonObject; val old = o["wake"] == null; fun l(q: JsonObject, k: String) = q.str(k)?.toLongOrNull() ?: 0L
                 val m = Mission(o.str("id")!!.toLong(), o.str("goal").orEmpty(), (o["steps"] as JsonArray).mapIndexed { i, q -> (q as JsonObject).let { MissionStep(it.str("t").orEmpty(), StepState.valueOf(it.str("s")!!), it.str("n").orEmpty(),
-                    (it["i"] as? JsonPrimitive)?.intOrNull ?: (i + 1), runCatching { PartKind.valueOf(it.str("k")!!) }.getOrDefault(PartKind.Think), it.str("w").orEmpty().split(',').mapNotNull(String::toIntOrNull), it.str("r").orEmpty(), it.str("b").orEmpty(), l(it, "f"), l(it, "e"), it.str("sh") != "false", it.str("rd") == "true", it.str("ac") == "true", l(it, "ru"), l(it, "rs").toInt()) } },
+                    (it["i"] as? JsonPrimitive)?.intOrNull ?: (i + 1), runCatching { PartKind.valueOf(it.str("k")!!) }.getOrDefault(PartKind.Think), it.str("w").orEmpty().split(',').mapNotNull(String::toIntOrNull), it.str("r").orEmpty(), it.str("b").orEmpty(), l(it, "f"), l(it, "e"), it.str("sh") != "false", it.str("rd") == "true", it.str("ac") == "true", l(it, "ru"), l(it, "rs").toInt(), it.str("h").orEmpty()) } },
                     MissionStage.valueOf(o.str("stage")!!), o.str("report").orEmpty(), o.str("at")!!.toLong(), o.str("name").orEmpty(), o.str("out") ?: "answer", o.str("res").orEmpty(), o.str("file").orEmpty(), o.str("uri").orEmpty(),
                     (o["chg"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }, (o["log"] as? JsonArray).orEmpty().map { (it as JsonObject).let { q -> MissionLine(l(q, "at"), q.str("t").orEmpty()) } }, l(o, "wake"), l(o, "end"), l(o, "hd").toInt())
                 // One from before 3.6 kept too little to go on from.
                 if (old && m.running) m.copy(stage = MissionStage.Stopped, report = "It stopped when the phone closed JARVIS.") else m
             }.getOrNull() }
         }.getOrDefault(emptyList())
+    }
+}
+
+/**
+ * 3.6.0: where a moment lies on a job's time line, from 0 to 1. Time in which nothing was worked on, because
+ * the job was paused or slept, is only a short gap, so the work itself can still be seen.
+ */
+class JobClock(steps: List<MissionStep>, now: Long) {
+    private val spans = mutableListOf<LongArray>()
+    private val gap: Float; private val whole: Float
+    init {
+        for (s in steps.filter { it.from > 0 && it.state != StepState.Waiting && it.state != StepState.Held }.sortedBy { it.from }) {
+            val end = maxOf(if (s.to > 0) s.to else now, s.from); val last = spans.lastOrNull()
+            if (last != null && s.from <= last[1] + 1_500) last[1] = maxOf(last[1], end) else spans += longArrayOf(s.from, end)
+        }
+        val busy = spans.sumOf { it[1] - it[0] }.coerceAtLeast(4_000); gap = busy * 0.05f; whole = busy + gap * (spans.size - 1).coerceAtLeast(0)
+    }
+    fun at(t: Long): Float {
+        var x = 0f
+        for ((i, s) in spans.withIndex()) { if (t <= s[1] || i == spans.lastIndex) return ((x + (t - s[0]).coerceIn(0, s[1] - s[0])) / whole).coerceIn(0f, 1f); x += (s[1] - s[0]) + gap }
+        return 0f
     }
 }
 

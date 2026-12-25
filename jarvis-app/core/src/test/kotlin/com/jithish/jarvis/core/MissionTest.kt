@@ -56,7 +56,7 @@ class MissionTest {
         assertTrue(currentTime < 20_000, "took $currentTime"); assertTrue(m.workTime >= m.clockTime * 2, "${m.workTime} against ${m.clockTime}")
         assertTrue(f.asked.map { it.first }.toSet().size >= 3, "spread over the brains")
         assertTrue(f.asked.any { "Part 5:" in it.second && "Text of part 1." in it.second }, "a later part gets what it builds on")
-        assertTrue("# Write the timeline" in m.result && "Text of part 5." in m.result && "Look up rivals" !in m.result)
+        assertTrue("# Timeline" in m.result && "Text of part 5." in m.result && "Look up rivals" !in m.result)
         assertTrue(seen.zipWithNext().all { (a, b) -> b.done >= a.done })
         // One brain alone, for comparison: the same work in a row.
         val alone = runner(Fake(this), listOf(Route("custom", "Your model · x", "http://192.168.1.5:8000/v1", "x", "k"))); val t = currentTime
@@ -202,5 +202,27 @@ class MissionTest {
 
     @Test fun shortNames() {
         assertEquals("Groq 120b", MissionRunner.short("Groq · openai/gpt-oss-120b")); assertEquals("Gemini flash", MissionRunner.short("Gemini · gemini-3.8-flash")); assertEquals("Gemini lite", MissionRunner.short("Gemini · gemini-3.5-flash-lite")); assertEquals("ChatGPT plan", MissionRunner.short("Your ChatGPT plan · GPT 6"))
+    }
+
+    @Test fun aSleepIsOnlyAShortGapOnTheTimeLine() {
+        fun st(id: Int, from: Long, to: Long, state: StepState = StepState.Done) = MissionStep("p$id", state, id = id, from = from, to = to)
+        val c = JobClock(listOf(st(1, 1_000, 11_000), st(2, 1_000, 6_000), st(3, 3_600_000, 3_610_000), st(4, 5_000, 0, StepState.Waiting)), 3_700_000)
+        assertEquals(0f, c.at(1_000)); assertEquals(1f, c.at(3_610_000)); assertTrue(c.at(11_000) in 0.45f..0.5f); assertTrue(c.at(3_600_000) in 0.5f..0.55f)
+        assertEquals(0f, JobClock(emptyList(), 5).at(5))
+    }
+
+    @Test fun headingsReadLikeADocument() {
+        assertEquals("Starting costs", MissionRunner.bare("Work out the starting costs")); assertEquals("Menu", MissionRunner.bare("Write the menu")); assertEquals("Compare them and pick one", MissionRunner.bare("Compare them and pick one")); assertEquals("Write it", MissionRunner.bare("Write it"))
+        val p = MissionRunner.planned("""{"parts":[{"id":1,"title":"Write about the days","heading":"# Day by day."},{"id":2,"title":"Find a hotel"}]}""", "x").parts
+        assertEquals("Day by day", p[0].head); assertEquals("", p[1].head)
+        val m = Mission(1, "g", p.map { it.step().copy(state = StepState.Done, result = "R") }, output = "document"); assertTrue("# Day by day" in MissionRunner.compose(m, "ok")); assertTrue("# Hotel" in MissionRunner.compose(m, "ok"))
+        assertEquals("Day by day", MissionRunner.fromJson(MissionRunner.toJson(listOf(m)))[0].steps[0].head)
+    }
+
+    @Test fun aLongWebLimitSendsThePartToSleepUntilItsBack() = runTest {
+        assertEquals(40_000L, WebLookup.back(WebLookup.limit(40))); assertEquals(15 * 60_000L, WebLookup.back(WebLookup.limit(881))); assertNull(WebLookup.back(WebLookup.LIMIT))
+        val f = Fake(this, plan = """{"parts":[{"id":1,"title":"Look up the shop","kind":"look"}]}""", tweak = { _, s -> if ("Part 1:" in s && "tool_call_id" !in s && "You check" !in s) TransportResult.Ok("", listOf(ToolCall("1", Tools.WEB_LOOKUP, """{"question":"shop"}""")), "tool_calls") else null })
+        val m = runner(f, tools = { WebLookup.limit(300) }).run("Look up the shop", 1) {}
+        assertEquals(MissionStage.Resting, m.stage); assertTrue(m.wakeAt in 300_000..320_000, "${m.wakeAt}")
     }
 }
