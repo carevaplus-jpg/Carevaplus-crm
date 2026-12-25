@@ -1,0 +1,12 @@
+brains: openai/gpt-oss-120b busy=1 {"name": "Do a small thing", "output": "answer", "
+brains: openai/gpt-oss-120b busy=1 Here is what came of it: Think it through.
+brains: openai/gpt-oss-120b busy=1 Here is what came of it: Write it out.
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. Every part is in i
+brains: openai/gpt-oss-120b busy=1 {"name": "Do a small thing", "output": "answer", "
+brains: openai/gpt-oss-120b busy=1 Here is what came of it: Think it through.
+brains: openai/gpt-oss-120b busy=1 Here is what came of it: Write it out.
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. Every part is in i
+brains: openai/gpt-oss-120b busy=1 {"name": "Do a small thing", "output": "answer", "
+brains: openai/gpt-oss-120b busy=1 Here is what came of it: Think it through.
+brains: openai/gpt-oss-120b busy=1 Here is what came of it: Write it out.
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. Every part is in i
