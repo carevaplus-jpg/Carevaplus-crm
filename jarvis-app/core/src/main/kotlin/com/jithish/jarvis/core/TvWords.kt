@@ -7,8 +7,10 @@ import kotlinx.serialization.json.JsonPrimitive
  * Tamil and the mix of both, so a TV command never waits for a cloud brain.
  */
 
-/** One thing to do on the TV. [action] and [value] are the tv tool's own words. */
-data class TvOrder(val action: String, val value: String = "") {
+/** One thing to do on the TV. [action] and [value] are the tv tool's own words; [title] is what was put on before it, for "again" and "next song". */
+data class TvOrder(val action: String, val value: String = "", val title: String = "") {
+    /** The title that's on, as far as JARVIS put it there. */
+    val on: String get() = if (action == "watch") value else title
     fun call() = ToolCall("tv_$action", Tools.TV, """{"action":${JsonPrimitive(action)},"value":${JsonPrimitive(value)}}""")
 }
 
@@ -139,10 +141,10 @@ object TvWords {
         if (named) return o
         if (elsewhere.containsMatchIn(raw)) return null
         return when (o.action) {
-            "find", "watch" -> o.takeIf { chained || last?.action in setOf("find", "watch", "open_app") || Regex("""\b(?:trailer|songs?|movie|video)\b""").containsMatchIn(plain(raw)) && last?.action in setOf("on", "play", "pause", "next", "volume") }
+            "find", "watch" -> o.takeIf { chained || last?.on.orEmpty().isNotEmpty() || last?.action in setOf("find", "open_app") || Regex("""\b(?:trailer|songs?|movie|video)\b""").containsMatchIn(plain(raw)) && last?.action in setOf("on", "play", "pause", "next", "volume") }
             "open_app" -> o.takeIf { it.value !in setOf("chrome", "play store", "aurora", "aurora home") }
             "type" -> o
-            else -> o.takeIf { plain(raw).split(Regex("""[\s%]+""")).all { w -> w in remote || last?.action == "watch" && w in playing || w in small || w in numbers || w.toIntOrNull() != null } }
+            else -> o.takeIf { plain(raw).split(Regex("""[\s%]+""")).all { w -> w in remote || last?.on.orEmpty().isNotEmpty() && w in playing || w in small || w in numbers || w.toIntOrNull() != null } }
         }
     }
 
@@ -223,7 +225,7 @@ object TvWords {
 
         // The remote's own buttons.
         val short = w.size <= 4
-        if (short && last?.action == "watch" && has("again", "repeat")) return last
+        if (short && has("again", "repeat")) last?.takeIf { it.on.isNotEmpty() && it.action in setOf("watch", "play", "pause", "stop", "next", "previous", "home", "back", "forward", "rewind") }?.let { return TvOrder("watch", it.on) }
         if (short) {
             when {
                 has("pause", "hold") -> return TvOrder("pause"); has("resume", "continue", "play", "unpause") -> return TvOrder("play"); has("stop") -> return TvOrder("stop")

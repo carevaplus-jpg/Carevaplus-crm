@@ -80,7 +80,8 @@ class TvPilot(private val home: TvHome) {
 
     suspend fun run(order: TvOrder): TvReport {
         val o = tidy(order)
-        last = o; lastAt = System.currentTimeMillis()
+        // Turning it off or opening something else ends the title.
+        last = o.copy(title = if (o.action in setOf("off", "open_app", "input", "channel", "watch")) "" else last?.on.orEmpty()); lastAt = System.currentTimeMillis()
         home.network()?.let { return TvReport(false, it, TvNeed.WIFI) }
         if (!home.spot().known) return TvReport(false, "I don't know your TV yet.", TvNeed.SETUP)
         if (o.action == "ready") return ready()

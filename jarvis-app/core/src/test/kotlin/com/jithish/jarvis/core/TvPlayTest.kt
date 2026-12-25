@@ -121,6 +121,10 @@ class TvPlayTest {
         r.stage.at = "com.google.android.youtube.tv"; TvPilot(r).run(TvOrder("pause")); assertEquals(listOf("pause"), r.stage.did)
     }
 
+    @Test fun theTitleIsRememberedUntilSomethingElseIsOn() = runBlocking {
+        val p = TvPilot(Room()); p.run(TvOrder("watch", "Naa Ready")); p.run(TvOrder("pause")); p.run(TvOrder("volume", "up")); assertEquals("Naa Ready", p.last?.on); p.run(TvOrder("off")); assertEquals("", p.last?.on)
+    }
+
     @Test fun wishes() {
         assertEquals("youtube", TvWish.of("Sun News live").app); assertTrue(TvWish.of("Sun News live").live); assertEquals("sun nxt", TvWish.of("Sun TV").app); assertEquals("hotstar", TvWish.of("Vijay TV").app); assertEquals("hotstar", TvWish.of("Bigg Boss|jio cinema").app)
         assertTrue(TvWish.of("Leo movie").film); assertFalse(TvWish.of("Leo movie").onYouTube); assertTrue(TvWish.of("Leo movie trailer").onYouTube); assertTrue(TvWish.of("லியோ பாட்டு").onYouTube); assertFalse(TvWish.of("ரஜினி படம்").onYouTube); assertTrue(TvWish.of("Leo movie|youtube").onYouTube)

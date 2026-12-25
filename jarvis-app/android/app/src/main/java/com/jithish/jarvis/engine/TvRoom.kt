@@ -95,6 +95,8 @@ class TvRoom(private val context: Context, private val settings: SettingsRepo, p
         if (list.singleOrNull()?.let { TvPilot.tidy(it).action } == "setup") return@withLock setUp()
         val r = pilot.run(list)
         if (list.any { TvPilot.tidy(it).action == "watch" }) { _view.update { it.copy(trail = pilot.trail) }; pilot.trail.forEach { Log.i(TAG, "play $it") } }
+        // "Finding …" is over, whatever came of it.
+        _view.update { it.copy(line = "") }
         Log.i(TAG, "${list.joinToString { "${it.action} ${it.value}".trim() }}: ${if (r.ok) "ok" else "not done"} (${r.need}): ${r.say}")
         when {
             r.need == TvNeed.SETUP && !r.ok -> { pending = list; setUp() }

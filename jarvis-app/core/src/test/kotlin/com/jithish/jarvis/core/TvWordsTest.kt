@@ -72,6 +72,9 @@ class TvWordsTest {
     @Test fun afterATitleTheNextWordsAreAboutIt() {
         val was = TvOrder("watch", "Naa Ready")
         for ((s, want) in listOf("play Hukum" to "watch:Hukum", "pause" to "pause", "pause it" to "pause", "continue" to "play", "next song" to "next", "next" to "next", "again" to "watch:Naa Ready", "play it again" to "watch:Naa Ready", "volume 15" to "volume:15", "louder" to "volume:up", "skip ad" to "ok", "stop it" to "stop", "go back" to "back", "rewind" to "rewind")) assertEquals(want, said(s, true, was), s)
+        // The title is still remembered after a button was pressed.
+        val paused = TvOrder("pause", title = "Naa Ready"); for ((s, want) in listOf("again" to "watch:Naa Ready", "next song" to "next", "play Hukum" to "watch:Hukum", "play" to "play")) assertEquals(want, said(s, true, paused), s)
+        assertEquals("volume:up", said("again", true, TvOrder("volume", "up", "Naa Ready"))); assertNull(said("next song", true, TvOrder("volume", "up")))
         for (s in listOf("call Amma", "what's the time", "play chess with me on the computer and tell Ravi", "play Hukum on my phone", "play a game")) assertNull(said(s, true, was), s)
         // Long after, a song is the phone's again.
         assertNull(said("play Hukum")); assertNull(said("pause"))

@@ -59,7 +59,7 @@ ask "pause"; for i in $(seq 1 40); do grep -q "SCIRCC0*84" "$OUT/tv.txt" && brea
 # 5. The TV page: typing a title, how it went, the key's box, the test.
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2; tap "content-desc:Your TV"; sleep 3; shot 04-tv-page
 tap "content-desc:Play on the TV"; sleep 1; adb shell input text "Hukum"; mark; adb shell input keyevent 111; sleep 1; tap "Play"; tv "opens .*hukumhukum1" 15; sleep 2; tap "How it went"; sleep 2; shot 05-how; expect "Found: JAILER"
-for i in 1 2 3; do down; done; tap "Test my TV"; wait_log "check GOOD: Playing what you name" 45; sleep 4; shot 06-test
+for i in 1 2 3; do look; grep -q "Test my TV" /tmp/ui.xml && break; down; done; tap "Test my TV"; wait_log "check GOOD: Playing what you name" 45; sleep 4; down; shot 06-test
 for i in 1 2 3 4 5 6; do look; grep -q "YouTube key" /tmp/ui.xml && break; down; done; shot 07-key; expect "YouTube key"
 
 adb logcat -d | grep -E "Jarvis(Tv|Later|Apps|Live|Brain)" > "$OUT/log.txt"; adb logcat -d -b crash > "$OUT/crashes.txt"
