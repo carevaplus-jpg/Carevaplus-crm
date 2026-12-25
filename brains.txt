@@ -1,0 +1,203 @@
+brains: openai/gpt-oss-120b busy=1 {"name": "Tea shop opening", "output": "document",
+brains: qwen/qwen3.8-27b busy=1 - We open on Monday. Come for a ginger tea. - திங்
+brains: openai/gpt-oss-120b busy=2 web_lookup
+brains: gemini-3.8-flash busy=3 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: openai/gpt-oss-20b busy=4 web_lookup
+brains: openai/gpt-oss-120b busy=4 - Counter and stove: 45,000 - First month's rent: 
+brains: openai/gpt-oss-120b busy=5 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=5 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: openai/gpt-oss-120b busy=6 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: qwen/qwen3.8-27b busy=4 - Food registration, renewed each year (Stand-in G
+brains: gemini-3.8-flash busy=4 Here is what came of it: Look up what tea shops ch
+brains: qwen/qwen3.8-27b busy=1 - Ginger tea: 15 - Masala tea: 18 - Filter coffee:
+brains: openai/gpt-oss-20b busy=2 {"name": "Three phones compared", "output": "list"
+brains: openai/gpt-oss-120b busy=2 1. Register the shop. 2. Fit the counter. 3. Try t
+brains: gemini-3.8-flash busy=2 web_lookup
+brains: qwen/qwen3.8-27b busy=3 web_lookup
+brains: openai/gpt-oss-20b busy=4 web_lookup
+brains: openai/gpt-oss-120b busy=2 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=3 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: gemini-3.8-flash busy=3 Here is what came of it: Look up the third phone.
+brains: qwen/qwen3.8-27b busy=3 Here is what came of it: Look up the first phone.
+brains: openai/gpt-oss-120b busy=4 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=4 {"report": "It's finished, sir. Every part is in i
+brains: openai/gpt-oss-20b busy=3 Here is what came of it: Look up the second phone.
+brains: openai/gpt-oss-120b busy=1 - First phone: best battery - Second phone: best c
+brains: gemini-3.8-flash busy=1 {"report": "It's finished, sir. Every part is in i
+brains: calm
+brains: openai/gpt-oss-120b busy=1 {"name": "Tea shop opening", "output": "document",
+brains: qwen/qwen3.8-27b busy=1 - We open on Monday. Come for a ginger tea. - திங்
+brains: openai/gpt-oss-20b busy=2 web_lookup
+brains: gemini-3.8-flash busy=3 web_lookup
+brains: openai/gpt-oss-120b busy=4 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: openai/gpt-oss-120b busy=3 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=4 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: gemini-3.8-flash busy=5 - Counter and stove: 45,000 - First month's rent: 
+brains: openai/gpt-oss-120b busy=6 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: qwen/qwen3.8-27b busy=3 - Food registration, renewed each year (Stand-in G
+brains: openai/gpt-oss-120b busy=4 Here is what came of it: Look up what tea shops ch
+brains: qwen/qwen3.8-27b busy=1 - Ginger tea: 15 - Masala tea: 18 - Filter coffee:
+brains: openai/gpt-oss-20b busy=1 1. Register the shop. 2. Fit the counter. 3. Try t
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. Every part is in i
+brains: calm
+brains: openai/gpt-oss-120b busy=1 {"name": "Tea shop opening", "output": "document",
+brains: openai/gpt-oss-120b busy=1 - We open on Monday. Come for a ginger tea. - திங்
+brains: openai/gpt-oss-120b busy=1 web_lookup
+brains: openai/gpt-oss-120b busy=1 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=2 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: openai/gpt-oss-120b busy=1 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: openai/gpt-oss-120b busy=1 web_lookup
+brains: openai/gpt-oss-120b busy=1 Here is what came of it: Look up what tea shops ch
+brains: openai/gpt-oss-120b busy=2 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=1 - Counter and stove: 45,000 - First month's rent: 
+brains: openai/gpt-oss-120b busy=1 - Food registration, renewed each year (Stand-in G
+brains: openai/gpt-oss-120b busy=1 - Ginger tea: 15 - Masala tea: 18 - Filter coffee:
+brains: openai/gpt-oss-120b busy=1 1. Register the shop. 2. Fit the counter. 3. Try t
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. Every part is in i
+brains: calm
+brains: spent {'model': '120b', 'for': '100'}
+brains: 429 openai/gpt-oss-120b for 99 s
+brains: qwen/qwen3.8-27b busy=1 {"name": "Three phones compared", "output": "list"
+brains: openai/gpt-oss-20b busy=1 web_lookup
+brains: gemini-3.8-flash busy=2 web_lookup
+brains: qwen/qwen3.8-27b busy=3 web_lookup
+brains: 429 openai/gpt-oss-120b for 96 s
+brains: 429 openai/gpt-oss-120b for 96 s
+brains: openai/gpt-oss-20b busy=1 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=2 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=1 Here is what came of it: Look up the first phone.
+brains: gemini-3.8-flash busy=2 Here is what came of it: Look up the third phone.
+brains: 429 openai/gpt-oss-120b for 93 s
+brains: openai/gpt-oss-20b busy=3 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: qwen/qwen3.8-27b busy=3 Here is what came of it: Look up the second phone.
+brains: openai/gpt-oss-20b busy=1 - First phone: best battery - Second phone: best c
+brains: gemini-3.8-flash busy=1 {"report": "It's finished, sir. Every part is in i
+brains: calm
+brains: qwen/qwen3.8-27b busy=1 {"name": "Tea shop opening", "output": "document",
+brains: openai/gpt-oss-20b busy=1 - We open on Monday. Come for a ginger tea. - திங்
+brains: gemini-3.8-flash busy=2 web_lookup
+brains: qwen/qwen3.8-27b busy=3 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: gemini-3.8-flash busy=3 - Counter and stove: 45,000 - First month's rent: 
+brains: openai/gpt-oss-120b busy=4 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: qwen/qwen3.8-27b busy=2 web_lookup
+brains: openai/gpt-oss-20b busy=3 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: gemini-3.8-flash was hung up on
+brains: openai/gpt-oss-20b was hung up on
+brains: openai/gpt-oss-20b busy=1 web_lookup
+brains: qwen/qwen3.8-27b busy=2 - Counter and stove: 45,000 - First month's rent: 
+brains: gemini-3.8-flash busy=3 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: openai/gpt-oss-20b busy=3 web_lookup
+brains: openai/gpt-oss-120b busy=4 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=4 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=5 {"redo": [3], "drop": [], "add": []}
+brains: openai/gpt-oss-20b busy=4 - Food registration, renewed each year (Stand-in G
+brains: qwen/qwen3.8-27b busy=3 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: gemini-3.8-flash busy=3 Here is what came of it: Look up what tea shops ch
+brains: qwen/qwen3.8-27b was hung up on
+brains: openai/gpt-oss-20b was hung up on
+brains: gemini-3.8-flash was hung up on
+brains: calm
+brains: gemini-3.8-flash busy=1 {"name": "Tea shop opening", "output": "document",
+brains: qwen/qwen3.8-27b busy=1 - We open on Monday. Come for a ginger tea. - திங்
+brains: gemini-3.8-flash busy=2 web_lookup
+brains: openai/gpt-oss-20b busy=3 web_lookup
+brains: spent {'model': 'all', 'for': '125'}
+brains: 429 openai/gpt-oss-20b for 124 s
+brains: 429 gemini-3.8-flash for 124 s
+brains: 429 openai/gpt-oss-120b for 124 s
+brains: 429 openai/gpt-oss-20b for 123 s
+brains: 429 openai/gpt-oss-120b for 123 s
+brains: 429 openai/gpt-oss-20b for 123 s
+brains: 429 qwen/qwen3.8-27b for 119 s
+brains: 429 openai/gpt-oss-120b for 110 s
+brains: openai/gpt-oss-20b busy=1 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: gemini-3.8-flash busy=2 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: openai/gpt-oss-120b busy=3 - Counter and stove: 45,000 - First month's rent: 
+brains: qwen/qwen3.8-27b busy=1 web_lookup
+brains: openai/gpt-oss-120b busy=2 web_lookup
+brains: openai/gpt-oss-120b busy=2 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=2 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=2 - Food registration, renewed each year (Stand-in G
+brains: openai/gpt-oss-120b busy=2 Here is what came of it: Look up what tea shops ch
+brains: gemini-3.8-flash busy=1 - Ginger tea: 15 - Masala tea: 18 - Filter coffee:
+brains: qwen/qwen3.8-27b busy=1 1. Register the shop. 2. Fit the counter. 3. Try t
+brains: openai/gpt-oss-20b busy=1 {"report": "It's finished, sir. Every part is in i
+brains: calm
+brains: openai/gpt-oss-120b busy=1 {"name": "Tea shop opening", "output": "document",
+brains: gemini-3.8-flash busy=1 - We open on Monday. Come for a ginger tea. - திங்
+brains: openai/gpt-oss-20b busy=2 web_lookup
+brains: openai/gpt-oss-120b busy=3 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: qwen/qwen3.8-27b busy=4 web_lookup
+brains: openai/gpt-oss-20b busy=3 - Counter and stove: 45,000 - First month's rent: 
+brains: qwen/qwen3.8-27b busy=4 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: openai/gpt-oss-120b busy=5 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=6 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: gemini-3.8-flash busy=3 - Food registration, renewed each year (Stand-in G
+brains: openai/gpt-oss-120b busy=4 Here is what came of it: Look up what tea shops ch
+brains: gemini-3.8-flash was hung up on
+brains: openai/gpt-oss-120b was hung up on
+brains: qwen/qwen3.8-27b busy=1 web_lookup
+brains: openai/gpt-oss-120b busy=2 web_lookup
+brains: openai/gpt-oss-120b busy=1 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=2 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=1 Here is what came of it: Look up what tea shops ch
+brains: openai/gpt-oss-120b busy=2 - Food registration, renewed each year (Stand-in G
+brains: gemini-3.8-flash busy=1 - Ginger tea: 15 - Masala tea: 18 - Filter coffee:
+brains: qwen/qwen3.8-27b busy=1 1. Register the shop. 2. Fit the counter. 3. Try t
+brains: openai/gpt-oss-20b busy=1 {"report": "It's finished, sir. Every part is in i
+brains: openai/gpt-oss-120b busy=1 {"name": "Sports day", "output": "answer", "parts"
+brains: qwen/qwen3.8-27b busy=1 - Sack race - Relay - Tug of war
+brains: gemini-3.8-flash busy=2 Dear parents, Please join us for sports day at ten
+brains: openai/gpt-oss-20b busy=1 Thank you all for coming.
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. One part didn't wo
+brains: calm
+brains: openai/gpt-oss-120b busy=1 {"name": "Tea shop opening", "output": "document",
+brains: qwen/qwen3.8-27b busy=2 {"name": "Three phones compared", "output": "list"
+brains: openai/gpt-oss-20b busy=1 - We open on Monday. Come for a ginger tea. - திங்
+brains: openai/gpt-oss-120b busy=2 web_lookup
+brains: qwen/qwen3.8-27b busy=3 web_lookup
+brains: gemini-3.8-flash busy=4 web_lookup
+brains: openai/gpt-oss-120b busy=4 web_lookup
+brains: openai/gpt-oss-120b busy=5 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: qwen/qwen3.8-27b busy=5 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: openai/gpt-oss-120b busy=6 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: gemini-3.8-flash busy=6 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: openai/gpt-oss-120b busy=6 - Counter and stove: 45,000 - First month's rent: 
+brains: openai/gpt-oss-120b busy=6 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=6 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=6 web_lookup
+brains: openai/gpt-oss-20b busy=6 Here is what came of it: Look up what tea shops ch
+brains: openai/gpt-oss-120b busy=4 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: qwen/qwen3.8-27b busy=5 Here is what came of it: Look up the third phone.
+brains: gemini-3.8-flash busy=5 Here is what came of it: Look up the second phone.
+brains: openai/gpt-oss-120b busy=5 Here is what came of it: Look up the first phone.
+brains: openai/gpt-oss-20b busy=4 - Food registration, renewed each year (Stand-in G
+brains: qwen/qwen3.8-27b busy=4 - Ginger tea: 15 - Masala tea: 18 - Filter coffee:
+brains: gemini-3.8-flash busy=3 - First phone: best battery - Second phone: best c
+brains: openai/gpt-oss-20b busy=2 1. Register the shop. 2. Fit the counter. 3. Try t
+brains: gemini-3.8-flash busy=2 {"report": "It's finished, sir. Every part is in i
+brains: qwen/qwen3.8-27b busy=1 {"report": "It's finished, sir. Every part is in i
+brains: calm
+brains: openai/gpt-oss-20b busy=1 {"name": "Tea shop opening", "output": "document",
+brains: openai/gpt-oss-120b busy=2 {"name": "Three phones compared", "output": "list"
+brains: gemini-3.8-flash busy=1 web_lookup
+brains: openai/gpt-oss-20b busy=2 - We open on Monday. Come for a ginger tea. - திங்
+brains: openai/gpt-oss-120b busy=3 web_lookup
+brains: qwen/qwen3.8-27b busy=4 web_lookup
+brains: gemini-3.8-flash busy=2 web_lookup
+brains: qwen/qwen3.8-27b busy=3 ## Hot - Ginger tea - Masala tea - Filter coffee #
+brains: openai/gpt-oss-120b busy=4 web_lookup
+brains: openai/gpt-oss-120b busy=5 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=6 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: gemini-3.8-flash busy=5 - Counter and stove: 45,000 - First month's rent: 
+brains: openai/gpt-oss-120b busy=6 - Monday: free tasting from 7 to 9 - Wednesday: br
+brains: openai/gpt-oss-120b busy=5 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=6 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-20b busy=6 Here is what came of it: Look up the first phone.
+brains: qwen/qwen3.8-27b busy=6 Here is what came of it: Look up the third phone.
+brains: openai/gpt-oss-120b busy=5 Tea 12 to 20 rupees a cup (Stand-in Times). Food r
+brains: openai/gpt-oss-120b busy=4 Here is what came of it: Look up the second phone.
+brains: gemini-3.8-flash busy=5 Here is what came of it: Look up what tea shops ch
+brains: openai/gpt-oss-20b busy=4 - Food registration, renewed each year (Stand-in G
+brains: openai/gpt-oss-120b busy=2 - First phone: best battery - Second phone: best c
+brains: qwen/qwen3.8-27b busy=3 - Ginger tea: 15 - Masala tea: 18 - Filter coffee:
