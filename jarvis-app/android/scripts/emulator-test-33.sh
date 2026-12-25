@@ -65,9 +65,8 @@ wait_log "JarvisLive: end: Finished" 40; adb logcat -d | grep -m1 "step 1: open 
 # 4. A hand on the screen in the middle of a job: it gives way, then goes on. Then a word typed on the panel, and the speed.
 adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; clear; film hand 45; send "--es live 'scroll through the settings forever'"; wait_log "JarvisLive: step 3" 40
 adb shell input swipe $((W*30/100)) $((H*70/100)) $((W*30/100)) $((H*55/100)) 300; wait_log "JarvisLive: yours" 5; shot 30-yours; wait_log "JarvisLive: mine again" 10; clear; wait_log "JarvisLive: step" 15; shot 31-back
-D=$(adb shell wm density | tail -1 | grep -oE "[0-9]+"); S=$(adb shell dumpsys window | grep -oE "statusBars.*frame=\[0,0\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE "[0-9]+\]$" | tr -d ']'); S=${S:-128}; dpx() { echo $(( $1 * D / 160 )); }
-adb shell dumpsys window windows | grep -A6 "JARVIS panel" | grep -E "frame|Frame" | head -3 | tee -a "$OUT/notes.txt"
-adb shell input tap $(( (W + 400*D/160 < W*2 ? (W + 400*D/160)/2 : W - 10*D/160) - $(dpx 112) )) $(( S + $(dpx 32) )); sleep 2; shot 32-panel-open; adb shell input text "go%sfaster"; sleep 1; shot 33-panel-typed; adb shell input keyevent 66; sleep 2; shot 34-panel-sent
+A=$(cat "$OUT/log.txt" <(adb logcat -d) | grep -oE "panel: Aa at [0-9]+ [0-9]+" | tail -1 | grep -oE "[0-9]+ [0-9]+$"); note "Aa at ${A:-?}"
+adb shell input tap ${A:-780 208}; sleep 2; shot 32-panel-open; wait_log "JarvisLive: typing line open" 3; adb shell input text "go%sfaster"; sleep 1; shot 33-panel-typed; adb shell input keyevent 66; sleep 2; shot 34-panel-sent
 adb logcat -d | grep -E "reflex Speed" || miss "a word typed on the panel"
 ask "slow down"; wait_log "reflex Speed" 5; ask "stop"; wait_log "JarvisStage: light off" 6; sleep 1; shot 35-stopped; cut_film hand
 adb logcat -d | grep -E "JarvisStage|JarvisLive" | tail -60 >> "$OUT/notes.txt"

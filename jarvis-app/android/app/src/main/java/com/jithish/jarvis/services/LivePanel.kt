@@ -93,7 +93,7 @@ class LivePanel(private val eyes: JarvisAccessibility) {
         into?.let { r ->
             // The same buttons stay where they are, so a press that's under way isn't lost when the words change.
             if (r.childCount == all.size && all.indices.all { (r.getChildAt(it) as TextView).text == all[it].label }) { all.forEachIndexed { i, b -> r.getChildAt(i).setOnClickListener { b.click() } }; return@let }
-            r.removeAllViews()
+            r.removeAllViews(); r.post { val at = IntArray(2); r.getChildAt(0)?.let { it.getLocationOnScreen(at); android.util.Log.i("JarvisLive", "panel: ${(it as? TextView)?.text} at ${at[0] + it.width / 2} ${at[1] + it.height / 2}") } }
             all.forEach { b -> r.addView(pill(b).apply { if (b.label == "Aa") contentDescription = "Type to JARVIS" }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { leftMargin = px(8f) }) }
         }
     }
@@ -105,7 +105,7 @@ class LivePanel(private val eyes: JarvisAccessibility) {
     private fun write(on: Boolean) {
         val v = view ?: return; val p = lp ?: return; val b = box ?: return
         if (on == (b.visibility == View.VISIBLE)) return
-        b.visibility = if (on) View.VISIBLE else View.GONE; onWriting(on)
+        b.visibility = if (on) View.VISIBLE else View.GONE; onWriting(on); android.util.Log.i("JarvisLive", "typing line ${if (on) "open" else "shut"}")
         p.flags = if (on) p.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv() or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL else p.flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         runCatching { wm.updateViewLayout(v, p) }
         val keys = eyes.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager

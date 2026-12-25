@@ -120,6 +120,14 @@ class TaughtTest {
         for (live in listOf(true, false)) { taps = 0; val r = Replay(job, emptyMap(), { page(live) }, { 1080 to 2400 }, { s, _ -> if (s is AgentStep.Tap) taps++; "Tapped" }, { true }, { true }, tick = 1); assertEquals(JobEnd.Done, r.run()); assertEquals(1, taps); assertEquals(if (live) emptyList() else listOf("Open basket"), r.quiet) }
     }
 
+    @Test fun anAppThatOpensSlowlyIsWaitedFor() = runTest {
+        // Its first page stays empty for twelve seconds, as on a tired phone. That isn't "the step isn't there".
+        var looks = 0; var taps = 0
+        fun page() = ScreenView("com.shop", if (looks++ < 27) listOf(UiNode(1, "", "", "", 0, 0, 1080, 2400)) else listOf(UiNode(1, if (taps > 0) "Opened" else "Offers", "", "", 0, 100, 900, 160), UiNode(2, "Open basket", "", "button", 0, 200, 900, 300, true)))
+        val job = Watcher().run { screen("com.shop", "Shop", listOf("1 soap", "Open basket")); tap("com.shop", Mark("", "Open basket", "button")); finish("the basket", 1)!! }
+        assertEquals(JobEnd.Done, Replay(job, emptyMap(), { page() }, { 1080 to 2400 }, { _, _ -> taps++; "Tapped" }, { true }, { true }).run()); assertEquals(1, taps)
+    }
+
     @Test fun anAppStartsAfreshWhileBeingShown() {
         var t = 100_000L; val w = Watcher(now = { t }); w.screen("com.app", "App", listOf("Chat with Ravi", "Video call")); assertNull(w.justOpened())
         w.finish("y", 2); val z = Watcher(now = { t }); z.tap("com.launcher3", Mark("", "App")); t += 700; z.screen("com.app", "App", listOf("Chat with Ravi", "Video call")); assertEquals("com.app", z.justOpened()); w.afresh()

@@ -46,6 +46,7 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CALL_PHONE READ_CALENDAR;
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true; adb shell appops set $PKG WRITE_SETTINGS allow || true
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; adb shell settings put secure accessibility_enabled 1
 adb shell cmd notification allow_listener $PKG/$PKG.services.NotificationReader
+keep() { adb logcat -d | grep -E "Jarvis(Learn|Later|Know|Send|Needs|Live|Brain)" >> "$OUT/log.txt"; }
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
 for i in 1 2 3 4 5 6; do dump; grep -q "Missions" /tmp/ui.xml && break; sleep 5; done; sleep 4
@@ -86,7 +87,7 @@ if [ -n "$P" ]; then
   adb shell input keyevent 3; ask "watch me buy the soap"; sleep 6
   adb shell $SHOP >/dev/null; sleep 6; adb shell input tap $B; sleep 3; adb shell input tap $P; sleep 3; shot 12b-buying
   ask "done"; sleep 6; adb logcat -d | grep "shown:" | tail -1 | tee -a "$OUT/notes.txt"; paid=$(grep -c "biz: paid" "$OUT/biz.txt"); looked=$(grep -c "biz: look" "$OUT/biz.txt"); note "while shown: paid $paid, basket $looked"
-  adb shell input keyevent 3; adb logcat -c; ask "buy the soap"; wait_log "step 3 of 3" 60; sleep 14; shot 13-asks-before-paying
+  adb shell input keyevent 3; keep; adb logcat -c; ask "buy the soap"; wait_log "step 3 of 3" 60; sleep 14; shot 13-asks-before-paying
   [ "$(grep -c 'biz: paid' "$OUT/biz.txt")" = "$paid" ] || miss "a shown job waits before paying"
   [ "$(grep -c 'biz: look' "$OUT/biz.txt")" -gt "$looked" ] || miss "a shown job does the steps before paying"
   send "--es ask yes"; sleep 14; shot 14-paid; [ "$(grep -c 'biz: paid' "$OUT/biz.txt")" -gt "$paid" ] || miss "pays after the yes"
@@ -116,7 +117,7 @@ tap "content-desc:What you've taught me"; sleep 4; shot 26-taught; expect "dark 
 adb shell input keyevent 4; sleep 2
 tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3.3" /tmp/ui.xml && break; down; done; shot 29-settings; expect "What you.ve taught me"
 
-adb logcat -d | grep -E "Jarvis(Learn|Later|Know|Send|Needs|Live|Brain)" > "$OUT/log.txt"
+keep
 adb logcat -d -b crash > "$OUT/crashes.txt"
 grep -q "Process: $PKG" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"
 adb logcat -d | grep "ANR in $PKG" | tee -a "$OUT/crashes.txt" | grep -q . && miss "JARVIS never stalls"

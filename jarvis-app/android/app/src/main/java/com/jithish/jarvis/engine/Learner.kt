@@ -340,7 +340,7 @@ class Learner(private val e: Engine, private val context: Context, private val s
             delay(wait)
             val end = runCatching { withContext(Dispatchers.Default) { r.run(from) } }.getOrElse { if (it is kotlinx.coroutines.CancellationException) JobEnd.Stopped else JobEnd.Lost(0, "", "") }
             if (running === r) { running = null; runJob = null; resting() }
-            log("end ${end::class.simpleName}")
+            log("end ${end::class.simpleName}${if (end is JobEnd.Lost) " at ${end.at}" else ""}")
             when (end) {
                 JobEnd.Done -> { p.hide(); jobs.ran(job.id, true); save(JOBS); e.tell(if (r.quiet.isEmpty()) "Done, $who: ${job.name.replaceFirstChar(Char::lowercase)}." else "I did every step, $who, but nothing on the screen changed when I tapped ${r.quiet.take(2).joinToString(" and ") { "\"$it\"" }}. Have a look before you count on it.") }
                 JobEnd.Stopped -> p.hide()
