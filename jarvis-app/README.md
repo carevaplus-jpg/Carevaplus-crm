@@ -19,9 +19,12 @@ privately. The code in this folder is under the MIT licence; see `NOTICE.md` for
 - **Calm, steady or fast.** In Settings, or say "faster" or "slow down" in the middle of a job.
 - **A small panel at the top** shows the step and what comes next, with Stop and a line to type in. Drag it where you like.
 - **Screen access help.** When Android refuses to switch Screen access on, JARVIS opens its App info page and says where to tap.
+- **No job left hanging.** When Android never says that a scroll or tap is over, JARVIS looks for itself after two seconds and goes on.
 - **Jobs you showed it** wait for an app that opens slowly, and push a page again if it missed the first scroll.
 - **"Reply to Ravi, I'll come at 6"** goes now. The time in the words of a reply is no longer taken for when to send it.
 - **"Check for updates"** also asks GitHub directly, so a version published a minute ago is seen.
+- **Measured** on the same test phone, 3.2.0 to 3.3.0, two rounds: a job in Settings 17.6 and 17.3 to 16.5 and 15.7 seconds. Opening,
+  memory and rest are about the same.
 - The way it works follows what OpenAI and reviewers have published about Skydive. No code, art or name of theirs is used.
 
 ## New in 3.2.0: your own plans, and you can watch it work

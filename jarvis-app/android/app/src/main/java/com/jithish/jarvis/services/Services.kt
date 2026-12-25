@@ -533,7 +533,7 @@ class JarvisAccessibility : AccessibilityService() {
 
     @androidx.annotation.RequiresApi(30)
     private suspend fun shoot(take: (java.util.concurrent.Executor, TakeScreenshotCallback) -> Unit): android.graphics.Bitmap? {
-        return kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+        return kotlinx.coroutines.withTimeoutOrNull(2 * LOST) { kotlinx.coroutines.suspendCancellableCoroutine<android.graphics.Bitmap?> { cont ->
             runCatching {
                 take(mainExecutor, object : TakeScreenshotCallback {
                     override fun onSuccess(result: ScreenshotResult) {
@@ -550,7 +550,7 @@ class JarvisAccessibility : AccessibilityService() {
                     }
                 })
             }.onFailure { if (cont.isActive) cont.resumeWith(Result.success(null)) }
-        }
+        } }
     }
 
     fun scroll(down: Boolean): Boolean {
@@ -693,7 +693,7 @@ class JarvisAccessibility : AccessibilityService() {
         mineFrom = android.os.SystemClock.uptimeMillis(); mineUntil = mineFrom + ms + 3_000; android.util.Log.i("JarvisLive", "by gesture")
         val covered = withContext(Dispatchers.Main) { panel.covers(x, y).also { if (it) panel.through(true) } }
         if (covered) delay(60)
-        return try { sendTap(x, y, ms) } finally { mineUntil = android.os.SystemClock.uptimeMillis() + 60; if (covered) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { panel.through(false) } }
+        return try { kotlinx.coroutines.withTimeoutOrNull(ms + LOST) { sendTap(x, y, ms) } ?: true.also { android.util.Log.i("JarvisLive", "tap: no word back") } } finally { mineUntil = android.os.SystemClock.uptimeMillis() + 60; if (covered) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { panel.through(false) } }
     }
 
     private suspend fun sendTap(x: Float, y: Float, ms: Long): Boolean = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
@@ -714,14 +714,15 @@ class JarvisAccessibility : AccessibilityService() {
         val x = m.widthPixels / 2f
         val (a, b) = if (down) m.heightPixels * 0.72f to m.heightPixels * 0.3f else m.heightPixels * 0.3f to m.heightPixels * 0.72f
         val path = android.graphics.Path().apply { moveTo(x, a); lineTo(x, b) }
-        kotlinx.coroutines.suspendCancellableCoroutine<Unit> { cont ->
+        val word = kotlinx.coroutines.withTimeoutOrNull(350 + LOST) { kotlinx.coroutines.suspendCancellableCoroutine<Unit> { cont ->
             val sent = dispatchGesture(android.accessibilityservice.GestureDescription.Builder().addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 350)).build(),
                 object : GestureResultCallback() {
                     override fun onCompleted(d: android.accessibilityservice.GestureDescription?) { if (cont.isActive) cont.resumeWith(Result.success(Unit)) }
                     override fun onCancelled(d: android.accessibilityservice.GestureDescription?) { cutIn(); if (cont.isActive) cont.resumeWith(Result.success(Unit)) }
                 }, null)
             if (!sent && cont.isActive) cont.resumeWith(Result.success(Unit))
-        }
+        } }
+        if (word == null) android.util.Log.i("JarvisLive", "scroll: no word back")
         mineUntil = android.os.SystemClock.uptimeMillis() + 60
     }
 
@@ -873,6 +874,8 @@ class JarvisAccessibility : AccessibilityService() {
     companion object {
         /** MotionEvent.FLAG_IS_ACCESSIBILITY_EVENT, which Android doesn't list for apps. */
         private const val MADE_BY_ACCESS = 0x800
+        /** When Android restarts Screen access in the middle of a gesture, word that it's over never comes. JARVIS looks for itself then. */
+        private const val LOST = 2_000L
         @Volatile var instance: JarvisAccessibility? = null
     }
 }

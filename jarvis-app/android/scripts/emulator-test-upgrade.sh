@@ -18,7 +18,7 @@ absent() { dump; if grep -qiE -- "$1" /tmp/ui.xml; then miss "should not show: $
 tap() { for i in 1 2 3; do dump; if pos=$(python3 "$HERE/ui.py" /tmp/ui.xml "$1"); then adb shell input tap $pos; echo "tapped '$1'"; return 0; fi; sleep 1; done; miss "tap target '$1'"; return 1; }
 read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
 X=$((W / 2)); Y=$((H / 2)); LOW=$((H * 80 / 100))
-find_tap() { for i in $(seq 1 40); do dump; python3 "$HERE/ui.py" /tmp/ui.xml "$1" >/dev/null && { tap "$1"; return 0; }; adb shell input swipe $X $LOW $X $((H * 50 / 100)) 400; sleep 1; done; miss "after scrolling: $1"; return 1; }
+find_tap() { for i in $(seq 1 40); do dump; if read -r _ py < <(python3 "$HERE/ui.py" /tmp/ui.xml "$1"); then [ "${py:-0}" -gt $((H * 88 / 100)) ] && { adb shell input swipe $X $LOW $X $((H * 60 / 100)) 700; sleep 2; }; tap "$1"; return 0; fi; adb shell input swipe $X $LOW $X $((H * 50 / 100)) 400; sleep 1; done; miss "after scrolling: $1"; return 1; }
 wait_log() { for i in $(seq 1 $2); do adb logcat -d | grep -qE -- "$1" && { seen "log: $1"; return 0; }; sleep 1; done; miss "log: $1"; return 1; }
 send() { adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1; }
 code() { adb shell dumpsys package $PKG | grep -m1 -oE "versionCode=[0-9]+" | cut -d= -f2; }
