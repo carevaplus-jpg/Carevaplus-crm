@@ -78,7 +78,7 @@ class MissionDesk(private val context: Context, private val store: SecureStore, 
                     android.util.Log.w(TAG, "mission", e)
                     val b = (find(m.id) ?: return@launch).copy(stage = MissionStage.Failed, end = System.currentTimeMillis(), report = "Something went wrong and I had to stop: ${e.message ?: e.javaClass.simpleName}.")
                     show(b); keep(); said(b)
-                } finally { synchronized(hands) { hands.remove(m.id) }; settle() }
+                } finally { synchronized(hands) { hands.remove(m.id) }; settle(); /* Only a job no hand is on any more is woken by the alarm. */ if (find(m.id)?.stage == MissionStage.Resting) alarm() }
             }
             hands[m.id] = Hand(job, reins); job.start()
         }
@@ -91,7 +91,7 @@ class MissionDesk(private val context: Context, private val store: SecureStore, 
         if (m.stage == MissionStage.Done && (m.output == "document" || m.result.length > 900) && m.result.isNotBlank()) runCatching { paper(m) }.getOrElse { android.util.Log.w(TAG, "paper", it); null }?.let { f -> end = m.copy(file = f.name, fileUri = f.uri.toString()); show(end) }
         keep()
         if (m.stage == MissionStage.Done) android.util.Log.i(TAG, "times: ${m.steps.size} parts, together ${m.together}, work ${m.workTime} ms, clock ${m.clockTime} ms, whole ${m.end - m.id} ms")
-        if (m.stage == MissionStage.Resting) alarm() else if (m.stage != MissionStage.Paused) said(end)
+        if (m.stage != MissionStage.Resting && m.stage != MissionStage.Paused) said(end)
     }
 
     private fun show(m: Mission) {

@@ -66,7 +66,7 @@ wait_log "note: .*(limit|busy).*Another brain took over" 40; centre; shot 08-ano
 
 # 5. Told what to do in the middle: how is it going, pause, go on, change, stop.
 curl -s $B/calm >/dev/null; mark; ask "plan the opening of a small tea shop"; wait_log "Working: .*Working" 25; sleep 2
-ask "how is the tea shop going"; sleep 2; ask "pause the tea shop job"; wait_log "Paused:" 15; centre; shot 09-paused; expect "Go on"
+ask "how is the tea shop going"; sleep 2; ask "pause the tea shop job"; wait_log "Paused:" 15; centre; shot 09-paused; up 1; expect "Go on"
 ask "continue the tea shop job"; wait_log "Working:" 10; sleep 3
 ask "change the tea shop job: serve only cold drinks"; wait_log "note: You added" 10; wait_log "note: .*(being done for that|had to be done)" 40; shot 10-changed
 ask "stop the tea shop job"; wait_log "Stopped" 10; sleep 2; shot 11-stopped
@@ -74,7 +74,7 @@ ask "stop the tea shop job"; wait_log "Stopped" 10; sleep 2; shot 11-stopped
 # 6. Every brain at its limit and the phone asleep: the job sleeps too, wakes by itself and is finished.
 curl -s $B/calm >/dev/null; mark; ask "plan the opening of a small tea shop"; wait_log "Working: .*Working" 25; curl -s "$B/spend?model=all&for=125" >/dev/null
 adb shell input keyevent 3; sleep 1; adb shell dumpsys battery unplug; adb shell input keyevent 26; sleep 2; adb shell dumpsys deviceidle force-idle | tee -a "$OUT/doze.txt"
-wait_log "sleeping: goes on in" 90; adb shell dumpsys deviceidle get deep | tee -a "$OUT/doze.txt"; adb shell dumpsys power | grep -i "jarvis:mission" > "$OUT/wakelock-asleep.txt"; [ -s "$OUT/wakelock-asleep.txt" ] && miss "the processor let go while the job sleeps"
+wait_log "sleeping: goes on in" 90; adb shell dumpsys deviceidle get deep | tee -a "$OUT/doze.txt"; adb shell dumpsys power | grep -iE "_WAKE_LOCK .*jarvis:mission" > "$OUT/wakelock-asleep.txt"; [ -s "$OUT/wakelock-asleep.txt" ] && miss "the processor let go while the job sleeps"
 cpu asleep 20
 wait_log "going on: Resting" 200; adb shell dumpsys deviceidle get deep | tee -a "$OUT/doze.txt"; wait_log "Done: Done" 120
 sleep 3; adb logcat -d -s JarvisMission | grep -E "sleeping|going on|times" | sed 's/.*JarvisMission: /asleep: /' | tee -a "$OUT/numbers.txt"
@@ -86,7 +86,7 @@ send "--es lanes http://10.0.2.2:8036 --ei n 4"; adb shell am start -n $PKG/.ui.
 
 # 8. A part that needs the owner's screen waits for their word, while the rest is finished.
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; adb shell settings put secure accessibility_enabled 1; sleep 4
-mark; ask "start a mission to get the sports day ready"; wait_log "Asking:" 60; centre; shot 13-needs-you; expect "I need your screen for"; tap "Skip it"; wait_log "Done: Done, Done, Failed, Done" 30; sleep 2; shot 14-skipped; expect "didn.t want your screen"
+mark; ask "start a mission to get the sports day ready"; wait_log "Asking:" 60; centre; shot 13-needs-you; expect "I need your screen for"; tap "Skip it"; wait_log "Done: Done, Done, Failed, Done" 30; sleep 2; shot 14-skipped; tap "Read it"; sleep 1; up 1; shot 14b-read; expect "didn.t want your screen"
 
 # 9. In another app while two jobs run: the note, and what it costs.
 curl -s $B/calm >/dev/null; mark; ask "start two jobs: plan the opening of a small tea shop; compare three phones for travel"; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 6
