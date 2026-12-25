@@ -1,8 +1,8 @@
 {
-  "versionCode": 17,
-  "versionName": "3.2.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.2.0.apk",
-  "sha256": "ed363277106454c851ac2766bd7b586d492d44c67ac116ad5bf8b0f9c7a4ba78",
-  "size": 73056447,
-  "notes": "Sign in with your ChatGPT plan. A purple light and a black cursor while it works, writing on the screen, a live Tamil and English translator, and a keyboard you type on in the air. Learns from your corrections. Much lighter on the phone at rest."
+  "versionCode": 18,
+  "versionName": "3.3.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.3.0.apk",
+  "sha256": "433de902b161cf09bdf065fea42a6dd76cec41666e5a8f9c530c9cdd08d35c0f",
+  "size": 73123305,
+  "notes": "A livelier cursor that glides, frames what it taps and says what it's doing. Several steps in one go. It gives way when you touch the screen, and holds a message for a moment before sending. Say faster or slow down. New versions show up at once when you check."
 }
