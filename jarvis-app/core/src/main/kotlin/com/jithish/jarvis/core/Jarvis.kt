@@ -302,6 +302,13 @@ class Jarvis(
                         if (!together) onStatus(statusFor(c))
                         lastTool = c.name
                         var out = ahead?.get(n) ?: guard.run(c)
+                        // A job that's under way on the screen is left alone: another tool now would only get in its way.
+                        if (c.name == Tools.LIVE && out.startsWith("On it")) {
+                            onText(out); newMessages += Msg("tool", out, toolCallId = c.id)
+                            for (x in calls.drop(n + 1)) newMessages += Msg("tool", "(Part of that job.)", toolCallId = x.id)
+                            newMessages += Msg.assistant(out)
+                            return Turn(out, newMessages, source, Tools.LIVE)
+                        }
                         // Said by the phone itself, and only the fact that it was said goes into the talk.
                         if (c.name in Tools.DIRECT) {
                             onText(out); newMessages += Msg("tool", "(Told the owner directly.)", toolCallId = c.id)

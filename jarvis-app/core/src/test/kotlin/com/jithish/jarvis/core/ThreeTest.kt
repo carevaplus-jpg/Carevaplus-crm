@@ -118,7 +118,7 @@ class ThreeTest {
         val ran = mutableListOf<ToolCall>(); val heard = StringBuilder()
         val j = jarvis(true, ran, { "On it, sir." }) { n, body -> when (n) { 1 -> says("I'm afraid I can't post to Instagram, sir."); 2 -> { assertContains(body, "nothing has been done yet"); does(Tools.LIVE, """{"job":"post it"}""") }; else -> says("I'm on it, sir.") } }
         val t = j.handle("post my last photo on Instagram", emptyList(), { heard.append(it) })
-        assertEquals(listOf(Tools.LIVE), ran.map { it.name }); assertFalse("afraid" in heard); assertEquals("I'm on it, sir.", t.reply)
+        assertEquals(listOf(Tools.LIVE), ran.map { it.name }); assertFalse("afraid" in heard); assertEquals("On it, sir.", t.reply)
     }
 
     @Test fun whenTheBrainWontJarvisDoesItByHand() = runTest {

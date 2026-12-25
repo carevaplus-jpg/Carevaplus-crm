@@ -280,8 +280,8 @@ class Stage(private val eyes: Context, private val over: Boolean = false, privat
     /** The owner's hand is on the screen: JARVIS steps back and waits. */
     fun yours(on: Boolean) = main.post {
         if (light?.lit != true) return@post
-        light?.level = if (on) 0.35f else 1f
-        if (on) { still(); halo?.breathe(false); lock?.alpha = 0f; ripple?.countdown(0); caption?.say("Yours", false); move(x, y); caption?.animate()?.alpha(1f)?.setDuration(120)?.start(); arrow?.animate()?.alpha(0.4f)?.setDuration(160)?.start() } else appear()
+        light?.level = if (on) 0.6f else 1f
+        if (on) { still(); halo?.breathe(false); lock?.alpha = 0f; ripple?.countdown(0); caption?.say("Yours. I'll go on", false); move(x, y); caption?.animate()?.alpha(1f)?.setDuration(120)?.start(); arrow?.animate()?.alpha(0.7f)?.setDuration(160)?.start() } else appear()
         android.util.Log.i("JarvisStage", if (on) "yours" else "back to work")
     }
 

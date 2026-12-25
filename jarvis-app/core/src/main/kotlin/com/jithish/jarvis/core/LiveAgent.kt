@@ -442,10 +442,14 @@ class LiveAgent(
                 catch (e: AgentProblem) {
                     // A busy brain is usually back in a moment: wait for it instead of dropping the job.
                     if (++slips > 3 || e.message?.contains("busy") != true) return AgentOutcome.Failed(e.message ?: "the brain didn't answer", n - 1)
-                    onStep(n, "waiting for the brain"); kotlinx.coroutines.delay(busyWaitMs * slips); note = ""; continue
+                    onStep(n, "waiting for the brain"); kotlinx.coroutines.delay(busyWaitMs * slips); continue
                 }
                 catch (e: kotlinx.coroutines.CancellationException) { throw e }
-                catch (e: Exception) { return AgentOutcome.Failed("the brain didn't answer", n - 1) }
+                catch (e: Exception) {
+                    // One lost answer isn't the end of a job.
+                    if (++slips > 3) return AgentOutcome.Failed("the brain didn't answer", n - 1)
+                    onStep(n, "asking the brain again"); kotlinx.coroutines.delay(minOf(busyWaitMs, 1_200L) * slips); continue
+                }
             if (stopped) return AgentOutcome.Stopped(n - 1)
             move = AgentParser.parse(raw)
             if (move == null) {

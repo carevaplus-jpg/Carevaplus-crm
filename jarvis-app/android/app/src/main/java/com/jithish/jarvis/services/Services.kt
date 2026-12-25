@@ -463,7 +463,7 @@ class JarvisAccessibility : AccessibilityService() {
     fun sameSince(since: Long) = working && changedAt < since
     val stage by lazy { Stage(this, pill = { inkPill(false) }) }
 
-    override fun onServiceConnected() { instance = this; attend(watching = false, chats = JarvisApp.engine.settings.value.followUps) }
+    override fun onServiceConnected() { instance = this; attend(watching = false, chats = JarvisApp.engine.settings.value.followUps, working = JarvisApp.engine.liveRunning); JarvisApp.engine.eyesBack(this) }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (working && event != null && event.packageName != packageName) changedAt = android.os.SystemClock.uptimeMillis()
         // A drawing points at something on the page, so it goes when the page does.
@@ -567,7 +567,7 @@ class JarvisAccessibility : AccessibilityService() {
             ?: matches.firstOrNull() ?: return "I couldn't find \"$text\" on the screen."
         var clickable: AccessibilityNodeInfo? = node
         while (clickable != null && !clickable.isClickable) clickable = clickable.parent
-        android.graphics.Rect().also { node.getBoundsInScreen(it) }.takeIf { !it.isEmpty && seen }?.let { r -> stage.work(true); stage.glide(r.exactCenterX(), r.exactCenterY()); stage.press(); android.os.Handler(mainLooper).postDelayed({ if (!JarvisApp.engine.liveRunning && !JarvisApp.engine.showcase.on) stage.work(false) }, 900) }
+        android.graphics.Rect().also { node.getBoundsInScreen(it) }.takeIf { !it.isEmpty && seen }?.let { r -> stage.work(true); stage.glide(r.exactCenterX(), r.exactCenterY()); stage.press(); android.os.Handler(mainLooper).postDelayed({ if (!JarvisApp.engine.liveRunning && !JarvisApp.engine.showcase.on) stage.work(false) }, com.jithish.jarvis.engine.Showcase.HOLD) }
         return if (clickable?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) "Tapped $text." else "\"$text\" can't be tapped."
     }
 
@@ -678,6 +678,8 @@ class JarvisAccessibility : AccessibilityService() {
         }
         val node = lastNodes[id]
         pointAt(info); if (seen) stage.press(long)
+        // Some phones report JARVIS's own press as a touch: for this moment it's known to be its own.
+        mineFrom = android.os.SystemClock.uptimeMillis(); mineUntil = mineFrom + 250
         var target: AccessibilityNodeInfo? = node
         while (target != null && !(if (long) target.isLongClickable else target.isClickable)) target = target.parent
         val ok = target?.performAction(if (long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK) == true ||

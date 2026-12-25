@@ -68,8 +68,8 @@ class Showcase(private val context: Context, private val e: Engine, private val 
         if (n < 0) return
         synchronized(this) { open-- }
         if (end.isNotEmpty() && !e.liveRunning) { used?.say(end); used?.press(); JarvisAccessibility.instance?.let { if (!e.liveSessionOn && !e.activityVisible) it.panel.say(end) } }
-        // It stays a moment, so the owner sees what happened; the next step takes it over without a blink.
-        scope.launch(Dispatchers.Main) { delay(if (end.isEmpty()) 250 else 1_100); if (synchronized(this@Showcase) { open <= 0 && (seat == n || end.isEmpty()) }) down() }
+        // It stays until the owner has seen, and heard, how it went; the next step takes it over without a blink.
+        scope.launch(Dispatchers.Main) { delay(if (end.isEmpty()) 250 else HOLD); if (end.isNotEmpty()) e.whileTalking(); if (synchronized(this@Showcase) { open <= 0 && (seat == n || end.isEmpty()) }) down() }
     }
 
     private fun down() {
@@ -79,6 +79,8 @@ class Showcase(private val context: Context, private val e: Engine, private val 
         used?.work(false)
         JarvisAccessibility.instance?.let { eyes -> if (!e.liveSessionOn) eyes.hideLiveBar(); scope.launch(Dispatchers.Main) { if (!e.liveRunning && !eyes.stage.written) eyes.attend(working = false) } }
     }
+
+    companion object { /** How long what was done stays in view, at the least. */ const val HOLD = 2_400L }
 
     /** A job by hand takes the light over. */
     fun handOver() { on = false; synchronized(this) { open = 0; seat++ }; used?.takeIf { it !== JarvisAccessibility.instance?.stage }?.work(false) }

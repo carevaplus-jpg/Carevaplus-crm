@@ -12,6 +12,7 @@ THINK = float(os.environ.get("MOCK_THINK", "0"))  # how long a real brain would 
 def agent_move(turn, ahead=False):
     """1.0.0: a stand-in for the live agent's brain. Job 'open the Display settings':
     open Settings, tap Display, then done. Any other job just keeps scrolling."""
+    if "is it already done" in turn: return {"action": "done", "summary": "It was done already, sir."}
     if "press it by eye" in turn:
         # 3.4.0: a page that is only a picture to the brain: it says where to press, and how the job ends.
         return {"action": "done", "summary": "Pressed it by eye, sir."} if "by eye\" ->" in turn or "by eye ->" in turn else {"action": "tap_at", "x": 500, "y": 400, "what": "that row"}
@@ -53,6 +54,9 @@ def core_move(msgs, tools):
     names = [t.get("function", {}).get("name", "") for t in tools or []]
     asks = [str(m.get("content", "")) for m in msgs if m.get("role") == "user" and "Note from the phone" not in str(m.get("content", ""))]
     ask = asks[-1] if asks else ""
+    # 3.4.0: one press on the page that's open, as the chat's brain asks for it.
+    if "Press the Display row" in ask:
+        return ("Done, sir.", None) if msgs[-1].get("role") == "tool" else ("", ("screen_action", {"action": "tap", "text": "Display"}))
     if "Stickies" not in ask: return None
     sys.stdout.write("mock: core tools=%s\n" % ",".join(names)); sys.stdout.flush()
     if msgs[-1].get("role") == "tool": return "Done: " + str(msgs[-1].get("content", ""))[:120], None
@@ -81,6 +85,7 @@ class H(BaseHTTPRequestHandler):
             if msgs and "operating the owner's Android phone" in str(msgs[0].get("content", "")):
                 last = msgs[-1].get("content", "")
                 if isinstance(last, list): last = " ".join(p.get("text", "") for p in last if isinstance(p, dict))
+                if "the brain falls over" in last: self.send_response(500); self.send_header("Content-Length", "0"); self.end_headers(); print("mock: fell over", flush=True); return
                 reply = json.dumps(agent_move(last, '"then"' in str(msgs[0].get("content", "")))); time.sleep(THINK)
                 front = re.search(r"App in front: [^\n]*", last)
                 sys.stdout.write("mock: agent [%s] -> %s\n" % (front.group(0) if front else "?", reply)); sys.stdout.flush()

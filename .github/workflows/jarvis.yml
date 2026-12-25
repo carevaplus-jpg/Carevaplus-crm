@@ -571,6 +571,50 @@ jobs:
           git commit -q -m "JARVIS every-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-every
 
+  stays-test:
+    needs: [test-apks, before-apk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: /tmp/apks
+      - uses: actions/download-artifact@v4
+        with:
+          name: before-apk
+          path: /tmp/old
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: See how long the light and the arrow stay, before and now
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash jarvis-app/android/scripts/stays.sh /tmp/old/jarvis-test.apk /tmp/apks/jarvis-test.apk test-out
+      - name: Publish test results
+        if: always()
+        run: |
+          mkdir -p test-out && cd test-out
+          echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
+          git init -q -b ${GITHUB_REF_NAME}-test-stays
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "JARVIS stays-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-stays
+
   measure:
     needs: [test-apks, before-apk]
     runs-on: ubuntu-latest

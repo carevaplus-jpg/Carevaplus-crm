@@ -1204,7 +1204,8 @@ class Engine(private val context: Context) {
     fun sayReminder(text: String) {
         android.util.Log.i("JarvisReminder", "ringing")
         scope.launch(Dispatchers.Main) {
-            if (_state.value.phase != Phase.Idle) stopAll()
+            // A reminder speaks up, but a job on the screen goes on.
+            if (_state.value.phase != Phase.Idle && !liveRunning) stopAll()
             configureVoice()
             _state.update { it.copy(reply = text) }
             speaker.speak(text)
@@ -1360,7 +1361,7 @@ class Engine(private val context: Context) {
                 said
             },
         )
-        live = agent; showcase.handOver(); firstMove("shown")
+        live = agent; lingers++; jobFlag(true); showcase.handOver(); firstMove("shown")
         eyesNow()?.let { e -> scope.launch(Dispatchers.Main) { e.attend(working = true) }; if (s.workLight) e.stage.work(true) }
         bar("JARVIS · ${if (astra != null) "Astra" else "working"} · $job")
         android.util.Log.i("JarvisLive", "start${if (astra != null) " astra" else ""}: $job")
@@ -1370,9 +1371,12 @@ class Engine(private val context: Context) {
             if (covered) delay(220)
             val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) }
             astra?.let { a -> val spent = (a.dollars() * 1_000_000).toLong(); if (spent > 0) settings.update { it.copy(astraSpentMicros = it.astraSpentMicros + spent) } }
-            if (live === agent) { live = null; liveJob = null; asked = null; rested() }
-            if (liveSessionOn) { lastLiveLog = agent.log; touchSession(); sessionBar() } else { lastLiveLog = agent.log; eyesNow()?.hideLiveBar() }
-            val line = outcome.spoken(who)
+            val line = outcome.spoken(who); val mineStill = live === agent
+            if (mineStill) { live = null; liveJob = null; asked = null; jobFlag(false) }
+            lastLiveLog = agent.log
+            // How it went stays on the screen for as long as it's said; a job that stopped early says why there, too.
+            if (mineStill) { if (outcome is com.jithish.jarvis.core.AgentOutcome.Stopped) { rested(); if (!liveSessionOn) eyesNow()?.hideLiveBar() } else linger(outcome, line, job) }
+            if (liveSessionOn) { touchSession(); if (mineStill) sessionBar() }
             android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
             android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms, ${agent.ahead} steps ahead, ${agent.byWords} by the words, between steps ${gaps.joinToString(" ")}")
             if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
@@ -1380,6 +1384,36 @@ class Engine(private val context: Context) {
             }
         }
         return if (astra != null) "On it, $who. This one goes to Astra." else "On it, $who."
+    }
+
+    // ---------- 3.4.0: the light stays from the first moment of a job to the last word about it ----------
+
+    private var lingers = 0
+    suspend fun whileTalking() { var t = 0; while (speaker.isSpeaking && t < 15_000) { delay(100); t += 100 } }
+    private fun linger(outcome: com.jithish.jarvis.core.AgentOutcome, line: String, job: String) {
+        val e = JarvisAccessibility.instance ?: return; val n = lingers; val ok = outcome is com.jithish.jarvis.core.AgentOutcome.Finished
+        if (settings.value.workLight) { e.stage.say(if (ok) "Done" else "Stopped here"); e.stage.press() }
+        if (!liveSessionOn) { fun close() { lingers++; rested(); e.hideLiveBar() }
+            val x = com.jithish.jarvis.services.LivePanel.Button("Close", false) { close() }
+            e.panel.next(""); e.panel.show(if (ok) "Done" else line, false, if (outcome is com.jithish.jarvis.core.AgentOutcome.Failed) listOf(com.jithish.jarvis.services.LivePanel.Button("Try again", true) { startLive(job, false) }, x) else listOf(x)) }
+        scope.launch(Dispatchers.Main) { delay(if (ok) Showcase.HOLD else 7_000); whileTalking(); if (n == lingers && live == null) { if (!showcase.on) rested(); if (!liveSessionOn && !showcase.on) JarvisAccessibility.instance?.hideLiveBar() } }
+    }
+
+    /** Screen access is back after Android let go of it in the middle of a job: the light and the panel come back with it. */
+    fun eyesBack(e: JarvisAccessibility) {
+        if (live == null) return
+        android.util.Log.i("JarvisLive", "screen access is back, going on")
+        if (settings.value.workLight) { e.stage.work(true); e.stage.say("Going on", busy = true) }
+        e.showLiveBar("Going on", false, onStop = { stopLive() }, onYes = {}, onNo = {}, onWords = { submitTyped(it) }, onWriting = { on -> if (on) live?.pause() else live?.resume() })
+    }
+
+    /** Kept while a job runs, so JARVIS can tell when Android closed it in the middle of one. Only the time, never the job. */
+    private fun jobFlag(on: Boolean) { context.getSharedPreferences("live_job", Context.MODE_PRIVATE).edit().putLong("since", if (on) System.currentTimeMillis() else 0L).apply() }
+    private fun closedMidJob() {
+        val since = context.getSharedPreferences("live_job", Context.MODE_PRIVATE).getLong("since", 0L); if (since == 0L) return; jobFlag(false)
+        if (System.currentTimeMillis() - since > 20 * 60_000L) return
+        android.util.Log.i("JarvisLive", "closed in the middle of a job")
+        postHeadsUp("Android closed me in the middle of a job. Under Check-up, let me run without battery limits, and then ask me again.")
     }
 
     /** 3.3.0: the owner's hand is on the screen while a job runs: JARVIS gives way at once. */
@@ -1494,7 +1528,7 @@ class Engine(private val context: Context) {
         if (!quiet) learner.stopJob()
         val a = live ?: return
         a.stop()
-        live = null; asked?.cancel(); asked = null; rested()
+        live = null; asked?.cancel(); asked = null; rested(); jobFlag(false)
         liveJob?.cancel(); liveJob = null
         _state.value.confirm?.answer?.complete(false)
         lastLiveLog = a.log
@@ -2264,6 +2298,7 @@ class Engine(private val context: Context) {
         }
         // 3.2.0: hard jobs get room to finish.
         if (!settings.value.upgraded32) settings.update { it.copy(liveMaxSteps = if (it.liveMaxSteps == 25) 45 else it.liveMaxSteps, upgraded32 = true) }
+        closedMidJob()
         // 3.4.0: quick is the usual way now; it's one tap to slow down.
         if (!settings.value.upgraded34) settings.update { it.copy(pace = if (it.pace == "steady") "fast" else it.pace, upgraded34 = true) }
         scope.launch { delay(1500); speaker.warm() }
