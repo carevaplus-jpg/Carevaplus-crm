@@ -22,6 +22,8 @@ ask() { echo "ask: $1"; send "--es ask '$1'"; }
 home() { adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2; }
 read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
 down() { adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*35/100)) 350; sleep 1; }
+# Types into a field and looks that it's there: on a slow test phone the words can come before the field is ready.
+fill() { for k in 1 2 3; do find_tap "$1"; sleep $((k*2)); adb shell input text "$2"; adb shell input keyevent 111; sleep 1; dump; grep -qF "${3:-$2}" /tmp/ui.xml && return 0; done; miss "typed into $1"; return 1; }
 find_tap() { for i in $(seq 1 14); do dump; python3 "$HERE/ui.py" /tmp/ui.xml "$1" >/dev/null && { tap "$1"; return 0; }; down; done; miss "after scrolling: $1"; return 1; }
 
 python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock-server.txt" 2>&1 & MOCK=$!
@@ -89,8 +91,8 @@ ask "what is on my calendar tomorrow"; sleep 5; shot 13b-calendar-read; expect "
 # 6. A service connected on the Connections page, and a brain that says it can't until JARVIS insists.
 send "--es brain 10.0.2.2:8000"; sleep 1
 home; tap "content-desc:Connections"; sleep 3; shot 14-connections; expect "Google Calendar|Calendar"; expect "Gemini"; down; shot 15-connections-more; expect "Canva|Figma|Adobe"
-find_tap "content-desc:Its name"; sleep 1; adb shell input text "Stickies"; adb shell input keyevent 111; sleep 1
-find_tap "content-desc:MCP address"; sleep 1; adb shell input text "http://10.0.2.2:8090/mcp"; adb shell input keyevent 111; sleep 1
+fill "content-desc:Its name" "Stickies"
+fill "content-desc:MCP address" "http://10.0.2.2:8090/mcp"
 find_tap "content-desc:Key, if it gave you one"; sleep 1; adb shell input text "test-key-3"; adb shell input keyevent 111; sleep 1
 find_tap "Add it"; wait_log "JarvisApps: check stickies: ok" 25; sleep 2; shot 16-added
 adb shell input keyevent 4; sleep 2
