@@ -1,8 +1,8 @@
 {
-  "versionCode": 18,
-  "versionName": "3.3.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.3.0.apk",
-  "sha256": "433de902b161cf09bdf065fea42a6dd76cec41666e5a8f9c530c9cdd08d35c0f",
-  "size": 73123305,
-  "notes": "A livelier cursor that glides, frames what it taps and says what it's doing. Several steps in one go. It gives way when you touch the screen, and holds a message for a moment before sending. Say faster or slow down. New versions show up at once when you check."
+  "versionCode": 20,
+  "versionName": "3.4.1",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.4.1.apk",
+  "sha256": "b8f0a915d58d57e5aa8cc9b4970e3d29154749e93cb6a23cd94f70d1cd2a4320",
+  "size": 73217053,
+  "notes": "The cursor and purple light now show for everything JARVIS does on the phone, and stay until the job is over. Simple jobs go quicker. If a job stops early, JARVIS says why and offers to try again. Airplane mode now turns on and off from quick settings."
 }
