@@ -24,14 +24,32 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 sealed class TransportResult {
-    data class Ok(val text: String, val toolCalls: List<ToolCall>, val finishReason: String?) : TransportResult()
+    data class Ok(val text: String, val toolCalls: List<ToolCall>, val finishReason: String?, /** 3.6.0: what's left of this brain's free limit, when it says so. */ val meter: Meter? = null) : TransportResult()
 
     /** [code] is the HTTP status, or -1 when the network failed. */
-    data class Fail(val code: Int, val message: String, val retryAfterSec: Long? = null, val textSoFar: String = "", /** 3.2.0: how long to leave this brain alone and why, when it said so itself. */ val restMs: Long? = null, val line: String = "") : TransportResult() {
+    data class Fail(val code: Int, val message: String, val retryAfterSec: Long? = null, val textSoFar: String = "", /** 3.2.0: how long to leave this brain alone and why, when it said so itself. */ val restMs: Long? = null, val line: String = "", val meter: Meter? = null) : TransportResult() {
         /** Daily limits (requests or tokens per day) mean waiting hours, not seconds. */
         val looksDaily: Boolean
             get() = message.contains("per day", true) || message.contains("RPD", false) ||
                 message.contains("TPD", false) || message.contains("daily", true)
+    }
+}
+
+/** 3.6.0: a brain's own word on its limits, read from the head of its answer: tokens left this minute and requests left today. */
+data class Meter(val tokensAMinute: Int? = null, val tokensLeft: Int? = null, val tokensBackMs: Long = 0, val requestsLeft: Int? = null, val requestsBackMs: Long = 0) {
+    companion object {
+        fun read(head: (String) -> String?): Meter? {
+            fun n(k: String) = head("x-ratelimit-$k")?.trim()?.toDoubleOrNull()?.toInt()
+            val m = Meter(n("limit-tokens"), n("remaining-tokens"), span(head("x-ratelimit-reset-tokens")), n("remaining-requests"), span(head("x-ratelimit-reset-requests")))
+            return m.takeIf { it.tokensLeft != null || it.requestsLeft != null }
+        }
+
+        /** "2m59.56s", "7.66s", "120ms" or plain seconds, in milliseconds. */
+        fun span(s: String?): Long {
+            val t = s?.trim()?.lowercase() ?: return 0
+            t.toDoubleOrNull()?.let { return (it * 1000).toLong() }
+            return Regex("""([\d.]+)\s*(ms|h|m|s)""").findAll(t).sumOf { m -> (m.groupValues[1].toDoubleOrNull() ?: 0.0) * when (m.groupValues[2]) { "h" -> 3_600_000.0; "m" -> 60_000.0; "s" -> 1000.0; else -> 1.0 } }.toLong()
+        }
     }
 }
 
@@ -152,10 +170,11 @@ class OkHttpTransport(
     }
 
     private suspend fun read(r: Response, onText: (String) -> Unit): TransportResult {
+        val meter = Meter.read { r.header(it) }
         if (!r.isSuccessful) {
             val msg = runCatching { r.body?.string() }.getOrNull().orEmpty().take(4000)
             val retry = r.header("retry-after")?.trim()?.toDoubleOrNull()?.toLong()
-            return TransportResult.Fail(r.code, msg.ifBlank { r.message }, retry)
+            return TransportResult.Fail(r.code, msg.ifBlank { r.message }, retry, meter = meter)
         }
         val acc = StreamAccumulator()
         val source = r.body?.source() ?: return TransportResult.Fail(-1, "Empty reply")
@@ -175,7 +194,7 @@ class OkHttpTransport(
             return TransportResult.Fail(-1, e.message ?: "Connection dropped", textSoFar = acc.text())
         }
         acc.error?.let { return TransportResult.Fail(500, it, textSoFar = acc.text()) }
-        return TransportResult.Ok(acc.text(), acc.toolCalls(), acc.finishReason)
+        return TransportResult.Ok(acc.text(), acc.toolCalls(), acc.finishReason, meter)
     }
 }
 

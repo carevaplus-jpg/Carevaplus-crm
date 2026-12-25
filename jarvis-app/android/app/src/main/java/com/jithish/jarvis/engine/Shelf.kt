@@ -57,6 +57,9 @@ object Shelf {
 
 /** 2.0.0: draws a [Paper] onto A4 pages. */
 object PdfMaker {
+    /** Bold and italic marks a brain left in are taken out. */
+    private fun plain(s: String) = s.replace(Regex("""\*\*(.+?)\*\*|__(.+?)__"""), "$1$2").trim()
+
     private const val W = 595; private const val H = 842; private const val M = 54f
 
     fun make(p: Paper): ByteArray {
@@ -67,10 +70,10 @@ object PdfMaker {
         fun close() { val t = text(9f, soft); page.canvas.drawText("$number", W - M - t.measureText("$number"), H - 30f, t); doc.finishPage(page) }
         fun room(need: Float) { if (y + need > H - 60f) { close(); open() } }
         fun lay(s: String, paint: TextPaint, width: Float, align: Layout.Alignment = Layout.Alignment.ALIGN_NORMAL) = StaticLayout.Builder.obtain(s, 0, s.length, paint, width.toInt()).setAlignment(align).setLineSpacing(0f, 1.25f).build()
-        fun block(s: String, paint: TextPaint, after: Float) {
+        fun block(s: String, paint: TextPaint, after: Float, indent: Float = 0f) {
             // Long text runs over pages a line at a time.
-            val l = lay(s, paint, W - 2 * M)
-            for (i in 0 until l.lineCount) { val h = (l.getLineBottom(i) - l.getLineTop(i)).toFloat(); room(h); page.canvas.save(); page.canvas.translate(M, y - l.getLineTop(i)); page.canvas.clipRect(0f, l.getLineTop(i).toFloat(), W.toFloat(), l.getLineBottom(i).toFloat()); l.draw(page.canvas); page.canvas.restore(); y += h }
+            val l = lay(s, paint, W - 2 * M - indent)
+            for (i in 0 until l.lineCount) { val h = (l.getLineBottom(i) - l.getLineTop(i)).toFloat(); room(h); page.canvas.save(); page.canvas.translate(M + indent, y - l.getLineTop(i)); page.canvas.clipRect(0f, l.getLineTop(i).toFloat(), W.toFloat(), l.getLineBottom(i).toFloat()); l.draw(page.canvas); page.canvas.restore(); y += h }
             y += after
         }
         open()
@@ -80,7 +83,13 @@ object PdfMaker {
         if (p.from.isNotBlank()) block("From: ${p.from}", text(11.5f), 2f)
         if (p.to.isNotBlank()) block("To: ${p.to}", text(11.5f), 2f)
         if (p.from.isNotBlank() || p.to.isNotBlank()) { y += 6f; page.canvas.drawLine(M, y, W - M, y, Paint().apply { color = rule; strokeWidth = 1f }); y += 14f }
-        for (b in p.body) block(b, text(11.5f), 8f)
+        // 3.6.0: headings and lists, for the longer documents big jobs bring back.
+        for (b in p.body) when {
+            b.startsWith("# ") -> { y += 8f; room(70f); block(b.drop(2), text(15.5f, accent, true), 5f) }
+            b.startsWith("## ") || b.startsWith("### ") -> { y += 2f; room(50f); block(b.trimStart('#', ' '), text(12.5f, ink, true), 4f) }
+            b.startsWith("- ") || b.startsWith("* ") || b.startsWith("\u2022 ") -> { room(18f); page.canvas.drawCircle(M + 4f, y + 8f, 1.8f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }); block(plain(b.drop(2)), text(11.5f), 4f, 14f) }
+            else -> block(plain(b), text(11.5f), 8f)
+        }
         if (p.rows.isNotEmpty()) {
             y += 6f; val right = W - M; val cQty = M + 275f; val cPrice = M + 385f; val head = text(10f, 0xFFFFFFFF.toInt(), true); val cell = text(11f)
             fun put(s: String, r: Float, paint: TextPaint, base: Float) = page.canvas.drawText(s, r - paint.measureText(s), base, paint)

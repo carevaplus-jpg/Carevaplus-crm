@@ -29,7 +29,7 @@ adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
 adb logcat -G 16M >/dev/null 2>&1 || true; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
 for i in 1 2 3 4 5 6; do dump; grep -q "3D studio" /tmp/ui.xml && break; sleep 5; done; sleep 4
-shot 01-home; expect "3D studio"; expect "Missions"
+shot 01-home; expect "3D studio"; expect "Command"
 
 if [ "$PART" != desk ]; then
 # 1. A tilted phone photo of a floor plan, chosen by tapping.
@@ -98,7 +98,7 @@ send "--es ask 'every morning at 8, tell me the time'"; sleep 4; shot 30-routine
 wait_log "JarvisRoutine: next: 8:00 AM" 10
 adb shell dumpsys alarm | grep -A3 "$PKG" | grep -q "RoutineReceiver" && echo "alarm is set" || miss "the routine's alarm"
 sleep 8; send "--ez routine true"; wait_log "JarvisRoutine: done: " 30; sleep 2; shot 31-routine-ran
-tap "Missions"; sleep 3; for i in 1 2 3; do adb shell input swipe $((W/2)) $((H*8/10)) $((W/2)) $((H*3/10)) 300; done; sleep 1; shot 32-routines; expect "Tell me the time"
+tap "Command"; sleep 3; for i in 1 2 3 4; do adb shell input swipe $((W/2)) $((H*8/10)) $((W/2)) $((H*3/10)) 300; done; sleep 1; shot 32-routines; expect "Tell me the time"
 adb shell input keyevent 4; sleep 2
 
 # 8. The conversation is still there after a restart.

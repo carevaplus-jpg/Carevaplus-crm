@@ -38,14 +38,14 @@ def agent_move(turn, ahead=False):
 
 
 def mission_move(msgs):
-    """2.0.0: a stand-in planner: two steps, the second writes a quotation as a PDF, then the check."""
+    """3.6.0: a stand-in planner: two parts, the second writes a quotation as a PDF, then the check."""
     system = str(msgs[0].get("content", "")) if msgs else ""
     last = str(msgs[-1].get("content", "")) if msgs else ""
-    if "You plan jobs" in system: return '["Work out the prices", "Write the quotation as a PDF"]', None
+    if "You plan jobs" in system: return json.dumps({"name": "Quotation", "output": "answer", "parts": [{"id": 1, "title": "Work out the prices", "kind": "write", "needs": [], "show": True}, {"id": 2, "title": "Write the quotation as a PDF", "kind": "phone", "needs": [1], "show": False}]}), None
     if "You check a finished job" in system: return '{"report": "The quotation is ready, sir. It comes to 37,760 rupees and it is in your Downloads.", "missing": []}', None
-    if "in the middle of a mission" not in system: return None
+    if "one part of a bigger job" not in system: return None
     if msgs[-1].get("role") == "tool": return "The quotation is saved: " + last[:120], None
-    if "Step 1:" in last: return "The website is 2,999 and two apps are 15,000.50 each.", None
+    if "Part 1:" in last: return "The website is 2,999 and two apps are 15,000.50 each.", None
     return "", ("make_pdf", {"title": "Quotation for website and apps", "kind": "quotation", "to": "Test Customer", "from": "Test Studio", "text": "Dear customer,\nThank you for asking. Here is what we discussed.", "items": "Website | 1 | 2999\nPhone app with offline mode and two languages | 2 | 15000.50", "tax_percent": "18", "discount": "1000", "closing": "Valid for 15 days."})
 
 

@@ -45,6 +45,13 @@ class Brain(
         r to if (until > now()) "resting · ${lastProblem[r.key].orEmpty()}" else "ready"
     }
 
+    /** 3.6.0: the brains there are, how long one still rests and why, and what it last said about its limits. */
+    fun all(): List<Route> = routes()
+    fun restsUntil(r: Route): Long = restingUntil[r.key] ?: 0
+    fun problem(r: Route): String = lastProblem[r.key].orEmpty()
+    fun meter(r: Route): Pair<Long, Meter>? = meters[r.key]
+    private val meters = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Meter>>()
+
     fun resetRests() { restingUntil.clear(); lastProblem.clear() }
 
     /** 0.8.0: warms the connection to the first route that isn't resting. */
@@ -63,6 +70,8 @@ class Brain(
         known: Set<String> = emptySet(),
         /** 3.2.0: JARVIS's own idea, with nobody waiting for it. */
         unasked: Boolean = false,
+        /** 3.6.0: how long the answer may be, for parts of a big job. */
+        maxTokens: Int? = null,
     ): BrainResult {
         val all = (only ?: routes()).let { l -> if (unasked && !planUnasked()) l.filter { it.providerId != ChatGptPlan.PROVIDER } else l }
         if (all.isEmpty()) return BrainResult.NoKeys
@@ -70,7 +79,7 @@ class Brain(
         val waiting = ArrayDeque<Route>()
         for (route in all) if ((restingUntil[route.key] ?: 0) > now()) reasons += "${route.label}: ${lastProblem[route.key]}" else waiting += route
         val slow = if (messages.any { it.images.isNotEmpty() }) patienceMs * 3 else patienceMs
-        val answer = race(messages, tools, temperature, waiting, slow, reasons, onText, known)
+        val answer = race(messages, tools, temperature, waiting, slow, reasons, onText, known, maxTokens)
         if (answer != null) {
             if (answer.toolCalls.isEmpty() && known.isNotEmpty() && ('{' in answer.text || "<function" in answer.text)) Salvage.calls(answer.text, known).takeIf { it.isNotEmpty() }?.let { return BrainResult.Ok("", it, answer.route) }
             return answer
@@ -89,7 +98,7 @@ class Brain(
      * too (the owner's own computer gets six times as long). Whichever speaks first gives the whole answer; the others are cancelled.
      */
     private suspend fun race(
-        messages: List<Msg>, tools: List<JsonObject>, temperature: Double, waiting: ArrayDeque<Route>, slow: Long, reasons: MutableList<String>, onText: (String) -> Unit, known: Set<String>,
+        messages: List<Msg>, tools: List<JsonObject>, temperature: Double, waiting: ArrayDeque<Route>, slow: Long, reasons: MutableList<String>, onText: (String) -> Unit, known: Set<String>, maxTokens: Int? = null,
     ): BrainResult.Ok? = coroutineScope {
         val news = Channel<News>(Channel.UNLIMITED)
         val running = LinkedHashMap<Route, Job>()
@@ -98,7 +107,7 @@ class Brain(
         val again = mutableSetOf<Route>()
         fun ask(route: Route, slim: Boolean = false) {
             running[route] = launch(stop) {
-                val r = try { transport.send(route, if (slim) body(route, slim(messages), tools.take(6), 0.2) else body(route, messages, tools, temperature)) { news.trySend(News.Words(route, it)) } }
+                val r = try { transport.send(route, if (slim) body(route, slim(messages), tools.take(6), 0.2, maxTokens) else body(route, messages, tools, temperature, maxTokens)) { news.trySend(News.Words(route, it)) } }
                     catch (e: CancellationException) { throw e } catch (e: Exception) { TransportResult.Fail(-1, e.message ?: "Network error") }
                 news.trySend(News.End(route, r))
             }
@@ -117,6 +126,7 @@ class Brain(
                     null -> ask(waiting.removeFirst())
                     is News.Words -> { if (speaker == null && n.route in running) picks(n.route); if (speaker == n.route) onText(n.piece) }
                     is News.End -> {
+                        when (val x = n.result) { is TransportResult.Ok -> x.meter; is TransportResult.Fail -> x.meter }?.let { meters[n.route.key] = now() to it }
                         if (n.route !in running) continue
                         running.remove(n.route)
                         when (val r = n.result) {
@@ -180,12 +190,12 @@ class Brain(
         else -> "server error ${f.code}"
     }
 
-    internal fun body(route: Route, messages: List<Msg>, tools: List<JsonObject>, temperature: Double): JsonObject =
+    internal fun body(route: Route, messages: List<Msg>, tools: List<JsonObject>, temperature: Double, maxTokens: Int? = null): JsonObject =
         buildJsonObject {
             if (route.model.isNotBlank()) put("model", route.model)
             put("stream", true)
             put("temperature", temperature)
-            put("max_tokens", if (route.providerId == "gemini") 3000 else 1000)
+            put("max_tokens", if (route.providerId == "gemini") maxOf(3000, (maxTokens ?: 0) * 2) else maxTokens ?: 1000)
             route.reasoningEffort?.let { put("reasoning_effort", it) }
             put("messages", buildJsonArray { messages.forEach { add(it.toJson()) } })
             if (tools.isNotEmpty()) {

@@ -49,7 +49,7 @@ adb shell cmd notification allow_listener $PKG/$PKG.services.NotificationReader
 keep() { adb logcat -d | grep -E "Jarvis(Learn|Later|Know|Send|Needs|Live|Brain)" >> "$OUT/log.txt"; }
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
-for i in 1 2 3 4 5 6; do dump; grep -q "Missions" /tmp/ui.xml && break; sleep 5; done; sleep 4
+for i in 1 2 3 4 5 6; do dump; grep -q "Command" /tmp/ui.xml && break; sleep 5; done; sleep 4
 shot 01-home; expect "My business"; expect "What you.ve taught me"; expect "Replies"
 send "--es patterns 1"; wait_log "JarvisLearn: patterns: all" 15; adb logcat -d | grep "patterns:" | tee -a "$OUT/notes.txt"
 

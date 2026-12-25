@@ -43,7 +43,7 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CALL_PHONE READ_CALENDAR 
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true; adb shell appops set $PKG WRITE_SETTINGS allow || true
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
-for i in 1 2 3 4 5 6; do dump; grep -q "Missions" /tmp/ui.xml && break; sleep 5; done; sleep 4
+for i in 1 2 3 4 5 6; do dump; grep -q "Command" /tmp/ui.xml && break; sleep 5; done; sleep 4
 shot 01-home; expect "Your TV"; expect "Connections"; expect "Check-up"
 
 # 1. The check-up says what's missing, before Screen access is on.

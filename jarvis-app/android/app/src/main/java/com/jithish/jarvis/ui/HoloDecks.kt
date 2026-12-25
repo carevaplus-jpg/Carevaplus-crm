@@ -92,7 +92,7 @@ import com.jithish.jarvis.core.StudioLook
 
 data class HomeLook(
     val mood: HoloMood, val level: Float, val tint: Color, val brain: String, val word: String, val caption: String, val hearing: Boolean, val clock: String, val day: String,
-    val notice: String? = null, val hints: List<String> = emptyList(), val mission: Mission? = null, val file: String? = null,
+    val notice: String? = null, val hints: List<String> = emptyList(), val jobs: List<Mission> = emptyList(), val file: String? = null,
 )
 
 @Composable
@@ -140,7 +140,7 @@ fun HomeDeck(
                     v.hints.chunked(2).take(if (space < 126.dp) 1 else 2).forEach { pair -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { pair.forEach { h -> HoloChip(h, tint = v.tint) { onHint(h) } } } }
                 }
             }
-            v.mission?.let { m -> MissionStrip(m, onMission); Spacer(Modifier.height(10.dp)) }
+            if (v.jobs.isNotEmpty()) { JobStrip(v.jobs, onMission); Spacer(Modifier.height(10.dp)) }
             v.file?.let { f -> Row(Modifier.fillMaxWidth().springClick(onFile).glass(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(JIcons.Page, null, tint = J.cyan, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(f, color = J.text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)); Text("Open", color = J.cyan, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                 Spacer(Modifier.height(10.dp)) }
@@ -159,100 +159,30 @@ fun HomeDeck(
     }
 }
 
-/** A running mission, in one line on the home screen. */
+/** The jobs at work, in one line on the home screen: a mark for every part, lit as it's done. */
 @Composable
-fun MissionStrip(m: Mission, onClick: () -> Unit) {
-    val now = m.steps.firstOrNull { it.state == StepState.Working }?.title ?: missionWord(m.stage)
-    Row(Modifier.fillMaxWidth().springClick(onClick).glass(RoundedCornerShape(16.dp)).padding(horizontal = 12.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-        HoloRing(m.progress, J.violet, 34.dp, spinning = m.running); Spacer(Modifier.width(11.dp))
+fun JobStrip(jobs: List<Mission>, onClick: () -> Unit) {
+    val busy = jobs.sumOf { it.busy }; val done = jobs.sumOf { it.done }; val all = jobs.sumOf { it.steps.size }; val m = jobs[0]
+    Row(Modifier.fillMaxWidth().springClick(onClick).glass(RoundedCornerShape(16.dp)).padding(horizontal = 13.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(m.goal, color = J.text, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(now, color = J.text2, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(if (jobs.size == 1) m.title else "${jobs.size} jobs at once", color = J.text, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(Modifier.fillMaxWidth().padding(top = 7.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                for (s in jobs.flatMap { it.steps }.take(24)) Box(Modifier.weight(1f).height(4.dp).background(when (s.state) { StepState.Done -> J.cyan; StepState.Working -> J.cyan.copy(alpha = 0.55f); StepState.Failed -> J.amber; else -> Color.White.copy(alpha = 0.16f) }, RoundedCornerShape(2.dp)))
+            }
         }
-        if (m.steps.isNotEmpty()) Text("${m.done}/${m.steps.size}", color = J.violet, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+        Spacer(Modifier.width(14.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(if (all == 0) "" else "$done/$all", color = J.text, fontSize = 15.sp, fontWeight = FontWeight.Light)
+            Text(if (busy > 1) "$busy at once" else if (jobs.any { it.stage == MissionStage.Asking }) "needs you" else if (jobs.none { it.running }) "waiting" else "at work", color = if (jobs.any { it.stage == MissionStage.Asking }) J.amber else J.cyan, fontSize = 11.sp, maxLines = 1, softWrap = false)
+        }
     }
 }
-
-private fun missionWord(s: MissionStage) = when (s) { MissionStage.Planning -> "Planning"; MissionStage.Working -> "Working"; MissionStage.Checking -> "Checking the work"; MissionStage.Done -> "Done"; MissionStage.Stopped -> "Stopped"; MissionStage.Failed -> "Couldn't start" }
 
 /** 3.0.0: one small door on the home screen: its picture and one word, all four side by side. */
 @Composable
 private fun DoorTile(d: DockItem, tint: Color, modifier: Modifier) = Row(modifier.height(46.dp).springClick(d.onClick).clip(RoundedCornerShape(15.dp)).background(tint.copy(alpha = 0.09f)).border(1.dp, tint.copy(alpha = 0.34f), RoundedCornerShape(15.dp)).semantics { contentDescription = d.description }, horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
     Icon(d.icon, null, tint = lerp(tint, Color.White, 0.5f), modifier = Modifier.size(16.dp)); Spacer(Modifier.width(5.dp))
     Text(d.label, color = J.text, fontSize = 12.sp, letterSpacing = 0.sp, maxLines = 1, softWrap = false)
-}
-
-// ---------- missions and routines ----------
-
-@Composable
-fun MissionDeck(
-    missions: List<Mission>, routines: List<DailyRoutine>, inset: Modifier, onBack: () -> Unit, onStart: () -> Unit, onExample: (String) -> Unit, onStop: () -> Unit, onForget: (Long) -> Unit,
-    onRoutine: (Long, Boolean) -> Unit, onRemoveRoutine: (Long) -> Unit, onAddRoutine: () -> Unit, laters: List<Triple<Long, String, String>> = emptyList(), onRemoveLater: (Long) -> Unit = {},
-) {
-    HoloRoom(J.violet) {
-        Column(Modifier.fillMaxSize().then(inset).padding(horizontal = 18.dp).verticalScroll(rememberScrollState())) {
-            HoloTop("Missions", "Big jobs, planned and checked", onBack, tint = J.violet)
-            val live = missions.firstOrNull { it.running }
-            if (live != null) MissionCard(live, onStop, null, first = true)
-            else Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(18.dp)) {
-                Text("Give me a big job. I plan it, do it step by step and check it.", color = J.text, fontSize = 15.sp, lineHeight = 21.sp)
-                Spacer(Modifier.height(14.dp)); HoloButton("Tell me the job", Modifier.fillMaxWidth(), J.violet, icon = JIcons.Mic, onClick = onStart)
-                Spacer(Modifier.height(12.dp)); Text("Or try one of these", color = J.text2, fontSize = 12.5.sp); Spacer(Modifier.height(8.dp))
-                for (e in listOf("Compare three phones under \u20B920,000 and save it as a PDF", "Plan my day from my calendar, the weather and my messages")) Text(e, color = lerp(J.violet, Color.White, 0.5f), fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.fillMaxWidth().springClick { onExample(e) }.padding(vertical = 9.dp))
-            }
-            val past = missions.filterNot { it.running }
-            if (past.isNotEmpty()) { HoloSection("Finished", J.violet); past.forEachIndexed { i, m -> HoloRise(i) { MissionCard(m, null, { onForget(m.id) }, first = i == 0 && live == null) }; Spacer(Modifier.height(10.dp)) } }
-            if (laters.isNotEmpty()) { HoloSection("Coming up", J.cyan); Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                laters.forEach { (id, at, ask) -> Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) { Text(at, color = J.cyan, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold); Text(ask, color = J.text, fontSize = 15.sp, lineHeight = 20.sp) }
-                    Box(Modifier.size(44.dp).springClick { onRemoveLater(id) }.semantics { contentDescription = "Don't do: $ask" }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) }
-                } } } }
-            HoloSection("Daily routines", J.teal)
-            Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(horizontal = 18.dp, vertical = 12.dp)) {
-                if (routines.isEmpty()) Text("Nothing yet. Say \u201Cevery morning at 8, tell me the weather and my day\u201D.", color = J.text2, fontSize = 14.sp, lineHeight = 20.sp, modifier = Modifier.padding(vertical = 6.dp))
-                routines.forEach { r -> Row(Modifier.fillMaxWidth().padding(vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f).alpha(if (r.on) 1f else 0.5f)) { Text("${r.clock}  \u00B7  ${r.when_}", color = J.teal, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold); Text(r.ask, color = J.text, fontSize = 15.sp, lineHeight = 20.sp) }
-                    HoloChip(if (r.on) "On" else "Off", r.on, J.teal) { onRoutine(r.id, !r.on) }
-                    Box(Modifier.size(44.dp).springClick { onRemoveRoutine(r.id) }.semantics { contentDescription = "Remove routine ${r.ask}" }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) }
-                } }
-                Spacer(Modifier.height(6.dp)); HoloButton("Add a routine", Modifier.fillMaxWidth(), J.teal, filled = false, icon = JIcons.Mic, onClick = onAddRoutine); Spacer(Modifier.height(6.dp))
-            }
-            Spacer(Modifier.height(40.dp))
-        }
-    }
-}
-
-@Composable
-private fun MissionCard(m: Mission, onStop: (() -> Unit)?, onForget: (() -> Unit)?, first: Boolean) {
-    var open by remember(m.id) { mutableStateOf(first) }
-    val tint = when (m.stage) { MissionStage.Done -> J.ok; MissionStage.Failed, MissionStage.Stopped -> J.amber; else -> J.violet }
-    Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), strong = m.running).plainClick { if (!m.running) open = !open }.padding(18.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            HoloRing(m.progress, tint, if (m.running) 74.dp else 46.dp, spinning = m.running) { if (m.steps.isNotEmpty()) Text("${m.done}/${m.steps.size}", color = J.text, fontSize = if (m.running) 17.sp else 11.5.sp, fontWeight = FontWeight.Medium) }
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text(missionWord(m.stage).uppercase(), color = tint, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.SemiBold)
-                Text(m.goal, color = J.text, fontSize = 15.5.sp, lineHeight = 21.sp, maxLines = if (open) 8 else 2, overflow = TextOverflow.Ellipsis)
-            }
-        }
-        if (open || m.running) {
-            if (m.report.isNotBlank()) Text(m.report, color = J.text, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 14.dp))
-            Spacer(Modifier.height(12.dp))
-            m.steps.forEachIndexed { i, s -> HoloRise(i) { Row(Modifier.fillMaxWidth()) {
-                val c = when (s.state) { StepState.Done -> J.ok; StepState.Working -> J.violet; StepState.Failed -> J.amber; StepState.Waiting -> J.text3 }
-                Column(Modifier.width(26.dp).height(if (s.note.isNotBlank()) 58.dp else 38.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (s.state == StepState.Working) HoloRing(0.3f, c, 18.dp, spinning = true) else Box(Modifier.padding(4.dp).size(10.dp).border(1.5.dp, c, CircleShape).background(if (s.state == StepState.Done) c else Color.Transparent, CircleShape))
-                    if (i < m.steps.lastIndex) Box(Modifier.width(1.5.dp).weight(1f).background(c.copy(alpha = 0.4f)))
-                }
-                Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text(s.title, color = if (s.state == StepState.Waiting) J.text2 else J.text, fontSize = 14.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (s.note.isNotBlank()) Text(s.note, color = J.text2, fontSize = 12.5.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                }
-            } } }
-            if (onStop != null) { Spacer(Modifier.height(12.dp)); HoloButton("Stop the mission", Modifier.fillMaxWidth(), J.amber, filled = false, onClick = onStop) }
-            if (onForget != null) Text("Remove", color = J.text2, fontSize = 13.sp, modifier = Modifier.align(Alignment.End).springClick(onForget).padding(start = 20.dp, top = 12.dp, bottom = 4.dp))
-        }
-    }
 }
 
 // ---------- 3D studio ----------

@@ -46,7 +46,7 @@ adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.
 adb shell cmd notification allow_listener $PKG/$PKG.services.NotificationReader
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
-for i in 1 2 3 4 5 6; do dump; grep -q "Missions" /tmp/ui.xml && break; sleep 5; done; sleep 4
+for i in 1 2 3 4 5 6; do dump; grep -q "Command" /tmp/ui.xml && break; sleep 5; done; sleep 4
 shot 01-home; expect "Live translator"
 
 M=http://10.0.2.2:8097

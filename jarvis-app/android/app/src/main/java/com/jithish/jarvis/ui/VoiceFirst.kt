@@ -113,16 +113,16 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
         brain = brainLabel(s), caption = if (hearing) state.heard else shownReply, hearing = hearing,
         word = when { state.confirm != null -> ""; state.phase == Phase.Listening -> "Listening"; state.phase == Phase.Thinking -> state.status.ifBlank { "Thinking" }; talking -> ""; else -> state.status },
         clock = android.text.format.DateFormat.getTimeFormat(context).format(now), day = java.text.SimpleDateFormat("EEE d MMM", java.util.Locale.ENGLISH).format(now),
-        notice = state.notice, hints = if (onStudio == null) emptyList() else listOf("Turn on the TV", "Brief me", "Start a mission", "What do you know about me?"),
-        mission = missions.firstOrNull { it.running }, file = if (onStudio == null) null else file?.name,
+        notice = state.notice, hints = if (onStudio == null) emptyList() else listOf("Turn on the TV", "Brief me", "Give me a big job", "What do you know about me?"),
+        jobs = missions.filter { it.open && it.stage != com.jithish.jarvis.core.MissionStage.Paused }, file = if (onStudio == null) null else file?.name,
     )
     Box(Modifier.fillMaxSize().semantics { contentDescription = "JARVIS voice screen. Tap to talk." }) {
         HomeDeck(
             look, Modifier.safeDrawingPadding(),
-            left = listOf(DockItem("3D studio", JIcons.Cube) { onStudio?.invoke() }, DockItem("Missions", JIcons.Flag, onClick = onMissions)),
+            left = listOf(DockItem("3D studio", JIcons.Cube) { onStudio?.invoke() }, DockItem("Command", JIcons.Flag, "Command centre", onMissions)),
             right = listOf(DockItem("Look", JIcons.Eye, "Look with the camera", onLook), DockItem("Chat", JIcons.Chat, "Conversation", onChat)),
             onTalk = { if (holo == HoloMood.Calm) tap() else engine.stopAll() }, onSettings = onSettings,
-            onHint = { h -> if (h == "Start a mission") onMissions() else engine.submitTyped(h) }, onMission = onMissions,
+            onHint = { h -> if (h == "Give me a big job") onMissions() else engine.submitTyped(h) }, onMission = onMissions,
             onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null, doors = if (onStudio == null) emptyList() else homeDoors(engine) + moreDoors(engine),
             touch = Modifier.pointerInput(Unit) { detectTapGestures(onTap = { tapNow() }, onDoubleTap = { chatNow() }, onLongPress = { settingsNow() }) },
         ) {

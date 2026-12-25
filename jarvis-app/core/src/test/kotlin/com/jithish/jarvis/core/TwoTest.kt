@@ -143,9 +143,9 @@ class TwoTest {
             when {
                 s.contains("You plan jobs") -> { plans++; TransportResult.Ok("[\"Look up prices\", \"Write the PDF\"]", emptyList(), "stop") }
                 s.contains("You check a finished job") -> { checks++; TransportResult.Ok(if (checks == 1) "{\"report\":\"Almost.\",\"missing\":[\"Set a reminder\"]}" else "{\"report\":\"The PDF is ready and I'll remind you.\",\"missing\":[]}", emptyList(), "stop") }
-                s.contains("Step 1:") && !s.contains("tool_call_id") -> TransportResult.Ok("", listOf(ToolCall("1", Tools.WEB_LOOKUP, "{\"question\":\"prices\"}")), "tool_calls")
-                s.contains("Step 1:") -> TransportResult.Ok("Prices run from 5 to 9.", emptyList(), "stop")
-                s.contains("Step 2:") -> { assertTrue(s.contains("Prices run from 5 to 9")); TransportResult.Ok("FAILED: no room on the phone.", emptyList(), "stop") }
+                s.contains("Part 1:") && !s.contains("tool_call_id") -> TransportResult.Ok("", listOf(ToolCall("1", Tools.WEB_LOOKUP, "{\"question\":\"prices\"}")), "tool_calls")
+                s.contains("Part 1:") -> TransportResult.Ok("Prices run from 5 to 9.", emptyList(), "stop")
+                s.contains("Part 2:") -> { assertTrue(s.contains("Prices run from 5 to 9")); TransportResult.Ok("FAILED: no room on the phone.", emptyList(), "stop") }
                 else -> TransportResult.Ok("Reminder set.", emptyList(), "stop")
             }
         }, { listOf(route("a")) })
@@ -154,7 +154,7 @@ class TwoTest {
         assertEquals(MissionStage.Done, m.stage); assertEquals(listOf(StepState.Done, StepState.Failed, StepState.Done), m.steps.map { it.state })
         assertEquals("no room on the phone.", m.steps[1].note); assertEquals("The PDF is ready and I'll remind you.", m.report); assertEquals(listOf(Tools.WEB_LOOKUP), ran)
         assertTrue(seen.map { it.progress }.zipWithNext().count { (a, b) -> b < a - 0.35f } == 0)
-        val back = MissionRunner.fromJson(MissionRunner.toJson(listOf(m, seen.first { it.stage == MissionStage.Working }))); assertEquals(m, back[0]); assertEquals(MissionStage.Stopped, back[1].stage)
+        val back = MissionRunner.fromJson(MissionRunner.toJson(listOf(m, seen.first { it.stage == MissionStage.Working }))); assertEquals(m, back[0]); assertEquals(MissionStage.Working, back[1].stage)
         assertEquals("find a car and write a letter", MissionRunner.asked("Start a mission to find a car and write a letter")); assertEquals("plan my trip", MissionRunner.asked("Mission: plan my trip")); assertNull(MissionRunner.asked("what's my mission in life"))
         val none = MissionRunner(Brain({ _, _, _ -> error("") }, { emptyList() }), { "" }, { emptyList() }, { "" }).run("x y z", 2) {}
         assertEquals(MissionStage.Failed, none.stage); assertTrue(none.report.contains("key"))
