@@ -98,7 +98,7 @@ class H(BaseHTTPRequestHandler):
                 text, call = two
                 delta = {"content": text}
                 if call: delta["tool_calls"] = [{"index": 0, "id": "c1", "type": "function", "function": {"name": call[0], "arguments": json.dumps(call[1])}}]
-                sys.stdout.write("mock: mission -> %s %s\n" % (text[:60], call[0] if call else "")); sys.stdout.flush(); time.sleep(1.5)
+                sys.stdout.write("mock: mission -> %s %s\n" % (text[:60], call[0] if call else "")); sys.stdout.flush(); time.sleep(4)
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
                 self.wfile.write(("data: " + json.dumps({"choices": [{"index": 0, "delta": delta, "finish_reason": None}]}) + "\n\ndata: [DONE]\n\n").encode()); self.wfile.flush()
                 return
