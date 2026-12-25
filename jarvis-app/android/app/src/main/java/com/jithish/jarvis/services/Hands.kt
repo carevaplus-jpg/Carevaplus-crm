@@ -74,11 +74,13 @@ private fun android.view.accessibility.AccessibilityWindowInfo.top(): Accessibil
 /** Opens quick settings, finds the tile, flips it only if it isn't already as wanted, and looks again. */
 suspend fun JarvisAccessibility.flipTile(names: List<Regex>, on: Boolean): Flip {
     if (!performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)) return Flip.NotFound
+    // By its own name only: with airplane mode on, the Internet tile reads "Internet, Airplane mode" and isn't the one.
+    fun called(n: AccessibilityNodeInfo) = listOfNotNull(n.contentDescription, n.text).any { t -> val own = t.split(',', ';', '\n').first(); names.any { it.containsMatchIn(own) } }
     var tiles = 0; var saw = 0; var named = 0; var bare = 0
     fun find(): AccessibilityNodeInfo? {
         var hit: AccessibilityNodeInfo? = null; tiles = 0; saw = 0; named = 0; bare = 0
         // JARVIS's own panel says "Airplane mode on" too, so its windows are left out.
-        for (w in windows.filter { it.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }) if (hit == null) saw += walkSeen(w.top()) { n -> if (n.isClickable && n.className?.toString()?.contains("Switch") == true) tiles++; val s = n.words(); if (s.length in 2..90 && names.any { it.containsMatchIn(s) }) { named++; var c: AccessibilityNodeInfo? = n; while (c != null && !c.isClickable) c = c.parent; if (c != null && n.isVisibleToUser) { hit = c; true } else { bare++; false } } else false }
+        for (w in windows.filter { it.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }) if (hit == null) saw += walkSeen(w.top()) { n -> if (n.isClickable && n.className?.toString()?.contains("Switch") == true) tiles++; val s = n.words(); if (s.length in 2..90 && called(n)) { named++; var c: AccessibilityNodeInfo? = n; while (c != null && !c.isClickable) c = c.parent; if (c != null && n.isVisibleToUser) { hit = c; true } else { bare++; false } } else false }
         return hit
     }
     /** On, off, or not said. */

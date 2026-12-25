@@ -1,4 +1,4 @@
-# JARVIS 3.4.0
+# JARVIS 3.4.1
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you

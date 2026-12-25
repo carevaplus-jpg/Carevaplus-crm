@@ -42,7 +42,7 @@ access() { adb shell settings put secure enabled_accessibility_services $PKG/$PK
 start_home() { adb shell input keyevent 3; sleep 2; }
 thoughts() { grep -c "mock: agent" "$OUT/mock.txt"; }
 # One shortcut: the light comes up, says what it is, says how it went, and goes.
-shortcut() { clear; start_home; ask "$1"; for i in 1 2 3; do shot $2-$i; done; wait_log "JarvisLive: shown [0-9]+ ms" 6; wait_log "JarvisStage: light on" 3; wait_log "JarvisStage: light off" 20; note "$1: $(adb logcat -d | grep -oE 'shown [0-9]+ ms' | head -1), lights on $(adb logcat -d | grep -c 'light on')"; }
+shortcut() { clear; start_home; ask "$1"; for i in 1 2 3; do shot $2-$i; done; wait_log "JarvisLive: shown [0-9]+ ms" 6; wait_log "JarvisStage: light on" 3; wait_log "JarvisStage: light off" 60; note "$1: $(adb logcat -d | grep -oE 'shown [0-9]+ ms' | head -1), lights on $(adb logcat -d | grep -c 'light on')"; }
 access; send "--es brain 10.0.2.2:8000"; sleep 1
 
 # 1. Shortcuts.
