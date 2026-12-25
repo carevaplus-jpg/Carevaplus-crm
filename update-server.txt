@@ -1,0 +1,6 @@
+127.0.0.1 - - [25/Dec/2026 18:51:25] "GET /app.apk HTTP/1.1" 200 -
+mock: sent 106723147 of 106723147 /app.apk
+127.0.0.1 - - [25/Dec/2026 18:52:04] "GET /drop.apk HTTP/1.1" 200 -
+mock: sent 48025416 of 106723147 /drop.apk
+127.0.0.1 - - [25/Dec/2026 18:52:30] "GET /app.apk HTTP/1.1" 200 -
+mock: sent 106723147 of 106723147 /app.apk
