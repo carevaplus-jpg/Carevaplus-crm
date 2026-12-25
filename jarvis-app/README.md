@@ -21,6 +21,9 @@ privately. The code in this folder is under the MIT licence; see `NOTICE.md` for
 - **The command centre.** The jobs stand round the core as a ring, one piece for each part. A line of light runs from each brain to the part it
   is working on, and under it every job shows its parts on one clock, so you can see what ran together. Then the TV, the business totals (on the
   phone only, never sent to a brain), finished work and the daily routines. Nothing is drawn again while no job is at work.
+- **Measured on a test phone with stand-in brains** (each answers after a fixed wait, so only the queue is measured): a job of 8 parts ran up to
+  6 at once and took 28 s on four brains, 85 s on one. Idle, the command centre used about 1 % of the processor and 47 MB; a job sleeping
+  through a used-up limit used 0.1 %, woke by its alarm and finished. Not yet tried with real brains' limits, or on the owner's own phone.
 
 ## New in 3.5.0: say a title, and it starts on the TV
 
