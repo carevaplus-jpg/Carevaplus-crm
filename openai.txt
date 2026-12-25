@@ -1,0 +1,20 @@
+mock: authorize client=dynamic_agent_client name=JARVIS scope=openid profile email offline_access resource.invoke chatgpt.tokens.use.direct redirect=http://127.0.0.1:8917/auth/callback
+mock: token authorization_code app_test1
+mock: plan model=gpt-test-luna -> {"action": "type", "id": 4, "text": "I'm running late, start without me", "then": [{"actio
+mock: plan model=gpt-test-luna -> {"done": true, "why": ""}
+mock: plan model=gpt-test-luna -> {"action": "type", "id": 4, "text": "I'm running late, start without me", "then": [{"actio
+mock: plan model=gpt-test-luna -> {"action": "done", "summary": "I held it back, sir. Nothing was sent."}
+mock: plan model=gpt-test-luna -> {"done": true, "why": ""}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
+mock: plan model=gpt-test-luna -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: plan model=gpt-test-luna -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: plan model=gpt-test-luna -> {"done": true, "why": ""}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "up"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "up"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "up"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "up"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
