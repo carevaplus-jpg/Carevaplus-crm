@@ -120,6 +120,17 @@ class TaughtTest {
         for (live in listOf(true, false)) { taps = 0; val r = Replay(job, emptyMap(), { page(live) }, { 1080 to 2400 }, { s, _ -> if (s is AgentStep.Tap) taps++; "Tapped" }, { true }, { true }, tick = 1); assertEquals(JobEnd.Done, r.run()); assertEquals(1, taps); assertEquals(if (live) emptyList() else listOf("Open basket"), r.quiet) }
     }
 
+    @Test fun aPageThatMissesTheFirstPushIsPushedAgain() = runTest {
+        // The phone was busy and the first scroll did nothing; the words are just below.
+        var pushes = 0; var taps = 0
+        fun page() = ScreenView("com.shop", listOf(UiNode(1, "", "", "list", 0, 0, 1080, 2400, scrollable = true), UiNode(2, if (taps > 0) "Opened" else if (pushes >= 2) "Reports" else "Offers", "", "", 0, 200, 900, 300, true)))
+        val job = Watcher().run { screen("com.shop", "Shop", listOf("Offers", "Reports")); tap("com.shop", Mark("", "Reports")); finish("the reports", 1)!! }
+        val end = Replay(job, emptyMap(), { page() }, { 1080 to 2400 }, { s, _ -> if (s is AgentStep.Scroll) { if (s.down) pushes++ else pushes = 0 } else taps++; "ok" }, { true }, { true }).run()
+        assertEquals(JobEnd.Done, end); assertEquals(1, taps)
+        // One that never moves is still given up on.
+        assertTrue(Replay(job, emptyMap(), { ScreenView("com.shop", listOf(UiNode(1, "", "", "list", 0, 0, 1080, 2400, scrollable = true), UiNode(2, "Offers", "", "", 0, 200, 900, 300))) }, { 1080 to 2400 }, { _, _ -> "ok" }, { true }, { true }).run() is JobEnd.Lost)
+    }
+
     @Test fun anAppThatOpensSlowlyIsWaitedFor() = runTest {
         // Its first page stays empty for twelve seconds, as on a tired phone. That isn't "the step isn't there".
         var looks = 0; var taps = 0

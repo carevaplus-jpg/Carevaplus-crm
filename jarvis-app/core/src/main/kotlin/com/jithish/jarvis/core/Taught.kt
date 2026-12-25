@@ -361,15 +361,16 @@ class Replay(
 
     /** Waits for it, then scrolls down and up a little to find it. */
     private suspend fun look(mark: Mark, at: Int): Pair<ScreenView, UiNode>? {
-        val (w, h) = size(); var waited = 0L; var scrolls = 0; var blank = 0L
+        val (w, h) = size(); var waited = 0L; var scrolls = 0; var blank = 0L; var stuck = 0
         while (!stopped) {
             val v = observe(); Finder.find(mark, v, w, h)?.let { return v to it }
             // 3.3.0: an app that is still drawing its first page isn't a page without it.
             if (v.nodes.none { it.label.isNotBlank() } && blank < patienceMs * 2) { delay(tick); blank += tick; continue }
             if (waited < patienceMs / 2 || v.nodes.none { it.scrollable } && waited < patienceMs) { delay(tick); waited += tick; if (waited > patienceMs / 3 && skippable(at, v)) return null; continue }
             if (scrolls >= 6 || v.nodes.none { it.scrollable }) return null
-            val before = v.fingerprint(); act(AgentStep.Scroll(scrolls < 4), v); scrolls++
-            if (observe().fingerprint() == before) { if (scrolls >= 4) return null; scrolls = 4 }
+            // A page that didn't move may be at its end, or only slow to answer: it gets a moment and a second push.
+            act(AgentStep.Scroll(scrolls < 4), v)
+            if (moved(v)) { scrolls++; stuck = 0 } else if (stuck++ > 0) { if (scrolls >= 4) return null; scrolls = 4; stuck = 0 }
         }
         return null
     }

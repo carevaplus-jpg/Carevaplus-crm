@@ -18,6 +18,9 @@ privately. The code in this folder is under the MIT licence; see `NOTICE.md` for
   touch the screen to hold it. Settings has a switch.
 - **Calm, steady or fast.** In Settings, or say "faster" or "slow down" in the middle of a job.
 - **A small panel at the top** shows the step and what comes next, with Stop and a line to type in. Drag it where you like.
+- **Screen access help.** When Android refuses to switch Screen access on, JARVIS opens its App info page and says where to tap.
+- **Jobs you showed it** wait for an app that opens slowly, and push a page again if it missed the first scroll.
+- **"Reply to Ravi, I'll come at 6"** goes now. The time in the words of a reply is no longer taken for when to send it.
 - **"Check for updates"** also asks GitHub directly, so a version published a minute ago is seen.
 - The way it works follows what OpenAI and reviewers have published about Skydive. No code, art or name of theirs is used.
 
