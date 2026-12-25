@@ -1,0 +1,11 @@
+open Clock: shown 6304 ms, lights on 1
+set an alarm for 6 30 am: shown 1076 ms, lights on 1
+volume 40: shown 1167 ms, lights on 1
+open my notifications: shown 1346 ms, lights on 2
+turn on airplane mode: shown 581 ms, lights on 3
+12-25 18:49:09.154  3694  3694 I JarvisStage: arrow at 712,530 in 134 ms
+12-25 18:49:24.203  3694  3694 I JarvisStage: arrow at 793,1113 in 120 ms
+open the Display settings: thoughts 0, first step 3098 ms, looked 3 times in 3002 ms, acted for 11119 ms, 0 steps ahead, 2 by the words, between steps 1514 713
+open Settings, open Display and turn on Dark theme: thoughts 0, first step 1977 ms, looked 4 times in 4429 ms, acted for 13617 ms, 0 steps ahead, 3 by the words, between steps 2814 499 969
+Night mode: yes
+open Contacts: shown 225 ms, lights on 2
