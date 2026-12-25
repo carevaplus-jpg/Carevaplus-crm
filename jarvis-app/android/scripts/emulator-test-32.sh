@@ -112,7 +112,9 @@ home; tap "content-desc:Air keyboard"; sleep 3; send "--es airtype 'open setting
 adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 7; access; send "--es planbase $M"; send "--es elevenbase $M/v1/mcp"; sleep 1
 home; ask "tell me something nice about rain"; said "through your ChatGPT plan"; shot 50-after-restart
 curl -s http://127.0.0.1:8097/full; home; ask "tell me something nice about tea"; sleep 9; shot 51-plan-full; grep -q "mock: full" "$OUT/openai.txt" || miss "the plan was asked"
-home; sleep 4; tap "content-desc:Connections"; sleep 3; find_tap "ChatGPT"; sleep 2; find_tap "Sign out"; wait_file "revoked" "$OUT/openai.txt" 15; sleep 2; shot 52-signed-out
+# The buttons move while a long answer comes or goes, so the tap is made again if another page opened.
+for i in 1 2 3; do home; sleep 4; tap "content-desc:Connections"; sleep 3; dump; grep -q "of [0-9]* ready" /tmp/ui.xml && break; done
+find_tap "ChatGPT"; sleep 2; find_tap "Sign out"; wait_file "revoked" "$OUT/openai.txt" 15; sleep 2; shot 52-signed-out
 home; tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3\.[0-9]" /tmp/ui.xml && break; down; done; shot 53-settings; expect "Live translator"
 grep -q REFUSED "$OUT/openai.txt" && miss "a request OpenAI's plan use doesn't allow"
 
