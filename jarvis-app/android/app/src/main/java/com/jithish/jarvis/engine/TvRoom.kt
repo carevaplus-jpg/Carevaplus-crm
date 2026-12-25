@@ -21,7 +21,9 @@ import com.jithish.jarvis.core.TvHome
 import com.jithish.jarvis.core.TvIdentify
 import com.jithish.jarvis.core.TvIdentity
 import com.jithish.jarvis.core.TvNeed
+import com.jithish.jarvis.core.TitleFinder
 import com.jithish.jarvis.core.TvOrder
+import com.jithish.jarvis.core.TvPhone
 import com.jithish.jarvis.core.TvPilot
 import com.jithish.jarvis.core.TvSetup
 import com.jithish.jarvis.core.TvSpot
@@ -56,13 +58,15 @@ data class TvView(
     val choices: List<TvFound> = emptyList(),
     /** The last test, line by line, and whether one is running. */
     val checks: List<TvCheck> = emptyList(), val checking: Boolean = false,
+    /** 3.5.0: how the last title got onto the TV, step by step, and what came of trying the YouTube key. */
+    val trail: List<String> = emptyList(), val key: String = "",
 )
 
 /**
  * 3.0.0: the phone's side of the TV: finding it on the Wi-Fi, pairing with it and keeping the line
  * open. The thinking (which way to use, finding it again, waking it) is in core's TvPilot.
  */
-class TvRoom(private val context: Context, private val settings: SettingsRepo, private val who: () -> String, private val status: (String) -> Unit) : TvHome {
+class TvRoom(private val context: Context, private val settings: SettingsRepo, private val who: () -> String, private val sound: suspend (String) -> ByteArray?, private val status: (String) -> Unit) : TvHome {
     private val _view = MutableStateFlow(TvView())
     val view: StateFlow<TvView> = _view.asStateFlow()
     val pilot = TvPilot(this).also { p -> p.onStep = { line -> _view.update { it.copy(line = line) }; status(line) } }
@@ -90,6 +94,9 @@ class TvRoom(private val context: Context, private val settings: SettingsRepo, p
     suspend fun orders(list: List<TvOrder>): String = one.withLock {
         if (list.singleOrNull()?.let { TvPilot.tidy(it).action } == "setup") return@withLock setUp()
         val r = pilot.run(list)
+        if (list.any { TvPilot.tidy(it).action == "watch" }) { _view.update { it.copy(trail = pilot.trail) }; pilot.trail.forEach { Log.i(TAG, "play $it") } }
+        // "Finding …" is over, whatever came of it.
+        _view.update { it.copy(line = "") }
         Log.i(TAG, "${list.joinToString { "${it.action} ${it.value}".trim() }}: ${if (r.ok) "ok" else "not done"} (${r.need}): ${r.say}")
         when {
             r.need == TvNeed.SETUP && !r.ok -> { pending = list; setUp() }
@@ -208,6 +215,7 @@ class TvRoom(private val context: Context, private val settings: SettingsRepo, p
         if (todo.isEmpty()) return say(line)
         say(line); delay(600)
         val r = pilot.run(todo)
+        if (todo.any { TvPilot.tidy(it).action == "watch" }) _view.update { it.copy(trail = pilot.trail) }
         return say("$line ${r.say}")
     }
 
@@ -249,7 +257,8 @@ class TvRoom(private val context: Context, private val settings: SettingsRepo, p
         val id = TvIdentity.load(settings.value.tvGtvId) ?: return null
         val key = "${spot.host}|${spot.googlePin}|$typing"
         synchronized(this) {
-            remote?.takeIf { remoteFor == key }?.let { return it }
+            // 3.5.0: a line that can do more does for less, so "pause" right after a title doesn't wait for a new one.
+            remote?.takeIf { remoteFor == key || !typing && remoteFor == "${spot.host}|${spot.googlePin}|true" && it.alive }?.let { return it }
             remote?.close()
             return GoogleTvRemote(spot.host, id, spot.googlePin, typing = typing).also { remote = it; remoteFor = key }
         }
@@ -264,10 +273,33 @@ class TvRoom(private val context: Context, private val settings: SettingsRepo, p
         Unit
     }
 
-    private suspend fun identity(): TvIdentity = TvIdentity.load(settings.value.tvGtvId)
+    // 3.5.0: a TV that isn't paired yet gets a certificate of the newer kind; a paired one keeps what it knows.
+    private suspend fun identity(): TvIdentity = TvIdentity.load(settings.value.tvGtvId)?.takeIf { it.full || settings.value.tvGtvPin.isNotBlank() }
         ?: withContext(Dispatchers.Default) { TvIdentity.create() }.also { n -> settings.update { it.copy(tvGtvId = n.save()) } }
 
     private suspend fun answers(host: String): Boolean = TvSweep.find(listOf(host), DOORS, 1200).isNotEmpty()
+
+    // ---------- 3.5.0: playing a title by name ----------
+
+    /** Stand-ins for the emulator test; empty means the real ones. */
+    @Volatile var youtubeBase = ""
+    @Volatile var webBase: () -> String = { "" }
+
+    override val titles: TitleFinder = TitleFinder(
+        youtubeKey = { settings.value.appKeys[YOUTUBE].orEmpty() }, webKey = { settings.value.keys["groq"].orEmpty() }, region = java.util.Locale.getDefault().country.takeIf { it.length == 2 } ?: "IN",
+        youtube = { youtubeBase.ifBlank { "https://youtube.googleapis.com" } }, site = { youtubeBase.ifBlank { "https://www.youtube.com" } }, web = { webBase().ifBlank { "https://api.groq.com/openai/v1" } },
+    )
+
+    override fun playing(): TvPhone? = com.jithish.jarvis.services.NotificationReader.playing(context)
+    override fun hushPhone() { com.jithish.jarvis.services.NotificationReader.pausePlaying(context) }
+    override suspend fun voice(text: String): ByteArray? = sound(text)
+
+    /** Keeps the owner's YouTube key and tries it with one search. */
+    suspend fun youtubeKey(key: String): String {
+        settings.update { it.copy(appKeys = if (key.isBlank()) it.appKeys - YOUTUBE else it.appKeys + (YOUTUBE to key.trim())) }
+        val line = if (key.isBlank()) "" else { _view.update { it.copy(key = "Trying it…") }; titles.tryKey() }
+        _view.update { it.copy(key = line) }; return line
+    }
 
     // ---------- finding it ----------
 
@@ -353,6 +385,7 @@ class TvRoom(private val context: Context, private val settings: SettingsRepo, p
 
     companion object {
         private const val TAG = "JarvisTv"
+        const val YOUTUBE = "youtube"
         private const val CODE_MS = 5 * 60_000L
         private val DOORS = listOf(SimpleIp.PORT, GoogleTv.REMOTE_PORT)
         private val CLIENT = "JARVIS:${android.os.Build.MODEL}"

@@ -99,9 +99,10 @@ internal fun DeckSwitch(title: String, sub: String, on: Boolean, tint: Color = J
 data class TvFace(
     val name: String = "", val known: Boolean = false, val paired: Boolean = false, val line: String = "", val busy: Boolean = false, val waitingCode: Boolean = false,
     val choices: List<TvFound> = emptyList(), val checks: List<TvCheck> = emptyList(), val checking: Boolean = false, val address: String = "", val said: String = "",
+    /** 3.5.0: how the last title went, and the YouTube key with what came of trying it. */ val trail: List<String> = emptyList(), val youtube: String = "", val youtubeLine: String = "",
 )
 
-class TvActs(val find: () -> Unit, val test: () -> Unit, val pair: () -> Unit, val code: (String) -> Unit, val choose: (String) -> Unit, val press: (TvOrder) -> Unit, val address: (String) -> Unit, val forget: () -> Unit)
+class TvActs(val find: () -> Unit, val test: () -> Unit, val pair: () -> Unit, val code: (String) -> Unit, val choose: (String) -> Unit, val press: (TvOrder) -> Unit, val address: (String) -> Unit, val forget: () -> Unit, val key: (String) -> Unit = {}, val page: (String) -> Unit = {})
 
 @Composable
 fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit) = Deck("Your TV", if (!f.known) "Not set up yet" else f.name.ifBlank { "Set up" } + if (f.paired) "" else ", apps not paired yet", tvGold, inset, onBack) {
@@ -129,6 +130,7 @@ fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit) = Deck("Yo
         Text(f.line, color = lerp(tvGold, Color.White, 0.6f), fontSize = 14.5.sp, lineHeight = 20.sp)
     }
     if (f.known) {
+        PlayOnTv(f, a); Spacer(Modifier.height(14.dp))
         Remote(f, a)
         Spacer(Modifier.height(14.dp)); HoloButton(if (f.checking) "Testing…" else "Test my TV", Modifier.fillMaxWidth(), tvGold, icon = JIcons.Pulse) { if (!f.checking) a.test() }
     }
@@ -138,7 +140,19 @@ fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit) = Deck("Yo
             when (c.fix) { TvNeed.PAIR -> "Pair"; TvNeed.SETUP -> "Find it"; TvNeed.TURN_ON, TvNeed.WIFI -> "Try again"; TvNeed.NOTHING -> null }) { when (c.fix) { TvNeed.PAIR -> a.pair(); TvNeed.SETUP -> a.find(); else -> a.test() } } } } }
     }
     HoloSection("Or just say it", tvGold)
-    ThreePanel { Text("\u201CTurn on the TV\u201D, \u201Cvolume 20 on the TV\u201D, \u201Copen YouTube on the TV\u201D, \u201Cplay A R Rahman songs on the TV\u201D, \u201CTV off in 20 minutes\u201D. Tamil works too: \u201C\u0b9f\u0bbf\u0bb5\u0bbf \u0b86\u0ba9\u0bcd \u0baa\u0ba3\u0bcd\u0ba3\u0bc1\u201D, \u201CTV sound konjam kammi pannu\u201D.", color = J.text2, fontSize = 14.sp, lineHeight = 21.sp) }
+    ThreePanel { Text("\u201CTurn on the TV\u201D, \u201Cvolume 20 on the TV\u201D, \u201Copen YouTube on the TV\u201D, \u201Cplay Naa Ready on the TV\u201D, \u201Cplay Stranger Things on Netflix on the TV\u201D, \u201Cplay this on the TV\u201D for what\u2019s on the phone, then \u201Cpause\u201D, \u201Cnext\u201D, \u201Cagain\u201D, \u201CTV off in 20 minutes\u201D. Tamil works too: \u201C\u0b9f\u0bbf\u0bb5\u0bbf \u0b86\u0ba9\u0bcd \u0baa\u0ba3\u0bcd\u0ba3\u0bc1\u201D, \u201CTV la Leo paattu podu\u201D, \u201CTV sound konjam kammi pannu\u201D.", color = J.text2, fontSize = 14.sp, lineHeight = 21.sp) }
+    HoloSection("Finding exact titles", tvGold)
+    ThreePanel {
+        var k by remember(f.youtube) { mutableStateOf(f.youtube) }
+        Text("With a free YouTube key I find the right video in under a second. Without one I search the web first, which is slower. The key gives 100 searches a day and costs nothing.", color = J.text2, fontSize = 13.5.sp, lineHeight = 19.sp)
+        Text("1. Open the Google page below and sign in.\n2. Press Enable for YouTube Data API v3.\n3. Under Credentials, press Create credentials, then API key, and copy it here.", color = J.text2, fontSize = 13.5.sp, lineHeight = 21.sp, modifier = Modifier.padding(vertical = 8.dp))
+        DeckField("YouTube key", k, { k = it.trim() }, "AIza…", secret = true, tint = tvGold)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp).horizontalScroll(rememberScrollState())) {
+            HoloChip("Open the Google page", tint = tvGold) { a.page("https://console.cloud.google.com/apis/library/youtube.googleapis.com") }
+            if (k.isNotBlank() || f.youtube.isNotBlank()) HoloChip(if (k.isBlank()) "Remove the key" else "Save and try it", true, tvGold) { a.key(k) }
+        }
+        if (f.youtubeLine.isNotBlank()) Text(f.youtubeLine, color = J.text, fontSize = 13.5.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 8.dp))
+    }
     HoloSection("Set up by hand", tvGold)
     ThreePanel {
         var at by remember(f.address) { mutableStateOf(f.address) }
@@ -158,6 +172,19 @@ private fun CheckLine(name: String, line: String, tint: Color, fix: String?, onF
         Column(Modifier.weight(1f)) { Text(name, color = J.text, fontSize = 15.sp); Text(line, color = J.text2, fontSize = 13.sp, lineHeight = 18.sp) }
         if (fix != null) { Spacer(Modifier.width(10.dp)); HoloChip(fix, true, tint, onClick = onFix) }
     }
+}
+
+/** 3.5.0: a title typed instead of said, what the phone is playing, and how the last one went. */
+@Composable
+private fun PlayOnTv(f: TvFace, a: TvActs) = ThreePanel(strong = true) {
+    var what by remember { mutableStateOf("") }; var how by remember { mutableStateOf(false) }
+    DeckField("Play on the TV", what, { what = it }, "A song, film or channel", tint = tvGold)
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        HoloChip("Play", what.isNotBlank(), tvGold) { if (what.isNotBlank()) a.press(TvOrder("watch", what.trim().replace(Regex("""\s+on\s+(netflix|prime video|prime|jio ?hotstar|hotstar|sony ?liv|zee ?5|sun ?nxt|youtube)$""", RegexOption.IGNORE_CASE), "|$1"))) }
+        HoloChip("What\u2019s on my phone", tint = tvGold) { a.press(TvOrder("watch", com.jithish.jarvis.core.TvWish.PHONE)) }
+        if (f.trail.isNotEmpty()) HoloChip(if (how) "Hide the steps" else "How it went", how, tvGold) { how = !how }
+    }
+    if (how) Column(Modifier.padding(top = 10.dp)) { f.trail.forEach { Text(it, color = J.text2, fontSize = 13.sp, lineHeight = 19.sp) } }
 }
 
 @Composable

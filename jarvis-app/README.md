@@ -1,8 +1,27 @@
-# JARVIS 3.4.1
+# JARVIS 3.5.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. The code in this folder is under the MIT licence; see `NOTICE.md` for the parts that aren't.
+
+## New in 3.5.0: say a title, and it starts on the TV
+
+- **By name.** "Play Naa Ready on the TV", "TV la Leo paattu podu", "Sun News podu". JARVIS finds the exact video and the
+  TV opens it, so it starts instead of stopping at a search page. With a free YouTube key (TV page, 100 searches a day) that
+  uses YouTube's own search; without one a web search finds the address, and YouTube is asked for its real title before
+  it's sent, so a made-up address never reaches the TV. YouTube's search pages are never read by the program.
+- **The paid apps.** "Play Stranger Things on Netflix on the TV" is said to the TV's own assistant over the same Wi-Fi line,
+  silently, as a remote with a microphone does. Where that isn't possible the title's page is opened: on Netflix and
+  JioHotstar Play is pressed too, on Prime Video it isn't, because that button can be Rent or Buy.
+- **What's on the phone.** "Play this on the TV" goes on from the same place and pauses the phone (needs Notification access).
+- **After it.** "Pause", "play", "next", "skip ad", "again" and the volume are about the TV for four minutes. Pause and play are
+  buttons of their own now, not one that flips. Inside Netflix the TV's own buttons are used, as it ignores Google's remote.
+- **It says what happened.** JARVIS looks at which app came to the front, and says when it only opened a search or an app. It
+  can't see whether the video itself runs. "How it went" on the TV page lists each step with its time.
+- **Pairing.** A TV that already knew another phone named only that phone's certificate, and then JARVIS showed none. It always
+  shows its own now, in the form newer TVs expect.
+- Tested on an emulator with a stand-in Google TV, Sony TV and YouTube search. Not yet on a real TV, and how Netflix, Prime Video
+  and JioHotstar treat an address comes from other people's reports.
 
 ## New in 3.4.0: working in the open, whatever you ask
 
@@ -12,6 +31,8 @@ privately. The code in this folder is under the MIT licence; see `NOTICE.md` for
 - **Straight to work.** A job in an app you name starts at once instead of being talked over first, and an app is worked in as soon as its page is still. Fast is the usual speed; it's one tap to slow down.
 - **A press by eye.** Where an app's buttons can't be read, a brain that can see says where to press, and the arrow goes there. Paying and deleting still wait for a yes.
 - **Where Android doesn't let it work:** apps that hide their screen (many bank and payment apps), password and PIN boxes, the lock screen, and the Claude, ChatGPT and Figma apps, whose terms leave the inside to you. JARVIS says so instead of trying.
+- Timed on the same test phone, 3.3 then 3.4.1, the middle of five: a simple job by words 17.0-17.7 s then 10.3-11.0 s, a longer
+  job 21.5 s then 17.4 s, a quick-settings switch 28-29 s then 8.5-9.9 s.
 
 ## New in 3.3.0: a livelier cursor, and work that flows
 

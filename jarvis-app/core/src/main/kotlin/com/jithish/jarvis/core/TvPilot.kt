@@ -46,6 +46,15 @@ interface TvHome {
     fun cast(spot: TvSpot): TvWay?
     suspend fun wake(spot: TvSpot)
     suspend fun pause(ms: Long) = delay(ms)
+    // 3.5.0: playing a title by name.
+    /** Finds the exact title; null when this phone has no way to. */
+    val titles: TvTitles? get() = null
+    /** What the phone is playing; null when nothing is, or it can't be seen. */
+    fun playing(): TvPhone? = null
+    /** Stops the phone, once the TV has taken over. */
+    fun hushPhone() {}
+    /** [text] as sound for the TV's assistant (see [TvSound]); null when no voice is there. */
+    suspend fun voice(text: String): ByteArray? = null
 }
 
 /** A way in that can also look: power, volume and the network card's number. */
@@ -71,10 +80,12 @@ class TvPilot(private val home: TvHome) {
 
     suspend fun run(order: TvOrder): TvReport {
         val o = tidy(order)
-        last = o; lastAt = System.currentTimeMillis()
+        // Turning it off or opening something else ends the title.
+        last = o.copy(title = if (o.action in setOf("off", "open_app", "input", "channel", "watch")) "" else last?.on.orEmpty()); lastAt = System.currentTimeMillis()
         home.network()?.let { return TvReport(false, it, TvNeed.WIFI) }
         if (!home.spot().known) return TvReport(false, "I don't know your TV yet.", TvNeed.SETUP)
         if (o.action == "ready") return ready()
+        if (o.action == "watch") return watch(o)
 
         // Opening something on a TV that's off means turning it on first.
         if (o.action in needsPicture) ensureOn()
@@ -114,7 +125,8 @@ class TvPilot(private val home: TvHome) {
         val rest = home.rest(spot)
         return when (action) {
             in googleOnly -> listOfNotNull(google, rest, if (action == "open_app") home.cast(spot) else null, if (google == null) sip else null)
-            in pressed -> listOfNotNull(google, sip, rest)
+            // Netflix doesn't listen to the Google remote, only to the TV's own buttons.
+            in pressed -> if ((google as? TvStage)?.front() == NETFLIX) listOfNotNull(sip, rest, google) else listOfNotNull(google, sip, rest)
             else -> listOfNotNull(sip, rest, google)
         }.ifEmpty { listOfNotNull(home.simpleIp(spot)) }
     }
@@ -170,6 +182,147 @@ class TvPilot(private val home: TvHome) {
         return TvReport(false, best?.say ?: "I have no way into the TV yet.", if (best == null) TvNeed.SETUP else TvNeed.NOTHING)
     }
 
+    // ---------- 3.5.0: playing a title by name ----------
+
+    /** What was done for the last title, step by step with its time, for the TV page. */
+    @Volatile var trail: List<String> = emptyList(); private set
+
+    private suspend fun watch(o: TvOrder): TvReport = coroutineScope {
+        val began = System.nanoTime(); val steps = mutableListOf<String>()
+        fun step(line: String) { steps += "%.1f s  %s".format(java.util.Locale.ENGLISH, (System.nanoTime() - began) / 1e9, line); trail = steps.toList() }
+        fun end(ok: Boolean, say: String, need: TvNeed = TvNeed.NOTHING): TvReport { step(if (ok) "Done" else "Stopped: $say"); return TvReport(ok, say, need) }
+
+        val fromPhone = o.value.substringBefore('|') == TvWish.PHONE
+        val wish = if (!fromPhone) TvWish.of(o.value) else {
+            // Nothing on the phone: "play it" means the TV's own film, waiting where it was left.
+            val now = home.playing() ?: return@coroutineScope run(TvOrder("play")).let { if (it.ok) TvReport(true, "I can't see anything playing on the phone, so I pressed play on the TV.") else it }
+            TvWish.of(now)
+        }
+        if (wish.what.isBlank()) return@coroutineScope TvReport(false, "What should I play on the TV?")
+        step("Heard: ${wish.what}" + (if (wish.app.isNotBlank()) ", in ${GoogleTvApps.niceName(wish.app)}" else "") + if (fromPhone) ", from the phone" else "")
+        if (home.spot().googlePin.isBlank()) return@coroutineScope end(false, "I need the code from your TV once before I can play things on it.", TvNeed.PAIR)
+
+        // The title is looked up while the TV is being reached, so neither waits for the other.
+        val video = async { if (wish.onYouTube) home.titles?.video(wish) else null }
+        onStep("Finding ${wish.what}.")
+        ensureOn()
+        val stage = stage() ?: run { video.cancel(); return@coroutineScope end(false, "I have no way to open things on this TV.", TvNeed.PAIR) }
+        var line = stage.reach()
+        if (line is TvDone.NoAnswer && (findAgain() || wakeUp())) line = (stage() ?: stage).reach()
+        if (line !is TvDone.Ok) { video.cancel(); return@coroutineScope end(false, if (line is TvDone.NoAnswer) report(o, Tried(line, silent = true)).say else line.say, if (line is TvDone.NotPaired) TvNeed.PAIR else TvNeed.TURN_ON) }
+        val tv = stage() ?: stage
+        step("The TV answers" + (tv.front()?.let { ", ${place(it)} is in front" } ?: ""))
+        // A picture show or a dimmed screen would hide what opens. On a TV that's awake this does nothing.
+        tv.act("wake", "")
+
+        val app = wish.app.ifBlank { if (wish.onYouTube) "youtube" else "" }
+        fun told(line: String): String = line.also { if (fromPhone) home.hushPhone() }
+
+        // 1. The exact video, by its address.
+        if (wish.onYouTube) {
+            val t = video.await()
+            if (t != null) {
+                step("Found: ${t.name}" + if (t.by.isNotBlank()) " (${t.by})" else "")
+                val r = openAt(tv, t.link, "youtube", ::step)
+                val name = "“${TitleFinder.short(t.name)}”" + if (t.by.isNotBlank() && !t.name.contains(t.by, true)) " by ${t.by}" else ""
+                when (r) {
+                    Landed.THERE -> return@coroutineScope end(true, told("Playing $name on your TV."))
+                    Landed.UNSEEN -> return@coroutineScope end(true, told("I've sent $name to YouTube on your TV."))
+                    is Landed.ELSEWHERE -> return@coroutineScope end(false, "I sent $name to your TV, but it stayed on ${place(r.at)}. If it's asking which app to use, pick YouTube and Always, then say \"again\".")
+                    is Landed.LOST -> return@coroutineScope end(false, r.why)
+                }
+            }
+            home.titles?.trouble?.let { step(it) }
+        }
+
+        // 2. The TV's own assistant, which can start a title inside the paid apps.
+        val had = tv.front()
+        if (tv.hearsVoice()) {
+            val say = Shelf.spoken(if (app.isNotBlank()) wish.copy(app = app) else wish)
+            val sound = home.voice(say)
+            if (sound != null) {
+                onStep("Asking your TV for ${wish.what}.")
+                val d = tv.speak(sound)
+                step(if (d is TvDone.Ok) "Asked the TV's assistant: “$say”" else "The TV's assistant: ${d.say}")
+                if (d is TvDone.Ok) when (val r = waitFor(tv, app, had, 14_000)) {
+                    Landed.THERE -> { step("${place(tv.front().orEmpty())} came to the front"); return@coroutineScope end(true, told("Your TV's own assistant is starting ${wish.what} in ${place(tv.front().orEmpty())}.")) }
+                    // With no app named, the assistant may show a list to choose from.
+                    is Landed.ELSEWHERE -> if (app.isBlank() && r.at != had) { step("It shows what it found"); return@coroutineScope end(true, "Your TV's own assistant is showing what it found for ${wish.what}. Pick one with \"OK on the TV\", or name the app and I'll go straight there.") } else step("It stayed on ${place(r.at)}")
+                    else -> { step("The TV didn't say what it opened"); return@coroutineScope end(true, told("I've asked your TV's own assistant to play ${wish.what}" + (if (app.isNotBlank()) " in ${GoogleTvApps.niceName(app)}." else ".") + " It doesn't tell me whether it did.")) }
+                }
+            } else step("No voice on this phone to ask the TV's assistant with")
+        } else step("This TV doesn't let a phone speak to its assistant")
+
+        // 3. The title's own page in the app, and its Play button where pressing it can't cost anything.
+        if (app.isNotBlank() && app != "youtube") {
+            onStep("Looking for ${wish.what} in ${GoogleTvApps.niceName(app)}.")
+            val t = home.titles?.page(wish.copy(app = app))
+            if (t != null) {
+                step("Found its page: ${t.name}")
+                val r = openAt(tv, t.link, app, ::step)
+                if (r is Landed.THERE || r is Landed.UNSEEN) {
+                    if (app !in Shelf.pressPlay) return@coroutineScope end(true, told("I've opened ${t.name} in ${GoogleTvApps.niceName(app)} on your TV. Say \"OK on the TV\" to start it; I don't press there by myself, because that button can be Rent or Buy."))
+                    home.pause(5000)
+                    val pressed = attempt(TvOrder("ok")).best is TvDone.Ok
+                    step(if (pressed) "Pressed its Play button" else "Couldn't press its Play button")
+                    return@coroutineScope end(true, told("I've opened ${t.name} in ${GoogleTvApps.niceName(app)} on your TV" + (if (pressed) " and pressed Play." else ". Press OK on it to start.") + " If it asks who's watching, pick, then say \"again\"."))
+                }
+            }
+        }
+
+        // 4. The app's search, and an honest word about it.
+        val where = app.ifBlank { "youtube" }
+        val link = GoogleTvApps.searchLink(wish.what, where)
+        if (link != null) {
+            val r = openAt(tv, link, where, ::step)
+            if (r is Landed.THERE || r is Landed.UNSEEN) return@coroutineScope end(true, "I couldn't start ${wish.what} by itself, so I've opened a search for it in ${GoogleTvApps.niceName(where)} on your TV. Pick it with \"OK on the TV\"." + (home.titles?.trouble?.let { " $it" } ?: ""))
+        } else if (GoogleTvApps.linkFor(where) != null && openAt(tv, GoogleTvApps.linkFor(where)!!, where, ::step).let { it is Landed.THERE || it is Landed.UNSEEN })
+            return@coroutineScope end(true, "${GoogleTvApps.niceName(where)} doesn't let me go straight to ${wish.what}, so I've only opened the app on your TV.")
+        end(false, "I couldn't get ${wish.what} onto your TV. Your TV page shows how far it got.")
+    }
+
+    private fun stage(): TvStage? = home.google(home.spot(), typing = true) as? TvStage
+
+    /** Where the TV went after being sent somewhere. */
+    private sealed class Landed { data object THERE : Landed(); data object UNSEEN : Landed(); data class ELSEWHERE(val at: String) : Landed(); data class LOST(val why: String) : Landed() }
+
+    /** Sends an address and sees that its app comes to the front; once more when it doesn't, since a cold app can miss the first. */
+    private suspend fun openAt(tv: TvStage, link: String, app: String, step: (String) -> Unit): Landed {
+        var last: Landed = Landed.UNSEEN
+        repeat(2) { n ->
+            val was = tv.front(); val d = tv.open(link)
+            if (d !is TvDone.Ok) return Landed.LOST(d.say)
+            step(if (n == 0) "Sent it to the TV" else "Sent it once more")
+            last = waitFor(tv, app, null, 7000)
+            when (last) {
+                Landed.THERE -> {
+                    step("${GoogleTvApps.niceName(app)} is in front")
+                    // The paid apps ask who's watching when they start from nothing, and can forget the address over it.
+                    if (n == 0 && app in Shelf.pressPlay && was != null && was != GoogleTvApps.packageOf(app)) { home.pause(COLD); tv.open(link); step("Sent it again, now that the app is awake") }
+                    return last }
+                Landed.UNSEEN -> return last
+                else -> {}
+            }
+        }
+        return last
+    }
+
+    /** Waits until [app] is in front. With no app, any other than [had], the home screen and the assistant will do. */
+    private suspend fun waitFor(tv: TvStage, app: String, had: String?, ms: Long): Landed {
+        val want = if (app.isBlank()) null else GoogleTvApps.packageOf(app)
+        var left = ms; var moved = false
+        while (left > 0) {
+            val now = tv.front()
+            if (now != null && had != null && now != had) moved = true
+            if (now != null && (if (want != null) now == want && (had == null || had != want || moved) else now != had && !own(now))) return Landed.THERE
+            home.pause(250); left -= 250
+        }
+        return tv.front()?.let { if (it == want) Landed.UNSEEN else Landed.ELSEWHERE(it) } ?: Landed.UNSEEN
+    }
+
+    private fun own(pkg: String) = Regex("""katniss|launcher|tvsettings|\.dream|backdrop|systemui|packageinstaller""").containsMatchIn(pkg)
+    private fun place(pkg: String): String = when { pkg.isBlank() -> "an app"; "launcher" in pkg || "apps.tv.launcherx" in pkg -> "the home screen"; "katniss" in pkg -> "the assistant"; Regex("dream|backdrop").containsMatchIn(pkg) -> "the screensaver"; "resolver" in pkg || pkg == "android" -> "a question"; else -> GoogleTvApps.nameOf(pkg) ?: pkg }
+
     private suspend fun ready(): TvReport {
         var r = attempt(TvOrder("status"))
         if (r.silent && findAgain()) r = attempt(TvOrder("status"))
@@ -224,6 +377,14 @@ class TvPilot(private val home: TvHome) {
             null -> TvCheck("Apps, search and typing", TvCheck.How.BAD, "Not paired yet. The TV shows a code, you type it here once.", TvNeed.PAIR)
         })
 
+        // 3.5.0: what "play … on the TV" has to work with.
+        stage()?.let { tv -> if (tv.reach() is TvDone.Ok) {
+            val trouble = home.titles.let { t -> if (t == null) "I can't look titles up." else { t.video(TvWish("A R Rahman songs")); t.trouble } }
+            add(when { trouble == null -> TvCheck("Playing what you name", TvCheck.How.GOOD, "Ready: I can find a title and open it" + (if (tv.hearsVoice()) ", and speak to the TV's own assistant for the other apps." else ". For Netflix and the like I can open pages, but this TV doesn't let me speak to its assistant."))
+                tv.hearsVoice() -> TvCheck("Playing what you name", TvCheck.How.WEAK, "$trouble I'll ask the TV's own assistant instead.")
+                else -> TvCheck("Playing what you name", TvCheck.How.WEAK, "$trouble Until then I can only open a search.") })
+        } }
+
         if (sip && spot.mac.isBlank()) eyes?.card()?.let { spot = spot.copy(mac = it); home.save(spot) }
         add(if (spot.mac.isNotBlank()) TvCheck("Waking it from sleep", TvCheck.How.GOOD, "Ready. Keep Remote start on in the TV's network settings.")
             else TvCheck("Waking it from sleep", TvCheck.How.WEAK, "I can turn it on from standby. If it ever stays asleep, turn on Remote start in the TV's network settings."))
@@ -241,7 +402,10 @@ class TvPilot(private val home: TvHome) {
 
     companion object {
         /** Things only the Google TV link (or an app list) can do. */
-        val googleOnly = setOf("open_app", "find", "type")
+        val googleOnly = setOf("open_app", "find", "type", "watch")
+        private const val NETFLIX = "com.netflix.ninja"
+        /** How long an app gets to wake before it's sent to the title a second time. */
+        const val COLD = 3500L
         /** Buttons: quickest over the line that stays open, and apps listen to it best. */
         val pressed = setOf("play", "pause", "play_pause", "stop", "next", "previous", "forward", "rewind", "home", "back", "up", "down", "left", "right", "ok", "options", "menu", "settings", "guide", "info", "subtitles")
         private val needsPicture = setOf("open_app", "find", "type", "home", "input", "channel", "channel_up", "channel_down")
@@ -257,14 +421,16 @@ class TvPilot(private val home: TvHome) {
 
         private val alias = mapOf("power_on" to "on", "turn_on" to "on", "wake" to "on", "power_off" to "off", "turn_off" to "off", "standby" to "off", "sleep" to "off",
             "volume_up" to "volume:up", "volume_down" to "volume:down", "louder" to "volume:up", "quieter" to "volume:down", "set_volume" to "volume",
-            "app" to "open_app", "open" to "open_app", "launch" to "open_app", "launch_app" to "open_app", "search" to "find", "play_video" to "find", "select" to "ok", "enter" to "ok", "return" to "back", "resume" to "play",
+            "app" to "open_app", "open" to "open_app", "launch" to "open_app", "launch_app" to "open_app", "search" to "find", "play_video" to "watch", "play_this" to "watch", "cast" to "watch", "select" to "ok", "enter" to "ok", "return" to "back", "resume" to "play",
             "source" to "input", "hdmi" to "input", "skip" to "next", "fast_forward" to "forward", "captions" to "subtitles", "write" to "type", "state" to "status", "go_home" to "home")
 
         /** The model's many words for the same thing, made one. */
         fun tidy(o: TvOrder): TvOrder {
             val a = o.action.trim().lowercase().replace(Regex("""[\s-]+"""), "_")
-            if (a in setOf("youtube", "netflix", "prime", "prime_video", "hotstar", "spotify")) return if (o.value.isBlank()) TvOrder("open_app", a.replace('_', ' ')) else TvOrder("find", "${o.value}|${a.replace('_', ' ')}")
+            if (a in setOf("youtube", "netflix", "prime", "prime_video", "hotstar", "spotify")) return if (o.value.isBlank()) TvOrder("open_app", a.replace('_', ' ')) else TvOrder("watch", "${o.value}|${a.replace('_', ' ')}")
             Regex("""hdmi_?(\d)""").matchEntire(a)?.let { return TvOrder("input", "hdmi ${it.groupValues[1]}") }
+            // "play" with a title is that title; on its own it's the button.
+            if (a in setOf("play", "start", "put_on", "show") && o.value.isNotBlank() && o.value.trim().lowercase() !in setOf("it", "this", "tv", "video", "on")) return TvOrder("watch", o.value.trim())
             val m = alias[a] ?: a
             if (':' in m) return TvOrder(m.substringBefore(':'), o.value.trim().takeIf { it.matches(Regex("""\d{1,3}""")) }?.let { (if (m.endsWith("up")) "+" else "-") + it } ?: m.substringAfter(':'))
             return TvOrder(m, o.value.trim())

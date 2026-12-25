@@ -1741,7 +1741,9 @@ class Engine(private val context: Context) {
     // ---------- 3.0.0: the TV ----------
 
     /** Finds, wakes, pairs and works the TV (see TvRoom and core's TvPilot). */
-    val tv = TvRoom(context, settings, who = { settings.value.addressAs.ifBlank { "sir" } }, status = { line -> if (_state.value.phase == Phase.Thinking) _state.update { it.copy(status = line) } })
+    val tv = TvRoom(context, settings, who = { settings.value.addressAs.ifBlank { "sir" } }, sound = { t -> speaker.asSound(t) }, status = { line -> if (_state.value.phase == Phase.Thinking) _state.update { it.copy(status = line) } })
+
+    init { tv.webBase = { webLookupBase } }
 
     suspend fun tvTool(action: String, value: String): String = tv.order(com.jithish.jarvis.core.TvOrder(action, value))
 

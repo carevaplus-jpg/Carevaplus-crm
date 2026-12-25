@@ -16,8 +16,8 @@ android {
         minSdk = 28 // Android 9+: MediaPipe 1.5 needs it
         targetSdk = 35
         // -Pjarvis.testCode=99 makes the "newer version" that the emulator test updates to.
-        versionCode = (project.findProperty("jarvis.testCode") as String?)?.toInt() ?: 20
-        versionName = (project.findProperty("jarvis.testName") as String?) ?: "3.4.1"
+        versionCode = (project.findProperty("jarvis.testCode") as String?)?.toInt() ?: 21
+        versionName = (project.findProperty("jarvis.testName") as String?) ?: "3.5.0"
         // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
         // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
         ndk {
