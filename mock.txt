@@ -1,0 +1,2 @@
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
