@@ -6,6 +6,8 @@
 set -u
 APK=$1; OUT=$2; PART=${3:-all}; PKG=com.jithish.jarvis; HERE=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd); fail=0
+# A test phone that stops answering ends in a clear failure instead of hanging for hours.
+ADB=$(command -v adb); adb() { timeout 180 "$ADB" "$@"; }
 calm() { grep -q "isn.t responding" /tmp/ui.xml && { p=$(python3 "$HERE/ui.py" /tmp/ui.xml "Wait") && adb shell input tap $p; sleep 2; }; }
 dump() { look; calm && look; }
 look() { rm -f /tmp/ui.xml; for i in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 && return; done; echo "<hierarchy/>" > /tmp/ui.xml; }
