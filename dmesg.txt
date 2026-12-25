@@ -1,0 +1,16 @@
+[   16.560195] EXT4-fs (dm-0): resized filesystem to 39031035
+[   16.569713] ephemeral0: Can't lookup blockdev
+[   16.609351] systemd-fstab-generator[1156]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   17.074497] ephemeral0: Can't lookup blockdev
+[   17.370014] loop2: detected capacity change from 0 to 8
+[   17.816596] nvme nvme0: using unchecked data buffer
+[   18.405945] NET: Registered PF_QIPCRTR protocol family
+[   21.678638] systemd-fstab-generator[1765]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   21.960033] zram: Added device: zram0
+[   21.971584] zram0: detected capacity change from 0 to 6291456
+[   21.975569] Adding 3145724k swap on /dev/zram0.  Priority:-1 extents:1 across:3145724k SS
+[   25.849301] kauditd_printk_skb: 180 callbacks suppressed
+[   25.849306] audit: type=1400 audit(1798233137.002:192): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1903 comm="apparmor_parser"
+[   26.192028] Initializing XFRM netlink socket
+[   26.235067] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+-rw------- 1 runner runner 7822315520 Dec 25 21:21 /tmp/core.2768
