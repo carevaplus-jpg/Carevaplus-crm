@@ -1,0 +1,7 @@
+12-25 23:46:20.635  3952  3952 I JarvisTv: simple ip: true
+12-25 23:46:20.727  3952  3952 I JarvisTv: google tv: the TV's Google TV remote service didn't answer at 10.0.2.2
+12-25 23:46:20.728  3952  3952 I JarvisTv: Your TV is set up through Sony's Simple IP control, sir: power, volume, inputs and the remote buttons work. Opening apps needs the TV's Google link, which didn't answer just now. Restart the TV and tap Test my TV to add it.
+12-25 23:46:33.203  3952  3952 I JarvisTv: volume up: ok (NOTHING): TV volume 23.
+12-25 23:46:33.204  3952  3952 I JarvisTv: tv said: TV volume 23.
+12-25 23:46:37.260  3952  3952 I JarvisTv: home: ok (NOTHING): Going to the TV's home screen.
+12-25 23:46:37.260  3952  3952 I JarvisTv: tv said: Going to the TV's home screen.

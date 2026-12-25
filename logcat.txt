@@ -1,0 +1,283 @@
+--------- beginning of main
+12-25 23:46:20.106   525  1705 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+--------- beginning of system
+12-25 23:46:20.107   525   552 D OomAdjuster: Not killing cached processes
+12-25 23:46:20.109   525  1705 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-25 23:46:20.111  3952  4019 D TrafficStats: tagSocket(117) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:20.111  3952  4018 D TrafficStats: tagSocket(143) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:20.114   525   542 I ActivityManager: Broadcast completed: result=0
+12-25 23:46:20.117  3952  8781 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:20.125  3952  8781 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:20.473  3952  4026 D EGL_emulation: app_time_stats: avg=33.32ms min=28.44ms max=41.05ms count=31
+12-25 23:46:20.626  3952  8781 D TrafficStats: tagSocket(107) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:20.635  3952  3952 I JarvisTv: simple ip: true
+12-25 23:46:20.725  3952  8781 D TrafficStats: tagSocket(143) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:20.727  3952  3952 I JarvisTv: google tv: the TV's Google TV remote service didn't answer at 10.0.2.2
+12-25 23:46:20.728  3952  3952 I JarvisTv: Your TV is set up through Sony's Simple IP control, sir: power, volume, inputs and the remote buttons work. Opening apps needs the TV's Google link, which didn't answer just now. Restart the TV and tap Test my TV to add it.
+12-25 23:46:21.508  3952  4026 D EGL_emulation: app_time_stats: avg=31.11ms min=18.83ms max=37.45ms count=33
+12-25 23:46:22.540  3952  4026 D EGL_emulation: app_time_stats: avg=33.27ms min=29.65ms max=36.00ms count=31
+12-25 23:46:22.656   839   839 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 23:46:23.573  3952  4026 D EGL_emulation: app_time_stats: avg=33.30ms min=30.69ms max=35.75ms count=31
+12-25 23:46:24.607  3952  4026 D EGL_emulation: app_time_stats: avg=33.37ms min=29.90ms max=37.10ms count=31
+12-25 23:46:25.641  3952  4026 D EGL_emulation: app_time_stats: avg=33.32ms min=31.01ms max=37.20ms count=31
+12-25 23:46:25.656   839   839 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 23:46:26.655  3952  4026 D EGL_emulation: app_time_stats: avg=23.05ms min=17.00ms max=36.41ms count=42
+12-25 23:46:27.656  3952  4026 D EGL_emulation: app_time_stats: avg=32.20ms min=19.23ms max=36.34ms count=31
+12-25 23:46:28.367   839   839 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 23:46:28.689  3952  4026 D EGL_emulation: app_time_stats: avg=33.31ms min=31.45ms max=35.80ms count=31
+12-25 23:46:29.690  3952  4026 D EGL_emulation: app_time_stats: avg=33.33ms min=29.68ms max=36.66ms count=30
+12-25 23:46:30.723  3952  4026 D EGL_emulation: app_time_stats: avg=33.33ms min=30.46ms max=35.59ms count=31
+12-25 23:46:31.662   839   839 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 23:46:31.724  3952  4026 D EGL_emulation: app_time_stats: avg=33.35ms min=27.32ms max=40.26ms count=30
+--------- beginning of kernel
+12-25 23:46:32.408     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8785 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 23:46:32.436     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8788 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 23:46:32.194   525  1705 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+12-25 23:46:32.196   525   552 D OomAdjuster: Not killing cached processes
+12-25 23:46:32.196   525  1705 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-25 23:46:32.196   525   542 I ActivityManager: Broadcast completed: result=0
+12-25 23:46:32.198  3952  8781 D TrafficStats: tagSocket(99) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:32.700  3952  8781 D TrafficStats: tagSocket(98) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:32.756  3952  4026 D EGL_emulation: app_time_stats: avg=33.28ms min=26.82ms max=37.51ms count=31
+12-25 23:46:33.203  3952  3952 I JarvisTv: volume up: ok (NOTHING): TV volume 23.
+12-25 23:46:33.204  3952  3952 I JarvisTv: tv said: TV volume 23.
+12-25 23:46:33.790  3952  4026 D EGL_emulation: app_time_stats: avg=33.35ms min=29.68ms max=35.89ms count=31
+12-25 23:46:34.821  3952  4026 D EGL_emulation: app_time_stats: avg=33.25ms min=26.88ms max=38.76ms count=31
+12-25 23:46:35.823  3952  4026 D EGL_emulation: app_time_stats: avg=33.38ms min=30.16ms max=36.79ms count=30
+12-25 23:46:36.490     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8796 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 23:46:36.248   525  1705 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+12-25 23:46:36.249   525  1705 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-25 23:46:36.250   525   542 I ActivityManager: Broadcast completed: result=0
+12-25 23:46:36.251  3952  8781 D TrafficStats: tagSocket(97) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:36.757  3952  8781 D TrafficStats: tagSocket(97) with statsTag=0xffffffff, statsUid=-1
+12-25 23:46:36.837  3952  4026 D EGL_emulation: app_time_stats: avg=32.72ms min=22.04ms max=37.07ms count=31
+12-25 23:46:37.260  3952  3952 I JarvisTv: home: ok (NOTHING): Going to the TV's home screen.
+12-25 23:46:37.260  3952  3952 I JarvisTv: tv said: Going to the TV's home screen.
+12-25 23:46:37.856  3952  4026 D EGL_emulation: app_time_stats: avg=32.79ms min=19.34ms max=37.24ms count=31
+12-25 23:46:38.367   839   839 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 23:46:38.856  3952  4026 D EGL_emulation: app_time_stats: avg=33.33ms min=28.65ms max=38.46ms count=30
+12-25 23:46:39.367   525   552 D ActivityManager: sync unfroze 2946 com.google.android.gms.unstable for 3
+12-25 23:46:39.368   525   552 D ActivityManager: sync unfroze 5794 com.google.android.gms.ui for 3
+12-25 23:46:39.402   525  2137 D OomAdjuster: Not killing cached processes
+12-25 23:46:39.417  5794  8806 I GMS_MM_Logger: Memory Metric Logging not allowed. Stopping.
+12-25 23:46:39.889  3952  4026 D EGL_emulation: app_time_stats: avg=33.30ms min=24.96ms max=41.39ms count=31
+12-25 23:46:40.541     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8814 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-25 23:46:40.302   525  2667 W ActivityTaskManager: callingPackage for (uid=2000, pid=8819) has no WPC
+12-25 23:46:40.307   839   912 D KeyguardService: setOccluded(false)
+12-25 23:46:40.307   839   912 D KeyguardViewMediator: setOccluded(false)
+12-25 23:46:40.308   839   839 D KeyguardViewMediator: handleSetOccluded(false)
+12-25 23:46:40.308   525  2667 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.jithish.jarvis/.ui.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-25 23:46:40.309   839   886 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity}
+12-25 23:46:40.672   839   839 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-25 23:46:40.923  3952  4026 D EGL_emulation: app_time_stats: avg=32.15ms min=18.05ms max=38.42ms count=32
+12-25 23:46:41.957  3952  4026 D EGL_emulation: app_time_stats: avg=33.34ms min=29.33ms max=37.18ms count=31
+12-25 23:46:42.343  1100  1100 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=160.0, y[0]=320.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=531852, downTime=531852, deviceId=-1, source=0x1002, displayId=0, eventId=-1069357752 }
+12-25 23:46:42.757  3952  3952 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-25 23:46:42.757  3952  3952 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-25 23:46:42.977  3952  4026 D EGL_emulation: app_time_stats: avg=32.90ms min=15.59ms max=41.79ms count=31
+12-25 23:46:43.554  1100  1100 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=160.0, y[0]=320.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=533063, downTime=531852, deviceId=-1, source=0x1002, displayId=0, eventId=-719851618 }
+12-25 23:46:44.010  3952  4026 D EGL_emulation: app_time_stats: avg=33.30ms min=30.48ms max=37.42ms count=31
+12-25 23:46:45.010  3952  4026 D EGL_emulation: app_time_stats: avg=33.32ms min=31.16ms max=35.66ms count=30
+12-25 23:46:45.309   525   545 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-25 23:46:46.012  3952  4026 D EGL_emulation: app_time_stats: avg=33.41ms min=30.47ms max=36.29ms count=30
+12-25 23:46:46.631  8830  8830 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-25 23:46:46.632  8830  8830 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-25 23:46:46.637   136   136 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-25 23:46:46.638  8830  8831 I Gralloc4: mapper 4.x is not supported
+12-25 23:46:46.902     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-25 23:46:46.826  8832  8832 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-25 23:46:46.830  8832  8832 I AndroidRuntime: Using default boot image
+12-25 23:46:46.830  8832  8832 I AndroidRuntime: Leaving lock profiling enabled
+12-25 23:46:46.831  8832  8832 I app_process: Core platform API reporting enabled, enforcing=false
+12-25 23:46:46.832  8832  8832 I app_process: Using CollectorTypeCC GC.
+12-25 23:46:46.897  8832  8832 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-25 23:46:46.905  8832  8832 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-25 23:46:46.905  8832  8832 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-25 23:46:46.911  8832  8832 W app_process: Unexpected CPU variant for x86: x86_64.
+12-25 23:46:46.911  8832  8832 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-25 23:46:46.912  8832  8832 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-25 23:46:46.913  8832  8832 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-25 23:46:46.923  8832  8832 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-25 23:46:46.924  8832  8832 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-25 23:46:46.924  8832  8832 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-25 23:46:46.925  8832  8832 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 23:46:46.927  8832  8832 D UiAutomationConnection: Created on user UserHandle{0}
+12-25 23:46:46.928  8832  8832 I UiAutomation: Initialized for user 0 on display 0
+12-25 23:46:46.928  8832  8832 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-25 23:46:46.920  8832  8832 W main    : type=1400 audit(0.0:368): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-25 23:46:46.929   525  2667 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-25 23:46:46.929   525  2667 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-25 23:46:46.931   525  2667 D OomAdjuster: Not killing cached processes
+12-25 23:46:46.932   525  2667 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-25 23:46:46.920  8832  8832 W main    : type=1400 audit(0.0:369): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-25 23:46:46.935   525   827 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-25 23:46:46.936  8832  8846 V UiAutomation: Init UiAutomation@7e75922[id=119, displayId=0, flags=0]
+12-25 23:46:46.920  8832  8832 W main    : type=1400 audit(0.0:370): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-25 23:46:47.044  3952  4026 D EGL_emulation: app_time_stats: avg=33.26ms min=29.35ms max=37.84ms count=31
+12-25 23:46:47.940  8832  8832 W AccessibilityNodeInfoDumper: Fetch time: 2ms
+12-25 23:46:47.947   525  2667 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-25 23:46:47.947   525  2667 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-25 23:46:47.948   525   525 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-25 23:46:47.949  8832  8832 D AndroidRuntime: Shutting down VM
+12-25 23:46:48.076  3952  4026 D EGL_emulation: app_time_stats: avg=33.31ms min=31.76ms max=35.84ms count=31
+12-25 23:46:48.317   525   605 D ActivityManager: sync unfroze 2879 com.google.android.dialer for 6
+12-25 23:46:48.319   525  1401 D ConnectivityService: requestNetwork for uid/pid:10128/2879 activeRequest: null callbackRequest: 155 [NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-25 23:46:48.320   525   605 W ProcessStats: Tracking association SourceState{4cb60c6 com.google.android.googlequicksearchbox:search/10132 ImpBg #12612} whose proc state 6 is better than process ProcessState{1023d41 com.google.android.gms/10131 pkg=com.google.android.gms} proc state 8 (1 skipped)
+12-25 23:46:48.322   525   769 D ConnectivityService: NetReassign [156 : null → 101] [c 0] [a 1] [i 0]
+12-25 23:46:48.323   525   762 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-25 23:46:48.323   525   762 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-25 23:46:48.323   525   762 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-25 23:46:48.323   525   762 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=156, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10128 RequestorUid: 10128 RequestorPkg: com.google.android.dialer UnderlyingNetworks: Null] ]
+12-25 23:46:48.325  1850  1850 I BgTaskExecutorImpl: Starting EXCLUSIVE background task UPLOAD_ASSISTANT_DEVICE_SETTINGS.
+12-25 23:46:48.331  5533  8549 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService started execution. cause:4 exec_start_elapsed_seconds: 537 [CONTEXT service_id=218 ]
+12-25 23:46:48.332  1850  2419 I A       : Using proto config with mendel
+12-25 23:46:48.332  1850  2419 I A       : Using proto config with mendel
+12-25 23:46:48.332  1850  2419 I A       : Using proto config with mendel
+12-25 23:46:48.332  2879  2879 I DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.startWork:66 starting work
+12-25 23:46:48.332  1850  2419 I A       : Merging legacy hotword config map with new proto.
+12-25 23:46:48.332  1850  2419 I A       : Adding from config to map. Locale: cmn-Hant-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-25 23:46:48.332  1850  2419 I A       : Adding from config to map. Locale: id-ID modelPrefix: x_google Location:cfffcc1a4c1c084c003c8eb27f73d770 isSpeakerIdSupported: true
+12-25 23:46:48.332  1850  2419 I A       : Adding from config to map. Locale: ko-KR modelPrefix: x_google Location:0b132163a2eb2c1194b202067475724b isSpeakerIdSupported: true
+12-25 23:46:48.333  1850  2419 I A       : Skipping. Expected model: 2 Found: 1
+12-25 23:46:48.333  1850  2419 I A       : Adding from config to map. Locale: zh-TW modelPrefix: x_google Location:4e7cae00daee30ec565c34e3aa67a51f isSpeakerIdSupported: true
+12-25 23:46:48.333  1850  2419 I A       : Using proto config with mendel
+12-25 23:46:48.333  2879  2992 I DialerCountryCodeProvider: com.android.dialer.businessvoice.verifiedcall.impl.i18n.CountryCodeProvider.getSimCountryCodeInternal:85 returning Redacted-2-chars
+12-25 23:46:48.333  1850  2419 I A       : Using proto config with mendel
+12-25 23:46:48.333  2879  2992 I DialerCachedVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.CachedVerifiedNumberProvider.refreshConstellationInfo:190 Retrieving constellation info and refreshing the cache.
+12-25 23:46:48.333  1850  2419 I A       : Using proto config with mendel
+12-25 23:46:48.334  1850  2419 I MicroDetectionState: Should stop hotword detection immediately - true
+12-25 23:46:48.334  1850  2305 W LocationOracle: getBestLocation(): no location is available
+12-25 23:46:48.336  1850  7782 I NetworkRecognitionRnr: Using pair HTTP connection
+12-25 23:46:48.344  1850  2368 I A       : [Upload] Connected
+12-25 23:46:48.348  1850  2253 W CronetNetworkRqstWrppr: Upload request without a content type.
+12-25 23:46:48.355  1850  2251 W LocationOracle: No location returned by GMS core getLastLocation()
+12-25 23:46:48.357  1850  1850 E A       : onError
+12-25 23:46:48.357  1850  1850 E A       : com.google.android.apps.gsa.shared.speech.a.m: errorCode: 65561, engine: 2
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.staticplugins.dc.a.e.a(PG:3)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.s3.n.hh(PG:1)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.cd.g.a.f.e(PG:2)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:22)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.ks(PG:6)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.s3.o.e(PG:14)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.s3.p.run(PG:1)
+12-25 23:46:48.357  1850  1850 E A       : 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:487)
+12-25 23:46:48.357  1850  1850 E A       : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.e.run(PG:2)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.bi.run(PG:1)
+12-25 23:46:48.357  1850  1850 E A       : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-25 23:46:48.357  1850  1850 E A       : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-25 23:46:48.357  1850  1850 E A       : 	at java.lang.Thread.run(Thread.java:1012)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.shared.util.c.a.l.run(PG:5)
+12-25 23:46:48.357  1850  1850 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.o: errorCode: 65586, engine: 2
+12-25 23:46:48.357  1850  1850 E A       : 	... 15 more
+12-25 23:46:48.357  1850  1850 E A       : Caused by: com.google.android.apps.gsa.shared.speech.a.k: errorCode: 401, engine: 2
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.assistant.shared.n.h.a(PG:5)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.s3.producers.j.hE(PG:2)
+12-25 23:46:48.357  1850  1850 E A       : 	at com.google.android.apps.gsa.speech.k.a.g.d(PG:16)
+12-25 23:46:48.357  1850  1850 E A       : 	... 12 more
+12-25 23:46:48.357  1850  2368 I NetworkRecognitionRnr: Using pair HTTP connection
+12-25 23:46:48.359  1850  2885 I A       : [Upload] Connected
+12-25 23:46:48.360  5582  8851 I ChimeraConfigurator: Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-25 23:46:48.364  1850  1850 W A       : Failed to sync device settings.
+12-25 23:46:48.364  1850  1850 I A       : Retrying to sync device settings.
+12-25 23:46:48.380   839   839 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-25 23:46:48.386  5582  5582 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 23:46:48.386  5582  5582 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 23:46:48.392  5582  5582 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.common.BIND_SHARED_PREFS pkg=com.google.android.gms }
+12-25 23:46:48.393  5582  5723 E constellation: [api_verify_phone_operation] Failed to generate Client Signature
+12-25 23:46:48.393  5582  5723 E constellation: acwp: Stored private key deleted
+12-25 23:46:48.393  5582  5723 E constellation: 	at acos.e(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-25 23:46:48.393  5582  5723 E constellation: 	at acos.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-25 23:46:48.393  5582  5723 E constellation: 	at acoa.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):22)
+12-25 23:46:48.393  5582  5723 E constellation: 	at acoa.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):12)
+12-25 23:46:48.393  5582  5723 E constellation: 	at avsy.eo(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-25 23:46:48.393  5582  5723 E constellation: 	at avtf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-25 23:46:48.393  5582  5723 E constellation: 	at dfhf.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-25 23:46:48.393  5582  5723 E constellation: 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-25 23:46:48.393  5582  5723 E constellation: 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-25 23:46:48.393  5582  5723 E constellation: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-25 23:46:48.393  5582  5723 E constellation: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-25 23:46:48.393  5582  5723 E constellation: 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 23:46:48.393  5582  5723 E constellation: 	at java.lang.Thread.run(Thread.java:1012)
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: com.android.dialer.businessvoice.verifiedcall.impl.constellation.VerifiedNumberProvider.lambda$getConstellationResponse$1:155 Failed to get constellation token.
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: nkq: 5004: 
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: 	at nov.au(PG:1)
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: 	at nnf.g(PG:2)
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: 	at npo.a(Unknown Source:2)
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: 	at npy.dm(PG:9)
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: 	at ncz.onTransact(PG:4)
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransactInternal(Binder.java:1344)
+12-25 23:46:48.393  2879  3065 W DialerVerifiedNumberProvider: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-25 23:46:48.395   525   827 W JobScheduler: Job didn't exist in JobStore: f4c5773 #u0a132/-353 com.google.android.googlequicksearchbox/com.google.android.apps.gsa.tasks.BackgroundTasksJobService
+12-25 23:46:48.405  5582  8851 I ChimeraConfigurator: Detected pending changes for urgent request: [vision.ocr]. Pending module sets: container:2318189190800+mlkit.ocr.common,tflite_dynamite:2640104055100800+tflite_dynamite,vision_ocr:2316024025100000+vision.ocr
+12-25 23:46:48.408  2879  3065 W DialerConstellationSyncWorker: com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker.lambda$syncConstellation$2:110 Constellation api request failed, status code: 5004
+12-25 23:46:48.409  2879  2991 I WM-WorkerWrapper: Worker result RETRY for Work [ id=108ebe22-1a58-4883-9342-dfcf57667e8b, tags={ com.google.apps.tiktok.contrib.work.TikTokListenableWorker, TikTokWorker#com.android.dialer.businessvoice.control.worker.ConstellationSyncWorker } ]
+12-25 23:46:48.423   337  8861 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10131 0}
+12-25 23:46:48.423  2946  2989 D TrafficStats: tagSocket(103) with statsTag=0x1809, statsUid=-1
+12-25 23:46:48.425  2946  2989 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+12-25 23:46:48.425  2946  2989 W libc    : Access denied finding property "service.adb.tls.port"
+12-25 23:46:48.426  5582  8851 I GmsDebugLogger: [73] 1801
+12-25 23:46:48.427  5582  8851 W ZappDownloader: No successful module downloads for requested features [vision.ocr].
+12-25 23:46:48.427  5582  8851 I GmsDebugLogger: [30] [VisionOcrDynamite.integ:231602402100000],[TfliteDynamiteDynamite.integ:264010405100800],[MlkitOcrCommon.optional:231818100800]
+12-25 23:46:48.429  5582  8851 W ChimeraConfigService: Retry attempt was throttled. [CONTEXT service_id=264 ]
+12-25 23:46:48.429  5582  8851 I ChimeraConfigurator: Update complete: success
+12-25 23:46:48.424  2946  2946 W binder:2946_2: type=1400 audit(0.0:371): avc:  denied  { read } for  name="u:object_r:system_adbd_prop:s0" dev="tmpfs" ino=292 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:system_adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-25 23:46:48.447  5582  8851 I GmsModuleFndr: Beginning GMS chimera module scan
+12-25 23:46:48.424  2946  2946 W binder:2946_2: type=1400 audit(0.0:372): avc:  denied  { read } for  name="u:object_r:adbd_prop:s0" dev="tmpfs" ino=60 scontext=u:r:gmscore_app:s0:c512,c768 tcontext=u:object_r:adbd_prop:s0 tclass=file permissive=0 app=com.google.android.gms
+12-25 23:46:48.452  5582  8851 I ModuleSetMgr: Computing pending module set with APKs: [[AdsFdrDynamite.integ:231004600100000], [Cronetdynamite:231818190800], [Dynamiteloader:231818190000], [Dynamitemodulesa:231818190000], [Dynamitemodulesc:231818190000], [Googlecertificates:231818190000], [Mapsdynamite:231818190000], [Measurementdynamite:231818190000]]
+12-25 23:46:48.466  5533  5568 W GmsUrlRequestImpl: Content-Type header is overwritten.
+12-25 23:46:48.469   337  8864 I resolv  : GetAddrInfoHandler::run: {101 786533 101 983141 10131 0}
+12-25 23:46:48.472  5582  8851 I ModuleSetMgr: Pending container module APKs: []
+12-25 23:46:48.472  5582  8851 I ModuleSetMgr: Pending non-container module APKs: []
+12-25 23:46:48.474  5582  8851 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000000/AdsDynamite.apk Binary XML file line #15
+12-25 23:46:48.480   337  8866 I resolv  : res_nmkquery: (QUERY, IN, A)
+12-25 23:46:48.480   337  8865 I resolv  : res_nmkquery: (QUERY, IN, AAAA)
+12-25 23:46:48.482  5582  8851 W PackageParser: Unknown element under <manifest>: queries at /data/user_de/0/com.google.android.gms/app_chimera/m/00000004/DynamiteModulesC.apk Binary XML file line #15
+12-25 23:46:48.483   337  8865 I resolv  : res_nsend: used send_dg 264 terrno: 0
+12-25 23:46:48.483   337  8865 I resolv  : doQuery: rcode=0, ancount=8, return value=264
+12-25 23:46:48.484   337  8866 I resolv  : res_nsend: used send_dg 168 terrno: 0
+12-25 23:46:48.484   337  8866 I resolv  : doQuery: rcode=0, ancount=8, return value=168
+12-25 23:46:48.485  5533  5785 D TrafficStats: tagSocket(133) with statsTag=0x401, statsUid=10131
+12-25 23:46:48.489  5582  8851 I ChimeraConfigurator: Checking 1 listeners. All downloaded: false
+12-25 23:46:48.489  5582  8851 I GmsDebugLogger: [83] 1 [vision.ocr]
+12-25 23:46:48.492  5582  8850 W Vision  : Request for optional module download of ocr failed. Request again.
+12-25 23:46:48.492  5582  8850 W Vision  : Would have logged:
+12-25 23:46:48.492  5582  8850 W Vision  : # dsae@37884fe7
+12-25 23:46:48.492  5582  8850 I Vision  : Schedule retrying download ocr at 538001 with backoff 320 seconds
+12-25 23:46:48.524  5533  5568 W GLSUser : [AppCertManager] Exception while requesting key: 
+12-25 23:46:48.524  5533  5568 W GLSUser : java.util.concurrent.ExecutionException: avvw: Parse Proto Exception.
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dlnv.s(:com.google.android.gms@231818047@23.18.18 (190800-535401451):3)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dlnv.get(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at oub.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):78)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at otz.b(:com.google.android.gms@231818047@23.18.18 (190800-535401451):4)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at otu.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at otx.a(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at lzq.call(:com.google.android.gms@231818047@23.18.18 (190800-535401451):14)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at java.util.concurrent.FutureTask.run(FutureTask.java:264)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at aced.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):6)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at aced.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at acjn.run(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at java.lang.Thread.run(Thread.java:1012)
+12-25 23:46:48.524  5533  5568 W GLSUser : Caused by: avvw: Parse Proto Exception.
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):5)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at avxk.onSucceeded(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at jf.onSucceeded(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):0)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at ie.run(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):4)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	... 6 more
+12-25 23:46:48.524  5533  5568 W GLSUser : Caused by: dzfz: Protocol message contained an invalid tag (zero).
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dzdb.k(:com.google.android.gms@231818047@23.18.18 (190800-535401451):13)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dzha.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):47)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dzha.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):45)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dzfd.A(:com.google.android.gms@231818047@23.18.18 (190800-535401451):2)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dzex.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dzcx.d(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dzcx.c(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at dzcx.n(:com.google.android.gms@231818047@23.18.18 (190800-535401451):0)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at avwn.h(:com.google.android.gms@231818047@23.18.18 (190800-535401451):7)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	at avwn.f(:com.google.android.gms@231818047@23.18.18 (190800-535401451):1)
+12-25 23:46:48.524  5533  5568 W GLSUser : 	... 9 more
+12-25 23:46:48.527  5533  8863 I NetworkScheduler.Stats: Task com.google.android.gms/com.google.android.gms.auth.account.be.legacy.AuthCronService finished executing. cause:4 result: 3 elapsed_millis: 232 uptime_millis: 232 exec_start_elapsed_seconds: 537 [CONTEXT service_id=218 ]
+12-25 23:46:49.065     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8868 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
