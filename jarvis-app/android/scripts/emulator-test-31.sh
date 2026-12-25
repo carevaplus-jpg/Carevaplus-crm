@@ -64,7 +64,8 @@ ask "what did you learn today"; sleep 5; shot 07-learnt-today; said "reading tim
 
 # 2. Shown once, done again when asked.
 adb shell cmd uimode night no >/dev/null; adb shell am force-stop com.android.settings
-settle() { adb shell input swipe $((W/2)) $((H*70/100)) $((W/2)) $((H*40/100)) 900; sleep 2; }
+# The finger rests before it lifts, so the page stops at the same place every time, however busy the phone is.
+settle() { local y; adb shell "input motionevent DOWN $((W/2)) $((H*70/100)); $(for y in 66 62 58 54 50 46 42 40; do echo -n "input motionevent MOVE $((W/2)) $((H*y/100)); "; done) sleep 1; input motionevent UP $((W/2)) $((H*40/100))"; sleep 2; }
 adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 5; settle; D=$(where "Display"); adb shell input tap $D; sleep 3; read _ Y < <(where "Dark theme"); note "Display at ${D:-?}, dark theme row at ${Y:-?}"; sleep 3
 adb shell am force-stop com.android.settings; adb shell input keyevent 3; ask "watch me switch the dark look"; wait_log "JarvisLearn: watching" 15; sleep 4; shot 08-watching
 adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 6; settle; adb shell input tap $D; sleep 4; adb shell input tap $((W*92/100)) ${Y:-1100}; sleep 3; shot 09-shown; adb shell cmd uimode night | tee -a "$OUT/notes.txt"

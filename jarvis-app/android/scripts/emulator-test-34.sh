@@ -74,6 +74,14 @@ shortcut "open Contacts" 40-no-access; front | grep -qi "contacts" || miss "Cont
 adb shell input tap $((W/2)) $((H/2)); sleep 1; shot 41-touch-through
 access; clear; start_home; ask "open the Display settings"; wait_log "JarvisLive: end: Finished" 30; shot 42-back
 
+# What this phone's quick settings hold, so a tile that wasn't found can be told from one that isn't there.
+{ adb shell settings get secure sysui_qs_tiles; adb shell cmd statusbar expand-settings; sleep 4; adb exec-out screencap -p > "$OUT/50-panel.png"; dump; python3 - <<'PY'
+import re
+for m in re.finditer(r'<node [^>]*>', open('/tmp/ui.xml', errors='ignore').read()):
+    g=lambda k:(re.search(k+'="([^"]*)"',m[0]) or [0,''])[1]
+    if g('clickable')=='true' or 'pager' in g('resource-id') or g('scrollable')=='true': print(g('class'),g('resource-id'),repr(g('text')),repr(g('content-desc')),g('bounds'))
+PY
+adb shell cmd statusbar collapse; } > "$OUT/panel.txt" 2>&1
 adb logcat -d | grep -E "Jarvis(Stage|Live|Brain)" >> "$OUT/log.txt"; adb logcat -d -b crash > "$OUT/crashes.txt"
 grep -q "Process: $PKG" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"
 adb logcat -d | grep "ANR in $PKG" | tee -a "$OUT/crashes.txt" | grep -q . && miss "JARVIS never stalls"
