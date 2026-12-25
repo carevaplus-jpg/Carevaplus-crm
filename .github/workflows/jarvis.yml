@@ -143,7 +143,8 @@ jobs:
       - name: Build a test APK that also runs on the x86_64 emulator
         working-directory: jarvis-app/android
         run: |
-          gradle assembleRelease --no-daemon -Pjarvis.allAbis=true -Pjarvis.ndk=$NDK -Pjarvis.ccache
+          # A library server that's busy for a moment gets another try.
+          for i in 1 2 3; do gradle assembleRelease --no-daemon -Pjarvis.allAbis=true -Pjarvis.ndk=$NDK -Pjarvis.ccache && break; [ $i = 3 ] && exit 1; sleep 40; done
           mkdir -p /tmp/apks
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           keytool -genkeypair -keystore /tmp/test.p12 -storetype PKCS12 -storepass testtest -keypass testtest -alias t -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test"
@@ -197,7 +198,8 @@ jobs:
       - name: Build a test APK that also runs on the x86_64 emulator
         working-directory: jarvis-app/android
         run: |
-          gradle assembleRelease --no-daemon -Pjarvis.allAbis=true -Pjarvis.ndk=$NDK -Pjarvis.ccache
+          # A library server that's busy for a moment gets another try.
+          for i in 1 2 3; do gradle assembleRelease --no-daemon -Pjarvis.allAbis=true -Pjarvis.ndk=$NDK -Pjarvis.ccache && break; [ $i = 3 ] && exit 1; sleep 40; done
           mkdir -p /tmp/apks
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           keytool -genkeypair -keystore /tmp/test.p12 -storetype PKCS12 -storepass testtest -keypass testtest -alias t -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test"
