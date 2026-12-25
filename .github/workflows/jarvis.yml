@@ -357,9 +357,7 @@ jobs:
           ram-size: 4096M
           disk-size: 6000M
           profile: pixel_6
-          # Not swiftshader_indirect here: with a job of two parts the command centre puts a row just at the bottom edge, and there that
-          # renderer crashes the whole emulator (SIGSEGV in its own compiled drawing code; moved by 30 dp, or on this renderer, the same screen is fine).
-          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: bash jarvis-app/android/scripts/emulator-test-2.sh /tmp/apks/jarvis-test.apk test-out desk
       - name: Publish test results
         if: always()

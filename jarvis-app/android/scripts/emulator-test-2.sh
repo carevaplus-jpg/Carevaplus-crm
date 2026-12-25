@@ -20,6 +20,9 @@ send() { adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.ser
 # Puts a picture in the gallery as the newest one.
 picture() { adb push "$HERE/pictures/$1" "/sdcard/Pictures/$1" >/dev/null; adb shell touch "/sdcard/Pictures/$1"; adb shell content call --uri content://media --method scan_volume --arg external_primary >/dev/null 2>&1; adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Pictures/$1" >/dev/null 2>&1; sleep 3; }
 pick() { sleep 3; shot "$1"; tap "Photo taken"; sleep 1; }
+# With a job of two parts the emulator's own renderer crashes the whole test phone when a row lies just at this screen's bottom edge
+# (SIGSEGV in its compiled drawing code, seen in a core dump; the same page 30 dp further down is fine). A common shorter screen avoids it.
+[ "$PART" = desk ] && { adb shell wm size ${DESK_SIZE:-1080x2280}; sleep 3; }
 read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
 
 python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock-server.txt" 2>&1 & MOCK=$!
