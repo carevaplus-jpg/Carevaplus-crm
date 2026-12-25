@@ -1,0 +1,16 @@
+[    9.507483] audit: type=1400 audit(1798234286.514:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1440 comm="apparmor_parser"
+[    9.716391] Initializing XFRM netlink socket
+[    9.727770] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[    9.892212] systemd-fstab-generator[1758]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.114949] systemd-fstab-generator[1857]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.321490] systemd-fstab-generator[1929]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   10.559363] systemd-fstab-generator[2012]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.320971] systemd-fstab-generator[2336]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   11.517100] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k SS
+[   49.075527] hv_balloon: Max. dynamic memory size: 16384 MB
+[   82.960482] kvm: kvm [3048]: vcpu0, guest rIP: 0xffffffffa5203a51 Unhandled WRMSR(0xc0010007) = 0xffff
+[  198.680351] audit: type=1400 audit(1798234475.685:192): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3705 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  198.680390] audit: type=1400 audit(1798234475.685:193): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3705 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  198.778628] audit: type=1400 audit(1798234475.784:194): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3710 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  198.778639] audit: type=1400 audit(1798234475.784:195): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3710 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+-rw------- 1 runner runner 7849570304 Dec 25 21:34 /tmp/core.3048
