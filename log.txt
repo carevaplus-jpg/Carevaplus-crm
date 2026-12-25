@@ -1,0 +1,12 @@
+12-25 18:48:00.336  4086  4168 I JarvisMission: Planning: 
+12-25 18:48:02.096  4086  4587 I JarvisMission: Working: Waiting, Waiting
+12-25 18:48:02.099  4086  4587 I JarvisMission: Working: Working, Waiting
+12-25 18:48:03.709  4086  4168 I JarvisMission: Working: Done, Waiting
+12-25 18:48:03.711  4086  4168 I JarvisMission: Working: Done, Working
+12-25 18:48:05.843  4086  4587 I JarvisPdf: made Quotation for website and apps.pdf: 56763 bytes
+12-25 18:48:07.424  4086  4587 I JarvisMission: Working: Done, Done
+12-25 18:48:07.424  4086  4587 I JarvisMission: Checking: Done, Done
+12-25 18:48:08.937  4086  4168 I JarvisMission: Done: Done, Done
+12-25 18:48:42.612  4086  4086 I JarvisRoutine: next: 8:00 AM Every day: Tell me the time
+12-25 18:49:02.014  4086  4086 I JarvisRoutine: running: Tell me the time
+12-25 18:49:06.466  4086  4086 I JarvisRoutine: done: It's 6:49 PM.
