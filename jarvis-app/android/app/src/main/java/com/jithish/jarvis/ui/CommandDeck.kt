@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.contentDescription
@@ -71,6 +72,7 @@ import com.jithish.jarvis.core.MissionStage
 import com.jithish.jarvis.core.MissionStep
 import com.jithish.jarvis.core.MissionTalk
 import com.jithish.jarvis.core.StepState
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.cos
@@ -108,7 +110,7 @@ private fun tints(open: List<Mission>): Map<Long, Color> = open.sortedBy { it.id
 @Composable
 private fun workClock(on: Boolean, saving: Boolean): State<Float> {
     val t = remember { mutableFloatStateOf(0f) }; val gap = if (saving) 0.1f else 0.030f
-    LaunchedEffect(on, gap) { if (!on) return@LaunchedEffect; val base = t.floatValue; var t0 = 0L; while (true) withFrameNanos { n -> if (t0 == 0L) t0 = n; val now = base + (n - t0) / 1_000_000_000f; if (now - t.floatValue > gap) t.floatValue = now } }
+    LaunchedEffect(on, gap) { if (!on) return@LaunchedEffect; val base = t.floatValue; var t0 = 0L; while (true) { withFrameNanos { n -> if (t0 == 0L) t0 = n; val now = base + (n - t0) / 1_000_000_000f; t.floatValue = now }; delay((gap * 1000).toLong() - 6) } }
     return t
 }
 
@@ -171,7 +173,7 @@ private fun Table(f: CommandFace, open: List<Mission>, colour: Map<Long, Color>,
     BoxWithConstraints(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = if (open.isEmpty()) "No jobs at work" else "$done of $all parts done, $busy at work" }) {
         val high = (maxWidth * 0.86f).coerceAtMost(450.dp); val centre = 0.42f
         // The way of each line of light is worked out once, and only its glow moves.
-        Box(Modifier.fillMaxWidth().height(high).drawWithCache { val cy = size.height * centre; val beams = beams(size, density, ring, names, cy); onDrawBehind { table(clock.value, ring, names, shown, cy, beams) } })
+        Box(Modifier.fillMaxWidth().height(high).graphicsLayer().drawWithCache { val cy = size.height * centre; val beams = beams(size, density, ring, names, cy); onDrawBehind { table(clock.value, ring, names, shown, cy, beams) } })
         Box(Modifier.fillMaxWidth().height(high * centre * 2), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
             if (all == 0) Text(if (open.isEmpty()) "READY" else "PLANNING", color = J.text, fontSize = 13.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Medium)
             else { Row(verticalAlignment = Alignment.Bottom) { Text("$done", color = J.text, fontSize = 40.sp, lineHeight = 42.sp, fontWeight = FontWeight.Light); Text("/$all", color = J.text2, fontSize = 18.sp, lineHeight = 30.sp, fontWeight = FontWeight.Light) }
@@ -342,7 +344,7 @@ private fun TimeLanes(m: Mission, tint: Color, now: Long) {
 private fun Welcome(a: CommandActs) {
     Column(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp)).padding(18.dp)) {
         Text("Give me a big job. I split it up, work on the parts together and bring you the finished work.", color = J.text, fontSize = 15.5.sp, lineHeight = 22.sp)
-        Spacer(Modifier.height(14.dp)); HoloButton("Tell me the job", Modifier.fillMaxWidth(), J.cyan, icon = JIcons.Mic, onClick = a.tell)
+        Spacer(Modifier.height(14.dp)); HoloButton("Tell me the job", Modifier.fillMaxWidth(), J.cyan, icon = JIcons.Mic, still = true, onClick = a.tell)
         Spacer(Modifier.height(12.dp)); Text("Or try one of these", color = J.text2, fontSize = 12.5.sp); Spacer(Modifier.height(2.dp))
         for (e in listOf("Plan a festival offer for my shop, with posts in Tamil and English", "Compare three phones under \u20B920,000 and make a PDF", "Start two jobs: plan a family trip to Ooty; write a hiring advert for a nurse"))
             Text(e, color = lerp(J.cyan, Color.White, 0.45f), fontSize = 14.sp, lineHeight = 19.sp, modifier = Modifier.fillMaxWidth().springClick { a.example(e) }.padding(vertical = 10.dp))
@@ -366,7 +368,7 @@ private fun DoneCard(m: Mission, first: Boolean, a: CommandActs) {
             if (m.report.isNotBlank()) Text(m.report, color = J.text, fontSize = 15.sp, lineHeight = 22.sp, modifier = Modifier.padding(top = 12.dp))
             if (reading) Reading(m.result)
             Spacer(Modifier.height(12.dp))
-            if (m.file.isNotBlank()) { HoloButton("Open the document", Modifier.fillMaxWidth(), J.cyan, icon = JIcons.Page) { a.open(m) }; Spacer(Modifier.height(10.dp)) }
+            if (m.file.isNotBlank()) { HoloButton("Open the document", Modifier.fillMaxWidth(), J.cyan, icon = JIcons.Page, still = true) { a.open(m) }; Spacer(Modifier.height(10.dp)) }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (m.result.isNotBlank()) HoloChip(if (reading) "Close" else "Read it", reading) { reading = !reading }
                 if (m.stage == MissionStage.Done && m.steps.isNotEmpty()) HoloChip("Change it", changing) { changing = !changing }

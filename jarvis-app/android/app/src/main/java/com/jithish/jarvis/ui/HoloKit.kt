@@ -169,8 +169,8 @@ fun HoloIconButton(icon: ImageVector, description: String, onClick: () -> Unit, 
 
 /** The main button: a bar of light with a glint crossing it now and then. */
 @Composable
-fun HoloButton(label: String, modifier: Modifier = Modifier, tint: Color = J.cyan, filled: Boolean = true, icon: ImageVector? = null, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp); val clock = if (filled) frameClock(calm = true) else null
+fun HoloButton(label: String, modifier: Modifier = Modifier, tint: Color = J.cyan, filled: Boolean = true, icon: ImageVector? = null, /** Without the light that runs over it, for pages that must rest. */ still: Boolean = false, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp); val clock = if (filled && !still) frameClock(calm = true) else null
     Row(
         modifier.heightIn(min = 54.dp).springClick(onClick).clip(shape)
             .then(if (filled) Modifier.background(Brush.horizontalGradient(listOf(tint, lerp(tint, Color.White, 0.35f), tint))) else Modifier.background(tint.copy(alpha = 0.07f)).border(1.dp, tint.copy(alpha = 0.55f), shape))
