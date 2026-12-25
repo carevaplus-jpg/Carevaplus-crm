@@ -132,7 +132,9 @@ fun HomeDeck(
                 val space = maxHeight
                 val shown by animateFloatAsState(if (v.caption.isNotBlank()) 1f else 0f, tween(if (v.caption.isNotBlank()) 250 else 600), label = "caption")
                 var last by remember { mutableStateOf("") }; if (v.caption.isNotBlank()) last = v.caption
-                Text(if (v.hearing) "\u201C$last\u201D" else last, color = if (v.hearing) lerp(v.tint, Color.White, 0.6f) else J.text, fontSize = if (short || last.length > 90) 16.5.sp else 20.sp, lineHeight = if (short || last.length > 90) 22.sp else 27.sp, textAlign = TextAlign.Center,
+                // 3.6.0: where a finished file or a job leaves little room, smaller letters rather than fewer words.
+                val tight = space < (if (last.length > 120) 112.dp else if (last.length > 70) 68.dp else 56.dp); val small = short || last.length > 90
+                Text(if (v.hearing) "\u201C$last\u201D" else last, color = if (v.hearing) lerp(v.tint, Color.White, 0.6f) else J.text, fontSize = if (tight) 15.sp else if (small) 16.5.sp else 20.sp, lineHeight = if (tight) 19.sp else if (small) 22.sp else 27.sp, textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light, modifier = Modifier.alpha(shown))
                 if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Tap to talk, or try", color = J.text2, fontSize = 13.sp)
@@ -140,8 +142,11 @@ fun HomeDeck(
                     v.hints.chunked(2).take(if (space < 126.dp) 1 else 2).forEach { pair -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { pair.forEach { h -> HoloChip(h, tint = v.tint) { onHint(h) } } } }
                 }
             }
+            // What JARVIS says comes first: with a file, a job or a notice above them, the doors make room for it.
+            val above = listOf(v.file != null, v.notice != null, v.jobs.isNotEmpty()).count { it }; val full = if (v.caption.isBlank()) 0 else above; val low = tall < 840.dp
             if (v.jobs.isNotEmpty()) { JobStrip(v.jobs, onMission); Spacer(Modifier.height(10.dp)) }
-            v.file?.let { f -> Row(Modifier.fillMaxWidth().springClick(onFile).glass(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
+            // On a low screen a finished file waits until JARVIS has spoken, while another job is at work.
+            if (!low || full < 2 || v.jobs.isEmpty()) v.file?.let { f -> Row(Modifier.fillMaxWidth().springClick(onFile).glass(RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 11.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(JIcons.Page, null, tint = J.cyan, modifier = Modifier.size(20.dp)); Spacer(Modifier.width(10.dp)); Text(f, color = J.text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)); Text("Open", color = J.cyan, fontSize = 14.sp, fontWeight = FontWeight.SemiBold) }
                 Spacer(Modifier.height(10.dp)) }
             v.notice?.let { n -> Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(16.dp)).padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -150,7 +155,7 @@ fun HomeDeck(
                 Spacer(Modifier.height(10.dp)) }
             extra()
             // 3.1.0: a second row, where the screen is tall enough for both; the same pages are under Settings.
-            if (dock && doors.isNotEmpty()) { (if (tall < 720.dp || v.caption.length > 70) listOf(doors.take(4)) else listOf(doors.take(4), doors.drop(4))).filter { it.isNotEmpty() }.forEach { row -> if (row.size <= 4) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }
+            if (dock && doors.isNotEmpty()) { (if (full > 1 || full == 1 && (low || v.caption.length > 70)) emptyList() else if (full == 1 || low && above > 0 || tall < 720.dp || v.caption.length > 70) listOf(doors.take(4)) else listOf(doors.take(4), doors.drop(4))).filter { it.isNotEmpty() }.forEach { row -> if (row.size <= 4) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }
                 // More than four slide sideways, with the next one peeping in.
                 else androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 8.dp)) { val one = (maxWidth - 24.dp) / 4.35f; Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.width(one)) } } } }; Spacer(Modifier.height(4.dp)) }
             if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk)

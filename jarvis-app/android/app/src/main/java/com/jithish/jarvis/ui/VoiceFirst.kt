@@ -130,8 +130,8 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             val learnt by engine.learnt.collectAsState()
             if (learnt.isNotBlank()) { HoloChip(learnt.take(60), tint = J.violet, icon = JIcons.You) { engine.show(com.jithish.jarvis.engine.UiEvent.Know) }; Spacer(Modifier.height(10.dp)) }
             if (state.guarded && !engine.sensors.locked()) { HoloChip("That was me", true, J.amber, JIcons.You) { engine.itsMe() }; Spacer(Modifier.height(10.dp)) }
-            // The one thing worth asking for: JARVIS's own voice.
-            if (VoiceEngine.of(s.voiceEngine) == VoiceEngine.NEURAL && engine.voicePacks.choice() == null) {
+            // The one thing worth asking for: JARVIS's own voice. It waits while an answer needs the room.
+            if ((look.caption.isBlank() || look.file == null && look.jobs.isEmpty()) && VoiceEngine.of(s.voiceEngine) == VoiceEngine.NEURAL && engine.voicePacks.choice() == null) {
                 VoiceDownloadPill(packs.downloadingId != null, packs.progress) {
                     engine.settings.update { it.copy(neuralVoice = VoicePacks.choiceId(VoicePacks.studio, VoicePacks.studio.speakers.first())) }
                     engine.voicePacks.download(VoicePacks.studio)
