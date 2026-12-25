@@ -1,0 +1,11 @@
+12-25 16:47:41.842  3489  4160 I JarvisStudio: built PLAN: 1832 corners, 916 faces, 3 rooms
+12-25 16:48:12.370  3489  3607 I JarvisStudio: changed: walls 1.25 floors 1 depth 1.0 paint 0
+12-25 16:48:17.330  3489  3607 I JarvisStudio: changed: walls 1.25 floors 2 depth 1.0 paint 0
+12-25 16:48:23.695  3489  4160 I JarvisStudio: changed: walls 1.25 floors 2 depth 1.0 paint ff4f8df0
+12-25 16:49:05.148  3489  3607 I JarvisStudio: saved My floor.glb: 111432 bytes
+12-25 16:49:47.861  3489  3607 I JarvisStudio: depth read in 4776 ms
+12-25 16:49:47.960  3489  3607 I JarvisStudio: built PHOTO: 7922 corners, 15120 faces, 0 rooms, depth read
+12-25 16:50:29.605  3489  4160 I JarvisStudio: built SHAPE: 10744 corners, 5372 faces, 0 rooms
+12-25 16:50:52.679  3489  6586 I JarvisStudio: no model: I couldn't find walls in that picture. A straight, bright photo of the whole plan works best.
+12-25 16:51:12.557  3489  6777 I JarvisStudio: depth read in 3725 ms
+12-25 16:51:12.618  3489  6777 I JarvisStudio: no model: That picture looks empty to me, one plain colour. Choose another one.
