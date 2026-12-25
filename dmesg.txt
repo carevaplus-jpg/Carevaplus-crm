@@ -1,0 +1,16 @@
+[   18.516345] audit: type=1400 audit(1798235187.444:187): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/journal/socket" pid=1347 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   18.516408] audit: type=1400 audit(1798235187.444:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1347 comm="systemd-detect-" capability=38  capname="perfmon"
+[   18.516442] audit: type=1400 audit(1798235187.444:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1347 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[   18.533232] audit: type=1400 audit(1798235187.460:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="rsyslogd" pid=1279 comm="apparmor_parser"
+[   18.574790] loop2: detected capacity change from 0 to 8
+[   18.979102] nvme nvme0: using unchecked data buffer
+[   18.986701] audit: type=1400 audit(1798235187.914:191): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1519 comm="apparmor_parser"
+[   19.511214] NET: Registered PF_QIPCRTR protocol family
+[   24.085007] systemd-fstab-generator[1808]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[   24.329338] zram: Added device: zram0
+[   24.339987] zram0: detected capacity change from 0 to 6291456
+[   24.343982] Adding 3145724k swap on /dev/zram0.  Priority:-1 extents:1 across:3145724k SS
+[   29.012597] audit: type=1400 audit(1798235199.286:192): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1896 comm="apparmor_parser"
+[   29.343161] Initializing XFRM netlink socket
+[   29.385529] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+-rw------- 1 runner runner 7000268800 Dec 25 21:54 /tmp/core.2766
