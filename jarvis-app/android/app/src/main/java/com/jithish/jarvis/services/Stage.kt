@@ -250,6 +250,10 @@ class Stage(private val eyes: JarvisAccessibility) {
             val right = lx + 24 * dp; c.translationX = (if (right + c.full < w - 8 * dp) right else lx - c.full - 10 * dp).coerceIn(8 * dp, max(8 * dp, w - c.full - 8 * dp)); c.translationY = (if (ly + 24 * dp + c.tall < h - 12 * dp) ly + 24 * dp else ly - c.tall - 14 * dp).coerceAtLeast(8 * dp) }
     }
 
+    /** The light catches up once the arrow stands still. */
+    private fun rest() { val h = halo ?: return; hx = x + 5 * dp; hy = y + 9 * dp; h.animate().translationX(hx - here[0] - HALO / 2 * dp).translationY(hy - here[1] - HALO / 2 * dp).setDuration(180).start() }
+    private val resting = object : AnimatorListenerAdapter() { override fun onAnimationEnd(z: Animator) { if (flight === z) rest() } }
+
     private fun appear() {
         val a = arrow ?: return; a.animate().cancel(); a.animate().startDelay = 0
         if (a.alpha < 0.05f) { a.typing = false; a.rotation = 0f; a.scaleX = 1f; a.scaleY = 1f; hx = x; hy = y; move(x, y) }
@@ -302,7 +306,7 @@ class Stage(private val eyes: JarvisAccessibility) {
                         px = nx; py = ny; move(nx, ny, 0.42f); if (rich) tail?.add(nx - here[0], ny - here[1])
                         // It has arrived for the eye before the last soft millimetres, and the tap needn't wait for those.
                         if (f > 0.985f && k.isActive) k.resume(Unit) }
-                    addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(z: Animator) { if (k.isActive) k.resume(Unit) } }); start() }
+                    addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(z: Animator) { if (k.isActive) k.resume(Unit) } }); addListener(resting); start() }
                 k.invokeOnCancellation { main.post { flight?.cancel() } } } }
             android.util.Log.i("JarvisStage", "arrow at ${tx.toInt()},${ty.toInt()} in $ms ms")
         } else android.util.Log.i("JarvisStage", "arrow at ${tx.toInt()},${ty.toInt()} in 0 ms")
@@ -326,7 +330,7 @@ class Stage(private val eyes: JarvisAccessibility) {
     /** The text bar runs along the box as the words go in. */
     fun typed(letters: Int, right: Float) = main.post {
         val to = min(x + letters * 7.5f * dp, right - 12 * dp); if (to <= x) return@post; val from = x
-        flight?.cancel(); flight = ValueAnimator.ofFloat(from, to).apply { duration = (120 + letters * 9L).coerceAtMost(460); interpolator = LinearInterpolator(); addUpdateListener { move(it.animatedValue as Float, y, 0.6f) }; start() }
+        flight?.cancel(); flight = ValueAnimator.ofFloat(from, to).apply { duration = (120 + letters * 9L).coerceAtMost(460); interpolator = LinearInterpolator(); addUpdateListener { move(it.animatedValue as Float, y, 0.6f) }; addListener(resting); start() }
     }
 
     /** The arrow pulls the page the way a finger would, while it scrolls. */
@@ -335,7 +339,7 @@ class Stage(private val eyes: JarvisAccessibility) {
         val x0 = x; val y0 = y; flight?.cancel()
         flight = ValueAnimator.ofFloat(0f, 1f).apply { duration = (430 * travel).toLong(); interpolator = LinearInterpolator()
             addUpdateListener { val f = it.animatedValue as Float
-                if (f < 0.38f) { val e = PULL.getInterpolation(f / 0.38f); move(x0 + (sx - x0) * e, y0 + (mid + d - y0) * e, 0.5f) } else { val e = PULL.getInterpolation((f - 0.38f) / 0.62f); move(sx, mid + d - 2 * d * e, 0.4f); tail?.add(x - here[0], y - here[1]) } }; start() }
+                if (f < 0.38f) { val e = PULL.getInterpolation(f / 0.38f); move(x0 + (sx - x0) * e, y0 + (mid + d - y0) * e, 0.5f) } else { val e = PULL.getInterpolation((f - 0.38f) / 0.62f); move(sx, mid + d - 2 * d * e, 0.4f); tail?.add(x - here[0], y - here[1]) } }; addListener(resting); start() }
     }
     private val PULL = PathInterpolator(0.3f, 0f, 0.2f, 1f)
 

@@ -730,7 +730,7 @@ class JarvisAccessibility : AccessibilityService() {
         val box = android.graphics.Rect(n.left, n.top, n.right, n.bottom); val dp = resources.displayMetrics.density
         // On a wide row, near its words; in a text box, at its start.
         val x = if (typing) n.left + minOf(22 * dp, box.width() / 3f) else if (box.width() > 260 * dp) n.left + box.width() * 0.34f else (n.left + n.right) / 2f
-        stage.glide(x, (n.top + n.bottom) / 2f, box, typing, pace.travel) }
+        stage.glide(x, if (typing) (n.top + n.bottom) / 2f else n.top + box.height() * 0.6f, box, typing, pace.travel) }
     private val pace: com.jithish.jarvis.core.Pace get() = com.jithish.jarvis.core.Pace.of(JarvisApp.engine.settings.value.pace)
     private fun quick(ms: Long) = if (pace == com.jithish.jarvis.core.Pace.FAST) ms * 6 / 10 else ms
     /** "Show me working", in Settings. */
