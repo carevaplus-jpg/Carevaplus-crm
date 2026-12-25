@@ -159,8 +159,8 @@ class MissionTest {
     @Test fun webSearchesWaitForTheirOwnLimit() = runTest {
         var n = 0
         val f = Fake(this, plan = """{"parts":[{"id":1,"title":"Look up the shop","kind":"look"}]}""", tweak = { _, s -> if ("Part 1:" in s && "tool_call_id" !in s && "You check" !in s) TransportResult.Ok("", listOf(ToolCall("1", Tools.WEB_LOOKUP, """{"question":"shop"}""")), "tool_calls") else null })
-        val m = runner(f, tools = { if (++n < 3) WebLookup.LIMIT else "It opens at 9." }).run("Look up the shop", 1) {}
-        assertEquals(MissionStage.Done, m.stage); assertEquals(3, n); assertTrue(currentTime > 60_000)
+        val m = runner(f, tools = { if (++n < 5) WebLookup.LIMIT else "It opens at 9." }).run("Look up the shop", 1) {}
+        assertEquals(MissionStage.Done, m.stage); assertEquals(5, n); assertTrue(currentTime > 120_000)
     }
 
     @Test fun sloppyPlansStillRun() {

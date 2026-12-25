@@ -343,10 +343,12 @@ class MissionRunner(
     /** A search of the web, longer than for a spoken answer, and patient when the free searches are used up for the minute. */
     private suspend fun lookUp(guard: Guard, c: ToolCall): Any {
         val more = c.copy(arguments = buildJsonObject { c.args().forEach { (k, v) -> put(k, v) }; put("long", true) }.toString())
-        repeat(3) { n ->
+        // A minute's limit is back within the minute, so the first looks come soon; after two minutes it's the day's.
+        val waits = listOf(10_000L, 20_000L, 30_000L, 60_000L)
+        for (n in 0..waits.size) {
             val out = web.withPermit { guard.run(more) }
             if (WebLookup.LIMIT !in out) return out
-            if (n < 2) delay(25_000L * (n + 1))
+            waits.getOrNull(n)?.let { delay(it) }
         }
         return Out.Rest(now() + 15 * 60_000, "the free web searches are used up for now")
     }
