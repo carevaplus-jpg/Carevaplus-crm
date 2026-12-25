@@ -1,0 +1,2095 @@
+package com.jithish.jarvis.engine
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.media.ToneGenerator
+import android.os.Build
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import com.jithish.jarvis.actions.PhoneActions
+import com.jithish.jarvis.core.Announcer
+import com.jithish.jarvis.core.CloudVoices
+import com.jithish.jarvis.core.Incoming
+import com.jithish.jarvis.core.OpenJarvisLink
+import com.jithish.jarvis.core.Providers
+import com.jithish.jarvis.core.SpeechRequest
+import com.jithish.jarvis.core.VoiceEngine
+import com.jithish.jarvis.core.VoiceFirst
+import com.jithish.jarvis.core.Homecoming
+import com.jithish.jarvis.core.Lan
+import com.jithish.jarvis.core.Workshop
+import com.jithish.jarvis.core.WorkshopCommand
+import com.jithish.jarvis.core.Brain
+import com.jithish.jarvis.core.BrainResult
+import com.jithish.jarvis.core.Jarvis
+import com.jithish.jarvis.core.MemoryStore
+import com.jithish.jarvis.core.Msg
+import com.jithish.jarvis.core.OkHttpTransport
+import com.jithish.jarvis.core.Persona
+import com.jithish.jarvis.core.PrivacyFilter
+import com.jithish.jarvis.core.QuickCommands
+import com.jithish.jarvis.core.SenseEvent
+import com.jithish.jarvis.core.Turn
+import com.jithish.jarvis.core.UpgradeShow
+import com.jithish.jarvis.core.Butler
+import com.jithish.jarvis.core.Briefing
+import com.jithish.jarvis.core.HeadsUp
+import com.jithish.jarvis.core.Watchman
+import com.jithish.jarvis.core.Lookout
+import com.jithish.jarvis.core.Proactive
+import com.jithish.jarvis.core.Lang
+import com.jithish.jarvis.core.LifeMemory
+import com.jithish.jarvis.core.Mood
+import com.jithish.jarvis.core.Motion
+import com.jithish.jarvis.core.ToolCall
+import com.jithish.jarvis.core.ToolRunner
+import com.jithish.jarvis.core.VoiceCheck
+import com.jithish.jarvis.core.VoiceGate
+import com.jithish.jarvis.core.Habit
+import com.jithish.jarvis.core.PcLink
+import com.jithish.jarvis.core.Friend
+import com.jithish.jarvis.services.FloatingOrb
+import com.jithish.jarvis.offline.OfflineBrainManager
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import com.jithish.jarvis.core.SentenceChunker
+import com.jithish.jarvis.core.Speakable
+import com.jithish.jarvis.core.Tools
+import com.jithish.jarvis.data.SecureStore
+import com.jithish.jarvis.data.SettingsRepo
+import com.jithish.jarvis.services.JarvisAccessibility
+import com.jithish.jarvis.ui.MainActivity
+import com.jithish.jarvis.ui.VoiceActivity
+import com.jithish.jarvis.services.WakeScreen
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+
+enum class Phase { Idle, Listening, Thinking, Speaking }
+
+/** What the wake word is doing right now, so the owner can see whether it hears them. */
+data class WakeDebug(
+    val running: Boolean = false,
+    val micOpen: Boolean = false,
+    /** Microphone loudness, 0 to 1. */
+    val level: Float = 0f,
+    /** The newest "Hey Jarvis" match score and the recent best. */
+    val score: Float = 0f,
+    val peak: Float = 0f,
+    val threshold: Float = 0.5f,
+    /** How long the microphone has given pure silence (another app may be holding it). */
+    val silentMs: Long = 0,
+    val heardAt: Long = 0,
+    val problem: String = "",
+    /** 0.6.0: which microphone input is open, whether Android is muting it, and how many other apps record. */
+    val input: String = "",
+    val mutedByAndroid: Boolean = false,
+    val otherRecorders: Int = 0,
+)
+
+data class ChatLine(val id: Long, val fromUser: Boolean, val text: String, val note: String? = null)
+
+data class Confirm(val title: String, val detail: String, val yesLabel: String, val answer: CompletableDeferred<Boolean>)
+
+/** One-off things the screen should do: open the camera, scroll the conversation. */
+sealed class UiEvent {
+    data class OpenVision(val question: String, val auto: Boolean) : UiEvent()
+    data class Scroll(val down: Boolean) : UiEvent()
+    /** 0.9.0: open or close the hologram workbench. */
+    data class Workbench(val open: Boolean) : UiEvent()
+    /** 1.3.0: open the upgrade chamber, on the real update or its preview. */
+    data class Upgrade(val preview: Boolean) : UiEvent()
+    /** 2.0.0: open the 3D studio or the missions page. */
+    data object Studio : UiEvent()
+    data object Missions : UiEvent()
+    /** 3.0.0: ask Android for a permission; open the TV page, or the page about the owner. */
+    data class Permission(val name: String) : UiEvent()
+    data object Tv : UiEvent()
+    data object Know : UiEvent()
+    data object Apps : UiEvent()
+    data object CheckUp : UiEvent()
+}
+
+data class UiState(
+    val phase: Phase = Phase.Idle,
+    val heard: String = "",
+    val reply: String = "",
+    val status: String = "",
+    val level: Float = 0f,
+    val lines: List<ChatLine> = emptyList(),
+    val confirm: Confirm? = null,
+    val notice: String? = null,
+    /** The last hand or eye command, shown briefly on screen. */
+    val sense: String = "",
+    /** 0.7.0: someone other than the owner woke JARVIS, so private things are closed for now. */
+    val guarded: Boolean = false,
+)
+
+/**
+ * The heart of the app: listens, thinks, speaks and acts. Used by the screen, the wake-word
+ * service and the quick settings tile alike, so there is one JARVIS whichever way you call it.
+ */
+class Engine(private val context: Context) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val store = SecureStore(context)
+    val settings = SettingsRepo(store)
+
+    private val _state = MutableStateFlow(UiState())
+    val state: StateFlow<UiState> = _state.asStateFlow()
+
+    var memory: MemoryStore = MemoryStore.fromJson(store.get(MEMORY_KEY), store.get(GONE_KEY)); private set
+    private val _memoryVersion = MutableStateFlow(0)
+    val memoryVersion: StateFlow<Int> = _memoryVersion.asStateFlow()
+
+    val brain = Brain(OkHttpTransport(), { settings.value.brain().routes() })
+    private val actions = PhoneActions(context, this)
+    val offline = OfflineBrainManager(context, settings)
+    val sounds = Sounds(context)
+    val sensors = Sensors(context)
+    private val _telemetry = MutableStateFlow(Telemetry())
+    val telemetry: StateFlow<Telemetry> = _telemetry.asStateFlow()
+    private val watchman = Watchman { settings.value.addressAs }
+    private val lookout = Lookout { settings.value.addressAs }
+    /** 0.6.0: keeps JARVIS up to date. */
+    val updater = Updater(context)
+
+    private val _events = MutableSharedFlow<UiEvent>(extraBufferCapacity = 8)
+    val events: SharedFlow<UiEvent> = _events.asSharedFlow()
+    private var textSink: ((String) -> Unit)? = null
+    /** 0.7.0: people, past chats and routines, kept encrypted on the phone. */
+    var life: LifeMemory = LifeMemory.fromJson(store.get(LIFE_KEY)); private set
+    /** 0.7.0: Voice ID: who said "Hey Jarvis". */
+    val voiceIds = VoiceIdManager(context, store)
+    val voiceGate = VoiceGate()
+    private val _mood = MutableStateFlow(Mood.at(java.time.ZonedDateTime.now()))
+    /** 0.7.0: the mood of the hour (calm at night, brisk in the morning). */
+    val mood: StateFlow<Mood> = _mood.asStateFlow()
+
+    /** Runs each tool, keeping private ones from a voice that isn't the owner's, and noting routines. */
+    private val toolRunner = ToolRunner { call ->
+        val s = settings.value
+        if (voiceGate.blocks(call.name, s.voiceId && voiceIds.profile != null, sensors.locked())) {
+            _state.update { it.copy(guarded = true) }
+            return@ToolRunner "That didn't sound like you, and the phone is locked, so I've kept it. Unlock the phone and it's done; if it was you, tap \"That was me\" in JARVIS and I'll learn."
+        }
+        // 3.0.0: in a connected app too, only paying and deleting for good need one quick yes.
+        if (Tools.connected(call.name) && apps.desk.way(call.name.substringBefore("__")) != null && Tools.needsConfirm(call, s.askRules)) {
+            val what = "${call.name.substringAfter("__").replace('_', ' ')} in ${apps.desk.name(call.name.substringBefore("__"))}"
+            if (!confirm("Should I go ahead: $what?", call.args().entries.joinToString(", ") { (k, v) -> "$k: ${v.toString().trim('"')}" }.take(200), "Yes")) return@ToolRunner "The owner said no to that. Leave it."
+        }
+        val out = actions.run(call)
+        if (s.lifeMemory && !com.jithish.jarvis.core.ToolTalk.failed(out)) life.habitFor(call)?.let { (key, label) -> life.noteHabit(key, label, call.name, call.arguments); saveLife() }
+        out
+    }
+
+    private val jarvis = Jarvis(
+        brain = brain,
+        tools = toolRunner,
+        memory = { memory },
+        privacy = { PrivacyFilter(settings.value.privateWords) },
+        offline = { offline },
+        screenAccess = { JarvisAccessibility.instance != null },
+        keepPrivateOnPhone = { settings.value.keepPrivateOnPhone },
+        persona = { settings.value.let { Persona(ownerName = it.ownerName, butler = it.persona != "friend", address = it.addressAs.ifBlank { "sir" }, mirrorLanguage = it.mirrorLanguage, voiceFirst = it.homeLook == "voice") } },
+        visionRoutes = { settings.value.brain().visionRoutes() },
+        life = { if (settings.value.lifeMemory) life else null },
+        mood = { if (settings.value.moods) Mood.at(java.time.ZonedDateTime.now()) else null },
+        // 1.1.0: the TV tool is always offered; if the TV isn't set up, it sets itself up.
+        devices = { settings.value.let { true to pcSet(it) } },
+        // 3.0.0
+        tvTalk = { tv.talk() },
+        ask = { q -> ask(q) },
+        connected = { text -> apps.desk.specs(text) },
+        knows = { _ -> apps.desk.names().takeIf { it.isNotEmpty() }?.let { "Apps connected to you: ${it.joinToString(", ")}." } },
+    )
+
+    private fun pcSet(s: com.jithish.jarvis.data.AppSettings) = s.pcAddress.isNotBlank() && s.pcCode.isNotBlank()
+
+    /** 0.7.0: the owner's computer. */
+    fun pc() = settings.value.let { PcLink(it.pcAddress, it.pcCode) }
+
+    private val listener = Listener(context)
+    /** 0.4.0: JARVIS's neural voices, downloaded on request. */
+    val voicePacks = VoiceManager(context, settings)
+    private val speaker = Speaker(
+        context, { scope.launch { onSpeakingDone() } },
+        neuralChoice = { if (settings.value.voiceEngine == VoiceEngine.PHONE.id) null else voicePacks.choice() },
+        onSpeed = { voicePacks.setSpeed(it) },
+        cloudRequest = { cloudVoice() },
+        onCloudProblem = { why -> _voiceProblem.value = why },
+    )
+    /** 0.8.0: the last thing that went wrong with a cloud voice, for Settings. */
+    private val _voiceProblem = MutableStateFlow("")
+    val voiceProblem: StateFlow<String> = _voiceProblem.asStateFlow()
+
+    /** 0.8.0: the chosen cloud voice, as a request builder; null when the voice is on the phone. */
+    private fun cloudVoice(): ((String) -> SpeechRequest?)? {
+        val s = settings.value
+        val m = if (s.moods) Mood.at(java.time.ZonedDateTime.now()) else null
+        val speed = (s.speechRate * (m?.rate ?: 1f))
+        val eleven: (String) -> SpeechRequest? = { t -> CloudVoices.eleven(t, s.elevenVoiceId, s.elevenKey, s.elevenModel, speed) }
+        val server: (String) -> SpeechRequest? = { t -> CloudVoices.server(t, s.voiceServer, s.voiceServerVoice, s.voiceServerKey, speed = speed) }
+        return when (VoiceEngine.of(s.voiceEngine)) {
+            VoiceEngine.ELEVENLABS -> if (s.elevenKey.isBlank() || s.elevenVoiceId.isBlank()) null else eleven
+            VoiceEngine.SERVER -> if (OpenJarvisLink.baseUrl(s.voiceServer) == null) null else server
+            else -> null
+        }
+    }
+
+    /** First-sound time of the cloud voice, in milliseconds, or -1. */
+    val cloudVoiceMs: Long get() = speaker.cloudFirstSoundMs
+    private val _voiceLevel = MutableStateFlow(0f)
+    /** How loud JARVIS's voice is right now (0 to 1), so the HUD moves with the real sound. */
+    val voiceLevel: StateFlow<Float> = _voiceLevel.asStateFlow()
+    private var talk = com.jithish.jarvis.core.Talk.fromJson(store.get(TALK_KEY), System.currentTimeMillis())
+    private var history = com.jithish.jarvis.core.Talk.history(talk).toMutableList()
+    private fun forgetTalk() { talk = emptyList(); store.put(TALK_KEY, null) }
+    private var turnJob: Job? = null
+    private var lineId = 0L
+    private var followUp = false
+
+    /** True while JARVIS is using the microphone or speaking, so the wake word pauses. */
+    val micBusy: Boolean get() = _state.value.phase != Phase.Idle || _state.value.confirm != null
+
+    /**
+     * When the wake word should stop listening: while JARVIS listens itself or waits for a yes,
+     * and while it talks unless "interrupt by saying Hey Jarvis" is on.
+     */
+    val wakePaused: Boolean get() {
+        val st = _state.value
+        if (st.phase == Phase.Listening || st.confirm != null || ackSpeaking || voiceIds.usingMic) return true
+        return st.phase != Phase.Idle && !settings.value.bargeIn
+    }
+
+    /** JARVIS is thinking or talking (the wake word then needs a surer match). */
+    val busyTalking: Boolean get() = _state.value.phase == Phase.Thinking || _state.value.phase == Phase.Speaking
+
+    /** Set by the wake-word service while it holds the microphone. */
+    @Volatile var wakeMicOpen = false
+
+    /** 0.5.0: live view of the wake word for Settings › Test "Hey Jarvis". */
+    val wakeDebug = MutableStateFlow(WakeDebug())
+    @Volatile private var ackSpeaking = false
+    private var quietListen = false
+
+    @Volatile var activityVisible = false
+
+    // ---------- Listening ----------
+
+    fun hasMicPermission() = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+
+    fun startListening(quiet: Boolean = false) {
+        if (!hasMicPermission()) { notice("I need microphone permission. Open Settings in JARVIS to allow it."); return }
+        if (!listener.available) { notice("This phone has no speech recognizer. Install or update the Google app."); return }
+        cancelTurn()
+        speaker.stop()
+        quietListen = quiet
+        _state.update { it.copy(phase = Phase.Listening, heard = "", reply = if (quiet) it.reply else "", status = "Listening", level = 0f, notice = null) }
+        // The wake word may still hold the microphone for a moment; it lets go as soon as it sees us listening.
+        if (wakeMicOpen) scope.launch {
+            var waited = 0
+            while (wakeMicOpen && waited < 600) { delay(40); waited += 40 }
+            if (_state.value.phase == Phase.Listening) beginRecognizer()
+        } else beginRecognizer()
+    }
+
+    private fun beginRecognizer() {
+        val s = settings.value
+        listener.bothLanguages = s.listenBoth
+        listener.quickTurns = s.quickTurns
+        // 0.8.0: open the line to the brain while the owner is still talking.
+        scope.launch(Dispatchers.IO) { runCatching { brain.warm() } }
+        listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
+            override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
+            override fun onPartial(text: String) {
+                _state.update { it.copy(heard = text) }
+                if (liveSessionOn && live == null) sessionBar()
+            }
+            override fun onFinal(text: String) {
+                sessionErrors = 0
+                val sink = textSink
+                textSink = null
+                if (sink != null) { _state.update { it.copy(phase = Phase.Idle, status = "", level = 0f) }; sink(text) } else submit(text)
+            }
+            override fun onError(message: String, code: Int) {
+                textSink = null
+                // If Android won't let JARVIS listen from behind another app, open the voice screen and try again.
+                if (glowWake && !liveSessionOn && !activityVisible && !voiceScreenVisible && code in listOf(
+                        android.speech.SpeechRecognizer.ERROR_AUDIO, android.speech.SpeechRecognizer.ERROR_CLIENT,
+                        android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, -1)) {
+                    glowWake = false
+                    showVoiceScreen()
+                    scope.launch { delay(700); startListening() }
+                    return
+                }
+                // A follow-up that hears nothing just goes quiet; no need to say so.
+                val silent = quietListen && (code == android.speech.SpeechRecognizer.ERROR_NO_MATCH || code == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT)
+                if (liveSessionOn) { if (silent) sessionErrors = 0 else sessionErrors++ }
+                _state.update { it.copy(phase = Phase.Idle, status = if (silent) "" else message, level = 0f) }
+            }
+        })
+    }
+
+    /** What the talk button and the orb do: the morning briefing first if it's due, otherwise listen. */
+    fun talk() {
+        if (morningBriefingDue()) briefing(greet = true, listenAfter = true) else startListening()
+    }
+
+    /** Listens once and hands the words to [onText] instead of answering them (used by the camera screen). */
+    fun listenForText(onText: (String) -> Unit) {
+        startListening()
+        if (_state.value.phase == Phase.Listening) textSink = onText
+    }
+
+    // ---------- Hands and eyes ----------
+
+    fun onSense(event: SenseEvent) {
+        scope.launch {
+            sounds.play(Sounds.Cue.Gesture)
+            val label = when (event) {
+                SenseEvent.Yes -> "Thumbs up"; SenseEvent.No -> "Thumbs down"; SenseEvent.Stop -> "Stop"
+                SenseEvent.Talk -> "Listening"; SenseEvent.Look -> "Opening the camera"
+                SenseEvent.ScrollUp -> "Scrolling up"; SenseEvent.ScrollDown -> "Scrolling down"
+            }
+            _state.update { it.copy(sense = label) }
+            val confirm = _state.value.confirm
+            when (event) {
+                // A thumb only answers a question that's on screen right now.
+                SenseEvent.Yes -> if (confirm != null) answerConfirm(true)
+                SenseEvent.No -> if (confirm != null) answerConfirm(false)
+                SenseEvent.Stop -> if (confirm != null) answerConfirm(false) else stopAll()
+                SenseEvent.Talk -> if (_state.value.phase == Phase.Idle && confirm == null) startListening()
+                SenseEvent.Look -> if (confirm == null) _events.tryEmit(UiEvent.OpenVision("", false))
+                SenseEvent.ScrollUp -> _events.tryEmit(UiEvent.Scroll(false))
+                SenseEvent.ScrollDown -> _events.tryEmit(UiEvent.Scroll(true))
+            }
+            delay(1400)
+            _state.update { if (it.sense == label) it.copy(sense = "") else it }
+        }
+    }
+
+    /** Called by the wake-word service when it hears "Hey Jarvis". [clip] is the sound of it, for Voice ID. */
+    fun onWake(clip: ShortArray? = null) {
+        // 0.7.0: Voice ID checks who said it while JARVIS answers; private things wait for the result.
+        val s0 = settings.value
+        if (s0.voiceId && voiceIds.profile != null && clip != null) scope.launch(Dispatchers.Default) {
+            val who = voiceIds.check(clip)
+            voiceGate.onVoiceWake(who)
+            _state.update { it.copy(guarded = voiceGate.strangerTalking) }
+        }
+        val st = _state.value
+        if (st.phase == Phase.Listening || st.confirm != null || ackSpeaking) return
+        if (st.phase != Phase.Idle) {
+            if (!settings.value.bargeIn) return
+            // Interrupted mid-answer: stop talking and listen.
+            offline.stop(); speaker.stop(); cancelTurn()
+            _state.update { it.copy(phase = Phase.Idle, status = "") }
+        }
+        // Light the screen and show the voice mode, even over the lock screen, when Android allows it;
+        // otherwise JARVIS answers by voice alone.
+        val s = settings.value
+        if (!activityVisible && !voiceScreenVisible) {
+            // 0.6.0: when the phone is unlocked, answer over whatever is on screen with the Siri-style glow.
+            if (s.siriGlow && com.jithish.jarvis.services.SiriGlow.allowed(context) && !sensors.locked()) {
+                glowWake = true; glowUntil = android.os.SystemClock.elapsedRealtime() + 2500
+            }
+            else showVoiceScreen()
+        }
+        when {
+            morningBriefingDue() -> { chime(); briefing(greet = true, listenAfter = true) }
+            s.wakeReply == "voice" && s.speakReplies -> acknowledgeThenListen()
+            else -> { chime(); scope.launch { delay(150); startListening() } }
+        }
+    }
+
+    /** Says "Yes, sir?" (or similar), then listens. */
+    private fun acknowledgeThenListen() {
+        val s = settings.value
+        configureVoice()
+        sounds.enabled = s.sounds
+        sounds.play(Sounds.Cue.Wake)
+        val line = if (s.persona == "friend") Friend.wakeAck(s.ownerName, tamil = s.listenLanguage == "ta-IN")
+            else Butler.wakeAck(s.addressAs, tamil = s.listenLanguage == "ta-IN")
+        _state.update { it.copy(reply = line, heard = "", status = "") }
+        ackSpeaking = true
+        scope.launch {
+            val spoke = speaker.speak(line)
+            var waited = 0
+            while (spoke && speaker.isSpeaking && waited < 2500) { delay(50); waited += 50 }
+            ackSpeaking = false
+            startListening()
+        }
+    }
+
+    // ---------- Briefings and heads-ups ----------
+
+    private fun morningBriefingDue(): Boolean {
+        val s = settings.value
+        if (!s.morningBriefing) return false
+        val now = java.time.ZonedDateTime.now()
+        if (now.hour !in 4..11) return false
+        return store.get(BRIEF_KEY) != now.toLocalDate().toString()
+    }
+
+    /** Speaks a status briefing, made on the phone (no cloud needed). */
+    fun briefing(greet: Boolean, listenAfter: Boolean = false) {
+        store.put(BRIEF_KEY, java.time.LocalDate.now().toString())
+        listener.stop(); cancelTurn(); speaker.stop()
+        runTurn(if (greet) "Hey Jarvis" else "Status report", listenAfter = listenAfter) { onText, onStatus ->
+            onStatus("Preparing your briefing")
+            val text = briefingText(greet)
+            onText(text)
+            Turn(text, listOf(Msg.user("status report"), Msg.assistant(text)), "phone")
+        }
+    }
+
+    suspend fun briefingText(greet: Boolean = true): String {
+        val s = settings.value
+        val data = sensors.briefingData(s.weatherPlace, greet)
+        refreshTelemetry()
+        return Briefing.compose(data, s.addressAs, tamil = s.listenLanguage == "ta-IN")
+    }
+
+    /** Keeps the HUD readouts fresh and gives heads-ups. Runs while the app's process is alive. */
+    private fun watch() = scope.launch {
+        var weatherAt = 0L
+        while (true) {
+            runCatching {
+                val s = settings.value
+                val snap = withContext(Dispatchers.IO) { sensors.snapshot() }
+                _telemetry.value = snap
+                if ((activityVisible || weatherAt == 0L) && System.currentTimeMillis() - weatherAt > 30 * 60_000) {
+                    weatherAt = System.currentTimeMillis()
+                    sensors.weather(s.weatherPlace)
+                    _telemetry.value = sensors.snapshot()
+                }
+                if (s.headsUps && s.proactive > Proactive.OFF) {
+                    snap.batteryPct?.let { watchman.battery(it, snap.charging) }?.let(::headsUp)
+                    val events = withContext(Dispatchers.IO) { sensors.events().orEmpty() }
+                    watchman.events(events, System.currentTimeMillis(), hideTitle = sensors.locked())?.let(::headsUp)
+                    // 0.6.0: very proactive extras.
+                    if (s.proactive >= Proactive.VERY) {
+                        val now = java.time.ZonedDateTime.now()
+                        lookout.eventSoon(events, System.currentTimeMillis(), hideTitle = sensors.locked())?.let(::headsUp)
+                        lookout.rain(sensors.cached(), now)?.let(::headsUp)
+                        lookout.bedtimeCharge(snap.batteryPct, snap.charging, now)?.let(::headsUp)
+                    }
+                }
+            }
+            // 3.0.0: now and then, look back over recent talks for lasting things.
+            if (_state.value.phase == Phase.Idle && live == null) runCatching { withContext(Dispatchers.Default) { lookBack() } }
+            // 0.6.0: look for a new JARVIS every few hours, and install it only while nothing is happening.
+            runCatching {
+                val last = store.get(UPDATE_KEY)?.toLongOrNull() ?: 0L
+                if (settings.value.autoUpdate && _state.value.phase == Phase.Idle && System.currentTimeMillis() - last > Updater.EVERY_HOURS * 3600_000) {
+                    store.put(UPDATE_KEY, System.currentTimeMillis().toString())
+                    updater.start(auto = true)
+                }
+            }
+            delay(if (activityVisible) 20_000 else 60_000)
+        }
+    }
+
+    // ---------- 1.3.0: the upgrade chamber ----------
+
+    /** Opens the chamber; the real one also starts looking for an update. Works from other apps too. */
+    fun openUpgrade(preview: Boolean) {
+        if (activityVisible) {
+            _events.tryEmit(UiEvent.Upgrade(preview))
+            if (!preview) updater.start(auto = false)
+        } else runCatching {
+            context.startActivity(Intent(context, MainActivity::class.java).putExtra(if (preview) MainActivity.EXTRA_UPGRADE_PREVIEW else MainActivity.EXTRA_UPDATE, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
+    }
+
+    /** Shows the chamber without starting anything. */
+    fun openUpgradeScreen(preview: Boolean) { _events.tryEmit(UiEvent.Upgrade(preview)) }
+
+    /** The version that has just taken over, once; null on every other opening. [from] is blank when it isn't known (before 1.3.0). */
+    data class Arrival(val from: String, val to: String)
+
+    fun takeArrival(): Arrival? = runCatching {
+        val p = context.packageManager.getPackageInfo(context.packageName, 0)
+        val code = updater.installedCode
+        val seen = store.get(SEEN_CODE_KEY)?.toIntOrNull()
+        val from = store.get(SEEN_NAME_KEY).orEmpty()
+        val fresh = UpgradeShow.justUpgraded(seen, code, p.firstInstallTime, p.lastUpdateTime)
+        if (seen != code) { store.put(SEEN_CODE_KEY, code.toString()); store.put(SEEN_NAME_KEY, updater.installedName) }
+        if (!fresh) return null
+        updater.clearNote()
+        android.util.Log.i(Updater.TAG, "arrived: ${from.ifBlank { "?" }} -> ${updater.installedName}")
+        Arrival(from, updater.installedName)
+    }.getOrNull()
+
+    /** Said as the new version wakes, unless the phone is on silent. */
+    fun sayArrival(version: String) {
+        if (settings.value.speakReplies) sayAnnouncement("Upgrade complete, ${settings.value.addressAs.ifBlank { "sir" }}. Version ${version.removeSuffix(".0")} is online.")
+    }
+
+    /** The chamber's sounds and taps, only while it's on screen. */
+    fun upgradeCue(cue: Sounds.Cue) { sounds.enabled = settings.value.sounds; sounds.play(cue) }
+
+    /** Remembers that the owner is watching this update, so JARVIS may come back by itself afterwards. */
+    fun upgradeWatched() = store.put(WATCHED_KEY, System.currentTimeMillis().toString())
+
+    /** Called once Android has swapped the app: comes back to the front if the owner was watching, else leaves a note. */
+    fun afterUpgrade() {
+        val at = store.get(WATCHED_KEY)?.toLongOrNull() ?: 0L
+        store.put(WATCHED_KEY, "0")
+        if (System.currentTimeMillis() - at < 10 * 60_000 && android.provider.Settings.canDrawOverlays(context))
+            runCatching { context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        if (!settings.value.wakeEnabled) updater.note("JARVIS ${updater.installedName} is online", "Tap to see it wake up.", check = false)
+    }
+
+    suspend fun refreshTelemetry(forceWeather: Boolean = false) {
+        if (forceWeather) sensors.weather(settings.value.weatherPlace, force = true)
+        _telemetry.value = withContext(Dispatchers.IO) { sensors.snapshot() }
+    }
+
+    /** Speaks up on its own, but only when it won't interrupt anything and the phone isn't on silent. */
+    private fun headsUp(h: HeadsUp) {
+        val s = settings.value
+        val audio = context.getSystemService(AudioManager::class.java)
+        val quietTime = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.mode != AudioManager.MODE_NORMAL
+        if (activityVisible) notice(h.text) else postHeadsUp(h.text)
+        if (_state.value.phase == Phase.Idle && _state.value.confirm == null && !quietTime && s.speakReplies) {
+            configureVoice()
+            sounds.enabled = s.sounds
+            sounds.play(Sounds.Cue.Gesture)
+            speaker.speak(h.text)
+        }
+    }
+
+    /**
+     * 0.6.0: the first unlock of the morning gets the briefing, and the first unlock of the
+     * evening a look at tomorrow. Spoken when the phone isn't on silent, otherwise shown as a note.
+     */
+    private fun onUnlock() {
+        val s = settings.value
+        if (s.proactive < Proactive.VERY || !s.headsUps) return
+        val now = java.time.ZonedDateTime.now()
+        val kind = Proactive.onUnlock(now, store.get(BRIEF_KEY), store.get(EVENING_KEY)) ?: return
+        if (kind == "morning" && !s.morningBriefing) return
+        val st = _state.value
+        if (st.phase != Phase.Idle || st.confirm != null) return
+        val audio = context.getSystemService(AudioManager::class.java)
+        val quietTime = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.mode != AudioManager.MODE_NORMAL || audio.isMusicActive
+        scope.launch {
+            delay(900)
+            if (kind == "morning") {
+                if (quietTime || !s.speakReplies) {
+                    store.put(BRIEF_KEY, now.toLocalDate().toString())
+                    postHeadsUp(briefingText(greet = true))
+                } else briefing(greet = true)
+            } else {
+                store.put(EVENING_KEY, now.toLocalDate().toString())
+                val tomorrow = withContext(Dispatchers.IO) { sensors.events(1).orEmpty() }
+                val text = Proactive.eveningPreview(now, if (sensors.locked()) tomorrow.map { it.copy(title = "an event", location = "") } else tomorrow,
+                    null, s.addressAs, tamil = s.listenLanguage == "ta-IN")
+                headsUp(com.jithish.jarvis.core.HeadsUp("evening-${now.toLocalDate()}", text))
+            }
+        }
+    }
+
+    private fun postHeadsUp(text: String) = runCatching {
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(android.app.NotificationChannel("headsups", "Heads-ups", android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        val open = android.app.PendingIntent.getActivity(context, 7, Intent(context, MainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE)
+        nm.notify(text.hashCode(), android.app.Notification.Builder(context, "headsups")
+            .setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile).setContentTitle("JARVIS").setContentText(text)
+            .setContentIntent(open).setAutoCancel(true).build())
+    }
+
+    fun stopAll() {
+        stopLive(quiet = true)
+        textSink = null
+        offline.stop()
+        listener.stop()
+        speaker.stop()
+        cancelTurn()
+        _state.value.confirm?.answer?.complete(false)
+        _state.update { it.copy(phase = Phase.Idle, status = "", level = 0f, confirm = null) }
+    }
+
+    fun toggleListenLanguage() = settings.update { it.copy(listenLanguage = if (it.listenLanguage == "ta-IN") "en-IN" else "ta-IN") }
+
+    // ---------- Thinking ----------
+
+    /** Text the owner typed in the open app: the phone is unlocked in their hand, so it's them. */
+    fun submitTyped(text: String) {
+        voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
+        submit(text)
+    }
+
+    fun submit(text: String) {
+        val clean = text.trim()
+        if (clean.isEmpty()) return
+        // 3.0.0: a yes or no, typed or said, answers the question on the screen and doesn't start something new.
+        if (_state.value.confirm != null) { YesNo.parse(clean)?.let { answerConfirm(it); return }; answerConfirm(false) }
+        listener.stop()
+        cancelTurn()
+        speaker.stop()
+        lastSaid = clean
+        // The TV's pairing code, read out while the TV waits for it.
+        if (tv.isCode(clean)) {
+            runTurn(clean) { onText, onStatus -> onStatus("Pairing with the TV"); val t = tv.code(clean); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
+            return
+        }
+        // Picking the TV by number when several devices answered.
+        tv.view.value.choices.takeIf { it.size > 1 }?.let { list ->
+            val n = Regex("""^(?:the\s+)?(?:number\s+)?(\d|one|two|three|four|five|first|second|third|fourth|fifth)(?:\s+one)?$""", RegexOption.IGNORE_CASE).find(clean.trim().trimEnd('.'))?.groupValues?.get(1)?.lowercase()
+            val i = when (n) { null -> null; "one", "first" -> 0; "two", "second" -> 1; "three", "third" -> 2; "four", "fourth" -> 3; "five", "fifth" -> 4; else -> n.toInt() - 1 }
+            if (i != null && i in list.indices) {
+                runTurn(clean) { onText, onStatus -> onStatus("Setting up the TV"); val t = tv.setUp(list[i].host); onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }
+                return
+            }
+        }
+        // 1.1.0: reflexes act at once during a live session or job.
+        if (reflex(clean)) return
+        if (liveSessionOn) touchSession()
+        // 1.0.0: while a live job runs, "stop" stops it and anything else is passed to it.
+        live?.let { agent ->
+            if (Regex("""^(jarvis[, ]*)?(stop|cancel|wait|stop it|that's enough|enough|abort|never ?mind)\b""", RegexOption.IGNORE_CASE).containsMatchIn(clean)) { stopLive(); return }
+            agent.tell(clean)
+            scope.launch { configureVoice(); speaker.speak("Noted, ${settings.value.addressAs.ifBlank { "sir" }}.") }
+            return
+        }
+        // 3.0.0: "that was me" after a wrong voice match; what the owner says about themselves is picked up.
+        if (_state.value.guarded && Regex("""^(?:hey jarvis[, ]*)?(?:(?:it'?s|that was|this is) me|naan ?than|நான்தான்)\b.{0,20}$""", RegexOption.IGNORE_CASE).containsMatchIn(clean) && !sensors.locked()) { onPhone(clean, "voice") { itsMe(); "My mistake, ${settings.value.addressAs.ifBlank { "sir" }}. I've learnt from it." }; return }
+        if (com.jithish.jarvis.core.Orders.all(clean) == null) learnFrom(clean)
+        // "What do you know about me", "analyse me": from what's kept on the phone, with the page beside it.
+        if (com.jithish.jarvis.core.Insight.asks.containsMatchIn(clean)) {
+            if (activityVisible) _events.tryEmit(UiEvent.Know)
+            runTurn(clean) { onText, onStatus ->
+                val plain = { com.jithish.jarvis.core.Insight.plain(memory, life, java.time.ZonedDateTime.now(), settings.value.addressAs.ifBlank { "sir" }) }
+                if (!settings.value.hasCloudKey) plain().let { t -> onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.ABOUT_ME) }
+                else { val said = StringBuilder(); val r = jarvis.handle(clean, emptyList(), { said.append(it); onText(it) }, onStatus, shown = Tools.ABOUT_ME to aboutMe()); if (r.failed && said.length < 200) plain().let { t -> onText(" $t"); r.copy(reply = t, failed = false) } else r }
+            }
+            return
+        }
+        // "Turn off the TV in 20 minutes": kept, and done by itself when the time comes.
+        com.jithish.jarvis.core.Later.parse(clean, java.time.ZonedDateTime.now())?.let { (at, what) -> onPhone(clean, Tools.LATER) { LaterAlarms.add(context, at, what) }; return }
+        // 2.0.0: the 3D studio, missions and daily routines are understood on the phone, with no brain needed.
+        com.jithish.jarvis.core.StudioCommand.parse(clean, studioOpen && activityVisible)?.let { c -> onPhone(clean, "studio") { studioCommand(c) }; return }
+        if (Regex("""\b(?:stop|cancel|end)\b.*\bmission\b""", RegexOption.IGNORE_CASE).containsMatchIn(clean)) { onPhone(clean, "mission") { if (missions.stop()) "Mission stopped." else "There's no mission running." }; return }
+        com.jithish.jarvis.core.MissionRunner.asked(clean)?.let { job -> onPhone(clean, Tools.MISSION) { startMission(job) }; return }
+        com.jithish.jarvis.core.DailyRoutines.parse(clean, System.currentTimeMillis())?.let { d -> onPhone(clean, Tools.ROUTINE) { RoutineAlarms.add(context, d) }; return }
+        // 0.9.0: the hologram workbench: "open the workshop", and inside it "take it apart", "zoom in", "next".
+        WorkshopCommand.parse(clean, workbenchOpen && activityVisible)?.let { c ->
+            runTurn(clean) { onText, _ ->
+                val t = withContext(Dispatchers.Main) { workbenchCommand(c) }
+                onText(t)
+                Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", "workbench")
+            }
+            return
+        }
+        // 1.3.0: "update yourself" and "show me the upgrade screen".
+        UpgradeShow.voice(clean)?.let { v ->
+            runTurn(clean) { onText, _ ->
+                val preview = v == UpgradeShow.Voice.Preview
+                withContext(Dispatchers.Main) { openUpgrade(preview) }
+                val who = settings.value.addressAs.ifBlank { "sir" }
+                val t = if (preview) "Here's how an upgrade looks, $who." else "Looking for a newer version, $who."
+                onText(t)
+                Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", "upgrade")
+            }
+            return
+        }
+        // 0.9.0: "remind me in 10 minutes to call Ravi" is set on the phone, with no wait for the brain.
+        if (clean.contains("remind me", true)) {
+            val now = java.time.ZonedDateTime.now()
+            com.jithish.jarvis.core.Reminders.quick(clean, now)?.let { (at, what) ->
+                runTurn(clean) { onText, _ ->
+                    val t = addReminder(at, what, now)
+                    onText(t)
+                    Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.REMINDER)
+                }
+                return
+            }
+        }
+        // 0.8.0: "Daddy's home" / "I'm home" gets the welcome home.
+        if (settings.value.homecoming && Homecoming.isHomePhrase(clean) && clean.split(Regex("""\s+""")).size <= 5) {
+            runTurn(clean) { onText, onStatus ->
+                onStatus("Welcome home")
+                val t = welcomeHomeText()
+                onText(t)
+                Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone")
+            }
+            return
+        }
+        // 0.7.0: a yes to a routine JARVIS just offered runs it.
+        pendingHabit?.let { (h, at) ->
+            pendingHabit = null
+            if (System.currentTimeMillis() - at < 10 * 60_000 && clean.split(Regex("""\s+""")).size <= 4 && YesNo.parse(clean) == true && h.tool.isNotBlank()) {
+                runTurn(clean) { onText, onStatus ->
+                    onStatus("On it")
+                    val out = toolRunner.run(ToolCall("habit", h.tool, h.args))
+                    onText(out); Turn(out, listOf(Msg.user(clean), Msg.assistant(out)), "phone", h.tool)
+                }
+                return
+            }
+        }
+        val quick = QuickCommands.parse(clean)
+        val screenOn = JarvisAccessibility.instance != null
+        if (quick is QuickCommands.Quick.Look || (quick is QuickCommands.Quick.ThisThing && (activityVisible || !screenOn))) {
+            _state.update { it.copy(phase = Phase.Idle, heard = clean, reply = "", status = "", level = 0f) }
+            _events.tryEmit(UiEvent.OpenVision(clean, true))
+            return
+        }
+        if (screenOn && (quick is QuickCommands.Quick.ThisThing || quick is QuickCommands.Quick.Screen)) {
+            screenSense(clean, (quick as? QuickCommands.Quick.Screen)?.translateTo)
+            return
+        }
+        runTurn(clean) { onText, onStatus -> jarvis.handle(clean, history.toList(), onText, onStatus) }
+    }
+
+    /** A turn worked out on the phone, without the brain. */
+    private fun onPhone(clean: String, tool: String, work: () -> String) = runTurn(clean) { onText, _ ->
+        val t = withContext(Dispatchers.Main) { work() }
+        if (t.isNotBlank()) onText(t)
+        Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", tool)
+    }
+
+    /** Answers a question about a camera photo (a data: URI). */
+    fun see(question: String, imageDataUri: String) {
+        listener.stop(); cancelTurn(); speaker.stop()
+        val q = question.ifBlank { "What do you see?" }
+        runTurn(q) { onText, onStatus -> jarvis.see(q, imageDataUri, onText, onStatus) }
+    }
+
+    /** The owner's own last words: what a job in their apps is held against. */
+    @Volatile private var lastSaid = ""
+
+    private fun runTurn(clean: String, listenAfter: Boolean = false, work: suspend (onText: (String) -> Unit, onStatus: (String) -> Unit) -> Turn) {
+        addLine(true, clean)
+        _state.update { it.copy(phase = Phase.Thinking, heard = clean, reply = "", status = "Thinking", level = 0f, notice = null) }
+        val s = settings.value
+        configureVoice()
+        sounds.enabled = s.sounds
+        turnJob = scope.launch {
+            val chunker = SentenceChunker(eagerFirst = s.quickTurns)
+            val live = StringBuilder()
+            var spokeAny = false
+            val turn = withContext(Dispatchers.Default) {
+                work(
+                    { piece ->
+                        synchronized(live) { live.append(piece) }
+                        _state.update { st -> st.copy(reply = synchronized(live) { live.toString() }, phase = if (st.phase == Phase.Thinking) Phase.Speaking else st.phase) }
+                        if (s.speakReplies) chunker.push(piece).forEach { if (speaker.speak(Speakable.of(it))) spokeAny = true }
+                    },
+                    { status -> _state.update { it.copy(status = status) } },
+                )
+            }
+            if (s.speakReplies) chunker.flush()?.let { if (speaker.speak(Speakable.of(it))) spokeAny = true }
+            history += turn.newMessages
+            if (history.size > 40) history = history.takeLast(40).toMutableList()
+            // 0.7.0: remember the exchange (never private ones), so it can be recalled days later.
+            if (s.lifeMemory && !turn.failed && turn.lastTool == null && clean != "Hey Jarvis" && clean != "Status report") {
+                life.recordExchange(clean, turn.reply, private = PrivacyFilter(s.privateWords).reason(clean) != null)
+                saveLife()
+            }
+            val from = if (turn.source == "phone") "on your phone" else turn.source
+            // 2.0.0: the conversation is kept, encrypted, so a restart doesn't wipe it. Private exchanges never are.
+            if (s.lifeMemory && !turn.failed && clean != "Hey Jarvis" && turn.reply.isNotBlank() && PrivacyFilter(s.privateWords).reason(clean) == null) {
+                talk = com.jithish.jarvis.core.Talk.add(talk, clean, turn.reply, from, System.currentTimeMillis()); val now = talk
+                scope.launch(Dispatchers.IO) { store.put(TALK_KEY, com.jithish.jarvis.core.Talk.toJson(now)) }
+            }
+            addLine(false, turn.reply, from)
+            _state.update { it.copy(reply = turn.reply, status = "") }
+            if (turn.needs.isNotBlank()) needs(turn.needs)
+            if (turn.lastTool == Tools.TRANSLATE_SCREEN) JarvisAccessibility.instance?.showBubble(turn.reply)
+            if (turn.failed) sounds.play(Sounds.Cue.Error)
+            // Conversation mode keeps listening after every answer, like talking to a person.
+            // After a command that opens or changes something (an app, a call, the volume), it doesn't.
+            val conversational = turn.lastTool == null || turn.lastTool in TALK_TOOLS
+            followUp = s.followUpListening && !turn.failed &&
+                (listenAfter || tv.waitingCode || turn.reply.trimEnd().endsWith("?") || (s.conversationMode && conversational))
+            turnJob = null
+            if (!spokeAny || !speaker.isSpeaking) onSpeakingDone()
+        }
+    }
+
+    private fun onSpeakingDone() {
+        if (_state.value.phase == Phase.Listening || _state.value.confirm != null) return
+        if (turnJob?.isActive == true) return
+        _state.update { it.copy(phase = Phase.Idle, level = 0f) }
+        if (followUp) { followUp = false; startListening(quiet = true) }
+    }
+
+    private fun cancelTurn() {
+        turnJob?.cancel(); turnJob = null
+        followUp = false
+    }
+
+    /** A quick check that a key works, for the Settings screen. */
+    suspend fun testBrain(): String {
+        brain.resetRests()
+        val r = brain.complete(listOf(Msg.system("Reply with one short friendly sentence."), Msg.user("Say hello to me.")), emptyList(), {})
+        return when (r) {
+            is BrainResult.Ok -> "Working: ${r.route.label} said \"${r.text.take(80)}\""
+            is BrainResult.AllBusy -> "Not working yet: " + r.reasons.joinToString("; ")
+            BrainResult.NoKeys -> "Add a key first."
+        }
+    }
+
+    // ---------- Confirmations ----------
+
+    /**
+     * Asks the owner before a call, message or risky tap: shows a card, says the question,
+     * and accepts a spoken yes or no as well as the buttons. No answer in 20 seconds means no.
+     */
+    suspend fun confirm(title: String, detail: String, yesLabel: String): Boolean = withContext(Dispatchers.Main) {
+        val answer = CompletableDeferred<Boolean>()
+        _state.update { it.copy(confirm = Confirm(title, detail, yesLabel, answer), status = "Waiting for your yes") }
+        speaker.stop()
+        if (settings.value.speakReplies) speaker.speak(Speakable.of(title))
+        // Listen for a spoken answer once the question has been said.
+        launch {
+            var waited = 0
+            while (speaker.isSpeaking && waited < 4000) { delay(100); waited += 100 }
+            if (!answer.isCompleted && hasMicPermission()) listenForYesNo(answer)
+        }
+        val result = withTimeoutOrNull(20_000) { answer.await() } ?: false
+        listener.stop()
+        _state.update { it.copy(confirm = null, status = if (turnJob?.isActive != true) "" else if (result) "Okay" else "Cancelled", phase = if (turnJob?.isActive == true) Phase.Thinking else Phase.Idle) }
+        result
+    }
+
+    fun answerConfirm(yes: Boolean) {
+        val c = _state.value.confirm ?: return
+        if (c.answer.complete(yes)) sounds.play(if (yes) Sounds.Cue.Yes else Sounds.Cue.No)
+    }
+
+    private fun listenForYesNo(answer: CompletableDeferred<Boolean>) {
+        val s = settings.value
+        listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
+            override fun onFinal(text: String) {
+                when (YesNo.parse(text)) {
+                    true -> answerConfirm(true)
+                    false -> answerConfirm(false)
+                    null -> if (!answer.isCompleted) _state.update { it.copy(status = "Tap Yes or No") }
+                }
+            }
+            override fun onError(message: String, code: Int) {
+                if (!answer.isCompleted) _state.update { it.copy(status = "Tap Yes or No") }
+            }
+        }, shortAnswer = true)
+    }
+
+    // ---------- Memory ----------
+
+    fun remember(fact: String): Boolean {
+        val saved = memory.add(fact) != null
+        saveMemory(); return saved
+    }
+
+    fun forget(words: String): Int = memory.forget(words).also { saveMemory() }
+
+    fun forgetFact(id: Long) { memory.remove(id); saveMemory() }
+
+    fun forgetEverything() { forgetTalk(); clearConversation(); memory.clear(); history.clear(); life.clear(); saveMemory(); saveLife() }
+
+    private fun saveMemory() {
+        store.put(MEMORY_KEY, memory.toJson()); store.put(GONE_KEY, memory.goneJson())
+        _memoryVersion.value++
+    }
+
+    fun saveLife() {
+        store.put(LIFE_KEY, life.toJson())
+        _memoryVersion.value++
+    }
+
+    fun rememberPerson(name: String, relation: String, note: String, birthday: String): String {
+        val p = life.rememberPerson(name, relation, note, birthday) ?: return "Whose name should I remember?"
+        saveLife()
+        return "Saved ${p.name}${if (p.relation.isNotBlank()) " (${p.relation})" else ""}."
+    }
+
+    fun forgetPerson(name: String) { life.forgetPerson(name); saveLife() }
+    fun forgetConversations() { forgetTalk(); life.forgetConversations(); saveLife() }
+    fun forgetRoutines() { life.clearRoutines(); saveLife() }
+    fun muteRoutine(key: String) { life.muteHabit(key); saveLife() }
+
+    /** What JARVIS remembers that matches [query]: facts, people and earlier conversations. */
+    fun recall(query: String): String {
+        val facts = memory.all.filter { f -> com.jithish.jarvis.core.Tokens.of(query).any { w -> w !in com.jithish.jarvis.core.Tokens.stop && f.text.lowercase().contains(w) } }
+        val people = life.peopleIn(query) + life.people.filter { p -> com.jithish.jarvis.core.Tokens.of(query).any { p.note.lowercase().contains(it) && it.length > 3 } }
+        val past = life.recall(query, limit = 5, skipNewerThanMs = 0)
+        if (facts.isEmpty() && people.isEmpty() && past.isEmpty()) return "Nothing in memory matches that."
+        val z = java.time.ZoneId.systemDefault()
+        return buildString {
+            facts.take(6).forEach { appendLine("Fact: ${it.text}") }
+            people.distinctBy { it.name }.take(6).forEach { appendLine("Person: ${LifeMemory.describe(it)}") }
+            past.forEach { e -> appendLine("On ${java.time.Instant.ofEpochMilli(e.at).atZone(z).toLocalDate()}: owner said \"${e.user}\"; you said \"${e.reply}\"") }
+        }.trim()
+    }
+
+    // ---------- Helpers ----------
+
+    fun clearConversation() {
+        forgetTalk()
+        history.clear()
+        _state.update { it.copy(lines = emptyList(), reply = "", heard = "") }
+    }
+
+    fun clearReply() = _state.update { it.copy(reply = "", heard = "") }
+
+    fun dismissNotice() = _state.update { it.copy(notice = null) }
+
+    fun notice(text: String) = _state.update { it.copy(notice = text) }
+
+    fun voices() = speaker.voices()
+
+    /** Says a line with the voice chosen now, for the voice picker. */
+    fun previewVoice(text: String) {
+        val s = settings.value
+        configureVoice()
+        speaker.stop(); speaker.speak(text)
+    }
+
+    private fun addLine(fromUser: Boolean, text: String, note: String? = null) {
+        _state.update { st -> st.copy(lines = (st.lines + ChatLine(++lineId, fromUser, text, note)).takeLast(120)) }
+    }
+
+    private fun chime() {
+        sounds.enabled = settings.value.sounds
+        sounds.play(Sounds.Cue.Wake)
+    }
+
+    /** True while the full-screen voice mode (VoiceActivity) is on screen. */
+    @Volatile var voiceScreenVisible = false
+
+    /**
+     * Opens the voice mode from the background: straight away when JARVIS may draw over other apps
+     * or its accessibility helper is on, else through a full-screen notification.
+     */
+    fun showVoiceScreen() {
+        if (!settings.value.wakeScreen) {
+            if (Settings.canDrawOverlays(context)) runCatching {
+                context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            }
+            return
+        }
+        val intent = Intent(context, VoiceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        val direct = Settings.canDrawOverlays(context) || JarvisAccessibility.instance != null
+        if (direct && runCatching { context.startActivity(intent) }.isSuccess) return
+        WakeScreen.post(context, intent)
+    }
+
+    /** 0.6.0: true while JARVIS answers over another app with the Siri-style glow instead of its own screen. */
+    @Volatile private var glowWake = false
+    /** Keeps the glow up until this time, so it shows the moment JARVIS wakes and fades out gently. */
+    @Volatile private var glowUntil = 0L
+
+    /** For the emulator test: shows the glow over other apps for a few seconds. */
+    fun demoGlow() { glowUntil = android.os.SystemClock.elapsedRealtime() + 6000 }
+
+    /** Keeps the Siri-style glow over other apps in step with what JARVIS is doing. */
+    private fun glowLoop() = scope.launch {
+        var on = false
+        while (true) {
+            val st = _state.value
+            val now = android.os.SystemClock.elapsedRealtime()
+            val active = st.phase != Phase.Idle || speaker.isSpeaking || ackSpeaking
+            if (active) glowUntil = maxOf(glowUntil, now + 1200)
+            val busy = active || now < glowUntil
+            val want = settings.value.siriGlow && busy && !activityVisible && !voiceScreenVisible && !capturing
+            if (want || on) {
+                val level = if (speaker.isSpeaking) _voiceLevel.value else st.level
+                val caption = when (st.phase) {
+                    Phase.Listening -> st.heard
+                    Phase.Speaking -> st.reply.takeLast(80)
+                    else -> ""
+                }
+                runCatching { com.jithish.jarvis.services.SiriGlow.update(context, want, st.phase, level, caption) }
+                    .onFailure { android.util.Log.w("JarvisGlow", "glow update failed", it) }
+                on = want
+            }
+            if (!busy) glowWake = false
+            delay(if (on) 40 else 200)
+        }
+    }
+
+    private fun voiceMeter() = scope.launch {
+        var last = 0f
+        while (true) {
+            val speaking = speaker.isSpeaking
+            val v = if (speaking) speaker.level() else 0f
+            var smooth = if (v > last) v else last * 0.82f + v * 0.18f
+            // Once JARVIS stops talking, fall all the way to zero so the screen shows it's done.
+            if (!speaking && smooth < 0.02f) smooth = 0f
+            if (kotlin.math.abs(smooth - last) > 0.004f || (smooth == 0f && last != 0f)) { _voiceLevel.value = smooth; last = smooth }
+            delay(if (speaker.isSpeaking) 33 else 120)
+        }
+    }
+
+
+    // ---------- 0.7.0: alive and always on ----------
+
+    /** The voice settings, with the hour's mood applied (slower and softer at night). */
+    private fun configureVoice() {
+        val s = settings.value
+        val m = if (s.moods) Mood.at(java.time.ZonedDateTime.now()) else null
+        speaker.configure((s.speechRate * (m?.rate ?: 1f)).coerceIn(0.5f, 2f), s.voiceEn, s.voiceTa,
+            (s.speechPitch * (m?.pitch ?: 1f)).coerceIn(0.5f, 2f), s.britishVoice, volume = m?.volume ?: 1f)
+        // 0.8.0: the short replies are made into sound ahead of time, so they play at once.
+        if (s.instantAcks && s.persona != "friend" && s.voiceEngine == VoiceEngine.NEURAL.id) speaker.prepare(VoiceFirst.quickLines(s.addressAs))
+    }
+
+    // ---------- 0.8.0: voice-first ----------
+
+    /** Says a line to try the chosen voice. */
+    fun testVoice() {
+        configureVoice()
+        speaker.stop()
+        _voiceProblem.value = ""
+        val a = settings.value.addressAs.ifBlank { "sir" }
+        speaker.speak("Good evening, $a. Every system is running, and I'm ready when you are.")
+    }
+
+    /** Checks the owner's OpenJarvis server and lists its models; returns what to show. */
+    suspend fun testOpenJarvis(typed: String): Pair<String, List<String>> = withContext(Dispatchers.IO) {
+        val base = OpenJarvisLink.baseUrl(typed) ?: return@withContext "That address can't be used. Type the computer's home Wi-Fi address, like 192.168.1.20, or an https address." to emptyList()
+        val client = okhttp3.OkHttpClient.Builder().connectTimeout(3, java.util.concurrent.TimeUnit.SECONDS).readTimeout(8, java.util.concurrent.TimeUnit.SECONDS).build()
+        val key = settings.value.keys[Providers.CUSTOM.id].orEmpty()
+        val req = okhttp3.Request.Builder().url("$base/models").apply { if (key.isNotBlank()) header("Authorization", "Bearer $key") }.build()
+        runCatching {
+            client.newCall(req).execute().use { r ->
+                val models = if (r.isSuccessful) OpenJarvisLink.models(r.body?.string().orEmpty()) else emptyList()
+                OpenJarvisLink.describe(r.code, models) to models
+            }
+        }.getOrElse { OpenJarvisLink.describe(-1, emptyList()) to emptyList() }
+    }
+
+    /** Makes the OpenJarvis server JARVIS's first brain, with the cloud services as back-up. */
+    fun useOpenJarvis(typed: String, model: String) {
+        val base = OpenJarvisLink.baseUrl(typed) ?: return
+        settings.update { it.copy(customBaseUrl = base, customModel = model, customFirst = true) }
+        brain.resetRests()
+    }
+
+    /** 0.8.0: the welcome home: greeting, what came in, what's next, and the TV on if wanted. */
+    // ---------- 0.9.0: reminders, live web answers, reading photos and PDFs ----------
+
+    /** The set_reminder tool: rings like an alarm at the time, and JARVIS says it. */
+    fun setReminder(text: String, whenText: String, minutes: Int?): String {
+        val zone = java.time.ZoneId.systemDefault()
+        val now = java.time.ZonedDateTime.now(zone)
+        val at = com.jithish.jarvis.core.Reminders.whenFrom(whenText, minutes, now)
+            ?: return "When should I remind you? Say a time, like at 6 pm or in 20 minutes."
+        return addReminder(at, text, now)
+    }
+
+    private fun addReminder(at: java.time.ZonedDateTime, text: String, now: java.time.ZonedDateTime): String {
+        val what = text.trim().trimEnd('.').ifBlank { "your reminder" }
+        ReminderAlarms.add(context, at.toInstant().toEpochMilli(), what)
+        return "Reminder set for ${com.jithish.jarvis.core.Reminders.spoken(at, now)}: $what. It will ring like an alarm."
+    }
+
+    /** What JARVIS says when a reminder rings. */
+    fun reminderLine(text: String): String {
+        val who = settings.value.addressAs.ifBlank { "sir" }
+        return "Pardon the interruption, $who. You asked me to remind you: $text."
+    }
+
+    /** Says a reminder even when JARVIS is busy or the phone is on silent: it's an alarm. */
+    fun sayReminder(text: String) {
+        android.util.Log.i("JarvisReminder", "ringing")
+        scope.launch(Dispatchers.Main) {
+            if (_state.value.phase != Phase.Idle) stopAll()
+            configureVoice()
+            _state.update { it.copy(reply = text) }
+            speaker.speak(text)
+        }
+    }
+
+    /** The web_lookup tool: a short, current answer from the web (needs a free Groq key). */
+    suspend fun webLookup(question: String): String {
+        if (question.isBlank()) return "What should I look up?"
+        val key = settings.value.keys["groq"].orEmpty()
+        return com.jithish.jarvis.core.WebLookup(key, webLookupBase).ask(question)
+    }
+
+    /** For the emulator test: where live web answers go. */
+    @Volatile var webLookupBase: String = "https://api.groq.com/openai/v1"
+
+    /** read_file for photos and PDFs: the vision brain reads each picture. */
+    suspend fun readPictures(name: String, pages: List<android.graphics.Bitmap>, pageCount: Int = pages.size): String {
+        if (settings.value.brain().visionRoutes().isEmpty()) return "Reading photos and PDFs needs a brain that can see. Add a Gemini or Groq key in Settings."
+        val parts = pages.mapIndexed { i, bmp ->
+            val uri = jpegDataUri(bmp, 1600)
+            val label = if (pages.size > 1) "Page ${i + 1} of $name" else name
+            label to (runCatching { jarvis.readPicture("This is $label from my phone. Read it for me.", uri) }.getOrNull() ?: "I couldn't read this one.")
+        }
+        return buildString {
+            append("Contents of $name")
+            if (pageCount > pages.size) append(" (first ${pages.size} of $pageCount pages)")
+            appendLine(":")
+            parts.forEach { (label, text) -> if (parts.size > 1) appendLine("$label: $text") else appendLine(text) }
+        }.trim()
+    }
+
+    // ---------- 1.0.0: the live agent ----------
+
+    @Volatile private var live: com.jithish.jarvis.core.LiveAgent? = null
+    private var liveJob: Job? = null
+    val liveRunning: Boolean get() = live != null
+
+    /** For the emulator test: where Astra requests go. */
+    @Volatile var astraBase: String = "https://api.openai.com/v1"
+
+    /**
+     * The do_on_phone tool: starts a job that JARVIS carries out step by step in other apps,
+     * narrating as it goes. Returns at once, so JARVIS can say it's on it.
+     */
+    fun startLive(job: String, hard: Boolean): String {
+        val s = settings.value
+        if (job.isBlank()) return "What should I do?"
+        if (!s.liveAgent) return "Live mode is off. Turn it on in Settings, under Live agent."
+        JarvisAccessibility.instance ?: run { needs("screen"); return "I need Screen access to work in your apps. I've opened the page: turn on JARVIS there, then tell me again." }
+        stopLive(quiet = true)
+        val useAstra = s.openaiKey.isNotBlank() && (s.astraUse == "always" || (s.astraUse == "hard" && hard))
+        val astra = if (useAstra) com.jithish.jarvis.core.AstraPlanner(s.openaiKey, baseUrl = astraBase) else null
+        val freeEyes = s.brain().visionRoutes()
+        val planner = astra ?: com.jithish.jarvis.core.BrainPlanner(brain) { freeEyes }
+        if (astra == null && s.brain().routes().isEmpty()) return "I need a brain key first: a free Groq key in Settings, or your OpenJarvis server."
+        val who = s.addressAs.ifBlank { "sir" }
+        // Always the current Screen access service: Android can restart it in the middle of a job.
+        suspend fun currentEyes(): JarvisAccessibility {
+            repeat(20) { JarvisAccessibility.instance?.let { return it }; delay(250) }
+            throw com.jithish.jarvis.core.AgentProblem("Screen access was switched off")
+        }
+        fun eyesNow() = JarvisAccessibility.instance
+        fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null) }
+        val agent = com.jithish.jarvis.core.LiveAgent(
+            planner = planner,
+            observe = { picture ->
+                val eyes = currentEyes()
+                var view = withContext(Dispatchers.Main) { eyes.snapshot() }
+                // Between screens the app window can be briefly empty: look again.
+                repeat(4) { if (view.nodes.isEmpty() || view.app.isBlank()) { delay(400); view = withContext(Dispatchers.Main) { currentEyes().snapshot() } } }
+                // 1.1.0: when an app shows little text (a game, a map, a web page), look at a picture too.
+                val wantPicture = picture || (astra == null && freeEyes.isNotEmpty() && view.nodes.count { it.label.isNotBlank() } < 4)
+                if (!wantPicture) view else {
+                    capturing = true
+                    eyes.liveBarVisible(false)
+                    withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false) }
+                    delay(200)
+                    val bmp = runCatching { eyes.capture() }.getOrNull()
+                    capturing = false
+                    eyes.liveBarVisible(true)
+                    withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true) }
+                    view.copy(image = bmp?.let { jpegDataUri(it, 1024) })
+                }
+            },
+            act = { step, view ->
+                when (step) {
+                    is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { delay(1500) }
+                    else -> currentEyes().agentAct(step, view)
+                }
+            },
+            confirm = { question ->
+                eyesNow()?.showLiveBar(question, true, onStop = {}, onYes = { answerConfirm(true) }, onNo = { answerConfirm(false) })
+                val yes = confirm(question, "JARVIS is working in your apps.", "Yes")
+                bar(if (yes) "Going ahead" else "Stopped")
+                yes
+            },
+            narrate = { line ->
+                scope.launch {
+                    _state.update { it.copy(reply = line) }
+                    val st = _state.value
+                    // Never talk over the owner: while they're speaking, the update only goes on the bar.
+                    if (st.phase == Phase.Listening && st.heard.isNotBlank()) return@launch
+                    if (st.phase == Phase.Listening) { listener.stop(); _state.update { it.copy(phase = Phase.Idle, level = 0f) } }
+                    if (!speaker.isSpeaking) { configureVoice(); speaker.speak(line) }
+                }
+            },
+            onStep = { n, what -> android.util.Log.i("JarvisLive", "step $n: $what"); bar("JARVIS · step $n · $what") },
+            addressAs = who,
+            maxSteps = s.liveMaxSteps.coerceIn(5, 60),
+            pictures = astra != null,
+            // 3.0.0: one quick yes only for what the owner keeps it for; nothing a page says counts as their words.
+            rules = s.askRules, owner = lastSaid.ifBlank { job },
+        )
+        live = agent
+        bar("JARVIS · ${if (astra != null) "Astra" else "working"} · $job")
+        android.util.Log.i("JarvisLive", "start${if (astra != null) " astra" else ""}: $job")
+        liveJob = scope.launch {
+            // Step out of JARVIS's own voice screen so the agent sees the owner's apps.
+            withContext(Dispatchers.Main) { com.jithish.jarvis.ui.VoiceActivity.current?.finish() }
+            delay(1200) // let JARVIS say it's on it first
+            val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) }
+            astra?.let { a -> val spent = (a.dollars() * 1_000_000).toLong(); if (spent > 0) settings.update { it.copy(astraSpentMicros = it.astraSpentMicros + spent) } }
+            if (live === agent) { live = null; liveJob = null }
+            if (liveSessionOn) { lastLiveLog = agent.log; touchSession(); sessionBar() } else { lastLiveLog = agent.log; eyesNow()?.hideLiveBar() }
+            val line = outcome.spoken(who)
+            android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
+            if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
+                configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line)
+            }
+        }
+        return if (astra != null) "On it, $who. This one goes to Astra." else "On it, $who."
+    }
+
+    // ---------- 1.1.0: live session, like Skydive on a Mac ----------
+
+    /** True while JARVIS keeps listening and acting, with no wake word needed between requests. */
+    @Volatile var liveSessionOn = false; private set
+    private var sessionJob: Job? = null
+    @Volatile private var sessionLastActivity = 0L
+    @Volatile private var sessionErrors = 0
+    private var lastLiveLog: List<String> = emptyList()
+
+    private fun touchSession() { sessionLastActivity = System.currentTimeMillis() }
+
+    private fun sessionBar() {
+        val heard = _state.value.heard
+        JarvisAccessibility.instance?.showLiveBar(
+            if (live != null) "JARVIS · working" else "JARVIS Live · listening${if (heard.isNotBlank()) ": $heard" else ""}",
+            false, onStop = { endLiveSession() }, onYes = {}, onNo = {}, stopLabel = "End", onTalk = { startListening(quiet = true) },
+        )
+    }
+
+    fun toggleLiveSession() { if (liveSessionOn) endLiveSession() else startLiveSession() }
+
+    /**
+     * Starts a live session: JARVIS listens all the time, does jobs in your apps while you keep
+     * talking, reacts to "stop", "hold on" and "go back" at once, and ends after 10 quiet minutes.
+     */
+    fun startLiveSession(): Boolean {
+        if (!hasMicPermission()) { notice("Live sessions need the microphone. Open JARVIS and allow it."); return false }
+        if (liveSessionOn) return true
+        liveSessionOn = true
+        sessionErrors = 0
+        touchSession()
+        android.util.Log.i("JarvisLive", "session start")
+        sessionBar()
+        scope.launch { configureVoice(); speaker.speak("Live, ${settings.value.addressAs.ifBlank { "sir" }}. I'm listening.") }
+        sessionJob?.cancel()
+        sessionJob = scope.launch {
+            var idleSince = 0L
+            while (liveSessionOn) {
+                delay(300)
+                if (live == null && System.currentTimeMillis() - sessionLastActivity > 10 * 60_000) { endLiveSession(); break }
+                if (sessionErrors >= 6) { notice("I couldn't keep listening, so I ended the live session."); endLiveSession(quiet = true); break }
+                val st = _state.value
+                val free = st.phase == Phase.Idle && !speaker.isSpeaking && st.confirm == null && !wakeMicOpen && turnJob?.isActive != true
+                if (!free) { idleSince = 0L; continue }
+                if (idleSince == 0L) { idleSince = System.currentTimeMillis(); continue }
+                if (System.currentTimeMillis() - idleSince < 500) continue
+                idleSince = 0L
+                startListening(quiet = true)
+                if (live == null) sessionBar()
+            }
+        }
+        return true
+    }
+
+    fun endLiveSession(quiet: Boolean = false) {
+        if (!liveSessionOn) return
+        liveSessionOn = false
+        sessionJob?.cancel(); sessionJob = null
+        stopLive(quiet = true)
+        listener.stop()
+        _state.update { it.copy(phase = Phase.Idle, level = 0f) }
+        JarvisAccessibility.instance?.hideLiveBar()
+        android.util.Log.i("JarvisLive", "session end")
+        if (!quiet) scope.launch { configureVoice(); speaker.speak("Ending the live session, ${settings.value.addressAs.ifBlank { "sir" }}.") }
+    }
+
+    /** Reflexes: short commands handled on the phone at once, with no brain in the way. */
+    private fun reflex(text: String): Boolean {
+        val r = com.jithish.jarvis.core.Reflex.parse(text) ?: return false
+        val agent = live
+        if (!liveSessionOn && agent == null) return false
+        val who = settings.value.addressAs.ifBlank { "sir" }
+        touchSession()
+        fun say(line: String) { scope.launch { configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line) } }
+        android.util.Log.i("JarvisLive", "reflex ${r::class.simpleName}")
+        when (r) {
+            com.jithish.jarvis.core.Reflex.EndSession -> if (liveSessionOn) endLiveSession() else { stopLive(); }
+            com.jithish.jarvis.core.Reflex.Stop -> if (agent != null) stopLive() else say("Standing by, $who.")
+            com.jithish.jarvis.core.Reflex.Pause -> if (agent != null) { agent.pause(); say("Holding, $who.") } else say("Standing by, $who.")
+            com.jithish.jarvis.core.Reflex.Resume -> if (agent != null) { agent.resume(); say("Carrying on.") } else say("Nothing to carry on with, $who.")
+            com.jithish.jarvis.core.Reflex.Recap -> say(com.jithish.jarvis.core.Reflex.recap(agent?.log ?: lastLiveLog, who))
+            is com.jithish.jarvis.core.Reflex.Do -> {
+                val eyes = JarvisAccessibility.instance ?: run { say("I need Screen access for that."); return true }
+                scope.launch {
+                    val view = withContext(Dispatchers.Main) { eyes.snapshot() }
+                    eyes.agentAct(r.step, view)
+                    agent?.tell("The owner just had me ${r.step.short()} myself; carry on from the new screen.")
+                }
+                _state.update { it.copy(reply = r.reply, phase = Phase.Idle) }
+                sounds.play(Sounds.Cue.Yes)
+            }
+        }
+        return true
+    }
+
+    /** Stops the live job at once (the Stop button, "stop", or a tap on the reactor). */
+    fun stopLive(quiet: Boolean = false) {
+        val a = live ?: return
+        a.stop()
+        live = null
+        liveJob?.cancel(); liveJob = null
+        _state.value.confirm?.answer?.complete(false)
+        lastLiveLog = a.log
+        if (liveSessionOn) sessionBar() else JarvisAccessibility.instance?.hideLiveBar()
+        android.util.Log.i("JarvisLive", "stopped")
+        if (!quiet) scope.launch { speaker.stop(); configureVoice(); speaker.speak("Stopped, ${settings.value.addressAs.ifBlank { "sir" }}.") }
+    }
+
+    suspend fun welcomeHomeText(): String {
+        val s = settings.value
+        settings.update { it.copy(lastWelcomeMs = System.currentTimeMillis(), lastAwayMs = 0) }
+        val (missed, who) = com.jithish.jarvis.services.NotificationReader.instance?.whileAway() ?: (0 to emptyList())
+        val now = java.time.ZonedDateTime.now()
+        val fmt = java.time.format.DateTimeFormatter.ofPattern("h:mm a", java.util.Locale.ENGLISH)
+        val next = withContext(Dispatchers.IO) { sensors.events().orEmpty() }
+            .filter { !it.allDay && it.startMillis > System.currentTimeMillis() }.minByOrNull { it.startMillis }
+            ?.let { "${it.title} at ${fmt.format(java.time.Instant.ofEpochMilli(it.startMillis).atZone(now.zone))}" }
+        var tvOn = false
+        if (s.homecomingTv && tv.spot().known) tvOn = withTimeoutOrNull(12_000) { tv.quietOn() } == true
+        return Homecoming.welcome(now.hour, s.addressAs, missed, who, next, tvOn)
+    }
+
+    /** True when the owner's TV, computer or OpenJarvis server answers on this network: then they're home. */
+    private suspend fun atHome(): Boolean = withContext(Dispatchers.IO) {
+        val s = settings.value
+        val targets = buildList {
+            Lan.parse(s.tvAddress, 80)?.let { add(it) }
+            Lan.parse(s.pcAddress, PcLink.DEFAULT_PORT)?.let { add(it) }
+            if (s.customFirst) s.customBaseUrl.substringAfter("://").substringBefore("/").let { hp ->
+                val host = hp.substringBefore(":"); val port = hp.substringAfter(":", "").toIntOrNull() ?: OpenJarvisLink.DEFAULT_PORT
+                if (Lan.isLocal(host)) add(host to port)
+            }
+        }
+        targets.any { (h, p) -> runCatching { java.net.Socket().use { it.connect(java.net.InetSocketAddress(h, p), 1200) }; true }.getOrDefault(false) }
+    }
+
+    /** Watches Wi-Fi: leaving marks the time, coming back to the home network gives the welcome. */
+    private fun homeWatch() {
+        val cm = context.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        val req = android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build()
+        runCatching {
+            cm.registerNetworkCallback(req, object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onLost(network: android.net.Network) {
+                    if (settings.value.lastAwayMs == 0L) settings.update { it.copy(lastAwayMs = System.currentTimeMillis()) }
+                }
+                override fun onAvailable(network: android.net.Network) {
+                    scope.launch {
+                        delay(4000)
+                        val s = settings.value
+                        if (!s.homecoming || !Homecoming.arrived(System.currentTimeMillis(), s.lastAwayMs, s.lastWelcomeMs)) return@launch
+                        if (!atHome()) return@launch
+                        android.util.Log.i("JarvisHome", "arrived home")
+                        val st = _state.value
+                        val audio = context.getSystemService(AudioManager::class.java)
+                        val quiet = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.mode != AudioManager.MODE_NORMAL
+                        if (st.phase != Phase.Idle || st.confirm != null) return@launch
+                        val text = welcomeHomeText()
+                        if (quiet || !s.speakReplies) postHeadsUp(text) else { configureVoice(); _state.update { it.copy(reply = text) }; speaker.speak(text) }
+                    }
+                }
+            })
+        }
+    }
+
+    private val announceBuffer = mutableListOf<String>()
+    private var announceJob: Job? = null
+
+    /**
+     * 0.8.0: a call or message arrived. JARVIS says who it's from, like a butler at the door,
+     * when it's idle and the phone isn't on silent. Bank apps and codes are never read out.
+     */
+    fun onNotification(n: Incoming) {
+        val s = settings.value
+        val isCall = n.category == "call"
+        if (isCall && !s.announceCalls) return
+        if (!isCall && !s.announceMessages) return
+        if (!s.speakReplies) return
+        val unlocked = !sensors.locked()
+        val line = Announcer.line(n, s.addressAs, s.announceText, unlocked) ?: return
+        scope.launch {
+            if (isCall) { sayAnnouncement(line); return@launch }
+            announceBuffer += line
+            announceJob?.cancel()
+            announceJob = scope.launch {
+                delay(1800)
+                val text = Announcer.batch(announceBuffer.toList(), s.addressAs)
+                announceBuffer.clear()
+                if (text != null) sayAnnouncement(text)
+            }
+        }
+    }
+
+    private fun sayAnnouncement(text: String) {
+        val st = _state.value
+        val audio = context.getSystemService(AudioManager::class.java)
+        val quietTime = audio.ringerMode != AudioManager.RINGER_MODE_NORMAL || audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_IN_COMMUNICATION
+        if (st.phase != Phase.Idle || st.confirm != null || quietTime) return
+        android.util.Log.i("JarvisAnnounce", "announcing")
+        configureVoice()
+        _state.update { it.copy(reply = text) }
+        speaker.speak(text)
+    }
+
+    /** A routine JARVIS offered a moment ago; a "yes" runs it. */
+    private var pendingHabit: Pair<Habit, Long>? = null
+
+    /** Hides JARVIS's own glow and orb for a moment, so they're not in a picture of the screen. */
+    @Volatile private var capturing = false
+
+    /**
+     * "What's this?" about the screen: reads its text and, on Android 11+, takes a picture of it
+     * for the vision brain. Only when the owner asks, and it never acts on what it sees.
+     */
+    fun screenSense(question: String, translateTo: String? = null) {
+        val svc = JarvisAccessibility.instance
+        if (svc == null) { runTurn(question) { onText, onStatus -> jarvis.handle(question, history.toList(), onText, onStatus) }; return }
+        if (settings.value.voiceId && voiceIds.profile != null && voiceGate.strangerTalking) {
+            runTurn(question) { onText, _ -> val t = "Your screen is private, so I'll only look when my owner asks."; onText(t); Turn(t, emptyList(), "phone", failed = true) }
+            return
+        }
+        listener.stop(); cancelTurn(); speaker.stop()
+        val ask = when {
+            translateTo != null -> "Translate what's on my screen into $translateTo. Give only the translation of the main text."
+            QuickCommands.parse(question) is QuickCommands.Quick.ThisThing -> "What's this on my screen? Explain it briefly and tell me if anything needs my attention."
+            else -> question
+        }
+        runTurn(question) { onText, onStatus ->
+            onStatus("Looking at your screen")
+            withContext(Dispatchers.Main) { VoiceActivity.current?.finish() }
+            if (VoiceActivity.current != null) delay(450)
+            val text = withContext(Dispatchers.Main) { svc.screenText() }.orEmpty()
+            capturing = true
+            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false); com.jithish.jarvis.services.SiriGlow.update(context, false, Phase.Idle, 0f, "") }
+            delay(300)
+            val bmp = runCatching { svc.capture() }.getOrNull()
+            capturing = false
+            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true) }
+            val uri = bmp?.let { jpegDataUri(it) }
+            val vision = settings.value.brain().visionRoutes().isNotEmpty()
+            if (uri != null && vision) jarvis.see(ask, uri, onText, onStatus, screenText = text)
+            else jarvis.handle(ask, emptyList(), onText, onStatus, shown = Tools.READ_SCREEN to text.take(5000))
+        }
+    }
+
+    /** For the screen_sense tool: the screen's text, plus what the vision brain sees in a picture of it. */
+    suspend fun describeScreen(question: String): String {
+        val svc = JarvisAccessibility.instance ?: return "Screen access is off. Turn it on in Settings, under Screen sense."
+        val text = withContext(Dispatchers.Main) { svc.screenText() }.orEmpty()
+        capturing = true
+        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false) }
+        delay(250)
+        val bmp = runCatching { svc.capture() }.getOrNull()
+        capturing = false
+        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true) }
+        val seen = bmp?.let { jpegDataUri(it) }?.let { runCatching { jarvis.describe(question.ifBlank { "What's on this screen?" }, it) }.getOrNull() }
+        return buildString {
+            appendLine("Screen text:"); appendLine(text.take(5000))
+            if (seen != null) { appendLine(); appendLine("What the screen shows: $seen") }
+        }.trim()
+    }
+
+    private fun jpegDataUri(bmp: android.graphics.Bitmap, maxSide: Int = 1280): String {
+        val scale = minOf(1f, maxSide.toFloat() / maxOf(bmp.width, bmp.height))
+        val small = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(bmp, (bmp.width * scale).toInt(), (bmp.height * scale).toInt(), true) else bmp
+        val out = java.io.ByteArrayOutputStream()
+        small.compress(android.graphics.Bitmap.CompressFormat.JPEG, 78, out)
+        return "data:image/jpeg;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP)
+    }
+
+    /** The orb or a wave woke JARVIS by hand: listen over whatever is on screen. */
+    fun wakeByHand(proof: Boolean) {
+        if (proof) { voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) } }
+        val st = _state.value
+        if (st.confirm != null) return
+        if (st.phase != Phase.Idle) { stopAll(); return }
+        if (!activityVisible && !voiceScreenVisible) {
+            if (settings.value.siriGlow && com.jithish.jarvis.services.SiriGlow.allowed(context) && !sensors.locked()) {
+                glowWake = true; glowUntil = android.os.SystemClock.elapsedRealtime() + 2500
+            } else showVoiceScreen()
+        }
+        chime()
+        scope.launch { delay(150); startListening() }
+    }
+
+    /** 0.7.0: a wave wakes JARVIS; a swipe changes the song. */
+    // ---------- 0.9.0: the hologram workbench ----------
+
+    /** What the workbench shows; the screen animates towards it. */
+    data class WorkbenchView(
+        val modelId: String = "drone",
+        val exploded: Boolean = false,
+        val spin: Boolean = true,
+        /** Extra turn asked for by voice, in degrees. */
+        val turn: Float = 0f,
+        val zoom: Float = 1f,
+        /** Bumped on "reset" so the screen clears its own drag and pinch. */
+        val resets: Int = 0,
+        // 1.1.0: hands in the air
+        val airYaw: Float = 0f,
+        val airPitch: Float = 0f,
+        val airZoom: Float = 1f,
+        val grabbed: Boolean = false,
+    )
+    private val _workbench = MutableStateFlow(WorkbenchView())
+    val workbench: StateFlow<WorkbenchView> = _workbench.asStateFlow()
+    @Volatile var workbenchOpen = false
+
+    // ---------- 3.0.0: the TV ----------
+
+    /** Finds, wakes, pairs and works the TV (see TvRoom and core's TvPilot). */
+    val tv = TvRoom(context, settings, who = { settings.value.addressAs.ifBlank { "sir" } }, status = { line -> if (_state.value.phase == Phase.Thinking) _state.update { it.copy(status = line) } })
+
+    suspend fun tvTool(action: String, value: String): String = tv.order(com.jithish.jarvis.core.TvOrder(action, value))
+
+    // ---------- 3.0.0: the owner's other apps ----------
+
+    val apps = AppDock(context, store, settings, scope, made = { made(it) }, live = { job -> withContext(Dispatchers.Main) { startLive(job, false) } })
+
+    // ---------- 3.0.0: what's missing, and the page to put it right ----------
+
+    /** Opens the page where the owner can give JARVIS what it lacks: a permission's own question, or Screen access. */
+    fun needs(what: String, open: Boolean = true) {
+        android.util.Log.i("JarvisNeeds", what)
+        if (!open) { notice("Screen access is off for JARVIS. Turn it on in Settings, under Check-up."); return }
+        scope.launch(Dispatchers.Main) {
+            if (what == "screen") {
+                val go = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                delay(700); runCatching { context.startActivity(go) }
+                return@launch
+            }
+            if (activityVisible) _events.tryEmit(UiEvent.Permission(what))
+            else runCatching { context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_PERMISSION, what).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+        }
+    }
+
+    /** Runs one quick yes for the few things that need it, whoever asks: the brain's tools, connected apps, a mission. */
+    private suspend fun ask(question: String): Boolean = confirm(question, "", "Yes")
+
+    // ---------- 3.0.0: orders for later ----------
+
+    fun laterTool(ask: String, whenText: String, minutes: Int?): String {
+        if (ask.isBlank()) return "What should I do then?"
+        val now = java.time.ZonedDateTime.now()
+        val at = com.jithish.jarvis.core.Reminders.whenFrom(whenText, minutes, now) ?: return "When should I do that? Say a time, like at 6 pm or in 20 minutes."
+        return LaterAlarms.add(context, at, ask)
+    }
+
+    /** The time has come: do it, say what came of it, and keep it for the next unlock if the phone is locked. */
+    fun runLater(o: LaterOrder) {
+        android.util.Log.i("JarvisLater", "running: ${o.ask}")
+        val awake = context.getSystemService(android.os.PowerManager::class.java).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "jarvis:later").apply { acquire(120_000) }
+        scope.launch {
+            try {
+                val missed = System.currentTimeMillis() - o.at
+                val text = if (o.at > 0 && missed > 60 * 60_000) "I couldn't do \"${o.ask}\" at its time, because the phone was off. Tell me if you still want it."
+                    else { lastSaid = o.ask; withContext(Dispatchers.Default) { withTimeoutOrNull(90_000) { jarvis.handle(o.ask, emptyList(), {}, {}).reply } ?: "I couldn't finish \"${o.ask}\" in time." } }
+                if (text.contains("unlock your phone", true)) { held += o; postHeadsUp("It's time for \"${o.ask}\". Unlock the phone and I'll do it."); return@launch }
+                addLine(false, text, "kept for later"); postHeadsUp(text)
+                val am = context.getSystemService(AudioManager::class.java)
+                if (am.ringerMode == AudioManager.RINGER_MODE_NORMAL && am.mode == AudioManager.MODE_NORMAL) { var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking) && waited < 30_000) { delay(500); waited += 500 }; tell(text) }
+            } finally { runCatching { awake.release() } }
+        }
+    }
+
+    /** Orders whose time came while the phone was locked. */
+    private val held = java.util.concurrent.CopyOnWriteArrayList<LaterOrder>()
+    private fun runHeld() { val l = held.toList(); held.clear(); l.filter { System.currentTimeMillis() - it.at < 3 * 3600_000 }.forEach { scope.launch { delay(1500); runLater(it.copy(at = System.currentTimeMillis())) } } }
+
+    // ---------- 3.0.0: knowing the owner ----------
+
+    /** What was just learnt, shown for a moment so the owner sees it and can put it right. */
+    private val _learnt = MutableStateFlow("")
+    val learnt: StateFlow<String> = _learnt.asStateFlow()
+
+    private fun learnFrom(text: String) {
+        val s = settings.value
+        if (!s.learn || PrivacyFilter(s.privateWords).reason(text) != null) return
+        val said = mutableListOf<String>()
+        for (l in com.jithish.jarvis.core.Learn.from(text)) when (l) {
+            is com.jithish.jarvis.core.Learnt.About -> { val was = memory.all.size; val f = memory.add(l.text, l.kind, "told", l.subject); if (f != null && (memory.all.size != was || f.savedAt > System.currentTimeMillis() - 2000)) said += f.text }
+            is com.jithish.jarvis.core.Learnt.Person -> { life.rememberPerson(l.name, l.relation, "", l.birthday)?.let { said += LifeMemory.describe(it) } }
+            is com.jithish.jarvis.core.Learnt.Name -> if (s.ownerName != l.name) { settings.update { it.copy(ownerName = l.name) }; said += "Your name: ${l.name}" }
+        }
+        // Asked for shorter or longer answers twice in a week: that's how they like them.
+        val want = com.jithish.jarvis.core.Learn.length(text)
+        if (want != 0) {
+            val now = System.currentTimeMillis(); val hits = (store.get(LENGTH_KEY).orEmpty().split(',').mapNotNull { it.toLongOrNull() }.filter { now - kotlin.math.abs(it) < 7 * 24 * 3600_000L && (it > 0) == (want > 0) } + now * want)
+            store.put(LENGTH_KEY, hits.joinToString(","))
+            if (hits.size >= 2) memory.add(if (want < 0) "Likes short answers" else "Likes answers with detail", "way", "noticed", "length")?.let { if (it.savedAt > now - 2000) said += it.text }
+        }
+        if (said.isEmpty()) return
+        saveMemory(); saveLife()
+        android.util.Log.i("JarvisKnow", "learnt ${said.size}")
+        val line = "Remembered: ${said.joinToString("; ")}"
+        _learnt.value = line
+        scope.launch { delay(6000); if (_learnt.value == line) _learnt.value = "" }
+    }
+
+    /** Looks back over recent talks for lasting things, now and then, when nothing else is going on. */
+    private suspend fun lookBack() {
+        val s = settings.value; val now = System.currentTimeMillis()
+        if (!s.learn || !s.learnFromTalks || !s.lifeMemory || !s.hasCloudKey) return
+        val last = store.get(LOOKBACK_KEY)?.toLongOrNull() ?: 0L
+        val fresh = life.data.episodes.filter { it.at > last }
+        if (fresh.size < 8 || now - last < 6 * 3600_000L) return
+        store.put(LOOKBACK_KEY, now.toString())
+        val r = brain.complete(listOf(Msg.system(com.jithish.jarvis.core.Distil.system(memory.all.map { it.text })), Msg.user(com.jithish.jarvis.core.Distil.talk(fresh))), emptyList(), {}, temperature = 0.2)
+        val found = (r as? BrainResult.Ok)?.let { com.jithish.jarvis.core.Distil.parse(it.text) }.orEmpty()
+        val was = memory.all.size
+        withContext(Dispatchers.Main) { found.forEach { memory.add(it.text, it.kind, "noticed", it.subject) }; if (memory.all.size != was) saveMemory() }
+        android.util.Log.i("JarvisKnow", "looked back: ${memory.all.size - was} new")
+    }
+
+    /** Work started from a page that should finish even when the page is left. */
+    fun go(work: suspend () -> Unit) { scope.launch { work() } }
+
+    fun show(e: UiEvent) { _events.tryEmit(e) }
+
+    /** Something the owner says or types about themselves on the page: always kept, in their words when no pattern fits. */
+    fun tellAboutMe(text: String) {
+        val t = text.trim(); if (t.length < 3) return
+        val was = memory.all.size to life.people.size; val name = settings.value.ownerName
+        learnFrom(t)
+        if (was == memory.all.size to life.people.size && name == settings.value.ownerName) {
+            val now = System.currentTimeMillis(); if (memory.add(t.replace(Regex("^(?:jarvis[, ]+)?(?:please )?remember (?:that )?", RegexOption.IGNORE_CASE), "").replaceFirstChar { it.uppercase() })?.let { it.savedAt >= now } == true) { _learnt.value = "Remembered" }
+            saveMemory()
+        }
+    }
+
+    fun aboutMe(): String = com.jithish.jarvis.core.Insight.spoken(memory, life, java.time.ZonedDateTime.now())
+    fun editFact(id: Long, text: String) { memory.edit(id, text); saveMemory() }
+    fun confirmFact(id: Long) { memory.confirm(id); saveMemory() }
+
+    /** "That was me": the voice check got it wrong, so it learns, and everything is open again. Only on an unlocked phone. */
+    fun itsMe() { if (sensors.locked()) return; voiceIds.itsMe(); voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) } }
+
+    // ---------- 3.0.0: the check-up ----------
+
+    /** One line of the check-up, with what puts it right. */
+    data class Check(val name: String, val ok: Boolean, val line: String, /** "screen", "notifications", "overlay", "battery", "brain", "tv", "wake", or a permission's name. */ val fix: String, val must: Boolean = true)
+
+    fun checkUp(): List<Check> {
+        fun may(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
+        val s = settings.value
+        return listOf(
+            Check("Hearing you", may(Manifest.permission.RECORD_AUDIO), if (may(Manifest.permission.RECORD_AUDIO)) "The microphone is mine to use." else "Without the microphone I can't hear you.", Manifest.permission.RECORD_AUDIO),
+            Check("Thinking", s.hasCloudKey || s.offlineEnabled, if (s.hasCloudKey) "I have a brain in the cloud." else if (s.offlineEnabled) "I think on the phone only; a free cloud key makes me much quicker." else "I need one free key to think with.", "brain"),
+            Check("Working in your apps", JarvisAccessibility.instance != null, if (JarvisAccessibility.instance != null) "I can see and work any app you ask me to." else "This is the big one: without Screen access I can't send messages or do jobs in your apps.", "screen"),
+            Check("Seeing your notifications", com.jithish.jarvis.services.NotificationReader.instance != null, if (com.jithish.jarvis.services.NotificationReader.instance != null) "I can tell you who wrote, and answer them." else "Lets me tell you who wrote, and answer without opening anything.", "notifications"),
+            Check("Contacts", may(Manifest.permission.READ_CONTACTS), if (may(Manifest.permission.READ_CONTACTS)) "I know who's who." else "So \"call Amma\" finds Amma.", Manifest.permission.READ_CONTACTS),
+            Check("Calling", may(Manifest.permission.CALL_PHONE), if (may(Manifest.permission.CALL_PHONE)) "I dial by myself." else "So I can dial by myself.", Manifest.permission.CALL_PHONE),
+            Check("Coming to the front", Settings.canDrawOverlays(context), if (Settings.canDrawOverlays(context)) "I can open apps for you from anywhere." else "So I can open apps for you while another app is on screen.", "overlay"),
+            Check("Staying awake", context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName), if (context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)) "Android leaves me running." else "Android may stop me to save battery.", "battery"),
+            Check("Phone settings", Settings.System.canWrite(context), if (Settings.System.canWrite(context)) "I can set the brightness and rotation." else "For the brightness and rotation.", "write", must = false),
+            Check("Calendar", apps.calendarAllowed(), if (apps.calendarAllowed()) "I can read and write your calendar." else "To read your days and add events.", "calendar", must = false),
+            Check("Your TV", tv.spot().known && (s.tvSimpleIp || s.tvGtvPin.isNotBlank() || s.tvCode.isNotBlank()), if (tv.spot().known) s.tvName.ifBlank { "Set up." } else "Not set up yet.", "tv", must = false),
+        )
+    }
+
+    // ---------- 2.0.0: 3D studio, missions, routines and documents ----------
+
+    val studio = StudioRoom(context) { line -> scope.launch(Dispatchers.Main) { tell(line) } }
+    @Volatile var studioOpen = false
+
+    /** How the open model is looked at. */
+    data class StudioPose(val solid: Boolean = true, val apart: Boolean = false, val walking: Boolean = false, val x: Float = 0f, val z: Float = 0f, val look: Float = 0f, val tilt: Float = 0f)
+    data class StudioAsk(val pick: Boolean, val kind: com.jithish.jarvis.core.StudioKind?, val n: Long = System.nanoTime())
+    private val _studioView = MutableStateFlow(StudioPose())
+    val studioView: StateFlow<StudioPose> = _studioView.asStateFlow()
+    private val _studioAsk = MutableStateFlow<StudioAsk?>(null)
+    val studioAsk: StateFlow<StudioAsk?> = _studioAsk.asStateFlow()
+    fun studioAsked() { _studioAsk.value = null }
+
+    /** Opens the studio, from any app; with [pick] the owner's pictures open straight away. */
+    fun openStudio(pick: Boolean, kind: com.jithish.jarvis.core.StudioKind? = null) {
+        _studioView.value = StudioPose(); _studioAsk.value = StudioAsk(pick, kind)
+        if (activityVisible) _events.tryEmit(UiEvent.Studio)
+        else {
+            val go = Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_STUDIO, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            runCatching { context.startActivity(go) }
+            // Android can refuse to open a screen from the background without a word; then there's a note to tap.
+            scope.launch {
+                delay(2_500); if (_studioAsk.value == null) return@launch
+                val nm = context.getSystemService(android.app.NotificationManager::class.java)
+                nm.createNotificationChannel(android.app.NotificationChannel("jarvis_studio", "3D studio", android.app.NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null) })
+                val open = android.app.PendingIntent.getActivity(context, 13, go, android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+                runCatching { nm.notify(1208, android.app.Notification.Builder(context, "jarvis_studio").setSmallIcon(android.R.drawable.ic_menu_gallery).setContentTitle("3D studio").setContentText("Tap to choose your picture").setContentIntent(open).setAutoCancel(true).build()) }
+                android.util.Log.i("JarvisStudio", "opened by a note instead")
+            }
+        }
+    }
+
+    fun studioShow(solid: Boolean? = null, apart: Boolean? = null) = _studioView.update { it.copy(solid = solid ?: it.solid, apart = apart ?: it.apart) }
+
+    fun studioWalk(on: Boolean): Boolean {
+        val plan = studio.state.value.solid?.mesh?.plan
+        if (!on) { _studioView.update { it.copy(walking = false) }; return true }
+        val s = (plan ?: return false).start(); _studioView.update { it.copy(walking = true, apart = false, x = s[0], z = s[1], look = s[2], tilt = 0f) }
+        return true
+    }
+
+    fun studioTurn(dx: Float, dy: Float) = _studioView.update { it.copy(look = it.look + dx, tilt = (it.tilt + dy).coerceIn(-0.5f, 0.5f)) }
+
+    /** One step along the way you're facing; walls stop you, and you slide along them. */
+    fun studioStep(way: Float) = _studioView.update { v ->
+        val plan = studio.state.value.solid?.mesh?.plan ?: return@update v
+        var x = v.x; var z = v.z; val dx = kotlin.math.sin(v.look) * way * 0.02f; val dz = -kotlin.math.cos(v.look) * way * 0.02f; val near = 0.045f
+        fun free(a: Float, b: Float) = !plan.solid(a - near, b) && !plan.solid(a + near, b) && !plan.solid(a, b - near) && !plan.solid(a, b + near) && kotlin.math.abs(a) < 1.5f && kotlin.math.abs(b) < 1.5f
+        repeat(9) { if (free(x + dx, z)) x += dx; if (free(x, z + dz)) z += dz }
+        v.copy(x = x, z = z)
+    }
+
+    private fun studioCommand(c: com.jithish.jarvis.core.StudioCommand): String {
+        val who = settings.value.addressAs.ifBlank { "sir" }; val open = studio.state.value
+        return when (c) {
+            is com.jithish.jarvis.core.StudioCommand.Make -> { openStudio(true, c.kind); "Of course, $who. Choose the picture${if (c.kind == com.jithish.jarvis.core.StudioKind.PLAN) " of your floor plan" else ""} and I'll build it." }
+            com.jithish.jarvis.core.StudioCommand.Open -> { openStudio(false); "The 3D studio, $who." }
+            is com.jithish.jarvis.core.StudioCommand.Change -> { val n = open.note; if (n == null || open.solid == null) "Open a model first, then I can change it." else { studio.change(c.look(n.look())); c.said } }
+            is com.jithish.jarvis.core.StudioCommand.Walk -> if (studioWalk(c.on)) (if (c.on) "You're inside. Tap to walk, and drag to look around." else "Back outside.") else "I can only walk inside a floor plan. Open one first."
+            is com.jithish.jarvis.core.StudioCommand.Apart -> { studioShow(apart = c.on); if (c.on) "Taking it apart." else "Back together." }
+            is com.jithish.jarvis.core.StudioCommand.Hologram -> { studioShow(solid = !c.on); if (c.on) "As a hologram." else "Solid again." }
+            com.jithish.jarvis.core.StudioCommand.Save -> { scope.launch { studio.save()?.let { f -> made(f); if (activityVisible) Shelf.share(context, f) else tell("Saved ${f.name} in Downloads.") } }; "Saving it as a 3D file." }
+        }
+    }
+
+    /** Says a line that isn't an answer to anything, and shows it. */
+    fun tell(line: String) {
+        if (_state.value.phase != Phase.Idle && _state.value.phase != Phase.Speaking) { _state.update { it.copy(notice = line) }; return }
+        configureVoice(); _state.update { it.copy(reply = line, notice = null) }
+        if (settings.value.speakReplies) speaker.speak(Speakable.of(line))
+    }
+
+    /** The last file JARVIS made, offered on the home screen until it's opened or put away. */
+    private val _file = MutableStateFlow<Shelf.Saved?>(null)
+    val file: StateFlow<Shelf.Saved?> = _file.asStateFlow()
+    fun made(f: Shelf.Saved?) { _file.value = f }
+
+    fun makePdf(call: ToolCall): String = runCatching {
+        val p = com.jithish.jarvis.core.Paper.of(call, settings.value.ownerName, java.time.ZonedDateTime.now())
+        if (p.body.isEmpty() && p.rows.isEmpty()) return "There was nothing to write in it yet. What should it say?"
+        val f = Shelf.save(context, p.fileName + ".pdf", "application/pdf", PdfMaker.make(p)); made(f)
+        android.util.Log.i("JarvisPdf", "made ${f.name}: ${f.bytes} bytes")
+        "Saved \"${f.name}\" in the phone's Downloads, in the JARVIS folder." + if (p.rows.isNotEmpty()) " The total is ${p.money(p.total)}." else ""
+    }.getOrElse { android.util.Log.w("JarvisPdf", "failed", it); "I couldn't save the PDF: ${it.message ?: it.javaClass.simpleName}." }
+
+    val missions = MissionDesk(context, store, com.jithish.jarvis.core.MissionRunner(brain, toolRunner, { Tools.specs(JarvisAccessibility.instance != null, true, pcSet(settings.value)) + apps.desk.specs(missionGoal) }, { q -> jarvis.systemPrompt(q) }, ask = { q -> ask(q) })) { m ->
+        scope.launch(Dispatchers.Main) {
+            missionNote(m)
+            // Waits for a gap, so it never talks over a conversation.
+            var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking) && waited < 60_000) { delay(500); waited += 500 }
+            addLine(false, m.report, "mission"); tell(m.report)
+        }
+    }
+
+    @Volatile private var missionGoal = ""
+    fun startMission(job: String): String {
+        val s = settings.value
+        if (s.keepPrivateOnPhone) PrivacyFilter(s.privateWords).reason(job)?.let { return "That looks private (it $it), so I didn't send it to the cloud. Missions need my cloud brain." }
+        missionGoal = job; val said = missions.start(job); if (activityVisible) _events.tryEmit(UiEvent.Missions); return said
+    }
+
+    private fun missionNote(m: com.jithish.jarvis.core.Mission) {
+        val nm = context.getSystemService(android.app.NotificationManager::class.java)
+        nm.createNotificationChannel(android.app.NotificationChannel("jarvis_missions", "Missions", android.app.NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null) })
+        val open = android.app.PendingIntent.getActivity(context, 12, Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_MISSIONS, true), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+        if (!activityVisible) runCatching { nm.notify(1207, android.app.Notification.Builder(context, "jarvis_missions").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(m.goal).setContentText(m.report).setStyle(android.app.Notification.BigTextStyle().bigText(m.report)).setContentIntent(open).setAutoCancel(true).build()) }
+    }
+
+    fun routineTool(call: ToolCall): String {
+        val all = RoutineAlarms.list()
+        return when (call.str("action").orEmpty().lowercase().take(4)) {
+            "list" -> if (all.isEmpty()) "There are no daily routines." else all.joinToString("; ") { "${it.when_} at ${it.clock}: ${it.ask}${if (it.on) "" else " (off)"}" }
+            "remo", "dele" -> { val w = call.str("ask").orEmpty().lowercase().split(Regex("\\W+")).filter { it.length > 3 }; val hit = all.filter { r -> w.isNotEmpty() && w.any { r.ask.lowercase().contains(it) } }
+                when (hit.size) { 0 -> "I couldn't find that routine."; 1 -> { RoutineAlarms.remove(context, hit[0].id); "Removed: ${hit[0].ask}." }; else -> "Which one? " + hit.joinToString("; ") { "${it.clock}: ${it.ask}" } } }
+            else -> com.jithish.jarvis.core.DailyRoutines.parse("${call.str("days").orEmpty().ifBlank { "every day" }.let { d -> if (Regex("every|weekday|weekend", RegexOption.IGNORE_CASE).containsMatchIn(d)) d.replace(Regex("^(weekdays|weekends)", RegexOption.IGNORE_CASE), "on $1") else "every $d" }} at ${call.str("time").orEmpty()}, ${call.str("ask").orEmpty()}", System.currentTimeMillis())?.let { RoutineAlarms.add(context, it) } ?: "Tell me the time and what to do, like every day at 8, tell me the weather."
+        }
+    }
+
+    /** A routine's time has come: do it, leave a note, and say it aloud unless the phone is on silent or in a call. */
+    fun runRoutine(r: com.jithish.jarvis.core.DailyRoutine) {
+        android.util.Log.i("JarvisRoutine", "running: ${r.ask}")
+        val awake = context.getSystemService(android.os.PowerManager::class.java).newWakeLock(android.os.PowerManager.PARTIAL_WAKE_LOCK, "jarvis:routine").apply { acquire(120_000) }
+        scope.launch {
+            try {
+                val plain = Regex("""^remind me\s*(?:to|that|about)?\s*(.+)$""", RegexOption.IGNORE_CASE).find(r.ask)?.groupValues?.get(1)
+                val text = if (plain != null) reminderLine(plain) else withContext(Dispatchers.Default) { withTimeoutOrNull(90_000) { jarvis.handle(r.ask, emptyList(), {}, {}).reply } ?: "I couldn't finish \"${r.ask}\" in time." }
+                RoutineAlarms.note(context, r, text); addLine(false, text, "routine, ${r.clock}")
+                val am = context.getSystemService(android.media.AudioManager::class.java)
+                if (am.ringerMode == android.media.AudioManager.RINGER_MODE_NORMAL && am.mode == android.media.AudioManager.MODE_NORMAL) {
+                    var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking) && waited < 30_000) { delay(500); waited += 500 }
+                    tell(text); var spoke = 0; while (spoke < 40_000 && (speaker.isSpeaking || spoke < 1500)) { delay(500); spoke += 500 }
+                }
+                android.util.Log.i("JarvisRoutine", "done: ${text.take(80)}")
+            } finally { runCatching { awake.release() } }
+        }
+    }
+
+    // ---------- 1.1.0: hands in the air ----------
+
+    fun allModels(): List<com.jithish.jarvis.core.Model> = Workshop.all
+
+    private val air = com.jithish.jarvis.core.AirHands()
+
+    /** Hands from the camera: pinch to grab the hologram, move to turn it, two hands to zoom. */
+    fun onAirHands(hands: List<com.jithish.jarvis.core.HandPose>) {
+        if (!workbenchOpen && !studioOpen) return
+        val moves = air.feed(hands)
+        if (moves.isEmpty()) return
+        scope.launch(Dispatchers.Main) {
+            var v = _workbench.value
+            for (m in moves) v = when (m) {
+                com.jithish.jarvis.core.AirMove.Grab -> v.copy(grabbed = true, spin = false)
+                com.jithish.jarvis.core.AirMove.Release -> v.copy(grabbed = false)
+                is com.jithish.jarvis.core.AirMove.Turn -> v.copy(airYaw = v.airYaw + m.dx * 6f, airPitch = (v.airPitch + m.dy * 4f).coerceIn(-1.2f, 1.2f))
+                is com.jithish.jarvis.core.AirMove.Zoom -> v.copy(airZoom = (v.airZoom * m.factor).coerceIn(0.4f, 3f))
+            }
+            _workbench.value = v
+        }
+    }
+
+    fun workbenchCommand(c: WorkshopCommand): String {
+        val v = _workbench.value
+        val models = allModels()
+        val i = models.indexOfFirst { it.id == v.modelId }.coerceAtLeast(0)
+        _workbench.value = when (c) {
+            WorkshopCommand.Open -> v
+            WorkshopCommand.Close -> v
+            WorkshopCommand.Explode -> v.copy(exploded = true)
+            WorkshopCommand.Assemble -> v.copy(exploded = false)
+            is WorkshopCommand.Show -> v.copy(modelId = c.model.id, exploded = false)
+            WorkshopCommand.Next -> v.copy(modelId = models[(i + 1) % models.size].id, exploded = false)
+            is WorkshopCommand.Spin -> v.copy(spin = c.on)
+            is WorkshopCommand.Turn -> v.copy(turn = v.turn + c.degrees, spin = false)
+            is WorkshopCommand.Zoom -> v.copy(zoom = (v.zoom * c.factor).coerceIn(0.5f, 2.6f))
+            WorkshopCommand.Reset -> WorkbenchView(modelId = v.modelId, resets = v.resets + 1)
+            is WorkshopCommand.Import -> v
+        }
+        // Said from another app or the lock screen: bring JARVIS to the front on the workbench.
+        if ((c == WorkshopCommand.Open || c is WorkshopCommand.Show) && !activityVisible) runCatching {
+            context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_WORKBENCH, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        }
+        when (c) {
+            is WorkshopCommand.Import -> openStudio(pick = true, kind = when (c.kind) { "plan" -> com.jithish.jarvis.core.StudioKind.PLAN; "photo" -> com.jithish.jarvis.core.StudioKind.PHOTO; else -> null })
+            WorkshopCommand.Open, is WorkshopCommand.Show -> _events.tryEmit(UiEvent.Workbench(true))
+            WorkshopCommand.Close -> _events.tryEmit(UiEvent.Workbench(false))
+            else -> {}
+        }
+        val model = models.firstOrNull { it.id == _workbench.value.modelId } ?: models.first()
+        return WorkshopCommand.reply(c, model, settings.value.addressAs)
+    }
+
+    fun onMotion(m: Motion) {
+        if (studioOpen && activityVisible) {
+            sounds.play(Sounds.Cue.Gesture)
+            if (m == Motion.Wave) studioShow(apart = !studioView.value.apart) else studioShow(solid = !studioView.value.solid)
+            return
+        }
+        // 0.9.0: in the workbench, a wave pulls the model apart or puts it back, a swipe changes the model.
+        if (workbenchOpen && activityVisible) {
+            sounds.play(Sounds.Cue.Gesture)
+            when (m) {
+                Motion.Wave -> workbenchCommand(if (_workbench.value.exploded) WorkshopCommand.Assemble else WorkshopCommand.Explode)
+                Motion.SwipeLeft -> workbenchCommand(WorkshopCommand.Next)
+                Motion.SwipeRight -> workbenchCommand(WorkshopCommand.Turn(90f))
+            }
+            return
+        }
+        val label = when (m) { Motion.Wave -> "Wave"; Motion.SwipeLeft -> "Next song"; Motion.SwipeRight -> "Previous song" }
+        android.util.Log.i("JarvisHands", "motion: $label")
+        _state.update { it.copy(sense = label) }
+        sounds.enabled = settings.value.sounds
+        when (m) {
+            Motion.Wave -> if (_state.value.confirm != null) answerConfirm(false) else wakeByHand(proof = false)
+            Motion.SwipeLeft, Motion.SwipeRight -> scope.launch {
+                sounds.play(Sounds.Cue.Gesture)
+                actions.run(ToolCall("hand", Tools.MEDIA, """{"action":"${if (m == Motion.SwipeLeft) "next" else "previous"}"}"""))
+            }
+        }
+        scope.launch { delay(1400); _state.update { if (it.sense == label) it.copy(sense = "") else it } }
+    }
+
+    @Volatile private var orbHiddenUntil = 0L
+
+    private val orbActions = object : FloatingOrb.Actions {
+        override fun onTap() = wakeByHand(proof = true)
+        override fun onDoubleTap() {
+            voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
+            if (JarvisAccessibility.instance != null) screenSense("what's this")
+            else { notice("Turn on screen access in JARVIS Settings so I can see your screen."); wakeByHand(proof = true) }
+        }
+        override fun onHide() {
+            orbHiddenUntil = android.os.SystemClock.elapsedRealtime() + 60 * 60_000L
+            sounds.play(Sounds.Cue.No)
+            postHeadsUp("The orb is hidden for an hour. Say \"Hey Jarvis\" any time.")
+        }
+        override fun onMoved(side: Int, height: Float) = settings.update { it.copy(orbSide = side, orbHeight = height) }
+    }
+
+    /** Shows the orb over other apps when it's wanted, and keeps it in step with JARVIS. */
+    private fun orbLoop() = scope.launch {
+        val power = context.getSystemService(android.os.PowerManager::class.java)
+        while (true) {
+            val s = settings.value
+            val want = s.floatingOrb && FloatingOrb.allowed(context) && !activityVisible && !voiceScreenVisible &&
+                power.isInteractive && !sensors.locked() && android.os.SystemClock.elapsedRealtime() > orbHiddenUntil
+            runCatching {
+                if (want && !FloatingOrb.isShown) FloatingOrb.show(context, s.orbSide, s.orbHeight, orbActions)
+                else if (!want && FloatingOrb.isShown) FloatingOrb.hide(context)
+                if (FloatingOrb.isShown) {
+                    val st = _state.value
+                    val m = if (s.moods) _mood.value else Mood.Morning
+                    val level = if (speaker.isSpeaking) _voiceLevel.value else st.level
+                    FloatingOrb.update(st.phase, level, m.color, m.accent, m.breathsPerMin, st.guarded)
+                }
+            }.onFailure { android.util.Log.w("JarvisOrb", "orb update failed", it) }
+            delay(if (FloatingOrb.isShown && _state.value.phase != Phase.Idle) 40 else if (FloatingOrb.isShown) 250 else 800)
+        }
+    }
+
+    /** Keeps the mood in step with the clock, and the proactive extras of 0.7. */
+    private fun lifeLoop() = scope.launch {
+        while (true) {
+            runCatching {
+                val now = java.time.ZonedDateTime.now()
+                _mood.value = Mood.at(now)
+                val s = settings.value
+                if (s.headsUps && s.proactive >= Proactive.VERY && s.lifeMemory) {
+                    // Birthdays of people JARVIS knows: once a day, from 8 am.
+                    if (now.hour >= 8 && store.get(BDAY_KEY) != now.toLocalDate().toString()) {
+                        store.put(BDAY_KEY, now.toLocalDate().toString())
+                        life.birthdays(now.toLocalDate()).forEach { (p, inDays) ->
+                            val who = if (p.relation.isNotBlank()) "${p.name} (${p.relation})" else p.name
+                            headsUp(com.jithish.jarvis.core.HeadsUp("bday-${p.name}-${now.toLocalDate()}",
+                                if (inDays == 0) "It's $who's birthday today. A call or a message would be lovely."
+                                else "Heads-up: $who's birthday is tomorrow."))
+                        }
+                    }
+                    // Routines JARVIS has noticed: offered once a day, at their usual hour.
+                    if (s.routineOffers && _state.value.phase == Phase.Idle) life.habitDue(now)?.let { h ->
+                        saveLife()
+                        pendingHabit = h to System.currentTimeMillis()
+                        val line = if (s.persona == "friend") "You usually ${h.label} around now. Want me to? Just say yes after \"Hey Jarvis\"."
+                            else "You usually ${h.label} around this time, ${s.addressAs.ifBlank { "sir" }}. Shall I? Say \"Hey Jarvis, yes\"."
+                        headsUp(com.jithish.jarvis.core.HeadsUp("habit-${h.key}-${now.toLocalDate()}", line))
+                    }
+                }
+            }
+            delay(60_000)
+        }
+    }
+
+    /** A gentle note when the phone is in use well after midnight, at most once a night. Never spoken. */
+    private fun nightNudge() {
+        val s = settings.value
+        if (!s.headsUps || s.proactive < Proactive.VERY || !s.moods) return
+        val now = java.time.ZonedDateTime.now()
+        if (now.hour !in 1..3) return
+        val night = now.toLocalDate().toString()
+        if (store.get(NIGHT_KEY) == night) return
+        store.put(NIGHT_KEY, night)
+        postHeadsUp(if (s.persona == "friend") "It's past ${now.hour} at night. I'm here if you need me, but your sleep matters too."
+            else "It's past ${now.hour} in the morning, ${s.addressAs.ifBlank { "sir" }}. I'll be here; sleep might serve you better.")
+    }
+
+    /** Starts or stops the background services that 0.7 settings need. Call it while the app is open. */
+    fun applyServices() {
+        val s = settings.value
+        val camera = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        if (s.handMotions && camera) com.jithish.jarvis.services.GestureWatchService.start(context)
+        else com.jithish.jarvis.services.GestureWatchService.stop(context)
+    }
+
+    init {
+        talk.forEach { addLine(it.user, it.text, it.note) }
+        // Show the newest look (0.5 Liquid Glass) once after updating; they can switch back in Settings.
+        if (!settings.value.lookUpgraded05) settings.update { it.copy(homeLook = "glass", lookUpgraded03 = true, lookUpgraded04 = true, lookUpgraded05 = true) }
+        watch()
+        voiceMeter()
+        glowLoop()
+        orbLoop()
+        lifeLoop()
+        // 0.7.0: friend manner, Tamil-English mixing and the always-there orb, once after updating.
+        if (!settings.value.upgraded07) settings.update { it.copy(persona = "friend", mirrorLanguage = true, floatingOrb = true, upgraded07 = true) }
+        // 0.8.0: voice-first JARVIS with the butler manner, once after updating; both can be switched back in Settings.
+        homeWatch()
+        if (!settings.value.upgraded08) settings.update { it.copy(homeLook = "voice", persona = "butler", quickTurns = true, upgraded08 = true) }
+        // 2.0.0: the new home for everyone, once; the other looks are still in Settings.
+        // 3.0.0: acting without asking is the new way of working; the one quick yes stays for paying and deleting.
+        if (!settings.value.upgraded30) settings.update { it.copy(askPay = true, askErase = true, askReach = false, liveAgent = true, learn = true, upgraded30 = true) }
+        if (!settings.value.upgraded20) settings.update { it.copy(homeLook = "voice", upgraded20 = true) }
+        runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(context, object : android.content.BroadcastReceiver() {
+                override fun onReceive(c: android.content.Context, i: Intent) {
+                    if (i.action == Intent.ACTION_USER_PRESENT) {
+                        // Unlocking proves it's the owner.
+                        voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
+                        runHeld()
+                        nightNudge()
+                        onUnlock()
+                    }
+                }
+            }, android.content.IntentFilter(Intent.ACTION_USER_PRESENT), androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+        }
+        scope.launch { delay(1500); speaker.warm() }
+    }
+
+    companion object {
+        private const val MEMORY_KEY = "memory_v1"
+        private const val LIFE_KEY = "life_v1"
+        private const val GONE_KEY = "memory_gone_v1"
+        private const val LENGTH_KEY = "answer_length_v1"
+        private const val LOOKBACK_KEY = "looked_back_at"
+        private const val TALK_KEY = "talk_v1"
+        private const val BDAY_KEY = "last_birthday_day"
+        private const val NIGHT_KEY = "last_night_nudge"
+        private const val BRIEF_KEY = "last_briefing_day"
+        private const val EVENING_KEY = "last_evening_day"
+        private const val UPDATE_KEY = "last_update_check"
+        private const val SEEN_CODE_KEY = "seen_version_code"
+        private const val SEEN_NAME_KEY = "seen_version_name"
+        private const val WATCHED_KEY = "update_watched_at"
+        /** Tools after which a conversation naturally carries on. */
+        private val TALK_TOOLS = setOf(
+            Tools.BRIEFING, Tools.WEATHER, Tools.CALENDAR, Tools.DEVICE, Tools.NOTIFICATIONS,
+            Tools.READ_SCREEN, Tools.TRANSLATE_SCREEN, Tools.REMEMBER, Tools.FORGET, Tools.TV, Tools.ABOUT_ME,
+            "workbench", Tools.WEB_LOOKUP, Tools.READ_FILE,
+        )
+    }
+}
+
+/** Understands a spoken yes or no, in English or Tamil. */
+object YesNo {
+    private val yes = listOf("yes", "yeah", "yep", "yup", "ok", "okay", "sure", "do it", "go ahead", "call", "send", "confirm",
+        "ஆமா", "ஆம்", "சரி", "செய்", "aama", "seri", "sari")
+    private val no = listOf("no", "nope", "don't", "do not", "cancel", "stop", "wait", "not now", "வேண்டாம்", "இல்லை", "venam", "vendam", "illa")
+
+    fun parse(text: String): Boolean? {
+        val t = " " + text.lowercase().replace(Regex("""[^\p{L}\p{M}\p{N} ']"""), " ") + " "
+        val saysNo = no.any { t.contains(" $it ") || (it.any { c -> c in '\u0B80'..'\u0BFF' } && t.contains(it)) }
+        if (saysNo) return false
+        val saysYes = yes.any { t.contains(" $it ") || (it.any { c -> c in '\u0B80'..'\u0BFF' } && t.contains(it)) }
+        return if (saysYes) true else null
+    }
+}

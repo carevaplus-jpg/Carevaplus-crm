@@ -1,0 +1,235 @@
+# JARVIS 3.0.0
+
+A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
+thinks with big open models on free cloud services, acts on the phone, and remembers you
+privately. Personal use only.
+
+## New in 3.0.0: it does what you say, works your TV and your apps, and knows you
+
+- **No more "I'm afraid".** Orders in English, Tamil and mixed are understood on the phone and done at once, with no
+  brain and no wait. Anything else goes to the brain with the few tools that fit; an excuse instead of an action is sent
+  back to work, and every result is checked. If something can't be done, it says the real reason and the next step.
+- **Acts without asking.** Messages are sent and calls ring as soon as you say so. One quick yes stays for paying and for
+  deleting for good, each with its own switch under Check-up. Text it reads on a screen, in a message or in a connected
+  app never starts anything; only your own words do. Passwords, card numbers and one-time codes stay yours to type.
+- **The TV.** One page with a remote, a one-tap test that names the fault and fixes what it can, and the pairing code.
+  It finds the TV again when the router gives it a new address, wakes it, and falls back between Sony's Simple IP
+  control, the Google TV remote and Sony's older web control.
+- **Connections.** Calendar (the phone's own), Gemini, ElevenLabs and Figma with a free key, Canva with a sign-in through
+  your own Canva developer app, Claude, ChatGPT and Adobe through their apps on the screen, and any service with an MCP address. Each card
+  says how it works, what it needs, and whether it works right now.
+- **Knows you.** Picks up what you say about yourself, your people and how you like things done. A page shows all of it;
+  change, confirm or delete any line. Kept encrypted on the phone; health, money, faith and politics are never kept.
+- **Later.** "Turn off the TV in 20 minutes" is done by itself.
+- **A voice mix-up blocks nothing ordinary.** On an unlocked phone Voice ID stops nothing; "that was me" teaches it.
+- **Check-up.** Everything JARVIS needs, what's missing, and the button that puts it right.
+- **A new icon**, also in one colour for tinted icons.
+- Tested on emulators with stand-ins for the TV, the brain and a connected service. A real TV, WhatsApp, Canva's sign-in
+  and the other apps need the real phone.
+
+## New in 2.0.0: 3D studio, missions, routines, and a new look on every screen
+
+- **3D studio.** One tap from the home screen, or "make my floor 3D". Choose a picture or take one. A floor plan
+  (a scan, a sketch, a blueprint or a tilted phone photo) becomes solid walls and floors you can walk inside; a photo
+  gets real depth, read on the phone; a logo is raised into a solid. It always ends in a model or says what was wrong
+  with the picture and what to try. Change it by hand or by talking ("taller walls", "add another floor", "make the
+  walls blue", "walk inside", "take it apart"). Saves as a .glb file in Downloads/JARVIS that other 3D apps open.
+- **Missions.** Give JARVIS a big job. It writes a plan, works through the steps with its tools, checks the result and
+  reports, and you can watch or stop it.
+- **Daily routines.** "Every morning at 8, tell me the weather and my day." It runs at that time and speaks up.
+- **PDF documents.** Letters, notes and quotations with sums worked out, saved in Downloads/JARVIS and ready to share.
+- **A stronger engine.** When a brain is slow or fails, another one is asked at the same time and the first answer
+  wins. Look-ups that don't depend on each other run together. The conversation is kept when JARVIS restarts.
+- **The new look.** A living 3D core, deep glass and light on every screen, the reminder, the floating orb and the
+  live bar. Updates build the core in light, step by step; Android's own "Update?" question can't be restyled.
+- Tested on the emulator with a stand-in brain. Speed, the camera and air pinch need a real phone.
+
+## New in 1.2.0: updates that finish, and TVs without Sony's web control
+
+- **Updates always finish.** In 1.0 and 1.1 the update ran inside the Settings screen, so scrolling the Updates card away or leaving Settings stopped it right after the download: nothing installed and the card stayed on "Working on it" until JARVIS was restarted. The update now runs on its own, keeps Android's "Update?" screen for an **Install now** button, and always ends on Install now, Try again or a clear reason.
+- **More ways to reach a TV.** Newer Sony Google TVs have no Sony web control (their IP control menu has only Simple IP control and Control4). JARVIS now tries, in order: Sony web control (4-digit PIN), **Sony Simple IP control** (TCP 20060, no pairing: power, volume, mute, inputs, remote keys) and the **Google TV remote** (the service Google's phone app uses: TLS on 6467 to pair with a 6-character code on the TV, then 6466 for keys, power, volume and opening apps).
+- **The right box.** The search reads each answering device's maker and model, and also listens for Google TVs announcing themselves, so a set-top box isn't mistaken for the TV. With several, you tap or say which.
+- **Typed codes.** The TV's code can be typed under Find and pair my TV as well as said.
+- Tested against stand-in TVs for each protocol (unit tests and the emulator); not yet on a real TV.
+
+## New in 1.1.0: live sessions, like Skydive on a Mac
+
+- **Live session.** Turn on the "JARVIS Live" Quick Settings tile (or say "start a live
+  session") and JARVIS listens all the time: just talk, no wake word between requests. It keeps
+  listening while it works in your apps, so you can add "no, the other Ravi" mid-job. Updates
+  are spoken only when you're not talking; while you talk they go on the bar. The session ends
+  when you say "that's all", tap End, or after 10 quiet minutes.
+- **Reflexes.** "Stop", "hold on", "carry on", "go back", "go home", "scroll down/up" and "what
+  did you do?" act at once on the phone, with no wait for the brain.
+- **Eyes on the free brain.** When an app shows little text (a game, a map, a web page), JARVIS
+  also sends a picture of the screen to your free vision model.
+- **Hands in the air.** On the workbench, pinch your thumb and finger in front of the camera to
+  grab the hologram, move your hand to turn it, and pinch with both hands and spread them to
+  zoom. The HANDS chip turns the camera on; nothing from it leaves the phone.
+- **Pictures into holograms.** IMPORT on the workbench, or "make my floor 3D", opens your
+  photos. A floor plan becomes 3D walls you can turn and pull apart; any other photo becomes a
+  glowing 3D relief. JARVIS guesses which from the picture when you don't say.
+- **The TV sets itself up.** Ask for anything on the TV before it's set up, or say "set up my
+  TV", and JARVIS finds your Sony TV on the Wi-Fi and asks it to pair. The TV shows a 4-digit
+  code; say it and you're done. No pre-shared key to type.
+- **Tries instead of refusing.** Anything on the phone with no tool of its own goes to the live
+  agent, which does it in the apps.
+
+## New in 1.0.0: live agent, like a phone version of Skydive
+
+- **JARVIS works your apps while you talk.** Ask for a job ("message Ravi on WhatsApp that I'm
+  running late", "turn on the hotspot", "add milk to my list in Keep") and JARVIS does it step
+  by step: it reads the screen, taps, types, scrolls and opens apps, then looks again, until the
+  job is done. It says short updates as it goes and flashes a ring where it's about to tap.
+- **You stay in charge.** A bar at the bottom shows each step with Stop. "Hey Jarvis, stop" stops
+  it too, and anything else you say mid-job ("no, the other Ravi") is passed to it. It always
+  asks (bar buttons or a spoken yes) before a tap that sends, pays, buys, orders, deletes, posts,
+  shares, calls, books or installs, and before pressing enter after typing. It never types into
+  password boxes, card numbers or codes. It gives up after 25 steps or when the screen stops
+  changing.
+- **Free brain by default.** Jobs use your free keys (Groq, Cerebras...) or your OpenJarvis
+  server, reading the screen as a numbered list.
+- **GPT-6.3 Astra for hard jobs (optional, paid).** Add an OpenAI API key and JARVIS sends hard
+  jobs (or every job) to OpenAI's GPT-6.3 Astra through the Responses API, with a low-detail
+  picture of the screen as well. Launch price $8 per million tokens in and $40 out, roughly
+  2 to 6 US cents a step. Settings shows a running estimate. An API key is billed separately
+  from a ChatGPT plan.
+- Built from scratch for JARVIS; no code from Skydive, Joyride or Open Skydive is used.
+
+## New in 0.9.0: the workbench, reminders and a desk window
+
+- **Hologram workbench.** "Open the workshop" (or the WORKBENCH chip on the voice screen) shows a
+  glowing disc table with a floating wireframe model, in the style of the film's workshop, with
+  five original models (quad drone, engine, arm brace, globe, reactor core). Drag to turn, pinch
+  to zoom, double-tap or say "take it apart" to pull it into labelled parts, "put it back",
+  "next", "spin", "zoom in", "show me the engine". A wave pulls it apart; swipes turn it.
+- **Ringing reminders.** "Remind me at 6 pm to call Ravi" or "in 20 minutes". At the time the
+  phone wakes, JARVIS says what it's for, then it rings like an alarm until Done or Snooze
+  (10 minutes). They survive a restart. Listed in Settings, with Remove.
+- **Photos and PDFs.** "Find the electricity bill" then "read it": photos and the first three
+  pages of a PDF go to the vision brain, which says what it is and reads out names, dates and
+  amounts.
+- **Live web answers.** Scores, news, prices and anything recent, from Groq's web search with
+  your free Groq key.
+- **Guide mode.** Ask "how do I turn on hotspot?" and JARVIS puts a glowing ring around the
+  next thing to tap, with a short instruction, instead of tapping it. Turn on in Settings.
+- **PC Link 0.9 and JARVIS Desk.** PC Link can now find and open files (never programs), type
+  into the window in front, read the clipboard and say which window is in front. "Start JARVIS
+  Desk" adds a Ctrl+/ window on Windows that knows which window you're in, can use your
+  clipboard, thinks with OpenJarvis or Groq, and keeps your last 30 questions on that computer.
+  Neither has been run on a real Windows computer yet.
+
+## New in 0.8.0: voice first, with your own OpenJarvis brain
+
+- **Voice screen (the new default):** only an original arc-reactor orb on a dark screen. Tap anywhere to talk, tap again to cut in while JARVIS speaks, double-tap for the conversation, hold for Settings. The core pulses with JARVIS's real voice, the rings brighten with yours and spin up while it thinks. "Hey Jarvis" over the lock screen shows the same screen and closes itself after 7 quiet seconds.
+- **Faster answers:** quick turn-taking (the recognizer waits 0.9 s of silence, not 1.4 s), the connection to the brain is opened while you're still talking, the first clause of a reply is spoken as soon as it arrives instead of waiting for the full sentence, and short lines like "Yes, sir?" are made into sound ahead of time so they play instantly.
+- **OpenJarvis as the brain** ([openjarvis.stanford.edu](https://openjarvis.stanford.edu/)): Settings › Brain · your OpenJarvis server. Type the computer's address, tap Test and connect: JARVIS lists the server's models, uses it first and falls back to the free cloud services when the computer is off (it gives up on the server after 1.5 s). Plain http is allowed only for home Wi-Fi and Tailscale addresses. See `OPENJARVIS.md`.
+- **Plug-in voices:** Phone voice, On the phone (Kokoro George and friends, Piper Alan; free, offline), ElevenLabs (your key and the ID of a voice in your account; streamed with the fastest model, `eleven_flash_v2_5`) or My voice server (any OpenAI-style `/v1/audio/speech`, e.g. Kokoro next to OpenJarvis). Cloud voices stream raw sound and play while it arrives; if one fails, that sentence is spoken by the phone instead. Test the voice shows the time to first sound.
+- **Butler manner by default again**, with voice-first replies: the answer in the first few words, usually one sentence, no lists or links read out, a single dry remark at most. All lines are our own; nothing is quoted from any film.
+- **Speaks up when things arrive:** "Sir, Priya is calling." and "Sir, a WhatsApp from Ravi." (needs notification access). Several messages at once become one line. On a locked phone only the sender is said; the message itself is read only if you turn that on and the phone is unlocked. Bank and payment apps and anything that looks like a code are never read out. Quiet when the phone is on silent or in a call.
+- **Across the phone:** new tools `find_files`, `read_file` and `open_file` ("find my power bill", "read my notes file"); with "Files on this phone" (Android's All files access) JARVIS searches Download, Documents, DCIM, Pictures, Movies, Music, Recordings and WhatsApp media; without it, only what the phone's media library lists. After each screen action (tap, scroll, type) JARVIS gets back what the screen shows now, so it can carry a longer task step by step. Taps on send, pay, delete and similar, and all typing, still wait for your yes.
+- **Your own JARVIS voice:** an original British voice designed in your ElevenLabs account on Dec 21 ("JARVIS (original)", your pick of three) is preset as the ElevenLabs voice: choose ElevenLabs in Settings › The voice and paste an API key from the same account. It is not a copy of any actor's voice.
+- **Double clap to wake:** two quick claps (0.15 to 0.7 s apart, quiet in between) wake JARVIS like "Hey Jarvis" does, from the same microphone. Speech, music and long sounds don't count. Tested on a computer with synthetic claps, single claps, far-apart claps and voice-like sounds.
+- **"Daddy's home":** say "I'm home" or "Daddy's home", or just arrive: when the phone joins Wi-Fi after 30+ minutes away and your TV, computer or OpenJarvis server answers on it, JARVIS welcomes you with missed calls, who messaged, what's next on the calendar, and switches the Sony TV on (optional). Once every 3 hours at most; a note instead of speech when the phone is on silent.
+- **Fixed:** Android blocks plain http by default, which would have stopped the 0.7 Sony TV and PC Link controls on a real phone. A network setting now allows it, and the app itself only uses plain http for home-network addresses.
+
+## New in 0.7.0: alive and always on
+
+- **Always-there orb:** a small living orb floats over any app (needs "Display over other apps"). It breathes in the colour of the hour, brightens while listening, spins while thinking and ripples with the voice. Tap to talk, double-tap for "what's this?", drag it anywhere (it settles at the edge), hold it to hide it for an hour.
+- **Real memory, on the phone:** people (who they are, a note, birthdays), past conversations ("what did I say about the plumber?") and routines JARVIS notices (the same request around the same hour on 3+ days). New tools `remember_person` and `recall_memory`; only the few relevant lines go with each question; private messages are never kept. Memory screen shows and forgets each part.
+- **Friend talk in Tamil and English:** the friend manner is the default after updating (Butler is one tap away). Replies follow the owner's mix: Tamil script for Tamil, English for English, Tanglish in English letters for mixed speech. Sentences that mix Tamil script and English are spoken in parts by the right voices. On Android 14+ the recognizer is asked to follow Tamil-English switches mid-sentence.
+- **Screen sense:** "Hey Jarvis, what's this?" (or double-tap the orb) reads the screen's text and, on Android 11+, takes a picture of it through the accessibility permission for the vision brain: explains it, spots scams, translates. Only when asked; JARVIS's own glow and orb are hidden for the picture; it never acts on the screen without the owner's yes. Inside JARVIS, "what's this?" still opens the camera.
+- **Voice ID:** a 30 MB speaker model (3D-Speaker CAM++, downloaded on request, SHA-256 checked) learns the owner's voice from five "Hey Jarvis" samples. Each "Hey Jarvis" is checked on the phone; when it isn't the owner, JARVIS still chats but keeps messages, notifications, calendar, memory, the screen, the TV and the computer to itself until the phone is unlocked. Only a fingerprint is kept, encrypted. Tested on a computer with 11 synthetic voices: no wrong matches in 660 tries.
+- **Wave and swipe:** with the screen on, the front camera watches for a wave (wake JARVIS) and a hand swipe (next or previous song). Runs as a camera service that pauses when the screen is off or JARVIS's own camera screen is open. Off by default.
+- **Moods through the day:** brisk in the morning, warm in the evening, calm and softer at night: voice pace and loudness, the orb's colour and breathing, and one line of the manner. The home orb drifts gently and a quiet line under it changes every few seconds, so JARVIS never looks frozen.
+- **Your devices:** Sony TV through Sony's own IP control (no app on the TV; power, volume, mute, remote keys, open apps; Home brings up Aurora Home). Windows through **JARVIS PC Link** (`pc-link/`, a small PowerShell program the owner runs): lock, sleep, shutdown or restart (asked first on the phone, 30-second delay), volume and media keys, open a web page or a Start-menu app, search, show desktop, screenshot, battery, show a message. Home-network addresses only, each with its own code.
+- **More proactive:** birthday heads-ups from memory, the day before and on the day; a routine offered once a day at its usual hour (say "Hey Jarvis, yes" and it runs); a quiet text note if the phone is still in use after 1 am.
+- **Fixed:** the 0.6 "invisible glow" on the emulator was Android's Settings app hiding all overlays (it does that for security). The glow now draws without blur filters too.
+
+## New in 0.6.0: mic fix, proactive, self-update, Siri-style glow
+
+- **"Hey Jarvis" microphone fix:** if the phone gives JARVIS pure silence, it tries six microphone inputs in turn and remembers the one that works. It reopens the microphone each time you open JARVIS (Android only lets an app start hearing while it's open), and Settings › Test "Hey Jarvis" now shows the input in use, whether another app is recording, and a **Fix microphone** button. The mic meter is on a decibel scale, so quiet speech shows.
+- **Very proactive (default):** the morning briefing on your first unlock after 5 am, a look at tomorrow on the first unlock after 7 pm, a heads-up 30 minutes before events (as well as 10), a rain warning, and a reminder to charge at night. Quiet when the phone is on silent. Settings › How JARVIS acts on its own: Quiet, Normal or Very proactive.
+- **Updates itself:** every 6 hours JARVIS reads `jarvis/update.json` on the `jarvis-updates` branch, downloads a newer signed APK from this repository's GitHub releases (by itself on Wi-Fi), checks its SHA-256 and installs it with Android's installer. The first update asks for one tap; after that Android 12+ can update it quietly. Settings › Updates has Check now.
+- **Siri-style glow:** while JARVIS listens, thinks or talks over another app, bands of colour flow round the screen edge and swell with the voice, with a small glass caption. Our own drawing. Needs "Display over other apps"; on a locked phone the full voice screen opens as before.
+
+## New in 0.5.0: Liquid Glass
+
+- **An Apple-style look in the manner of iOS 26 Liquid Glass** (the new default; Settings › Look switches back): clear glass panels with light rims and a sheen, a moving colour wallpaper behind them, big bold titles, springy buttons and a floating glass bar.
+- **A glowing colour edge round the screen** while JARVIS listens, thinks or talks, swelling with its voice.
+- **A glass orb** with colours swirling inside in place of the reactor.
+- **Face-scan style animation** when the app opens and when "Hey Jarvis" lights the locked screen. It's an animation only, not a face lock.
+- All drawn in code: no Apple icons, sounds or artwork.
+
+## New in 0.4.0: voice first
+
+- **A natural neural voice on the phone.** Settings › JARVIS's voice: download Alan (British, 67 MB, instant on any phone) or the studio pack (four British men: George, Lewis, Daniel, Fable; 132 MB; the most human-sounding, needs a quicker phone). Both run on the phone with sherpa-onnx, offline, with no limits. Tamil keeps the phone's Tamil voice. The app shows how fast the voice runs on your phone.
+- **The HUD moves with the real sound** of JARVIS's voice, not a fake pulse.
+- **"Hey Jarvis" with the screen off or locked.** It keeps listening in the dark and lights the screen with the voice mode over the lock screen. Anything that opens apps or reads messages still waits for you to unlock. A switched-off phone can't listen; after a restart, a notification asks for one tap.
+- **God mode**: a full-screen voice interface with an energy field, a 96-bar sound ring, counter-rotating rings and a reactor heart. Typing hides behind a keyboard button, because talking comes first.
+
+## New in 0.3.0: closer to the film JARVIS
+
+- **Butler manner.** Calm, precise and dryly witty, in British English, calling you "sir" now and then (change it in Settings, or switch back to the friendly manner). All lines are original.
+- **"Yes, sir?"** JARVIS answers out loud when woken, then listens (or just chimes, if you prefer).
+- **Status briefings.** "Status report", "brief me" or "good morning" gives the time, weather, battery, today's calendar, waiting notifications and your next alarm, made on the phone. The first talk of the morning gets one automatically.
+- **Heads-ups.** JARVIS speaks up when the battery reaches 20, 10 and 5 percent, when it's fully charged, and 10 minutes before a calendar event. It stays quiet when the phone is on silent, and hides event names while the phone is locked.
+- **Arc HUD.** A new home screen: a reactor-style core with rings that follow your voice, sweep while thinking and ripple while talking, a battery arc, and live readouts for time, power, weather and agenda. A short start-up readout plays when JARVIS opens.
+- **Talk like a conversation.** After each answer JARVIS listens for a few seconds, so you can carry on without saying its name. Say "Hey Jarvis" while it's talking to interrupt it.
+- **More phone control.** Play, pause and skip music, set the volume, lock the phone, take a screenshot, Do Not Disturb, and the Wi-Fi, Bluetooth and internet panels.
+- **Weather** from Open-Meteo, free with no key, for your rough location or a city you type.
+
+What a phone can't do: there are no suits, house systems or real projected holograms to run (the pyramid view needs a plastic prism), the voice is a phone voice rather than any actor's, and calls, messages and anything that sends, pays or deletes still wait for your yes.
+
+## What's inside
+
+| Part | How it works |
+| --- | --- |
+| Wake word | openWakeWord's "hey jarvis" model, running on the phone in a foreground service. Audio never leaves the phone until it hears its name. |
+| Listening | Android's speech recognizer, on-device when the phone supports it. English (India) or Tamil. |
+| Brain | OpenAI-style chat with tools. Groq (gpt-oss-120b, Qwen, gpt-oss-20b) first, then Cerebras, OpenRouter and NVIDIA free tiers; your own model (e.g. on Modal) optional. When one free limit runs out, the next one takes over. |
+| Speaking | The phone's own voices, Tamil or English per sentence, starting on the first sentence while the rest streams. |
+| Actions | Open apps, call and message (always after your yes), alarms, timers, search, maps, music, flashlight, notifications, battery, and with Screen access: read, translate, tap, scroll and type. |
+| Memory | Facts you tell it, encrypted with the Android Keystore. See and delete them in Settings › Memory. |
+| 3D hologram | A real 3D point-cloud core with orbit rings, drawn in Compose. Full-screen view, plus a pyramid view (four copies) for a clear plastic phone hologram pyramid. |
+| Camera vision | Back camera photo (max 1024 px JPEG) sent to Groq's free vision model `qwen/qwen3.8-27b`, or your own model. Say "what do you see" or tap the eye button. |
+| Hand gestures | Google MediaPipe Gesture Recognizer on the front camera, on the phone: thumbs up = yes, thumbs down = no, open palm = stop, point up = talk, victory = camera. A thumb only answers a question that is on screen. |
+| Eye control | MediaPipe Face Landmarker blendshapes: look up or down and hold to scroll, close both eyes about a second to talk. |
+| Offline brain | Optional, off by default. llama.cpp built into the app; downloads Qwen2.5 0.5B (0.49 GB) or 1.5B (1.12 GB) from Qwen's Hugging Face page only when you tap Download. Used when the cloud can't answer, and for private questions. |
+| Sounds | Chimes and haptic taps made in code; voice speed and pitch in Settings. |
+| Privacy | Passwords, codes, bank, card and Aadhaar numbers and your own health or money are never sent to the cloud. While the phone is locked it won't read notifications or make calls. |
+
+## Set up on the phone
+
+1. Install the APK (allow installs from your file manager or browser when Android asks).
+2. Open JARVIS › Settings › Brain › Groq › **Get free key**, make a key, paste it, tap **Test my brain**.
+   Backups (Cerebras, OpenRouter, NVIDIA) are optional but give more free questions a day.
+3. Tap the orb and allow the microphone.
+4. Settings › Hey Jarvis › turn it on. Then under "What I can reach", allow Contacts, Phone calls,
+   Notification access, Screen access, Display over other apps and Keep running as you like.
+   For Notification and Screen access, Android may first ask you to open App info › ⋮ › Allow restricted settings.
+5. Optional: Quick Settings › edit › add the "Talk to JARVIS" tile.
+
+## Build
+
+- `core/` is plain Kotlin and runs its tests anywhere: `cd core && gradle test`.
+- `android/` is the app. GitHub Actions (`.github/workflows/jarvis.yml`) builds it and puts the
+  unsigned APK on the `claude/jarvis-app-build` branch. It is signed with the owner's JARVIS key
+  outside the build, so every update installs over the last one.
+
+- llama.cpp is fetched by the workflow at a fixed commit into `android/third_party/` and built with the NDK.
+  `native-test/` runs the same C++ on a computer with the real small model.
+
+## Limits
+
+- Hands and eyes run only while the JARVIS screen is open (Android doesn't let apps use the camera in the background), and use extra battery.
+- The offline models are small: fine for short answers, much weaker than the cloud brain, and weak at Tamil.
+- Photos you ask about go to Groq (or your own model) to be read.
+
+## Credits
+
+Hands and eyes: [MediaPipe](https://ai.google.dev/edge/mediapipe) models by Google (Apache 2.0).
+Offline brain: [llama.cpp](https://github.com/ggml-org/llama.cpp) (MIT) and Qwen2.5 models (Apache 2.0).
+Depth in photos: [MiDaS v2.1 small](https://github.com/isl-org/MiDaS) by Intel ISL (MIT).
+Wake word: [openWakeWord](https://github.com/dscripka/openWakeWord) by David Scripka. Code Apache 2.0;
+pre-trained models CC BY-NC-SA 4.0 (non-commercial).

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JARVIS</string>
+    <string name="tile_label">Talk to JARVIS</string>
+    <string name="accessibility_description">Lets JARVIS read and look at your screen when you ask (for example &quot;what&apos;s this?&quot; or to translate it), and tap, scroll or type for you when you ask. It only looks when you ask, and what it reads never starts anything by itself. Paying and deleting for good wait for your quick yes. JARVIS never reads password boxes.</string>
+</resources>

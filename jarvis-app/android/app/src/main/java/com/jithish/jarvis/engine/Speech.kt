@@ -1,0 +1,266 @@
+package com.jithish.jarvis.engine
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
+import com.jithish.jarvis.core.Lang
+import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
+
+/**
+ * Listening: Android's speech recognizer, on the phone when the phone supports it,
+ * otherwise the phone's normal recognizer. Must be used on the main thread.
+ */
+class Listener(private val context: Context) {
+    interface Callback {
+        fun onReady() {}
+        fun onLevel(level: Float) {}
+        fun onPartial(text: String) {}
+        fun onFinal(text: String)
+        fun onError(message: String, code: Int)
+    }
+
+    private var recognizer: SpeechRecognizer? = null
+    private var usingOnDevice = false
+
+    val available: Boolean get() = SpeechRecognizer.isRecognitionAvailable(context)
+
+    /** 0.7.0: hear Tamil and English together and follow a switch mid-sentence (Android 14+ recognizers that support it). */
+    var bothLanguages = false
+
+    /** 0.8.0: shorter pauses before the question counts as finished, so answers start sooner. */
+    var quickTurns = false
+
+    fun start(language: String, preferOnDevice: Boolean, callback: Callback, shortAnswer: Boolean = false) {
+        stop()
+        val onDevice = preferOnDevice && Build.VERSION.SDK_INT >= 31 &&
+            runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
+        val r = if (onDevice) SpeechRecognizer.createOnDeviceSpeechRecognizer(context) else SpeechRecognizer.createSpeechRecognizer(context)
+        usingOnDevice = onDevice
+        recognizer = r
+        r.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) = callback.onReady()
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) = callback.onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) {
+                // The phone's own recognizer may not have this language: try the normal one once.
+                if (usingOnDevice && (error == ERROR_LANGUAGE_NOT_SUPPORTED || error == ERROR_LANGUAGE_UNAVAILABLE || error == SpeechRecognizer.ERROR_CLIENT)) {
+                    start(language, false, callback, shortAnswer)
+                    return
+                }
+                callback.onError(describe(error), error)
+            }
+            override fun onResults(results: Bundle?) {
+                val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                if (text.isBlank()) callback.onError("I didn't catch that.", SpeechRecognizer.ERROR_NO_MATCH) else callback.onFinal(text)
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
+                    if (it.isNotBlank()) callback.onPartial(it)
+                }
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, language)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, language)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, context.packageName)
+            val (complete, possibly) = com.jithish.jarvis.core.VoiceFirst.silenceMillis(quickTurns, shortAnswer)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, complete)
+            putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, possibly)
+            if (bothLanguages && Build.VERSION.SDK_INT >= 34) {
+                val both = arrayListOf("en-IN", "ta-IN")
+                putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true)
+                putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_DETECTION_ALLOWED_LANGUAGES, both)
+                putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_SWITCH, RecognizerIntent.LANGUAGE_SWITCH_BALANCED)
+                putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES, both)
+            }
+        }
+        runCatching { r.startListening(intent) }.onFailure { callback.onError("Listening couldn't start.", -1) }
+    }
+
+    fun stop() {
+        recognizer?.let { r ->
+            runCatching { r.cancel() }
+            runCatching { r.destroy() }
+        }
+        recognizer = null
+    }
+
+    private fun describe(code: Int) = when (code) {
+        SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "I didn't catch that."
+        SpeechRecognizer.ERROR_AUDIO -> "The microphone isn't available right now."
+        SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "I need microphone permission."
+        SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT, SpeechRecognizer.ERROR_SERVER -> "Listening needs a connection right now."
+        SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "The phone's listener is busy. Try again."
+        else -> "Listening stopped (code $code)."
+    }
+
+    companion object {
+        private const val ERROR_LANGUAGE_NOT_SUPPORTED = 12
+        private const val ERROR_LANGUAGE_UNAVAILABLE = 13
+    }
+}
+
+/**
+ * Speaking. English goes to JARVIS's neural voice when one is downloaded (0.4.0); Tamil, and
+ * everything when no neural voice is chosen, uses the phone's own voices.
+ */
+class Speaker(
+    context: Context,
+    private val onIdle: () -> Unit,
+    private val neuralChoice: () -> NeuralChoice? = { null },
+    onSpeed: (String) -> Unit = {},
+    /** 0.8.0: when a cloud voice is chosen, builds its request for a piece of text; null means no cloud voice. */
+    private val cloudRequest: () -> ((String) -> com.jithish.jarvis.core.SpeechRequest?)? = { null },
+    onCloudProblem: (String) -> Unit = {},
+) {
+    private val neural = NeuralSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakPhone(it) }, onSpeed = onSpeed)
+    private val cloud = CloudSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakLocal(it) }, onProblem = onCloudProblem)
+
+    /** How long the cloud voice took to start, for Settings; -1 when not measured. */
+    val cloudFirstSoundMs: Long get() = cloud.lastFirstSoundMs
+    private val startedAt = android.os.SystemClock.elapsedRealtime()
+    private var ready = false
+    private val pending = AtomicInteger(0)
+    private val counter = AtomicInteger(0)
+    private var rate = 1.0f
+    private var pitch = 1.0f
+    private var voiceEn: String = ""
+    private var voiceTa: String = ""
+    private var british = false
+    private var britishVoice: Voice? = null
+    /** 0.7.0: loudness from the hour's mood, 0 to 1. */
+    private var volume = 1f
+    private val progress = object : UtteranceProgressListener() {
+        override fun onStart(utteranceId: String?) {}
+        override fun onDone(utteranceId: String?) { if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() } }
+        @Deprecated("Deprecated in Java")
+        override fun onError(utteranceId: String?) { onDone(utteranceId) }
+        override fun onError(utteranceId: String?, errorCode: Int) { onDone(utteranceId) }
+        override fun onStop(utteranceId: String?, interrupted: Boolean) { pending.set(0); idleIfDone() }
+    }
+
+    private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status -> onInit(status) }
+
+    private fun onInit(status: Int) {
+        ready = status == TextToSpeech.SUCCESS
+        if (ready) tts.setOnUtteranceProgressListener(progress)
+    }
+
+    val isSpeaking: Boolean get() = pending.get() > 0 || neural.isSpeaking || cloud.isSpeaking
+
+    private fun idleIfDone() { if (!isSpeaking) onIdle() }
+
+    /** How loud JARVIS is right now, 0 to 1, for the HUD. The phone's own voice gives no level, so it's imitated. */
+    fun level(): Float {
+        if (cloud.isSpeaking) return cloud.level
+        if (neural.isSpeaking) return neural.level
+        if (pending.get() <= 0) return 0f
+        val t = (android.os.SystemClock.elapsedRealtime() - startedAt) / 1000.0
+        val v = 0.42 + 0.22 * kotlin.math.sin(t * 13.0) + 0.14 * kotlin.math.sin(t * 7.3 + 1.0) + 0.1 * kotlin.math.sin(t * 29.0)
+        return v.toFloat().coerceIn(0f, 1f)
+    }
+
+    /** True when English replies will use a downloaded neural voice. */
+    val neuralActive: Boolean get() = neuralChoice() != null
+
+    /** Loads the neural voice in the background so the first answer starts quickly. */
+    fun warm() { neuralChoice()?.let { neural.warm(it) } }
+
+    /** 0.8.0: makes short lines into sound ahead of time, so "Yes, sir?" plays the instant JARVIS wakes. */
+    fun prepare(lines: List<String>) { neuralChoice()?.let { neural.prepare(lines, it, rate) } }
+
+    fun configure(rate: Float, voiceEn: String, voiceTa: String, pitch: Float = 1.0f, british: Boolean = false, volume: Float = 1f) {
+        this.rate = rate; this.voiceEn = voiceEn; this.voiceTa = voiceTa; this.pitch = pitch; this.british = british
+        this.volume = volume.coerceIn(0.2f, 1f); neural.volume = this.volume; cloud.volume = this.volume
+    }
+
+    /**
+     * A British English voice that works offline, preferring the deeper male voices that Google's
+     * speech engine ships (any phone voice; never a copy of a real person's voice).
+     */
+    private fun pickBritish(): Voice? {
+        britishVoice?.let { return it }
+        val all = runCatching { tts.voices.orEmpty().toList() }.getOrDefault(emptyList()).filter { v ->
+            v.locale.language == "en" && v.locale.country == "GB" && !v.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+        }
+        val preferred = listOf("en-gb-x-rjs", "en-gb-x-gbd", "en-gb-x-gbb")
+        val pick = preferred.firstNotNullOfOrNull { p -> all.firstOrNull { it.name.startsWith(p) && !it.isNetworkConnectionRequired } }
+            ?: all.firstOrNull { !it.isNetworkConnectionRequired } ?: all.firstOrNull()
+        britishVoice = pick
+        return pick
+    }
+
+    /** Voices installed on the phone for English (India/other) and Tamil. */
+    fun voices(): List<Voice> = if (!ready) emptyList() else runCatching {
+        tts.voices.orEmpty().filter { v ->
+            (v.locale.language == "en" || v.locale.language == "ta") && !v.features.orEmpty().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)
+        }.sortedWith(compareBy({ it.locale.language }, { it.isNetworkConnectionRequired }, { it.name }))
+    }.getOrDefault(emptyList())
+
+    fun speak(text: String): Boolean {
+        if (text.isBlank()) return false
+        // 0.7.0: a sentence mixing Tamil and English is spoken in parts, each by a voice that can say it.
+        val parts = com.jithish.jarvis.core.Mix.speechParts(text)
+        if (parts.size > 1 && parts.any { it.first } && parts.any { !it.first }) {
+            var any = false
+            for ((_, part) in parts) if (speakPhone(part)) any = true
+            return any
+        }
+        if (!Lang.isTamil(text)) {
+            val req = cloudRequest()
+            if (req != null) { cloud.speak(text, req); return true }
+        }
+        return speakLocal(text)
+    }
+
+    /** The voice on the phone: neural when downloaded, otherwise the phone's own. */
+    private fun speakLocal(text: String): Boolean {
+        if (!Lang.isTamil(text)) {
+            val choice = neuralChoice()
+            if (choice != null) { neural.speak(text, choice, rate); return true }
+        }
+        return speakPhone(text)
+    }
+
+    private fun speakPhone(text: String): Boolean {
+        if (!ready || text.isBlank()) return false
+        val tamil = Lang.isTamil(text)
+        val wanted = if (tamil) voiceTa else voiceEn
+        val voice = wanted.takeIf { it.isNotBlank() }?.let { name -> runCatching { tts.voices?.firstOrNull { it.name == name } }.getOrNull() }
+            ?: if (!tamil && british) pickBritish() else null
+        if (voice != null) tts.voice = voice else {
+            val locale = if (tamil) Locale("ta", "IN") else Locale("en", "IN")
+            if (tts.isLanguageAvailable(locale) >= TextToSpeech.LANG_AVAILABLE) tts.language = locale else tts.language = Locale.US
+        }
+        tts.setSpeechRate(rate)
+        tts.setPitch(pitch)
+        pending.incrementAndGet()
+        val params = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
+        val result = tts.speak(text, TextToSpeech.QUEUE_ADD, params, "u${counter.incrementAndGet()}")
+        if (result != TextToSpeech.SUCCESS) { if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() }; return false }
+        return true
+    }
+
+    fun stop() {
+        neural.stop()
+        cloud.stop()
+        pending.set(0)
+        if (ready) runCatching { tts.stop() }
+    }
+
+    fun shutdown() = runCatching { tts.shutdown() }
+}

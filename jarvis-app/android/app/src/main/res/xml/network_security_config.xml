@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 0.8.0: plain http is allowed so JARVIS can reach the owner's OpenJarvis server on the home
+     Wi-Fi or Tailscale. The app itself refuses plain http to any address outside those. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
