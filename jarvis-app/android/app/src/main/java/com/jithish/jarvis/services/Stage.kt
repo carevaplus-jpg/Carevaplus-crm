@@ -225,7 +225,7 @@ class Stage(private val eyes: JarvisAccessibility) {
 
     /** Takes the pane away as soon as there's nothing on it. */
     private fun tidy() { if (light?.lit == true || written || (arrow?.alpha ?: 0f) > 0.01f) return; close() }
-    fun close() { pane?.let { v -> runCatching { wm.removeView(v) } }; flight?.cancel(); flight = null; pane = null; light = null; arrow = null; ripple = null; glass = null; halo = null; tail = null; lock = null; caption = null }
+    fun close() { pane?.let { v -> runCatching { wm.removeView(v) } }; still(); pane = null; light = null; arrow = null; ripple = null; glass = null; halo = null; tail = null; lock = null; caption = null }
 
     /** The purple light, on while JARVIS works. The arrow leaves with it. */
     fun work(on: Boolean) = main.post {
@@ -235,7 +235,7 @@ class Stage(private val eyes: JarvisAccessibility) {
     }
 
     private fun leave(ms: Long) {
-        flight?.cancel(); flight = null; halo?.breathe(false); ripple?.countdown(0); tail?.clear()
+        still(); halo?.breathe(false); ripple?.countdown(0); tail?.clear()
         for (v in listOf(halo, lock, caption)) v?.animate()?.alpha(0f)?.setDuration(ms)?.start()
         arrow?.animate()?.alpha(0f)?.setDuration(ms)?.withEndAction { tidy() }?.start()
     }
@@ -253,6 +253,9 @@ class Stage(private val eyes: JarvisAccessibility) {
     /** The light catches up once the arrow stands still. */
     private fun rest() { val h = halo ?: return; hx = x + 5 * dp; hy = y + 9 * dp; h.animate().translationX(hx - here[0] - HALO / 2 * dp).translationY(hy - here[1] - HALO / 2 * dp).setDuration(180).start() }
     private val resting = object : AnimatorListenerAdapter() { override fun onAnimationEnd(z: Animator) { if (flight === z) rest() } }
+
+    /** Ends the way it's on, where it is. */
+    private fun still() { val f = flight; flight = null; f?.cancel(); halo?.let { h -> if (h.alpha > 0f) { h.animate().cancel(); h.alpha = 1f } } }
 
     private fun appear() {
         val a = arrow ?: return; a.animate().cancel(); a.animate().startDelay = 0
@@ -272,7 +275,7 @@ class Stage(private val eyes: JarvisAccessibility) {
     fun yours(on: Boolean) = main.post {
         if (light?.lit != true) return@post
         light?.level = if (on) 0.35f else 1f
-        if (on) { flight?.cancel(); halo?.breathe(false); lock?.alpha = 0f; ripple?.countdown(0); caption?.say("Yours", false); move(x, y); caption?.animate()?.alpha(1f)?.setDuration(120)?.start(); arrow?.animate()?.alpha(0.4f)?.setDuration(160)?.start() } else appear()
+        if (on) { still(); halo?.breathe(false); lock?.alpha = 0f; ripple?.countdown(0); caption?.say("Yours", false); move(x, y); caption?.animate()?.alpha(1f)?.setDuration(120)?.start(); arrow?.animate()?.alpha(0.4f)?.setDuration(160)?.start() } else appear()
         android.util.Log.i("JarvisStage", if (on) "yours" else "back to work")
     }
 
@@ -289,7 +292,7 @@ class Stage(private val eyes: JarvisAccessibility) {
      */
     suspend fun glide(tx: Float, ty: Float, box: Rect? = null, typing: Boolean = false, travel: Float = 1f) = withContext(Dispatchers.Main) {
         if (!open()) return@withContext
-        val a = arrow ?: return@withContext; appear(); flight?.cancel(); halo?.breathe(false)
+        val a = arrow ?: return@withContext; appear(); still(); halo?.breathe(false)
         val x0 = x; val y0 = y; val dx = tx - x0; val dy = ty - y0; val way = hypot(dx, dy); val far = way / dp
         lock?.let { l -> l.animate().cancel(); l.animate().startDelay = 0; l.alpha = 0f }
         a.typing = false
@@ -307,7 +310,7 @@ class Stage(private val eyes: JarvisAccessibility) {
                         // It has arrived for the eye before the last soft millimetres, and the tap needn't wait for those.
                         if (f > 0.985f && k.isActive) k.resume(Unit) }
                     addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(z: Animator) { if (k.isActive) k.resume(Unit) } }); addListener(resting); start() }
-                k.invokeOnCancellation { main.post { flight?.cancel() } } } }
+                k.invokeOnCancellation { main.post { still() } } } }
             android.util.Log.i("JarvisStage", "arrow at ${tx.toInt()},${ty.toInt()} in $ms ms")
         } else android.util.Log.i("JarvisStage", "arrow at ${tx.toInt()},${ty.toInt()} in 0 ms")
         x = tx; y = ty
@@ -330,13 +333,13 @@ class Stage(private val eyes: JarvisAccessibility) {
     /** The text bar runs along the box as the words go in. */
     fun typed(letters: Int, right: Float) = main.post {
         val to = min(x + letters * 7.5f * dp, right - 12 * dp); if (to <= x) return@post; val from = x
-        flight?.cancel(); flight = ValueAnimator.ofFloat(from, to).apply { duration = (120 + letters * 9L).coerceAtMost(460); interpolator = LinearInterpolator(); addUpdateListener { move(it.animatedValue as Float, y, 0.6f) }; addListener(resting); start() }
+        still(); flight = ValueAnimator.ofFloat(from, to).apply { duration = (120 + letters * 9L).coerceAtMost(460); interpolator = LinearInterpolator(); addUpdateListener { move(it.animatedValue as Float, y, 0.6f) }; addListener(resting); start() }
     }
 
     /** The arrow pulls the page the way a finger would, while it scrolls. */
     fun pull(down: Boolean, travel: Float) = main.post {
         if (!open()) return@post; appear(); halo?.breathe(false); val m = eyes.resources.displayMetrics; val mid = m.heightPixels * 0.55f; val sx = m.widthPixels * 0.78f; val d = 92 * dp * (if (down) 1 else -1)
-        val x0 = x; val y0 = y; flight?.cancel()
+        val x0 = x; val y0 = y; still()
         flight = ValueAnimator.ofFloat(0f, 1f).apply { duration = (430 * travel).toLong(); interpolator = LinearInterpolator()
             addUpdateListener { val f = it.animatedValue as Float
                 if (f < 0.38f) { val e = PULL.getInterpolation(f / 0.38f); move(x0 + (sx - x0) * e, y0 + (mid + d - y0) * e, 0.5f) } else { val e = PULL.getInterpolation((f - 0.38f) / 0.62f); move(sx, mid + d - 2 * d * e, 0.4f); tail?.add(x - here[0], y - here[1]) } }; addListener(resting); start() }
