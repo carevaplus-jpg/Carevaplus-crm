@@ -1,0 +1,29 @@
+21:54:13 home: alive after 106 ms
+21:54:14 ask 1
+21:54:18 round 1, 1: alive after 44 ms
+21:54:23 round 1, 2: alive after 49 ms
+21:54:30 round 1, 3: alive after 150 ms
+21:54:36 round 1, 4: alive after 68 ms
+21:54:40 round 1, 5: alive after -782 ms
+21:54:42 round 1, 6: alive after 25 ms
+21:54:46 round 1, 7: alive after 67 ms
+21:54:50 round 1, 8: alive after 53 ms
+21:55:06 ask 2
+21:55:09 round 2, 1: alive after 779 ms
+21:55:15 round 2, 2: alive after 162 ms
+21:55:21 round 2, 3: alive after 47 ms
+21:55:26 round 2, 4: alive after 213 ms
+21:55:29 round 2, 5: alive after 259 ms
+21:55:32 round 2, 6: alive after 20 ms
+21:55:35 round 2, 7: alive after 142 ms
+21:55:38 round 2, 8: alive after 16 ms
+21:55:53 ask 3
+21:55:55 round 3, 1: alive after 101 ms
+21:56:02 round 3, 2: alive after 611 ms
+21:56:07 round 3, 3: alive after 71 ms
+21:56:12 round 3, 4: alive after 43 ms
+21:56:15 round 3, 5: alive after 16 ms
+21:56:18 round 3, 6: alive after 15 ms
+21:56:20 round 3, 7: alive after 16 ms
+21:56:23 round 3, 8: alive after 15 ms
+21:56:38 fine to the end
