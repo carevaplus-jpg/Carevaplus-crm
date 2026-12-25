@@ -1,0 +1,16 @@
+[    8.182310] NET: Registered PF_QIPCRTR protocol family
+[    8.202588] loop0: detected capacity change from 0 to 8
+[    8.382787] audit: type=1400 audit(1798234229.350:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1260 comm="apparmor_parser"
+[    8.651642] audit: type=1400 audit(1798234229.619:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1438 comm="apparmor_parser"
+[    8.861938] Initializing XFRM netlink socket
+[    8.874191] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[    9.024597] systemd-fstab-generator[1753]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.246448] systemd-fstab-generator[1827]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    9.449650] Adding 3145724k swap on /swapfile.  Priority:-1 extents:4 across:67854332k SS
+[   49.324583] hv_balloon: Max. dynamic memory size: 16384 MB
+[  137.186423] kvm: kvm [2579]: vcpu0, guest rIP: 0xffffffffb6e03a51 Unhandled WRMSR(0xc0010007) = 0xffff
+[  236.278424] audit: type=1400 audit(1798234457.251:192): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3214 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  236.278438] audit: type=1400 audit(1798234457.251:193): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3214 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  236.371107] audit: type=1400 audit(1798234457.343:194): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/nsswitch.conf" pid=3219 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+[  236.371117] audit: type=1400 audit(1798234457.343:195): apparmor="DENIED" operation="open" class="file" profile="who" name="/etc/passwd" pid=3219 comm="who" requested_mask="r" denied_mask="r" fsuid=0 ouid=0
+-rw------- 1 runner runner 7845466112 Dec 25 21:34 /tmp/core.2579
