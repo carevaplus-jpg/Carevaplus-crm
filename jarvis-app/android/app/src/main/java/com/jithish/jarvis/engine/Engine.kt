@@ -172,6 +172,11 @@ class Engine(private val context: Context) {
     private fun set() = settings.value.brain().let { if (it.plan != null && apps.planFull()) it.copy(plan = null) else it }
     private fun routes() = set().routes()
     private val actions = PhoneActions(context, this)
+    /** 3.4.0: the light and the arrow for everything done on the phone, shortcuts too. */
+    val showcase = Showcase(context, this, scope)
+    @Volatile private var askedAt = 0L
+    /** How long the owner waited from their last word to the first thing they saw, or the first thing done. */
+    fun firstMove(what: String) { val t = askedAt; if (t != 0L) { android.util.Log.i("JarvisLive", "$what ${android.os.SystemClock.elapsedRealtime() - t} ms after the words"); if (what != "shown") askedAt = 0L } }
     /** 3.2.0: every act is looked at afterwards, and put right or owned up to when it didn't take. */
     val proofs = com.jithish.jarvis.core.ProofBook()
     private val checked = com.jithish.jarvis.core.CheckedTools(actions, PhoneEyes(context, { n -> actions.appPackage(n) }, { job -> withContext(Dispatchers.Main) { if (JarvisAccessibility.instance != null && routes().isNotEmpty() && settings.value.liveAgent) startLive(job, false) else null } }), proofs, scope, tell = { line -> scope.launch(Dispatchers.Main) { tell(line) } })
@@ -680,7 +685,7 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
-        lastSaid = clean
+        lastSaid = clean; askedAt = android.os.SystemClock.elapsedRealtime()
         // 3.1.0: corrections, taught jobs, the business and waiting messages.
         if (!tv.isCode(clean) && (live == null || learner.watching) && learner.heard(clean, again)) return
         // The TV's pairing code, read out while the TV waits for it.
@@ -813,7 +818,27 @@ class Engine(private val context: Context) {
             screenSense(clean, (quick as? QuickCommands.Quick.Screen)?.translateTo)
             return
         }
-        runTurn(clean) { onText, onStatus -> jarvis.handle(clean, history.toList(), onText, onStatus) }
+        // 3.4.0: a job inside an app goes straight to work; it needn't be talked over first.
+        val s = settings.value
+        if (screenOn && s.liveAgent && com.jithish.jarvis.core.Straight.job(clean, actions::named, over = !activityVisible, taken = ::taken) && !(s.keepPrivateOnPhone && PrivacyFilter(s.privateWords).reason(clean) != null) &&
+            (s.hasCloudKey || com.jithish.jarvis.core.PlainWords.parse(clean, actions::named)?.rest == false)) {
+            android.util.Log.i("JarvisLive", "straight: $clean")
+            runTurn(clean) { onText, _ -> val t = withContext(Dispatchers.Main) { toolRunner.run(ToolCall("straight", Tools.LIVE, "{\"job\":" + kotlinx.serialization.json.JsonPrimitive(clean).toString() + "}")) }
+                onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.LIVE, failed = com.jithish.jarvis.core.ToolTalk.failed(t)) }
+            return
+        }
+        runTurn(clean) { onText, onStatus ->
+            // The light is up from the first moment when there's something to do.
+            val n = if (com.jithish.jarvis.core.Wants.done(clean) && com.jithish.jarvis.core.Wants.onPhone(clean)) showcase.thinking() else -1
+            try { jarvis.handle(clean, history.toList(), onText, onStatus) } finally { showcase.finish(n) }
+        }
+    }
+
+    /** An app that has a better way in than its screen, or that JARVIS may only open. */
+    private fun taken(app: String): Boolean {
+        if (actions.appPackage(app)?.let(com.jithish.jarvis.core.HandsOff::name) != null) return true
+        val card = com.jithish.jarvis.core.Apps.all.firstOrNull { it.name.equals(app, true) } ?: return false
+        return apps.desk.way(card.id).let { it != null && it != com.jithish.jarvis.core.Way.APP }
     }
 
     /** A turn worked out on the phone, without the brain. */
@@ -1076,7 +1101,7 @@ class Engine(private val context: Context) {
             val active = st.phase != Phase.Idle || speaker.isSpeaking || ackSpeaking
             if (active) glowUntil = maxOf(glowUntil, now + 1200)
             val busy = active || now < glowUntil
-            val want = settings.value.siriGlow && busy && !activityVisible && !voiceScreenVisible && !capturing && !(live != null && settings.value.workLight)
+            val want = settings.value.siriGlow && busy && !activityVisible && !voiceScreenVisible && !capturing && !((live != null || showcase.on) && settings.value.workLight)
             if (want || on) {
                 val level = if (speaker.isSpeaking) _voiceLevel.value else st.level
                 val caption = when (st.phase) {
@@ -1225,11 +1250,13 @@ class Engine(private val context: Context) {
      * The do_on_phone tool: starts a job that JARVIS carries out step by step in other apps,
      * narrating as it goes. Returns at once, so JARVIS can say it's on it.
      */
-    fun startLive(job: String, hard: Boolean): String {
+    fun startLive(job: String, hard: Boolean, /** Do what the words alone say how to do without a thought. */ byWords: Boolean = true): String {
         val s = settings.value
+        val plain = if (byWords) com.jithish.jarvis.core.PlainWords.parse(job, actions::named) else null
         if (job.isBlank()) return "What should I do?"
         if (!s.liveAgent) return "Live mode is off. Turn it on in Settings, under Live agent."
-        JarvisAccessibility.instance ?: run { needs("screen"); return "I need Screen access to work in your apps. I've opened the page: turn on JARVIS there, then tell me again." }
+        JarvisAccessibility.instance ?: run { needs("screen"); return if (com.jithish.jarvis.services.ScreenDoor.stuck(context)) "Android has my Screen access on, but it stopped it. On the page I've opened, turn JARVIS off and on again, then tell me once more."
+            else "I need Screen access to work in your apps. I've opened the page: turn on JARVIS there, then tell me again." }
         stopLive(quiet = true)
         // 3.2.0: the plan the owner already has does the hard jobs; the key that's billed apart only when they chose it for every job.
         val mine = set(); val strong = mine.plan?.let { if (s.planDeep.isNotBlank()) com.jithish.jarvis.core.ChatGptPlan.route(s.planDeep, s.planDeepName.ifBlank { s.planDeep }) else it }
@@ -1237,7 +1264,7 @@ class Engine(private val context: Context) {
         val astra = if (useAstra) com.jithish.jarvis.core.AstraPlanner(s.openaiKey, baseUrl = astraBase) else null
         val freeEyes = (if (hard && strong != null) listOf(strong) else emptyList()) + mine.visionRoutes()
         val planner = astra ?: com.jithish.jarvis.core.BrainPlanner(brain, { if (hard && strong != null) listOf(strong) + mine.routes() else emptyList() }) { freeEyes }
-        if (astra == null && mine.routes().isEmpty()) return "I need a brain first: continue with ChatGPT under Connections, or add a free Groq key in Settings."
+        if (astra == null && mine.routes().isEmpty() && plain?.rest != false) return "I need a brain first: continue with ChatGPT under Connections, or add a free Groq key in Settings."
         val who = s.addressAs.ifBlank { "sir" }
         // Always the current Screen access service: Android can restart it in the middle of a job.
         suspend fun currentEyes(): JarvisAccessibility {
@@ -1249,6 +1276,8 @@ class Engine(private val context: Context) {
         // The app the owner named, unless it's the one in front already.
         val opener = (com.jithish.jarvis.core.HeadStart.app(lastSaid, actions::named) ?: com.jithish.jarvis.core.HeadStart.app(job, actions::named))
             ?.takeIf { name -> val front = eyesNow()?.frontApp(); front == null || front != (if (name.equals("settings", true)) "com.android.settings" else actions.appPackage(name)) }
+        /** How long it was between one step's end and the next one's start. */
+        val gaps = mutableListOf<Long>(); var doneAt = 0L
         /** Looking (ms, times) and acting (ms), so a slow job can be told from a slow brain. */
         val spent = LongArray(3)
         // The last look, while nothing has been touched since: the check before "done" needn't read a still screen twice.
@@ -1260,7 +1289,7 @@ class Engine(private val context: Context) {
                 val still = last?.takeIf { !picture && lastEyes === eyes && eyes.sameSince(lookedAt) }
                 var view = still ?: eyes.look()
                 // Between screens the app window can be briefly empty: look again.
-                repeat(10) { if (view.nodes.isEmpty() || view.app.isBlank()) { delay(150); view = currentEyes().look() } }
+                repeat(15) { if (view.nodes.isEmpty() || view.app.isBlank()) { delay(100); view = currentEyes().look() } }
                 // 1.1.0: when an app shows little text (a game, a map, a web page), look at a picture too.
                 val wantPicture = picture || (astra == null && freeEyes.isNotEmpty() && view.nodes.count { it.label.isNotBlank() } < 4)
                 if (still == null) { spent[0] += android.os.SystemClock.elapsedRealtime() - from; spent[1]++; lookedAt = since; android.util.Log.i("JarvisLive", "look: ${android.os.SystemClock.elapsedRealtime() - from} ms, ${view.nodes.size} things") }
@@ -1268,16 +1297,19 @@ class Engine(private val context: Context) {
                 if (!wantPicture) view else {
                     capturing = true
                     val bmp = try { runCatching { eyes.capture() }.getOrNull() } finally { capturing = false }
-                    view.copy(image = bmp?.let { jpegDataUri(it, 1024) })
+                    // Nothing to read and no picture, or a black one: the app keeps its screen to itself.
+                    val bare = view.nodes.none { it.label.isNotBlank() }; val shut = bare && android.os.Build.VERSION.SDK_INT >= 30 && (bmp == null || allBlack(bmp))
+                    if (shut) android.util.Log.i("JarvisLive", "hidden: ${view.app}")
+                    view.copy(image = bmp?.takeIf { !shut }?.let { jpegDataUri(it, 1024) }, hidden = shut)
                 }
             },
             act = { step, view ->
-                val from = android.os.SystemClock.elapsedRealtime(); last = null
+                val from = android.os.SystemClock.elapsedRealtime(); last = null; firstMove("first step"); if (doneAt != 0L) gaps += from - doneAt
                 if (settings.value.workLight) eyesNow()?.stage?.say(with(com.jithish.jarvis.core.StepWords) { step.beside(view) }, busy = step is com.jithish.jarvis.core.AgentStep.OpenApp || step is com.jithish.jarvis.core.AgentStep.Wait)
                 when (step) {
-                    is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().settle(least = 500, most = 2600, quiet = 300) }
+                    is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().arrive(if (step.name.equals("settings", true)) "com.android.settings" else actions.appPackage(step.name)) }
                     else -> currentEyes().agentAct(step, view)
-                }.also { spent[2] += android.os.SystemClock.elapsedRealtime() - from }
+                }.also { doneAt = android.os.SystemClock.elapsedRealtime(); spent[2] += doneAt - from }
             },
             confirm = { question ->
                 eyesNow()?.showLiveBar(question, true, onStop = {}, onYes = { answerConfirm(true) }, onNo = { answerConfirm(false) })
@@ -1305,6 +1337,7 @@ class Engine(private val context: Context) {
             },
             onHand = { on -> android.util.Log.i("JarvisLive", if (on) "yours" else "mine again"); if (on) bar("Yours. I'll go on when you let go."); if (settings.value.workLight) eyesNow()?.stage?.yours(on) },
             onNext = { t -> eyesNow()?.let { e -> e.panel.next(t); if (t.isEmpty() && settings.value.workLight) e.stage.say("Thinking", busy = true) } },
+            plain = plain?.let { p -> com.jithish.jarvis.core.PlainJob(p) { name, pkg -> if (name.equals("settings", true)) pkg == "com.android.settings" else actions.appPackage(name)?.let { it == pkg } } },
             addressAs = who,
             maxSteps = s.liveMaxSteps.coerceIn(5, 90),
             pictures = astra != null,
@@ -1327,21 +1360,21 @@ class Engine(private val context: Context) {
                 said
             },
         )
-        live = agent
+        live = agent; showcase.handOver(); firstMove("shown")
         eyesNow()?.let { e -> scope.launch(Dispatchers.Main) { e.attend(working = true) }; if (s.workLight) e.stage.work(true) }
         bar("JARVIS · ${if (astra != null) "Astra" else "working"} · $job")
         android.util.Log.i("JarvisLive", "start${if (astra != null) " astra" else ""}: $job")
         liveJob = scope.launch {
             // Step out of JARVIS's own voice screen so the agent sees the owner's apps.
-            withContext(Dispatchers.Main) { com.jithish.jarvis.ui.VoiceActivity.current?.finish() }
-            delay(350)
+            val covered = withContext(Dispatchers.Main) { com.jithish.jarvis.ui.VoiceActivity.current?.let { it.finish(); true } ?: false }
+            if (covered) delay(220)
             val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) }
             astra?.let { a -> val spent = (a.dollars() * 1_000_000).toLong(); if (spent > 0) settings.update { it.copy(astraSpentMicros = it.astraSpentMicros + spent) } }
             if (live === agent) { live = null; liveJob = null; asked = null; rested() }
             if (liveSessionOn) { lastLiveLog = agent.log; touchSession(); sessionBar() } else { lastLiveLog = agent.log; eyesNow()?.hideLiveBar() }
             val line = outcome.spoken(who)
             android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
-            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms, ${agent.ahead} steps ahead")
+            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms, ${agent.ahead} steps ahead, ${agent.byWords} by the words, between steps ${gaps.joinToString(" ")}")
             if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
                 configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line)
             }
@@ -2231,8 +2264,21 @@ class Engine(private val context: Context) {
         }
         // 3.2.0: hard jobs get room to finish.
         if (!settings.value.upgraded32) settings.update { it.copy(liveMaxSteps = if (it.liveMaxSteps == 25) 45 else it.liveMaxSteps, upgraded32 = true) }
+        // 3.4.0: quick is the usual way now; it's one tap to slow down.
+        if (!settings.value.upgraded34) settings.update { it.copy(pace = if (it.pace == "steady") "fast" else it.pace, upgraded34 = true) }
         scope.launch { delay(1500); speaker.warm() }
     }
+
+    /** Android took Screen access away while JARVIS wasn't looking: say so once, with the way back, instead of quietly doing less. */
+    fun eyesShut() = scope.launch {
+        delay(8_000)
+        if (JarvisAccessibility.instance != null || android.os.SystemClock.elapsedRealtime() - shutTold < 6 * 3_600_000L && shutTold != 0L) return@launch
+        shutTold = android.os.SystemClock.elapsedRealtime(); android.util.Log.i("JarvisNeeds", "screen access went off")
+        postHeadsUp("Android switched off my Screen access, so I can't press things in your apps. Tap to turn it back on.", MainActivity.EXTRA_EYES)
+    }
+    @Volatile private var shutTold = 0L
+
+    private fun allBlack(b: android.graphics.Bitmap): Boolean { for (i in 1..9) for (k in 1..9) { val c = b.getPixel(b.width * i / 10, b.height * k / 10); if (android.graphics.Color.red(c) + android.graphics.Color.green(c) + android.graphics.Color.blue(c) > 24) return false }; return true }
 
     companion object {
         private const val MEMORY_KEY = "memory_v1"

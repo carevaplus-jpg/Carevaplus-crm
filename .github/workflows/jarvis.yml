@@ -168,7 +168,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: be1d1f2b9e765b77fca25549298e2b19205b6d15
+          ref: a8fd8779732b9873cb1eeddb4b9d5401d658091f
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -530,6 +530,46 @@ jobs:
           git add -A
           git commit -q -m "JARVIS flow-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-flow
+
+  every-test:
+    needs: test-apks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: /tmp/apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Try the light on every shortcut, jobs done from their words, and Screen access taken away
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash jarvis-app/android/scripts/emulator-test-34.sh /tmp/apks/jarvis-test.apk test-out
+      - name: Publish test results
+        if: always()
+        run: |
+          mkdir -p test-out && cd test-out
+          echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
+          git init -q -b ${GITHUB_REF_NAME}-test-every
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "JARVIS every-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-every
 
   measure:
     needs: [test-apks, before-apk]

@@ -54,6 +54,8 @@ object Consent {
 
     fun weigh(step: AgentStep, view: ScreenView): Weight = when (step) {
         is AgentStep.Tap -> label(view.node(step.id)?.label.orEmpty(), view.app)
+        // A press by eye has only the brain's word for what's there; in an app that pays, no word counts as paying.
+        is AgentStep.TapAt -> if (step.what.isBlank() && payApps.containsMatchIn(view.app)) Weight.PAYS else label(step.what, view.app)
         is AgentStep.LongPress -> Weight.ORDINARY
         is AgentStep.Type -> if (step.enter && chat.containsMatchIn(view.app)) Weight.REACHES else Weight.ORDINARY
         else -> Weight.ORDINARY
@@ -101,7 +103,7 @@ class JobYes(private val rules: AskRules) {
     /** The question to ask before [step], or null to go ahead. */
     fun question(step: AgentStep, view: ScreenView, owner: String): String? {
         val w = Consent.weigh(step, view)
-        val label = (step as? AgentStep.Tap)?.let { view.node(it.id)?.label }.orEmpty().take(50)
+        val label = ((step as? AgentStep.TapAt)?.what ?: (step as? AgentStep.Tap)?.let { view.node(it.id)?.label }).orEmpty().take(50)
         return when {
             w == Weight.PAYS && rules.pay -> {
                 val a = Consent.amount(step, view)

@@ -246,6 +246,8 @@ class Learner(private val e: Engine, private val context: Context, private val s
     private data class Paused(val job: TaughtJob, val values: Map<String, String>, val next: Int, val at: Long)
     @Volatile private var paused: Paused? = null
     @Volatile private var running: Replay? = null
+    /** A shown job is being done again, with its own light and pill. */
+    val repeating: Boolean get() = running != null
     private var runJob: Job? = null
     val watching: Boolean get() = watcher != null
     val busy: Boolean get() = watcher != null || running != null

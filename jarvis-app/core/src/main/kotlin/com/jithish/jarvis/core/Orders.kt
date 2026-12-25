@@ -182,7 +182,8 @@ object Orders {
         Rule(r("""(?:play|put on)\s+(.{2,70}?)\s+(?:on|in)\s+(?:you\s?tube|yt)|you\s?tube\s?(?:la|ல)\s+(.{2,70}?)\s+(?:play\s+)?$DO""")) { m -> call(Tools.MUSIC, "query" to (g(m, 1) + g(m, 2)) + " on YouTube") },
         // Opening apps
         Rule(r("""(.{2,30}?)(?:\s*(?:ஐ|வை|யை|-?ai|-?a))?\s+(?:open|ஓபன்|திற[$L]*|thira\w*)(?:\s+$DO)?""")) { m -> g(m, 1).takeIf { it.split(' ').size <= 3 && !Regex("""\b(the|to|can|should|is|was|how|why|when|what|door|gate|shop)\b""", RegexOption.IGNORE_CASE).containsMatchIn(it) }?.let { call(Tools.OPEN_APP, "name" to Translit.latin(it).let { l -> known[Translit.key(l)] ?: l }) } },
-        Rule(r("""(?:navigate|directions?|take me|drive|go)\s+(?:me\s+)?to\s+(.{2,60})""")) { m -> g(m, 1).takeIf { !Regex("""^(?:the\s+)?(home screen|sleep|settings|bed|next|previous|back|youtube|chat|page)\b""", RegexOption.IGNORE_CASE).containsMatchIn(it) }?.let { call(Tools.NAVIGATE, "place" to it) } },
+        Rule(r("""(?:open|show|pull down)\s+(?:me\s+)?(?:the\s+|my\s+)?notifications?(?:\s+(?:panel|shade|bar))?""")) { call(Tools.SCREEN_ACTION, "action" to "notifications") },
+        Rule(r("""(?:navigate|directions?|take me|drive|go)\s+(?:me\s+)?to\s+(.{2,60})""")) { m -> g(m, 1).takeIf { !PlainWords.site(it) && !Regex("""^(?:the\s+)?(home screen|sleep|settings|bed|next|previous|back|youtube|chat|page)\b""", RegexOption.IGNORE_CASE).containsMatchIn(it) }?.let { call(Tools.NAVIGATE, "place" to it) } },
         Rule(r("""(.{2,50}?)$TO\s+(?:vazhi|வழி|directions?|route)(?:\s+(?:kaa?tt?u\w*|காட்டு[$L]*|sollu\w*|சொல்லு[$L]*|$DO))?""")) { m -> call(Tools.NAVIGATE, "place" to g(m, 1)) },
     )
 
@@ -243,6 +244,8 @@ object Orders {
 
     /** "Turn on Bluetooth and Wi-Fi": the second part borrows the first one's verb. */
     private fun again(first: String, part: String): ToolCall? {
+        // "Open Instagram and follow Ravi": the second part has a verb of its own, and isn't another app to open.
+        if (PlainWords.asks(part)) return null
         val verb = Regex("""^((?:turn|switch) (?:on|off)|open|close|call)\b""", RegexOption.IGNORE_CASE).find(first)?.value ?: return null
         return (one("$verb $part") as? QuickCommands.Quick.Tool)?.call
     }

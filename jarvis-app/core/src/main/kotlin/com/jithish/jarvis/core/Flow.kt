@@ -8,7 +8,7 @@ package com.jithish.jarvis.core
 
 /** How quickly JARVIS works: how long the arrow travels, and how long it holds a message back before sending. */
 enum class Pace(val travel: Float, val breathMs: Long, val word: String) {
-    CALM(1.7f, 3_500, "Calm"), STEADY(1f, 2_000, "Steady"), FAST(0.55f, 1_200, "Fast");
+    CALM(1.4f, 3_500, "Calm"), STEADY(0.8f, 2_000, "Steady"), FAST(0.5f, 1_000, "Fast");
     fun quicker() = entries[(ordinal + 1).coerceAtMost(entries.size - 1)]
     fun slower() = entries[(ordinal - 1).coerceAtLeast(0)]
     companion object { fun of(name: String) = entries.firstOrNull { it.name.equals(name, true) } ?: STEADY }
@@ -25,7 +25,7 @@ object Chain {
         val id = when (val s = move.step) { is AgentStep.Tap -> s.id; is AgentStep.LongPress -> s.id; is AgentStep.Type -> s.id
             // Scrolling the page needs no exact thing; its number belongs to the old screen.
             is AgentStep.Scroll -> return move.copy(step = s.copy(id = null))
-            is AgentStep.Ask -> return null
+            is AgentStep.Ask, is AgentStep.TapAt -> return null
             else -> return move }
         val typing = move.step is AgentStep.Type
         val boxes = now.nodes.filter { it.editable }
@@ -43,7 +43,7 @@ object Chain {
     }
 
     /** A row and the words inside it carry one label: that's one thing, not two. */
-    private fun nested(all: List<UiNode>): Int? { val big = all.maxBy { (it.right - it.left).toLong() * (it.bottom - it.top) }
+    internal fun nested(all: List<UiNode>): Int? { val big = all.maxBy { (it.right - it.left).toLong() * (it.bottom - it.top) }
         return if (all.all { it.left >= big.left && it.top >= big.top && it.right <= big.right && it.bottom <= big.bottom }) (all.firstOrNull { it.clickable } ?: big).id else null }
 
     fun failed(result: String) = Regex("""\b(didn't|there's no|couldn't|can't|blocked|that's a password)\b""", RegexOption.IGNORE_CASE).containsMatchIn(result)
@@ -61,7 +61,7 @@ object HeadStart {
     private val plain = setOf("phone", "home", "contacts", "files", "store", "music", "photos", "gallery", "messages", "news", "notes", "clock", "maps app")
 
     /** The longest app name that [text] starts with, and the word after it. */
-    private fun starts(text: String, isApp: (String) -> Boolean): Pair<String, String?>? {
+    internal fun starts(text: String, isApp: (String) -> Boolean): Pair<String, String?>? {
         val w = text.trim().split(Regex("""\s+""")).filter { it.isNotEmpty() }
         for (n in minOf(4, w.size) downTo 1) {
             val name = w.take(n).joinToString(" ").trim('.', ',', '!', '?'); if (name.length < 2 || w.take(n - 1).any { it.endsWith(",") }) continue
@@ -96,6 +96,7 @@ object StepWords {
         return when (this) {
             is AgentStep.Tap -> thing(id).ifBlank { "Tap" }
             is AgentStep.LongPress -> "Hold ${thing(id)}".trim()
+            is AgentStep.TapAt -> what.take(24).ifBlank { "Tap" }
             is AgentStep.Type -> "Typing"
             is AgentStep.Scroll -> "Scrolling"
             is AgentStep.OpenApp -> "Opening $name"

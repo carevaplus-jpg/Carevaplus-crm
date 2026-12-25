@@ -208,7 +208,7 @@ fun VoiceFirstSettings(engine: Engine) {
         GlassCard {
             Text("Ask for a job, like \"message Ravi on WhatsApp that I'm running late\" or \"turn on the hotspot\", and I do it in your apps step by step while you watch, saying what I'm doing. A small panel at the top shows each step with Stop, and you can type a word to me there; \"Hey Jarvis, stop\" works too. Touch the screen and it's yours: I wait, then go on from there. I ask once before paying or deleting for good (you can change that under Check-up), and I never type passwords. Needs Screen access.", color = J.text3, fontSize = 12.sp)
             ToggleRow("Live agent", "Let me carry out jobs in your apps.", s.liveAgent) { v -> engine.settings.update { it.copy(liveAgent = v) } }
-            ToggleRow("Show me working", "A purple light round the screen and a black arrow that glides to what I touch and says what I'm doing, while I work in your apps.", s.workLight) { v -> engine.settings.update { it.copy(workLight = v) } }
+            ToggleRow("Show me working", "A purple light round the screen and a black arrow that says what I'm doing, for everything I do on your phone: jobs in your apps, and quick things like opening an app, a switch or an alarm.", s.workLight) { v -> engine.settings.update { it.copy(workLight = v) } }
             Text("How quickly I work", color = J.text, fontSize = 14.sp, modifier = Modifier.padding(top = 6.dp, bottom = 6.dp))
             val paces = com.jithish.jarvis.core.Pace.entries
             Segmented(paces.map { it.word }, com.jithish.jarvis.core.Pace.of(s.pace).ordinal) { i -> engine.settings.update { it.copy(pace = paces[i].name.lowercase()) } }

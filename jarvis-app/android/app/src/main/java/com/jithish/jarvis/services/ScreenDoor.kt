@@ -19,6 +19,9 @@ object ScreenDoor {
         c.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow("android:access_restricted_settings", android.os.Process.myUid(), c.packageName)
     }.getOrDefault(AppOpsManager.MODE_ALLOWED).let { it != AppOpsManager.MODE_ALLOWED && it != AppOpsManager.MODE_DEFAULT }
 
+    /** Switched on in Settings, yet not running: Android stopped it, and only off and on again brings it back. */
+    fun stuck(c: Context): Boolean = JarvisAccessibility.instance == null && runCatching { Settings.Secure.getString(c.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty().contains(c.packageName + "/") }.getOrDefault(false)
+
     fun open(c: Context) {
         val kept = c.getSharedPreferences("screen_door", Context.MODE_PRIVATE)
         val refused = blocked(c) && kept.getBoolean("tried", false)

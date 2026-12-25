@@ -48,6 +48,11 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
 
     override suspend fun run(call: ToolCall): String {
         if ((call.name in needsUnlock || Tools.connected(call.name)) && isLocked() && !(call.name == Tools.CALL && engine.voiceGate.ownerVerified)) return "Please unlock your phone first, then ask me again."
+        // 3.4.0: whatever it is, the owner sees it being done.
+        return engine.showcase.around(call) { act(call) }
+    }
+
+    private suspend fun act(call: ToolCall): String {
         return when (call.name) {
             Tools.OPEN_APP -> openApp(call.str("name").orEmpty())
             Tools.CALL -> callContact(call.str("who").orEmpty())
@@ -129,6 +134,8 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             "dialer", "phone", "dial pad", "dialpad" -> Intent(Intent.ACTION_DIAL)
             else -> null
         }
+        // "carevaplus.com": a page on the web.
+        if (com.jithish.jarvis.core.PlainWords.site(wanted) && launch(Intent(Intent.ACTION_VIEW, Uri.parse(if (wanted.startsWith("http", true)) wanted else "https://$wanted")))) return "Opening $wanted."
         if (special != null && launch(special)) return "Opening ${wanted.replaceFirstChar { it.uppercase() }}."
         val pm = context.packageManager
         val best = appFor(n) ?: return "I couldn't find an app called $wanted on your phone."

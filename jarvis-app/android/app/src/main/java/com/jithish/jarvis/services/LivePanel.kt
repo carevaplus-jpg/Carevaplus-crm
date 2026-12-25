@@ -98,6 +98,9 @@ class LivePanel(private val eyes: JarvisAccessibility) {
         }
     }
 
+    /** New words, with everything else as it is. */
+    fun say(text: String) = main.post { words?.text = text; core?.step() }
+
     /** What comes after the step in hand. */
     fun next(text: String) = main.post { after?.let { it.text = if (text.isBlank()) "" else "then $text"; it.visibility = if (text.isBlank() || under?.visibility == View.VISIBLE) View.GONE else View.VISIBLE } }
 

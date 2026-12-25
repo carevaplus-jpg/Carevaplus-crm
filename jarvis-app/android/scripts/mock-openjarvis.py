@@ -12,6 +12,9 @@ THINK = float(os.environ.get("MOCK_THINK", "0"))  # how long a real brain would 
 def agent_move(turn, ahead=False):
     """1.0.0: a stand-in for the live agent's brain. Job 'open the Display settings':
     open Settings, tap Display, then done. Any other job just keeps scrolling."""
+    if "press it by eye" in turn:
+        # 3.4.0: a page that is only a picture to the brain: it says where to press, and how the job ends.
+        return {"action": "done", "summary": "Pressed it by eye, sir."} if "by eye\" ->" in turn or "by eye ->" in turn else {"action": "tap_at", "x": 500, "y": 400, "what": "that row"}
     if "Screen timeout page" in turn:
         # 3.3.0: a job of several steps; a brain that may plan ahead gives them in one go.
         def item(w): m = re.search(r'\[(\d+)\] [^\n]*"' + w, turn); return int(m.group(1)) if m else None

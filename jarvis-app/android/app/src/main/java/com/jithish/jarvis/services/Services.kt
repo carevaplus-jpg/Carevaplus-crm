@@ -396,7 +396,7 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 0.8.0 test hook: a message arriving, to hear the announcement.
             // 0.9.0 test hooks: ring a reminder now; point live answers at a stand-in server.
             // 1.0.0 test hooks: start a live job; point Astra at a stand-in server.
-            intent.hasExtra("live") -> e.startLive(intent.getStringExtra("live").orEmpty(), intent.getBooleanExtra("hard", false))
+            intent.hasExtra("live") -> e.startLive(intent.getStringExtra("live").orEmpty(), intent.getBooleanExtra("hard", false), byWords = intent.getBooleanExtra("words", false))
             // 2.0.0 test hooks: which brain to use; run the first daily routine now; let go of the app's memory of the screen.
             intent.hasExtra("brain") -> e.useOpenJarvis(intent.getStringExtra("brain").orEmpty(), "qwen3:8b")
             intent.hasExtra("routine") -> com.jithish.jarvis.engine.RoutineAlarms.list().firstOrNull()?.let { e.runRoutine(it) }
@@ -461,7 +461,7 @@ class JarvisAccessibility : AccessibilityService() {
     @Volatile private var changedAt = 0L
     /** Nothing on the screen has changed since [since], so what was read then still holds. */
     fun sameSince(since: Long) = working && changedAt < since
-    val stage by lazy { Stage(this) }
+    val stage by lazy { Stage(this, pill = { inkPill(false) }) }
 
     override fun onServiceConnected() { instance = this; attend(watching = false, chats = JarvisApp.engine.settings.value.followUps) }
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -477,7 +477,7 @@ class JarvisAccessibility : AccessibilityService() {
         if (guide != null && event?.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) android.os.Handler(mainLooper).postDelayed({ removeGuide() }, 400)
     }
     override fun onInterrupt() {}
-    override fun onUnbind(intent: Intent?): Boolean { instance = null; removeBubble(); removeGuide(); hideLiveBar(); stage.close(); return super.onUnbind(intent) }
+    override fun onUnbind(intent: Intent?): Boolean { instance = null; JarvisApp.engine.eyesShut(); removeBubble(); removeGuide(); hideLiveBar(); stage.close(); return super.onUnbind(intent) }
     override fun onDestroy() { instance = null; removeBubble(); removeGuide(); hideLiveBar(); stage.close(); super.onDestroy() }
 
     fun screenText(): String? {
@@ -567,7 +567,7 @@ class JarvisAccessibility : AccessibilityService() {
             ?: matches.firstOrNull() ?: return "I couldn't find \"$text\" on the screen."
         var clickable: AccessibilityNodeInfo? = node
         while (clickable != null && !clickable.isClickable) clickable = clickable.parent
-        android.graphics.Rect().also { node.getBoundsInScreen(it) }.takeIf { !it.isEmpty && seen }?.let { r -> stage.work(true); stage.glide(r.exactCenterX(), r.exactCenterY()); stage.press(); android.os.Handler(mainLooper).postDelayed({ if (!JarvisApp.engine.liveRunning) stage.work(false) }, 900) }
+        android.graphics.Rect().also { node.getBoundsInScreen(it) }.takeIf { !it.isEmpty && seen }?.let { r -> stage.work(true); stage.glide(r.exactCenterX(), r.exactCenterY()); stage.press(); android.os.Handler(mainLooper).postDelayed({ if (!JarvisApp.engine.liveRunning && !JarvisApp.engine.showcase.on) stage.work(false) }, 900) }
         return if (clickable?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) "Tapped $text." else "\"$text\" can't be tapped."
     }
 
@@ -638,6 +638,7 @@ class JarvisAccessibility : AccessibilityService() {
         return when (step) {
             is com.jithish.jarvis.core.AgentStep.Tap -> pressNode(step.id, view, long = false)
             is com.jithish.jarvis.core.AgentStep.LongPress -> pressNode(step.id, view, long = true)
+            is com.jithish.jarvis.core.AgentStep.TapAt -> pressAt(step)
             is com.jithish.jarvis.core.AgentStep.Type -> {
                 val node = step.id?.let { lastNodes[it] } ?: appRoot().let { r -> r?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: findFirst(r) { it.isEditable && it.isVisibleToUser } }
                     ?: return "there's no text box"
@@ -683,6 +684,29 @@ class JarvisAccessibility : AccessibilityService() {
             gestureTap((info.left + info.right) / 2f, (info.top + info.bottom) / 2f, if (long) 700 else 60)
         settle(least = quick(220), most = 1500)
         return if (ok) "${if (long) "held" else "tapped"} \"${info.label}\"" else "\"${info.label}\" didn't respond"
+    }
+
+    /** 3.4.0: a press by eye, on a page whose buttons can't be read. The picture was of the app's own window. */
+    private suspend fun pressAt(s: com.jithish.jarvis.core.AgentStep.TapAt): String {
+        val m = resources.displayMetrics; val box = android.graphics.Rect(0, 0, m.widthPixels, m.heightPixels)
+        if (Build.VERSION.SDK_INT >= 34) appWindow()?.getBoundsInScreen(box) else if (Build.VERSION.SDK_INT >= 30) box.set(getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds)
+        val x = box.left + box.width() * s.x / 1000f; val y = box.top + box.height() * s.y / 1000f
+        if (seen) { stage.glide(x, y, null, false, pace.travel); stage.press() }
+        val ok = gestureTap(x, y, 60)
+        settle(least = quick(260), most = 1800)
+        return if (ok) "tapped \"${s.what.ifBlank { "there" }}\" by eye" else "that spot didn't respond"
+    }
+
+    /** Points at something found on the page, for the shortcuts that press by themselves. */
+    suspend fun pointAt(n: AccessibilityNodeInfo) { if (!seen) return; val r = android.graphics.Rect().also { n.getBoundsInScreen(it) }; if (r.isEmpty) return; stage.work(true); stage.glide(r.exactCenterX(), r.top + r.height() * 0.6f, r, false, pace.travel); stage.press() }
+
+    /** Waits for an app that's opening: until it's in front and its first page has stopped changing. */
+    suspend fun arrive(pkg: String?) {
+        if (pkg == null) { settle(least = 220, most = 2200, quiet = 200); return }
+        val from = android.os.SystemClock.uptimeMillis()
+        while (android.os.SystemClock.uptimeMillis() - from < 3_000 && frontApp() != pkg) delay(40)
+        val there = android.os.SystemClock.uptimeMillis()
+        while (true) { val now = android.os.SystemClock.uptimeMillis(); if (now - there >= 1_400 || now - there >= 80 && now - changedAt >= 160) return; delay(30) }
     }
 
     /** Chrome says "Preview" beside the address while the page is only a picture of itself. */

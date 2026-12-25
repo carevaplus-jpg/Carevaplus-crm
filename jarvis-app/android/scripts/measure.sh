@@ -10,9 +10,13 @@ put() { echo "$1" | tee -a "$OUT/numbers.txt"; }
 ticks() { adb shell cat /proc/$(adb shell pidof $PKG | tr -d '\r')/stat | awk '{print $14+$15}'; }
 # Five times the same job, and the middle one of the five.
 jobs() {
-  local what="${2:-open the Display settings}"; for i in 1 2 3 4 5; do adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 2; adb logcat -c; t=$(date +%s%3N); send "--es live '$what'"
-    for k in $(seq 1 240); do adb logcat -d -s JarvisLive | grep -q "end: Finished" && break; sleep 0.1; done; echo $(( $(date +%s%3N) - t )); adb logcat -d -s JarvisLive | grep -E 'look' | cut -c40- >> "$OUT/raw.txt"; sleep 3; done | tee -a "$OUT/raw.txt" | median > /tmp/job; put "$name $1 $(cat /tmp/job)"
+  local what="${2:-open the Display settings}" more="${3:-}"; rm -f /tmp/first /tmp/gaps; for i in 1 2 3 4 5; do adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 2; adb logcat -c; t=$(date +%s%3N); send "--es live '$what' $more"
+    for k in $(seq 1 240); do adb logcat -d -s JarvisLive | grep -q "end: Finished" && break; sleep 0.1; done; echo $(( $(date +%s%3N) - t )); adb logcat -d -s JarvisLive | grep -E 'look' | cut -c40- >> "$OUT/raw.txt"
+    # From the start of the job to its first step, and from each step to the next.
+    adb logcat -d -v epoch -s JarvisLive | awk '/JarvisLive: start/ {s=$1*1000; p=0} /JarvisLive: step [0-9]+: / {t=$1*1000; if (!p) print int(t-s) >> "/tmp/first"; else print int(t-p) >> "/tmp/gaps"; p=t}'; sleep 3; done | tee -a "$OUT/raw.txt" | median > /tmp/job; put "$name $1 $(cat /tmp/job)"; put "$name $1_first $(cat /tmp/first 2>/dev/null | median)"; put "$name $1_between $(cat /tmp/gaps 2>/dev/null | median)"
 }
+# A switch, said and done: from the words to the moment it has been checked.
+switches() { for i in 1 2 3 4 5 6; do w=$([ $((i%2)) = 1 ] && echo on || echo off); adb shell input keyevent 3; sleep 2; adb logcat -c; t=$(date +%s%3N); send "--es ask 'turn $w airplane mode'"; for k in $(seq 1 150); do adb logcat -d -s JarvisSwitch | grep -q "airplane mode $w" && break; sleep 0.1; done; echo $(( $(date +%s%3N) - t )); sleep 4; done | tee -a "$OUT/raw.txt" | median > /tmp/sw; put "$name switch_ms $(cat /tmp/sw)"; }
 opens() { for i in $(seq 1 $1); do adb shell am force-stop $PKG; sleep 2; adb shell am start -W -n $PKG/.ui.MainActivity | grep -oE "TotalTime: [0-9]+" | cut -d' ' -f2; sleep 2; done | tee -a "$OUT/raw.txt" | median; }
 MOCK_THINK=1 python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock.txt" 2>&1 & MOCK=$!
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; adb shell settings put global stay_on_while_plugged_in 7
@@ -30,9 +34,9 @@ round() { local name=$1 apk=$2
   a=$(ticks); sleep 30; b=$(ticks); put "$name front_cpu_pct $(awk "BEGIN{printf \"%.1f\", ($b-$a)/30}")"
   adb shell input keyevent 3; sleep 8; a=$(ticks); sleep 45; b=$(ticks); put "$name rest_cpu_pct $(awk "BEGIN{printf \"%.2f\", ($b-$a)/45}")"
   put "$name rest_mem_kb $(adb shell dumpsys meminfo $PKG | grep -m1 -E "TOTAL PSS|TOTAL" | grep -oE "[0-9]+" | head -1)"
-  jobs job_ms; jobs long_job_ms "open the Screen timeout page in the Display settings"
+  jobs job_ms; jobs long_job_ms "open the Screen timeout page in the Display settings"; switches
   # The new one again with "Show me working" off, to tell the light's cost from the work's.
-  case $name in new*) send "--es light off"; sleep 1; jobs job_plain_ms; send "--es light on";; esac
+  case $name in new*) jobs job_words_ms "open the Display settings" "--ez words true"; send "--es light off"; sleep 1; jobs job_plain_ms; send "--es light on";; esac
 }
 # Both signed alike, so the new one can go over the old one, as on the owner's phone.
 BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1); rm -f /tmp/m.p12; keytool -genkeypair -keystore /tmp/m.p12 -storetype PKCS12 -storepass testtest -keypass testtest -alias t -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test" 2>/dev/null

@@ -128,6 +128,8 @@ private class EdgeLight(context: Context) : View(context) {
             if (target == 0f && shown < 0.015f) { shown = 0f; running = false; visibility = GONE; gone(); return }
             invalidate()
             due = (if (shown > 0.97f && target == 1f && flash == 0f) 46_000_000L else 30_000_000L) + (late * 3f).toLong().coerceAtMost(200) * 1_000_000L
+            // On a phone that can't keep up, the light holds still: a still light costs nothing, and the job gets the time.
+            if (late > 60f && target == 1f && shown > 0.9f && flash == 0f) { shown = 1f; running = false; return }
             if (calm && flash == 0f && kotlin.math.abs(target - shown) < 0.01f && kotlin.math.abs(level - strong) < 0.02f) { running = false; return }
             Choreographer.getInstance().postFrameCallbackDelayed(this, (due / 1_000_000L - 12).coerceAtLeast(0))
         }
@@ -184,7 +186,8 @@ private class Glass(context: Context) : View(context) {
 /** Runs an animation and waits for it, but never longer than it should take: some phones have animations switched off. */
 private suspend fun play(a: Animator, ms: Long) { withTimeoutOrNull(ms + 400) { suspendCancellableCoroutine<Unit> { k -> a.addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(x: Animator) { if (k.isActive) k.resume(Unit) } }); k.invokeOnCancellation { a.cancel() }; a.start() } } ?: a.end() }
 
-class Stage(private val eyes: JarvisAccessibility) {
+/** [over]: with no Screen access, the light and the arrow still show from the "Display over other apps" permission, for the shortcuts that don't need it. */
+class Stage(private val eyes: Context, private val over: Boolean = false, private val pill: () -> Unit = {}) {
     private companion object { const val HALO = 74f }
     private val dp = eyes.resources.displayMetrics.density
     private val wm = eyes.getSystemService(WindowManager::class.java)
@@ -195,6 +198,7 @@ class Stage(private val eyes: JarvisAccessibility) {
     private var hx = 0f; private var hy = 0f; private var flight: ValueAnimator? = null
     private val here = IntArray(2)
     private var x = 0f; private var y = 0f
+    val lit: Boolean get() = light?.lit == true
     val written: Boolean get() = glass?.empty == false
     private var clears = 0L
 
@@ -202,11 +206,13 @@ class Stage(private val eyes: JarvisAccessibility) {
         if (pane != null) return true
         val p = object : FrameLayout(eyes) { override fun onLayout(ch: Boolean, l: Int, t: Int, r: Int, b: Int) { super.onLayout(ch, l, t, r, b); getLocationOnScreen(here) } }
         p.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS; p.clipChildren = false
-        val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, if (over) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED, PixelFormat.TRANSLUCENT).apply {
             gravity = Gravity.TOP or Gravity.START; title = "JARVIS stage"
             layoutInDisplayCutoutMode = if (Build.VERSION.SDK_INT >= 30) WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS else WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
             if (Build.VERSION.SDK_INT >= 30) setFitInsetsTypes(0)
+            // Android lets touches through to the app below only when what's over it is see-through enough.
+            if (over) alpha = 0.78f
         }
         if (runCatching { wm.addView(p, lp) }.isFailure) return false
         val all = FrameLayout.LayoutParams.MATCH_PARENT
@@ -267,7 +273,7 @@ class Stage(private val eyes: JarvisAccessibility) {
     fun say(words: String, busy: Boolean = false) = main.post {
         if (light?.lit != true) return@post
         val c = caption ?: return@post; appear()
-        c.say(words, busy); halo?.breathe(busy); move(x, y); c.animate().cancel(); c.animate().alpha(1f).setDuration(120).start()
+        val slow = light?.lagging == true; c.say(words, busy && !slow); halo?.breathe(busy && !slow); move(x, y); c.animate().cancel(); c.animate().alpha(1f).setDuration(120).start()
         if (busy) arrow?.typing = false
     }
 
@@ -299,7 +305,7 @@ class Stage(private val eyes: JarvisAccessibility) {
         if (far > 3f) {
             // The bend: to the side the arrow would swing from, less for a short hop.
             val bend = min(way * 0.17f, 84 * dp); val cx = (x0 + tx) / 2 + dy / way * bend * (if (dx >= 0) 1 else -1); val cy = (y0 + ty) / 2 - kotlin.math.abs(dx) / way * bend
-            val ms = ((165 + far * 0.34f) * travel).toLong().coerceIn(130, 900); val rich = light?.lagging != true
+            val ms = ((165 + far * 0.34f) * travel).toLong().coerceIn(120, 800); val rich = light?.lagging != true
             var px = x0; var py = y0; var lean = 0f
             withTimeoutOrNull(ms + 400) { suspendCancellableCoroutine<Unit> { k ->
                 flight = ValueAnimator.ofFloat(0f, 1f).apply { duration = ms; interpolator = PathInterpolator(0.34f, 0.02f, 0.14f, 1f)
@@ -308,7 +314,7 @@ class Stage(private val eyes: JarvisAccessibility) {
                         lean += (((nx - px) / dp * 0.9f).coerceIn(-17f, 17f) - lean) * 0.45f; a.rotation = lean * min(1f, u * 3f); val quick = min(1f, hypot(nx - px, ny - py) / dp / 34f); a.scaleX = 1f - 0.08f * quick; a.scaleY = 1f + 0.06f * quick
                         px = nx; py = ny; move(nx, ny, 0.42f); if (rich) tail?.add(nx - here[0], ny - here[1])
                         // It has arrived for the eye before the last soft millimetres, and the tap needn't wait for those.
-                        if (f > 0.985f && k.isActive) k.resume(Unit) }
+                        if (f > 0.94f && k.isActive) k.resume(Unit) }
                     addListener(object : AnimatorListenerAdapter() { override fun onAnimationEnd(z: Animator) { if (k.isActive) k.resume(Unit) } }); addListener(resting); start() }
                 k.invokeOnCancellation { main.post { still() } } } }
             android.util.Log.i("JarvisStage", "arrow at ${tx.toInt()},${ty.toInt()} in $ms ms")
@@ -372,12 +378,12 @@ class Stage(private val eyes: JarvisAccessibility) {
         android.util.Log.i("JarvisStage", "drew ${ink.mark.name.lowercase()}")
         if (!was) { delay(350); if (light?.lit != true) leave(300) }
         // Nothing stays for ever if it's forgotten.
-        main.postDelayed({ if (clears == seat && written) { wipe(); eyes.inkPill(false) } }, if (ink.mark == InkMark.WRITE) 5 * 60_000L else 60_000L)
+        main.postDelayed({ if (clears == seat && written) { wipe(); pill() } }, if (ink.mark == InkMark.WRITE) 5 * 60_000L else 60_000L)
     }
 
     /** [tied]: only what points at something on a page that has just changed. */
     fun wipe(tied: Boolean = false) { val g = glass ?: return; if (g.empty) return
-        if (tied) { g.wipe(true); if (g.empty) { tidy(); eyes.inkPill(false) } }
+        if (tied) { g.wipe(true); if (g.empty) { tidy(); pill() } }
         else { clears++; g.animate().alpha(0f).setDuration(200).withEndAction { g.wipe(false); g.alpha = 1f; tidy() }.start(); android.util.Log.i("JarvisStage", "wiped") } }
 
     /** A ring drawn by hand: not quite round, and its end runs past its start. */

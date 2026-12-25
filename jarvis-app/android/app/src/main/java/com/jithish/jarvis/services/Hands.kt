@@ -40,7 +40,7 @@ suspend fun JarvisAccessibility.pressSend(packages: List<String>, text: String):
     while (waited < 9000 && !(here() && box() != null)) {
         // "Continue to chat" and the like stand in the way now and then.
         if (here()) walk(rootInActiveWindow) { n -> if (n.isVisibleToUser && Regex("""^(continue to chat|continue|not now|allow later)$""", RegexOption.IGNORE_CASE).matches(n.text?.toString()?.trim().orEmpty())) { n.press(); true } else false }
-        delay(250); waited += 250
+        delay(90); waited += 90
     }
     if (!here()) return Sent.NotThere
     if (box() == null) return Sent.NotThere
@@ -48,10 +48,11 @@ suspend fun JarvisAccessibility.pressSend(packages: List<String>, text: String):
         var button: AccessibilityNodeInfo? = null
         walk(rootInActiveWindow) { n -> if (n.isVisibleToUser && n.isEnabled && !n.isEditable && (sendId.containsMatchIn(n.viewIdResourceName.orEmpty()) || sendWord.matches(n.contentDescription?.toString()?.trim().orEmpty()) || sendWord.matches(n.text?.toString()?.trim().orEmpty()))) { button = n; true } else false }
         val b = button
-        if (b == null) { delay(500); return@repeat }
+        if (b == null) { delay(300); return@repeat }
+        pointAt(b)
         if (!b.press()) { val r = Rect().also { b.getBoundsInScreen(it) }; tapAt(r.exactCenterX(), r.exactCenterY()) }
         var t = 0
-        while (t < 3000) { delay(250); t += 250; if (box() == null) return Sent.Yes }
+        while (t < 3000) { delay(80); t += 80; if (box() == null) return Sent.Yes }
         return Sent.Unsure
     }
     return Sent.NoButton
@@ -62,7 +63,6 @@ enum class Flip { Done, Already, NotFound, Stuck }
 /** Opens quick settings, finds the tile, flips it only if it isn't already as wanted, and looks again. */
 suspend fun JarvisAccessibility.flipTile(names: List<Regex>, on: Boolean): Flip {
     if (!performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)) return Flip.NotFound
-    delay(900)
     fun find(): AccessibilityNodeInfo? {
         var hit: AccessibilityNodeInfo? = null
         for (w in windows) walk(w.root) { n -> val s = n.words(); if (n.isVisibleToUser && s.length in 2..90 && names.any { it.containsMatchIn(s) }) { var c: AccessibilityNodeInfo? = n; while (c != null && !c.isClickable) c = c.parent; if (c != null) { hit = c; true } else false } else false }
@@ -81,17 +81,19 @@ suspend fun JarvisAccessibility.flipTile(names: List<Regex>, on: Boolean): Flip 
         return out
     }
     suspend fun close() { performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); delay(250); performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); delay(200) }
-    var tile = find(); var pages = 0
+    // As soon as the tile is there and still, not after a fixed wait.
+    var tile = find(); var waited = 0; while (tile == null && waited < 1100) { delay(90); waited += 90; tile = find() }
+    delay(160); tile = find() ?: tile; var pages = 0
     while (tile == null && pages++ < 5) {
         var moved = false
         for (w in windows) walk(w.root) { n -> if (n.isScrollable && n.isVisibleToUser && Regex("""page|tile|qs|grid|recycler""", RegexOption.IGNORE_CASE).containsMatchIn(n.viewIdResourceName.orEmpty() + n.className) && n.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) { moved = true; true } else false }
         if (!moved) break
-        delay(600); tile = find()
+        delay(120); tile = find(); var w = 0; while (tile == null && w < 500) { delay(80); w += 80; tile = find() }
     }
     if (tile == null) { close(); return Flip.NotFound }
     if (state(tile) == on) { close(); return Flip.Already }
-    tile.press(); var t = 0
-    while (t < 4000) { delay(400); t += 400; val now = find() ?: break; if (state(now) == on) { close(); return Flip.Done } }
+    pointAt(tile); tile.press(); var t = 0
+    while (t < 4000) { delay(120); t += 120; val now = find() ?: break; if (state(now) == on) { close(); return Flip.Done } }
     val end = find()?.let(::state); close()
     return if (end == on) Flip.Done else Flip.Stuck
 }

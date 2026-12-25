@@ -148,7 +148,7 @@ object QuickCommands {
         }
         open.matchEntire(text)?.let { m ->
             val name = m.groupValues[1].trim()
-            if (name.split(" ").size <= 3) return tool(Tools.OPEN_APP, """{"name":${quote(name)}}""")
+            if (name.split(" ").size <= 3 && !Regex("""(?:the |my )?notifications?(?: (?:panel|shade|bar))?""", RegexOption.IGNORE_CASE).matches(name) && !PlainWords.site(name)) return tool(Tools.OPEN_APP, """{"name":${quote(name)}}""")
         }
         return null
     }
