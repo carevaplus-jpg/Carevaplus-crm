@@ -102,7 +102,7 @@ ask "innaikku evlo duty irukku"; said "3" ; shot 17-duties
 home; tap "content-desc:My business"; sleep 4; shot 18-business; expect "Orders today"; down; shot 19-business-more
 
 # 5. Someone waits for an answer: a real SMS, and a made-up chat.
-home; adb emu sms send 5550123 "Can you come at 6 pm today?"; sleep 6; adb shell cmd notification list | tee -a "$OUT/notes.txt"
+home; adb emu sms send 5550123 "Can you come at 6 pm today?"; for i in $(seq 1 40); do adb shell cmd notification list | grep -q "apps.messaging" && break; sleep 1; done; note "the text took ${i}s to show"; sleep 3; adb shell cmd notification list | tee -a "$OUT/notes.txt"
 send "--es waits Meena --es text 'What time is the meeting tomorrow?' --ei ago 180"; sleep 4; adb shell input keyevent 3; sleep 1; adb shell cmd statusbar expand-notifications; sleep 3; shot 20-heads-up; adb shell cmd statusbar collapse; sleep 1
 home; ask "who is waiting for my reply"; sleep 3; shot 21-who; said "Shall I read them"
 home; tap "content-desc:Replies"; sleep 5; shot 22-replies; expect "What time is the meeting"; down; shot 23-replies-more; adb shell input keyevent 4; sleep 2

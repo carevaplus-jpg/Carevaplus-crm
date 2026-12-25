@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -42,6 +43,12 @@ class KnowTest {
         assertContains(Insight.plain(MemoryStore().apply { add("Likes tea") }, life, now, "sir"), "likes tea")
         // A message can't be offered as a routine, a call can.
         assertEquals("call:amma", life.habitDue(now)?.key)
+    }
+
+    @Test fun theTimeInsideAReplyStaysInIt() {
+        for (s in listOf("reply to Ravi Kumar yes, I will come at 6", "reply to Meena we'll be there in 20 minutes", "answer Ravi sure, see you at 7 pm")) assertNull(Later.parse(s, now), s)
+        assertNotNull(Later.parse("at 6 pm reply to Ravi Kumar yes, I will come", now))
+        assertEquals("Turn off the TV", Later.parse("turn off the TV at 10 pm", now)?.second)
     }
 
     @Test fun ordersForLater() {

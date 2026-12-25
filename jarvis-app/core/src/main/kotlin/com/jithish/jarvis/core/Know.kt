@@ -151,6 +151,8 @@ object Later {
     private val atEn = Regex("""\b(?:at|by)\s+(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm|a\.m\.?|p\.m\.?|o'?clock)?(?:\s+(tomorrow|tonight|today|in the (?:morning|evening)|at night))?""", RegexOption.IGNORE_CASE)
     private val own = Regex("""\b(?:remind|alarm|timer|wake me|meeting|event|appointment|calendar|book|every|daily|for (?:tomorrow|today|tonight)|note)\b|அலாரம்|நினைவூட்டு|டைமர்|தினமும்""", RegexOption.IGNORE_CASE)
 
+    private val words = Regex("""^(?:please\s+)?(?:reply|respond|answer|write back)\s+(?:to\s+)?\S+.*\b(?:i|i'll|i'm|we|we'll|you|he|she|they|it|yes|no|ok|okay|sure|come|see|meet|say|saying)\b.*\b(?:at|by|in|after)\s+\w+""", RegexOption.IGNORE_CASE)
+
     /** When, and what to do then; null when it isn't an order for later. */
     fun parse(text: String, now: ZonedDateTime, known: (String) -> Boolean = { false }): Pair<ZonedDateTime, String>? {
         val t = Orders.clean(text)
@@ -161,7 +163,8 @@ object Later {
         // The name of a job they showed counts whatever words it has in it.
         if (known(ask)) return at to ask.replaceFirstChar(Char::uppercase)
         if (own.containsMatchIn(t)) return null
-        // It has to be something to do, and the words of a message stay in the message.
+        // It has to be something to do, and the words of a message stay in the message: "reply to Ravi I will come at 6" goes now.
+        if (words.containsMatchIn(t)) return null
         if (Orders.all(ask) == null && !Wants.done(ask)) return null
         (Orders.one(ask) as? QuickCommands.Quick.Tool)?.let { if (it.call.name == Tools.MESSAGE && !Regex("""^\s*(?:at|in|after|by)\b""", RegexOption.IGNORE_CASE).containsMatchIn(t)) return null }
         return at to ask.replaceFirstChar(Char::uppercase)
