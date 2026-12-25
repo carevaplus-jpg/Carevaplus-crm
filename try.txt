@@ -1,0 +1,5 @@
+21:20:44 home: alive after 40 ms
+21:20:46 ask 1
+21:20:49 round 1, 1: alive after 75 ms
+21:21:08 round 1, 2: STANDS STILL
+21:21:18 still still

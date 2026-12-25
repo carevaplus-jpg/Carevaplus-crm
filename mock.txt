@@ -1,0 +1,6 @@
+mock: chat model=qwen3:8b stream=True
+mock: mission -> {"name": "Quotation", "output": "answer", "parts": [{"id": 1 
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: mission -> The website is 2,999 and two apps are 15,000.50 each. 
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
