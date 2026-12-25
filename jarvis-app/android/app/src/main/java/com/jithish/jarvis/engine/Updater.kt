@@ -124,8 +124,7 @@ class Updater(private val context: Context) {
         watched = !auto && JarvisApp.engine.activityVisible
         state.value = state.value.copy(busy = true, failed = false, confirm = null, progress = -1f, stage = UpgradeStage.Scan, stoppedAt = null, status = "Checking for updates")
         val since = System.currentTimeMillis()
-        val info = testInfo ?: withContext(Dispatchers.IO) { fun read(url: String) = runCatching { get(url) }.getOrNull()?.let(Updates::parse); val usual = read(Updates.FEED)
-            if (auto || Updates.isNewer(usual, installedCode)) usual else Updates.newest(usual, read(Updates.FRESH)) }
+        val info = testInfo ?: withContext(Dispatchers.IO) { newest(auto) }
         if (watched) delay((1_800 - (System.currentTimeMillis() - since)).coerceAtLeast(0))
         if (info == null) return fail("I couldn't reach the update file. Tap Try again, or I'll try later.")
         if (testInfo == null && !Updates.isNewer(info, installedCode)) return done("You have the newest JARVIS, version $installedName.", null, stage = UpgradeStage.Current)
@@ -176,6 +175,14 @@ class Updater(private val context: Context) {
         Log.i(TAG, "confirm screen ${if (opened) "opened" else "waiting"}")
         state.value = state.value.copy(busy = false, ready = true, failed = false, confirm = confirm, stage = UpgradeStage.Tap, progress = -1f,
             status = if (opened) "Tap Update on Android's screen. If you missed it, tap Install now." else "Ready to install. Tap Install now, then Update.")
+    }
+
+    private fun read(url: String): UpdateInfo? = runCatching { get(url) }.getOrNull()?.let(Updates::parse)
+
+    /** The usual address can be a few minutes behind, so a check the owner asks for looks at the source too. */
+    private fun newest(auto: Boolean): UpdateInfo? {
+        val usual = read(Updates.FEED)
+        return if (auto || Updates.isNewer(usual, installedCode)) usual else Updates.newest(usual, read(Updates.FRESH))
     }
 
     private fun get(url: String): String {
