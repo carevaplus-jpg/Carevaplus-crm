@@ -1,0 +1,23 @@
+MISSING: terms for using your plan
+MISSING: after scrolling: Continue with ChatGPT
+MISSING: stand-in: authorize client=dynamic_agent_client name=JARVIS
+MISSING: stand-in: token authorization_code app_test1
+MISSING: log: plan sign-in: true
+MISSING: You.re using your ChatGPT plan
+MISSING: after scrolling: Got it
+MISSING: Using ChatGPT plan
+MISSING: Manage usage
+MISSING: of 500 you allow
+MISSING: stand-in: plan model=
+MISSING: said: through your ChatGPT plan
+MISSING: tap target 'content-desc:Connections'
+MISSING: after scrolling: ElevenLabs
+MISSING: after scrolling: Continue with ElevenLabs
+MISSING: stand-in: eleven allow client=https://cdn.jsdelivr.net
+MISSING: stand-in: eleven token
+MISSING: tap target 'content-desc:Connections'
+MISSING: after scrolling: Canva
+MISSING: tap target 'content-desc:Connections'
+MISSING: after scrolling: Figma
+MISSING: tap target 'content-desc:Connections'
+MISSING: after scrolling: Adobe
