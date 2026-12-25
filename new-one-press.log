@@ -1,0 +1,28 @@
+--------- beginning of main
+         1798242162.367  6754  6754 I JarvisLive: straight: Press Connected devices
+         1798242162.371  6754  6754 I JarvisGlow: glow window added
+         1798242162.371  6754  6754 I JarvisGlow: show
+         1798242162.375  6754  6754 I JarvisLive: shown 144 ms after the words
+         1798242162.375  6754  6754 I JarvisLive: start: Press Connected devices
+         1798242162.559  6754  6754 I JarvisGlow: draw shown=0.12 target=1.0 size=1080x2337 hw=true
+         1798242162.629  6754  6754 I JarvisStage: light on
+         1798242162.634  6754  6754 I JarvisGlow: hide
+         1798242162.634  6754  6754 I JarvisLive: look: 256 ms, 27 things
+         1798242162.640  6754  6754 I JarvisLive: step 1: tap "Connected devices"
+         1798242162.669  6754  6754 I JarvisLive: first step 439 ms after the words
+         1798242163.169  6754  6754 I JarvisLive: panel: Aa at 786 207
+         1798242163.374  6754  6754 I JarvisStage: arrow at 412,1097 in 120 ms
+         1798242163.594  6754  6754 I JarvisGlow: draw shown=0.063327834 target=0.0 size=1080x2337 hw=true
+         1798242163.743  6754  6754 I JarvisLive: touch: mine, flags 0, tool 0, 184 ms ago
+         1798242164.687  6754  6754 I JarvisGlow: draw shown=0.03342012 target=0.0 size=1080x2337 hw=true
+         1798242164.698  6754  6754 I JarvisLive: look: 363 ms, 13 things
+         1798242164.770  6754  6754 I JarvisLive: end: Finished: Done, sir.
+         1798242164.770  6754  6754 I JarvisLive: looked 2 times in 619 ms, acted for 1664 ms, 0 steps ahead, 1 by the words, between steps 
+         1798242165.062  6754  6754 I JarvisGlow: show
+         1798242165.213  6754  6754 I JarvisLive: panel: Close at 948 207
+         1798242165.866  6754  6754 I JarvisGlow: draw shown=0.48778853 target=1.0 size=1080x2337 hw=true
+         1798242166.935  6754  6754 I JarvisGlow: draw shown=0.9144526 target=1.0 size=1080x2337 hw=true
+         1798242167.656  6754  6754 I JarvisStage: light off
+         1798242167.723  6754  6754 I JarvisGlow: hide
+         1798242168.038  6754  6754 I JarvisGlow: draw shown=0.66523594 target=0.0 size=1080x2337 hw=true
+         1798242169.056  6754  6754 I JarvisGlow: draw shown=0.05863358 target=0.0 size=1080x2337 hw=true

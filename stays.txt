@@ -1,0 +1,16 @@
+old-one-press: light stayed 1564 ms, job took never, after the end -, hands seen 0, listening glow still up. 
+old-open-app: light stayed never, job took never, after the end -, hands seen 0, listening glow 6653 ms. 
+old-display: light stayed never, job took never, after the end -, hands seen 0, listening glow 6213 ms. 
+    topResumedActivity=ActivityRecord{ce45efa u0 com.android.settings/.Settings t12}
+old-brain-lost: light stayed 2519 ms, job took 2362 ms, after the end 167 ms, hands seen 0, listening glow 5234 ms. Failed: I couldn't finish that: the brain's answers did
+old-done-at-once: light stayed 1385 ms, job took 1285 ms, after the end 111 ms, hands seen 0, listening glow 3636 ms. Finished: It was done already, sir.
+old-whole-job: light stayed 10604 ms, job took 10492 ms, after the end 141 ms, hands seen 0, listening glow 5065 ms. Finished: Done, sir. The Display settings are open, sir
+old-restart: steps after it 4, light again 0
+new-one-press: light stayed 5027 ms, job took 2395 ms, after the end 2886 ms, hands seen 0, listening glow 5352 ms. Finished: Done, sir.
+new-open-app: light stayed 5427 ms, job took never, after the end -, hands seen 0, listening glow 6688 ms. 
+new-display: light stayed 11489 ms, job took 8914 ms, after the end 2630 ms, hands seen 0, listening glow 11685 ms. Finished: Done, sir.
+    topResumedActivity=ActivityRecord{6f25b90 u0 com.android.settings/.SubSettings t19}
+new-brain-lost: light stayed 9253 ms, job took 2100 ms, after the end 7160 ms, hands seen 0, listening glow 5242 ms. Failed: I couldn't finish that: the brain's answers did
+new-done-at-once: light stayed 3169 ms, job took 704 ms, after the end 2476 ms, hands seen 0, listening glow 3492 ms. Finished: It was done already, sir.
+new-whole-job: light stayed 15143 ms, job took 11033 ms, after the end 4121 ms, hands seen 0, listening glow 5065 ms. Finished: Done, sir. The Display settings are open, sir
+new-restart: steps after it 5, light again 1

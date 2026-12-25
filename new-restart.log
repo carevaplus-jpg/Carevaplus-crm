@@ -1,0 +1,22 @@
+12-25 23:45:40.304  6754  6754 I JarvisLive: screen access is back, going on
+12-25 23:45:40.308  6754  6754 I JarvisStage: light on
+12-25 23:45:41.520  6754  6754 I JarvisLive: panel: Aa at 786 207
+12-25 23:45:41.641  6754  6754 I JarvisLive: look: 2625 ms, 29 things
+12-25 23:45:42.154  6754  6754 I JarvisLive: step 6: scroll down
+12-25 23:45:42.160  6754  6754 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-25 23:45:43.408  6754  6754 I JarvisLive: look: 426 ms, 29 things
+12-25 23:45:43.933  6754  6754 I JarvisLive: step 7: scroll down
+12-25 23:45:43.935  6754  6754 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-25 23:45:45.062  6754  6754 I JarvisLive: look: 53 ms, 29 things
+12-25 23:45:45.597  6754  6754 I JarvisLive: step 8: scroll down
+12-25 23:45:45.613  6754  6754 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-25 23:45:46.606  6754  6754 I JarvisLive: look: 130 ms, 29 things
+12-25 23:45:47.118  6754  6754 I JarvisLive: step 9: scroll down
+12-25 23:45:47.130  6754  6754 I JarvisLive: touch: mine, flags 2048, tool 0, 2 ms ago
+12-25 23:45:48.010  6754  6754 I JarvisLive: look: 67 ms, 29 things
+12-25 23:45:48.522  6754  6754 I JarvisLive: step 10: scroll down
+12-25 23:45:48.525  6754  6754 I JarvisLive: touch: mine, flags 2048, tool 0, 0 ms ago
+12-25 23:45:49.641  6754  6754 I JarvisLive: look: 105 ms, 29 things
+12-25 23:45:49.641  6754  6754 I JarvisLive: end: Failed: I couldn't finish that: the screen stopped changing.
+12-25 23:45:49.667  6754  6754 I JarvisLive: looked 11 times in 4014 ms, acted for 8756 ms, 0 steps ahead, 0 by the words, between steps 845 575 626 657 3138 951 588 642 579
+12-25 23:45:49.992  6754  6754 I JarvisLive: panel: Try again at 729 207
