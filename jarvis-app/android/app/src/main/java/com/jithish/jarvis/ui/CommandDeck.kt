@@ -42,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -332,10 +331,9 @@ private fun TimeLanes(m: Mission, tint: Color, now: Long) {
                     color = when (s.state) { StepState.Working -> lerp(tint, Color.White, 0.35f); StepState.Failed -> J.amber; else -> J.text3 }, fontSize = 11.5.sp, maxLines = 1, softWrap = false)
             }
             Canvas(Modifier.fillMaxWidth().padding(top = 4.dp).height(5.dp)) {
-                // Rounded boxes, not lines with round ends: a bar that has only just begun has no length, and such a line made one graphics driver crash.
-                val h = size.height; val y = h / 2; val thin = h * 0.4f; drawRoundRect(Color.White.copy(alpha = 0.09f), Offset(0f, y - thin / 2), Size(size.width, thin), CornerRadius(thin / 2))
-                if (s.from > 0 && s.state != StepState.Waiting && s.state != StepState.Held) { val x0 = (line.at(s.from) * size.width).coerceAtMost(size.width - h); val x1 = line.at(if (s.to > 0) s.to else now) * size.width; val w = maxOf(x1, x0 + h)
-                    drawRoundRect(c.copy(alpha = if (s.state == StepState.Working) 1f else 0.72f), Offset(x0, 0f), Size(w - x0, h), CornerRadius(h / 2))
+                val y = size.height / 2; drawLine(Color.White.copy(alpha = 0.09f), Offset(0f, y), Offset(size.width, y), size.height * 0.4f, StrokeCap.Round)
+                if (s.from > 0 && s.state != StepState.Waiting && s.state != StepState.Held) { val x0 = line.at(s.from) * size.width; val x1 = line.at(if (s.to > 0) s.to else now) * size.width; val w = maxOf(x1, x0 + size.height)
+                    drawLine(c.copy(alpha = if (s.state == StepState.Working) 1f else 0.72f), Offset(x0 + size.height / 2, y), Offset((w - size.height / 2).coerceAtLeast(x0 + size.height / 2), y), size.height, StrokeCap.Round)
                     if (s.state == StepState.Working) drawCircle(Color.White, size.height * 0.62f, Offset(w - size.height / 2, y)) }
             }
             if (s.state == StepState.Failed && s.note.isNotBlank()) Text(s.note, color = J.text2, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 3.dp))
