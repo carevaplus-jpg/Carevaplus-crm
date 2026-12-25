@@ -1,0 +1,10 @@
+12-25 23:44:48.566  4499  6872 I JarvisTv: on: not done (TURN_ON): I couldn't wake the TV. It may be unplugged, or its network goes to sleep with it: on the TV, open Settings, Network and Internet, and turn on Remote start. Turn it on with its button this once and I'll take it from there.
+brightness: 76
+Ringer mode: 
+    topResumedActivity=ActivityRecord{9637eeb u0 com.jithish.jarvis/.ui.MainActivity t8}
+    [Call id=TC@1, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:*****23, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+    Active dialing, or connecting calls:
+    [Call id=TC@1, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:*****23, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+      Current state: ActiveSpeakerRoute
+      activeCallDiagnosticService: 
+12-25 23:46:24.763  4499  6883 I JarvisSend: sms: Yes

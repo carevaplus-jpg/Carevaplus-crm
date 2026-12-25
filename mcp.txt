@@ -1,0 +1,5 @@
+initialize {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "JARVIS", "version": "3.2"}}
+notifications/initialized {}
+tools/list {}
+tools/call {"name": "add_note", "arguments": {"text": "buy milk"}}
+tools/call {"name": "delete_note", "arguments": {"title": "milk"}}
