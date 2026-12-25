@@ -1,0 +1,16 @@
+[    6.997700] audit: type=1400 audit(1798234280.342:188): apparmor="DENIED" operation="capable" class="cap" profile="systemd-detect-virt" pid=1056 comm="systemd-detect-" capability=38  capname="perfmon"
+[    6.999623] audit: type=1400 audit(1798234280.344:189): apparmor="DENIED" operation="sendmsg" class="file" profile="systemd-detect-virt" name="/att/systemd-detect-virt/run/systemd/notify" pid=1056 comm="systemd-detect-" requested_mask="w" denied_mask="w" fsuid=0 ouid=0
+[    7.105539] ephemeral0: Can't lookup blockdev
+[    7.200842] block nvme0n1: No UUID available providing old NGUID
+[    7.245156] loop0: detected capacity change from 0 to 8
+[    7.326631] NET: Registered PF_QIPCRTR protocol family
+[    7.393464] audit: type=1400 audit(1798234280.738:190): apparmor="STATUS" operation="profile_replace" info="same as current profile, skipping" profile="unconfined" name="/usr/lib/snapd/snap-confine" pid=1251 comm="apparmor_parser"
+[    7.717670] audit: type=1400 audit(1798234281.062:191): apparmor="STATUS" operation="profile_load" profile="unconfined" name="docker-default" pid=1430 comm="apparmor_parser"
+[    7.932009] Initializing XFRM netlink socket
+[    7.944183] bridge: filtering via arp/ip/ip6tables is no longer available by default. Update your scripts to load br_netfilter if you need this.
+[    7.969216] systemd-fstab-generator[1632]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    8.334873] systemd-fstab-generator[1849]: 'ephemeral0' is not a device path, ignoring x-systemd.device-timeout= option.
+[    8.520476] Adding 3145724k swap on /swapfile.  Priority:-1 extents:17 across:154894336k SS
+[   49.212403] hv_balloon: Max. dynamic memory size: 16384 MB
+[   85.824589] kvm: kvm [2571]: vcpu0, guest rIP: 0xffffffffa5e03a51 Unhandled WRMSR(0xc0010007) = 0xffff
+-rw------- 1 runner runner 7868686336 Dec 25 21:34 /tmp/core.2571
