@@ -22,6 +22,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
+          # Libraries fetched once are kept for this branch too, so a busy library server doesn't stop a build.
+          cache-read-only: false
       - name: Get llama.cpp (offline brain engine, fixed commit)
         run: |
           D=jarvis-app/android/third_party/llama.cpp
@@ -119,6 +121,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
+          # Libraries fetched once are kept for this branch too, so a busy library server doesn't stop a build.
+          cache-read-only: false
       - name: Get llama.cpp (offline brain engine, fixed commit)
         run: |
           D=jarvis-app/android/third_party/llama.cpp
@@ -171,6 +175,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
+          # Libraries fetched once are kept for this branch too, so a busy library server doesn't stop a build.
+          cache-read-only: false
       - name: Get llama.cpp (offline brain engine, fixed commit)
         run: |
           D=jarvis-app/android/third_party/llama.cpp

@@ -247,7 +247,7 @@ class Stage(private val eyes: JarvisAccessibility) {
         val a = arrow ?: return; x = px; y = py; place(a, px, py, Arrow.PAD * dp)
         hx += (px + 5 * dp - hx) * follow; hy += (py + 9 * dp - hy) * follow; halo?.let { place(it, hx, hy, HALO / 2 * dp) }
         caption?.let { c -> val w = pane?.width?.toFloat()?.takeIf { it > 0 } ?: return; val h = pane!!.height.toFloat(); val lx = px - here[0]; val ly = py - here[1]
-            val right = lx + 24 * dp; c.translationX = (if (right + c.wide < w - 8 * dp) right else lx - c.wide - 10 * dp).coerceIn(8 * dp, max(8 * dp, w - c.wide - 8 * dp)); c.translationY = (if (ly + 24 * dp + c.tall < h - 12 * dp) ly + 24 * dp else ly - c.tall - 14 * dp).coerceAtLeast(8 * dp) }
+            val right = lx + 24 * dp; c.translationX = (if (right + c.full < w - 8 * dp) right else lx - c.full - 10 * dp).coerceIn(8 * dp, max(8 * dp, w - c.full - 8 * dp)); c.translationY = (if (ly + 24 * dp + c.tall < h - 12 * dp) ly + 24 * dp else ly - c.tall - 14 * dp).coerceAtLeast(8 * dp) }
     }
 
     private fun appear() {
@@ -268,14 +268,14 @@ class Stage(private val eyes: JarvisAccessibility) {
     fun yours(on: Boolean) = main.post {
         if (light?.lit != true) return@post
         light?.level = if (on) 0.35f else 1f
-        if (on) { flight?.cancel(); halo?.breathe(false); lock?.alpha = 0f; ripple?.countdown(0); caption?.say("Yours", false); caption?.animate()?.alpha(1f)?.setDuration(120)?.start(); arrow?.animate()?.alpha(0.4f)?.setDuration(160)?.start() } else appear()
+        if (on) { flight?.cancel(); halo?.breathe(false); lock?.alpha = 0f; ripple?.countdown(0); caption?.say("Yours", false); move(x, y); caption?.animate()?.alpha(1f)?.setDuration(120)?.start(); arrow?.animate()?.alpha(0.4f)?.setDuration(160)?.start() } else appear()
         android.util.Log.i("JarvisStage", if (on) "yours" else "back to work")
     }
 
     /** The breath before a message goes: a ring that runs down round the arrow's tip. */
     fun breath(ms: Long) = main.post {
         val r = ripple ?: return@post
-        if (ms > 0) { appear(); place(r, x, y, 27 * dp); caption?.say("Sending. Say wait to hold it", false); android.util.Log.i("JarvisStage", "breath $ms ms") }
+        if (ms > 0) { appear(); place(r, x, y, 27 * dp); caption?.say("Sending. Say wait to hold it", false); move(x, y); android.util.Log.i("JarvisStage", "breath $ms ms") }
         r.countdown(ms)
     }
 
@@ -288,7 +288,7 @@ class Stage(private val eyes: JarvisAccessibility) {
         val a = arrow ?: return@withContext; appear(); flight?.cancel(); halo?.breathe(false)
         val x0 = x; val y0 = y; val dx = tx - x0; val dy = ty - y0; val way = hypot(dx, dy); val far = way / dp
         lock?.let { l -> l.animate().cancel(); l.animate().startDelay = 0; l.alpha = 0f }
-        if (typing) a.typing = false
+        a.typing = false
         if (far > 3f) {
             // The bend: to the side the arrow would swing from, less for a short hop.
             val bend = min(way * 0.17f, 84 * dp); val cx = (x0 + tx) / 2 + dy / way * bend * (if (dx >= 0) 1 else -1); val cy = (y0 + ty) / 2 - kotlin.math.abs(dx) / way * bend

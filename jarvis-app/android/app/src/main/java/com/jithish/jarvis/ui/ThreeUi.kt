@@ -150,7 +150,7 @@ fun CheckScreen(engine: Engine, state: UiState, onBack: () -> Unit, onTv: () -> 
     Page(engine, state) { inset ->
         CheckDeck(list, s.askPay, s.askErase, s.askReach, brain, inset, onBack, onFix = { f ->
             when (f) {
-                "screen" -> context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); "notifications" -> context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); "overlay" -> context.open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
+                "screen" -> com.jithish.jarvis.services.ScreenDoor.open(context); "notifications" -> context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); "overlay" -> context.open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
                 "battery" -> context.open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)); "write" -> context.open(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg)); "brain" -> onSettings(); "tv" -> onTv()
                 "calendar" -> ask.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)); else -> ask.launch(arrayOf(f))
             }

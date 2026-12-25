@@ -123,24 +123,25 @@ internal class Caption(context: Context) : View(context) {
     private val dot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(200, 160, 255) }
     private val r = RectF(); private var from = 0L
     var words = ""; private set
-    private var busy = false; private var shown = 0f
+    private var busy = false; private var stretch: ValueAnimator? = null
     var wide = 0f; private set
+    /** How wide it will be once it has stretched: that's what has to fit on the screen. */
+    var full = 0f; private set
     val tall = 30f * dp
     init { alpha = 0f }
     fun say(text: String, busy: Boolean) {
         if (text == words && busy == this.busy) return
         val t = if (ink.measureText(text) <= 210 * dp) text else text.take(ink.breakText(text, true, 200 * dp, null)).trim() + "…"
         if (busy && !this.busy) from = SystemClock.uptimeMillis()
-        words = t; this.busy = busy; val to = ink.measureText(t) + (if (busy) 46 else 24) * dp
+        words = t; this.busy = busy; val to = ink.measureText(t) + (if (busy) 46 else 24) * dp; full = to; stretch?.cancel()
         // The pill stretches to its new words instead of jumping.
-        if (alpha < 0.05f || wide == 0f) wide = to else ValueAnimator.ofFloat(wide, to).apply { duration = 140; interpolator = DecelerateInterpolator(); addUpdateListener { wide = it.animatedValue as Float; invalidate() } }.start()
-        shown = 0f; ValueAnimator.ofFloat(0f, 1f).apply { duration = 130; addUpdateListener { shown = it.animatedValue as Float; invalidate() } }.start()
+        if (alpha < 0.05f || wide == 0f) wide = to else stretch = ValueAnimator.ofFloat(wide, to).apply { duration = 140; interpolator = DecelerateInterpolator(); addUpdateListener { wide = it.animatedValue as Float; invalidate() }; start() }
         contentDescription = t; invalidate()
     }
     override fun onDraw(c: Canvas) {
         if (words.isEmpty()) return
         r.set(dp, dp, wide - dp, tall - dp); c.drawRoundRect(r, tall / 2, tall / 2, back); c.drawRoundRect(r, tall / 2, tall / 2, line)
-        ink.alpha = (shown * 255).toInt(); c.save(); c.clipRect(r); c.drawText(words, 12 * dp, tall / 2 + 4.6f * dp, ink); c.restore()
+        c.save(); c.clipRect(r); c.drawText(words, 12 * dp, tall / 2 + 4.6f * dp, ink); c.restore()
         if (busy) { val s = (SystemClock.uptimeMillis() - from) / 180f; val x0 = wide - 27 * dp
             for (i in 0..2) { val k = ((s - i * 0.8f) % 5f).let { if (it in 0f..2f) 1f - kotlin.math.abs(it - 1f) else 0f }; dot.alpha = (90 + 165 * k).toInt(); c.drawCircle(x0 + i * 7 * dp, tall / 2 - 1.6f * dp * k, 2.1f * dp, dot) }
             postInvalidateDelayed(50) }

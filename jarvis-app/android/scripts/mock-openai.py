@@ -35,7 +35,8 @@ def move(turn):
     if m or "battery" in job:
         if 'tapped "Battery' in did: return {"action": "done", "summary": "Battery is open, sir."}
         i = item("Battery"); return {"action": "tap", "id": i} if i else {"action": "scroll", "direction": "down"}
-    return {"action": "scroll", "direction": "down"}
+    # Down and up by turns, so the page keeps changing for as long as it's left to it.
+    return {"action": "scroll", "direction": "up" if did.count("scroll down") > did.count("scroll up") else "down"}
 
 def answer(req):
     ins = req.get("instructions", ""); texts = [p.get("text", "") for i in req["input"] if i.get("type") == "message" and i.get("role") == "user" for p in i["content"] if p.get("type") == "input_text"]; last = texts[-1] if texts else ""

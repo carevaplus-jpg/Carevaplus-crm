@@ -327,7 +327,7 @@ fun VoiceFirstSettings(engine: Engine) {
                     if (Build.VERSION.SDK_INT >= 30) context.open(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:${context.packageName}")))
                 }
                 PermissionRow("Screen control", "To read the screen and tap, scroll and type in any app when you ask.", context.accessibilityOn()) {
-                    context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    com.jithish.jarvis.services.ScreenDoor.open(context)
                 }
             }
         }

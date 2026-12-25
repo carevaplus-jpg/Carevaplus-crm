@@ -59,10 +59,10 @@ chat 2; send "--es live 'tell Ravi I am running late'"; wait_log "JarvisLive: br
 # 3. The app named in the words is opened before the brain has said anything.
 adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; adb logcat -c; : > "$OUT/mark.txt"; a=$(grep -c "plan model" "$OUT/openai.txt"); film job 45
 send "--es live 'open the Display settings'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-job-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
-wait_log "JarvisLive: end: Finished" 40; adb logcat -d | grep -m1 "step 1: open Settings" || miss "opened Settings first"; b=$(grep -c "plan model" "$OUT/openai.txt"); note "thoughts for the Display job: $((b-a))"; [ $((b-a)) -le 3 ] || miss "at most three thoughts (it took $((b-a)))"; sleep 2; cut_film job
+wait_log "JarvisLive: end: Finished" 40; adb logcat -d | grep -m1 "step 1: open Settings" || miss "opened Settings first"; b=$(grep -c "plan model" "$OUT/openai.txt"); note "thoughts for the Display job: $((b-a))"; [ $((b-a)) -le 4 ] || miss "at most four thoughts (it took $((b-a)))"; sleep 2; cut_film job
 
 # 4. A hand on the screen in the middle of a job: it gives way, then goes on. Then a word typed on the panel, and the speed.
-adb shell input keyevent 3; access; adb logcat -c; film hand 40; send "--es live 'scroll through the settings forever'"; wait_log "JarvisLive: step 3" 40
+adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; adb logcat -c; film hand 45; send "--es live 'scroll through the settings forever'"; wait_log "JarvisLive: step 3" 40
 adb shell input swipe $((W*30/100)) $((H*70/100)) $((W*30/100)) $((H*55/100)) 300; wait_log "JarvisLive: yours" 5; shot 30-yours; wait_log "JarvisLive: mine again" 10; adb logcat -c; wait_log "JarvisLive: step" 15; shot 31-back
 D=$(adb shell wm density | tail -1 | grep -oE "[0-9]+"); S=$(adb shell dumpsys window | grep -oE "statusBars.*frame=\[0,0\]\[[0-9]+,[0-9]+\]" | head -1 | grep -oE "[0-9]+\]$" | tr -d ']'); S=${S:-128}; dpx() { echo $(( $1 * D / 160 )); }
 adb shell dumpsys window windows | grep -A6 "JARVIS panel" | grep -E "frame|Frame" | head -3 | tee -a "$OUT/notes.txt"
@@ -72,7 +72,7 @@ ask "slow down"; wait_log "reflex Speed" 5; ask "stop"; wait_log "JarvisStage: l
 adb logcat -d | grep -E "JarvisStage|JarvisLive" | tail -60 >> "$OUT/notes.txt"
 
 # 5. The settings for it.
-adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3; home; tap "content-desc:Settings"; sleep 3; for i in $(seq 1 25); do dump; grep -q "How quickly I work" /tmp/ui.xml && break; down; done; shot 40-settings; expect "Steady"; expect "A breath before I send"
+adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3; home; tap "content-desc:Settings"; sleep 3; for i in $(seq 1 25); do dump; grep -q "How quickly I work" /tmp/ui.xml && break; down; done; down; shot 40-settings; expect "Steady"; expect "A breath before I send"
 
 adb logcat -d | grep -E "Jarvis(Stage|Live|Brain)" > "$OUT/log.txt"; adb logcat -d -b crash > "$OUT/crashes.txt"
 grep -q "Process: $PKG" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"

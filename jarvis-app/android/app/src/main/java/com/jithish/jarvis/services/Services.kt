@@ -690,10 +690,10 @@ class JarvisAccessibility : AccessibilityService() {
         v.nodes.any { it.viewId.contains("verbose_status") && it.text.equals("Preview", true) }
 
     private suspend fun gestureTap(x: Float, y: Float, ms: Long): Boolean {
-        mineUntil = android.os.SystemClock.uptimeMillis() + ms + 500
+        mineUntil = android.os.SystemClock.uptimeMillis() + ms + 3_000
         val covered = withContext(Dispatchers.Main) { panel.covers(x, y).also { if (it) panel.through(true) } }
         if (covered) delay(60)
-        return try { sendTap(x, y, ms) } finally { if (covered) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { panel.through(false) } }
+        return try { sendTap(x, y, ms) } finally { mineUntil = android.os.SystemClock.uptimeMillis() + 700; if (covered) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { panel.through(false) } }
     }
 
     private suspend fun sendTap(x: Float, y: Float, ms: Long): Boolean = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
@@ -701,7 +701,7 @@ class JarvisAccessibility : AccessibilityService() {
         val g = android.accessibilityservice.GestureDescription.Builder().addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, ms)).build()
         val sent = dispatchGesture(g, object : GestureResultCallback() {
             override fun onCompleted(d: android.accessibilityservice.GestureDescription?) { if (cont.isActive) cont.resumeWith(Result.success(true)) }
-            override fun onCancelled(d: android.accessibilityservice.GestureDescription?) { if (cont.isActive) cont.resumeWith(Result.success(false)) }
+            override fun onCancelled(d: android.accessibilityservice.GestureDescription?) { cutIn(); if (cont.isActive) cont.resumeWith(Result.success(false)) }
         }, null)
         if (!sent && cont.isActive) cont.resumeWith(Result.success(false))
     }
@@ -709,7 +709,7 @@ class JarvisAccessibility : AccessibilityService() {
     suspend fun tapAt(x: Float, y: Float): Boolean = gestureTap(x, y, 60)
 
     private suspend fun swipe(down: Boolean) {
-        mineUntil = android.os.SystemClock.uptimeMillis() + 900
+        mineUntil = android.os.SystemClock.uptimeMillis() + 3_000
         val m = resources.displayMetrics
         val x = m.widthPixels / 2f
         val (a, b) = if (down) m.heightPixels * 0.72f to m.heightPixels * 0.3f else m.heightPixels * 0.3f to m.heightPixels * 0.72f
@@ -718,10 +718,11 @@ class JarvisAccessibility : AccessibilityService() {
             val sent = dispatchGesture(android.accessibilityservice.GestureDescription.Builder().addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 350)).build(),
                 object : GestureResultCallback() {
                     override fun onCompleted(d: android.accessibilityservice.GestureDescription?) { if (cont.isActive) cont.resumeWith(Result.success(Unit)) }
-                    override fun onCancelled(d: android.accessibilityservice.GestureDescription?) { if (cont.isActive) cont.resumeWith(Result.success(Unit)) }
+                    override fun onCancelled(d: android.accessibilityservice.GestureDescription?) { cutIn(); if (cont.isActive) cont.resumeWith(Result.success(Unit)) }
                 }, null)
             if (!sent && cont.isActive) cont.resumeWith(Result.success(Unit))
         }
+        mineUntil = android.os.SystemClock.uptimeMillis() + 500
     }
 
     /** Shows the owner where JARVIS is about to touch: its arrow glides there. */
@@ -782,6 +783,8 @@ class JarvisAccessibility : AccessibilityService() {
 
     /** JARVIS's own taps and swipes until this moment aren't the owner's. */
     @Volatile private var mineUntil = 0L
+    /** Android drops JARVIS's gesture the moment a real finger touches the glass. */
+    private fun cutIn() { mineUntil = 0L; JarvisApp.engine.handOnScreen() }
     /** A touch somewhere outside the panel. Android gives no place for touches in other apps, only for JARVIS's own windows. */
     fun handSeen(e: android.view.MotionEvent) {
         if (e.rawX != 0f || e.rawY != 0f || android.os.SystemClock.uptimeMillis() < mineUntil) return

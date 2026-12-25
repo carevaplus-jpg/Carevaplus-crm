@@ -1692,8 +1692,7 @@ class Engine(private val context: Context) {
         if (!open) { notice("Screen access is off for JARVIS. Turn it on in Settings, under Check-up."); return }
         scope.launch(Dispatchers.Main) {
             if (what == "screen") {
-                val go = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                delay(700); runCatching { context.startActivity(go) }
+                delay(700); com.jithish.jarvis.services.ScreenDoor.open(context)
                 return@launch
             }
             if (activityVisible) _events.tryEmit(UiEvent.Permission(what))

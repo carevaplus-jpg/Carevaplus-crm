@@ -432,7 +432,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
                     context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                 }
                 PermissionRow("Screen access", "To read, translate and act on your screen.", context.accessibilityOn()) {
-                    context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    com.jithish.jarvis.services.ScreenDoor.open(context)
                 }
                 PermissionRow("Display over other apps", "To pop up when you say \"Hey Jarvis\" and open apps for you.", Settings.canDrawOverlays(context)) {
                     context.open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkgUri))

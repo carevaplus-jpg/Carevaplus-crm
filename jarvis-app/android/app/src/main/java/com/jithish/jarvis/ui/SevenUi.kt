@@ -98,7 +98,7 @@ fun AliveSettings(engine: Engine, onMemory: () -> Unit) {
                 color = J.text2, style = MaterialTheme.typography.bodyMedium)
             key(tick) {
                 PermissionRow("Screen access", "Android's accessibility permission for JARVIS. Pictures of the screen need Android 11 or newer.", context.accessibilityOn()) {
-                    context.open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    com.jithish.jarvis.services.ScreenDoor.open(context)
                 }
             }
         }
