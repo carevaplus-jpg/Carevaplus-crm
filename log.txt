@@ -1,0 +1,37 @@
+--------- beginning of main
+12-25 21:15:04.730  3703  4165 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting
+12-25 21:15:04.761  3703  4165 I JarvisMission: note: Split into 4 parts, 2 of them at once.
+12-25 21:15:04.763  3703  4165 I JarvisMission: Working: Working, Waiting, Waiting, Waiting
+12-25 21:15:04.764  3703  4165 I JarvisMission: Working: Working, Working, Waiting, Waiting
+12-25 21:15:10.798  3703  3818 I JarvisMission: Working: Done, Working, Waiting, Waiting
+12-25 21:15:10.972  3703  3818 I JarvisMission: Working: Done, Working, Failed, Waiting
+12-25 21:15:16.824  3703  4165 I JarvisMission: Working: Done, Done, Failed, Waiting
+12-25 21:15:16.891  3703  4165 I JarvisMission: Working: Done, Done, Failed, Working
+12-25 21:15:23.003  3703  3817 I JarvisMission: Working: Done, Done, Failed, Done
+12-25 21:15:23.008  3703  3817 I JarvisMission: Checking: Done, Done, Failed, Done
+12-25 21:15:24.729  3703  3818 I JarvisMission: Done: Done, Done, Failed, Done
+12-25 21:15:24.790  3703  3818 I JarvisMission: times: 4 parts, together 2, work 18166 ms, clock 18232 ms, whole 22086 ms
+12-25 21:15:51.399  3703  3817 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting
+12-25 21:15:51.413  3703  3817 I JarvisMission: note: Split into 4 parts, 2 of them at once.
+12-25 21:15:51.413  3703  3817 I JarvisMission: Working: Working, Waiting, Waiting, Waiting
+12-25 21:15:51.413  3703  3817 I JarvisMission: Working: Working, Working, Waiting, Waiting
+12-25 21:15:57.472  3703  4165 I JarvisMission: Working: Working, Done, Waiting, Waiting
+12-25 21:15:57.539  3703  4165 I JarvisMission: Working: Working, Done, Waiting, Working
+12-25 21:16:03.587  3703  3817 I JarvisMission: Working: Done, Done, Waiting, Working
+12-25 21:16:03.604  3703  3817 I JarvisMission: Working: Done, Done, Failed, Working
+12-25 21:16:09.610  3703  3817 I JarvisMission: Working: Done, Done, Failed, Done
+12-25 21:16:09.613  3703  3817 I JarvisMission: Checking: Done, Done, Failed, Done
+12-25 21:16:11.250  3703  3817 I JarvisMission: Done: Done, Done, Failed, Done
+12-25 21:16:11.254  3703  3817 I JarvisMission: times: 4 parts, together 1, work 18112 ms, clock 18196 ms, whole 21963 ms
+12-25 21:16:36.323  3703  3818 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting
+12-25 21:16:36.359  3703  3818 I JarvisMission: note: Split into 4 parts, 2 of them at once.
+12-25 21:16:36.359  3703  3818 I JarvisMission: Working: Working, Waiting, Waiting, Waiting
+12-25 21:16:36.359  3703  3818 I JarvisMission: Working: Working, Working, Waiting, Waiting
+12-25 21:16:42.397  3703  3818 I JarvisMission: Working: Working, Done, Waiting, Waiting
+12-25 21:16:42.418  3703  3818 I JarvisMission: Working: Working, Done, Waiting, Working
+12-25 21:16:48.505  3703  4165 I JarvisMission: Working: Done, Done, Waiting, Working
+12-25 21:16:48.528  3703  4165 I JarvisMission: Working: Done, Done, Failed, Working
+12-25 21:16:54.536  3703  6497 I JarvisMission: Working: Done, Done, Failed, Done
+12-25 21:16:54.563  3703  6497 I JarvisMission: Checking: Done, Done, Failed, Done
+12-25 21:16:56.323  3703  6497 I JarvisMission: Done: Done, Done, Failed, Done
+12-25 21:16:56.354  3703  6497 I JarvisMission: times: 4 parts, together 1, work 18129 ms, clock 18174 ms, whole 22061 ms

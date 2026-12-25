@@ -1,0 +1,15 @@
+brains: openai/gpt-oss-120b busy=1 {"name": "Sports day", "output": "answer", "parts"
+brains: openai/gpt-oss-120b busy=1 - Sack race - Relay - Tug of war
+brains: openai/gpt-oss-120b busy=1 Dear parents, Please join us for sports day at ten
+brains: openai/gpt-oss-120b busy=1 Thank you all for coming.
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. One part didn't wo
+brains: openai/gpt-oss-120b busy=1 {"name": "Sports day", "output": "answer", "parts"
+brains: openai/gpt-oss-120b busy=1 Dear parents, Please join us for sports day at ten
+brains: openai/gpt-oss-120b busy=1 - Sack race - Relay - Tug of war
+brains: openai/gpt-oss-120b busy=1 Thank you all for coming.
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. One part didn't wo
+brains: openai/gpt-oss-120b busy=1 {"name": "Sports day", "output": "answer", "parts"
+brains: openai/gpt-oss-120b busy=1 Dear parents, Please join us for sports day at ten
+brains: openai/gpt-oss-120b busy=1 - Sack race - Relay - Tug of war
+brains: openai/gpt-oss-120b busy=1 Thank you all for coming.
+brains: openai/gpt-oss-120b busy=1 {"report": "It's finished, sir. One part didn't wo
