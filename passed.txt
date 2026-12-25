@@ -1,0 +1,24 @@
+version before: 20
+ok: Tap to talk
+ok: not shown: SYSTEM UPGRADE
+ok: Play again
+ok: PREVIEW
+ok: ONLINE
+ok: Check for updates now
+ok: preview installed nothing
+ok: log: JarvisUpdate: .*didn.t match its fingerprint
+ok: Try again
+ok: STOPPED
+ok: log: JarvisUpdate: The download of 9.9.9-test didn.t finish
+ok: Try again
+ok: Android let JARVIS update itself without asking
+ok: no second download
+version after: 99
+ok: the new version is installed
+ok: log: JarvisUpdate: arrived: [0-9.]+ -> 9.9.9
+ok: came back by itself
+ok: JARVIS 9.9.9
+ok: Continue
+ok: log: JarvisAnnounce
+ok: Tap to talk
+ok: not shown: SYSTEM UPGRADE
