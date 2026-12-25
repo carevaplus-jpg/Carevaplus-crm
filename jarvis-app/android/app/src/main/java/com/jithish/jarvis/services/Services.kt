@@ -788,8 +788,9 @@ class JarvisAccessibility : AccessibilityService() {
     /** A touch somewhere outside the panel. Android gives no place for touches in other apps, only for JARVIS's own windows. */
     fun handSeen(e: android.view.MotionEvent) {
         val own = e.rawX != 0f || e.rawY != 0f
-        // Android marks a gesture that came from an accessibility service; the time it was made settles the rest, however late it's heard of.
-        val mine = e.flags and MADE_BY_ACCESS != 0 || e.eventTime in mineFrom..mineUntil
+        // When JARVIS presses a button, Android tells the windows around it as if it were a touch, but no finger, pen or mouse made it.
+        // A gesture from an accessibility service is marked, and the time it was made settles the rest, however late it's heard of.
+        val mine = e.getToolType(0) == android.view.MotionEvent.TOOL_TYPE_UNKNOWN || e.flags and MADE_BY_ACCESS != 0 || e.eventTime in mineFrom..mineUntil
         if (!own) android.util.Log.i("JarvisLive", "touch: ${if (mine) "mine" else "the owner's"}, flags ${e.flags}, tool ${e.getToolType(0)}, ${android.os.SystemClock.uptimeMillis() - e.eventTime} ms ago")
         if (own || mine) return
         JarvisApp.engine.handOnScreen()
