@@ -1,8 +1,8 @@
 {
-  "versionCode": 15,
-  "versionName": "3.0.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.0.0.apk",
-  "sha256": "0045f7810a9fedda027a793d812da8d19885e8f01b2d4f4d0edcf29ba3e16c6c",
-  "size": 98829696,
-  "notes": "Does what you say without asking back. A new TV remote with a one-tap test, your other apps connected, a page of what it knows about you, and a new icon."
+  "versionCode": 17,
+  "versionName": "3.2.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.2.0.apk",
+  "sha256": "ed363277106454c851ac2766bd7b586d492d44c67ac116ad5bf8b0f9c7a4ba78",
+  "size": 73056447,
+  "notes": "Sign in with your ChatGPT plan. A purple light and a black cursor while it works, writing on the screen, a live Tamil and English translator, and a keyboard you type on in the air. Learns from your corrections. Much lighter on the phone at rest."
 }
