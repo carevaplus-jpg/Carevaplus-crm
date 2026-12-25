@@ -1,0 +1,146 @@
+12-25 19:35:12.946  4796  4796 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:35:12.965  4796  4796 I AndroidRuntime: Using default boot image
+12-25 19:35:12.966  4796  4796 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:35:13.332  4796  4796 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:35:15.437  4796  4796 D AndroidRuntime: Shutting down VM
+12-25 19:35:20.142  4971  4971 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:35:20.147  4971  4971 I AndroidRuntime: Using default boot image
+12-25 19:35:20.147  4971  4971 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:35:20.456  4971  4971 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:35:22.071  4971  4971 D AndroidRuntime: Shutting down VM
+12-25 19:35:22.378  4460  4460 I JarvisNeeds: screen access went off
+12-25 19:35:24.014  5018  5018 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:35:24.030  5018  5018 I AndroidRuntime: Using default boot image
+12-25 19:35:24.030  5018  5018 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:35:24.520  5018  5018 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:35:25.991  5018  5018 D AndroidRuntime: Shutting down VM
+12-25 19:35:29.854  5093  5093 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:35:29.904  5093  5093 I AndroidRuntime: Using default boot image
+12-25 19:35:29.904  5093  5093 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:35:30.266  5093  5093 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:35:31.479  5093  5093 D AndroidRuntime: Shutting down VM
+12-25 19:35:32.897  5125  5125 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:35:32.929  5125  5125 I AndroidRuntime: Using default boot image
+12-25 19:35:32.932  5125  5125 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:35:33.311  5125  5125 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:35:34.610  5125  5125 D AndroidRuntime: Shutting down VM
+12-25 19:35:39.232  5197  5197 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:35:39.240  5197  5197 I AndroidRuntime: Using default boot image
+12-25 19:35:39.245  5197  5197 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:35:39.543  5197  5197 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:35:43.953  5197  5197 D AndroidRuntime: Shutting down VM
+12-25 19:35:59.894  5621  5621 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:35:59.899  5621  5621 I AndroidRuntime: Using default boot image
+12-25 19:35:59.899  5621  5621 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:36:00.006  5621  5621 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:36:01.065  5621  5621 D AndroidRuntime: Shutting down VM
+12-25 19:36:08.850  4460  4460 I JarvisLive: start: tell Ravi I am running late
+12-25 19:36:09.054  4460  4460 I JarvisStage: light on
+12-25 19:36:13.699  4460  4460 I JarvisLive: look: 4353 ms, 11 things
+12-25 19:36:13.733  4460  4460 I JarvisLive: panel: Aa at 786 207
+12-25 19:36:14.228  4460  4460 I JarvisLive: step 1: type "I'm running late, start without me"
+12-25 19:36:15.232  4460  4460 I JarvisStage: arrow at 80,1407 in 121 ms
+12-25 19:36:16.437  4460  4460 I JarvisLive: look: 218 ms, 11 things
+12-25 19:36:16.438  4460  4460 I JarvisLive: step 2: tap "Send"
+12-25 19:36:17.212  4460  4460 I JarvisStage: arrow at 952,1419 in 120 ms
+12-25 19:36:17.212  4460  4460 I JarvisLive: breath 1000
+12-25 19:36:17.319  4460  4460 I JarvisStage: breath 1000 ms
+12-25 19:36:18.405  4460  4460 I JarvisStage: arrow at 952,1419 in 0 ms
+12-25 19:36:18.795  4460  4460 I JarvisLive: touch: mine, flags 0, tool 0, 49 ms ago
+12-25 19:36:19.658  4460  4460 I JarvisLive: look: 501 ms, 12 things
+12-25 19:36:19.765  4460  4460 I JarvisLive: step 3: checking the result
+12-25 19:36:20.449  4460  4460 I JarvisLive: end: Finished: Done, sir. I told Ravi, sir.
+12-25 19:36:20.449  4460  4460 I JarvisLive: looked 3 times in 5072 ms, acted for 2427 ms, 2 steps ahead, 0 by the words, between steps 2173
+12-25 19:36:21.541  4460  4460 I JarvisLive: panel: Close at 948 207
+12-25 19:36:26.477  4460  4460 I JarvisStage: light off
+12-25 19:36:28.099  6123  6123 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:36:28.104  6123  6123 I AndroidRuntime: Using default boot image
+12-25 19:36:28.104  6123  6123 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:36:28.621  6123  6123 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:36:29.914  6123  6123 D AndroidRuntime: Shutting down VM
+12-25 19:36:38.218  6302  6302 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:36:38.223  6302  6302 I AndroidRuntime: Using default boot image
+12-25 19:36:38.224  6302  6302 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:36:38.346  6302  6302 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:36:39.382  6302  6302 D AndroidRuntime: Shutting down VM
+12-25 19:36:42.515  4460  4460 I JarvisLive: start: tell Ravi I am running late
+12-25 19:36:42.561  4460  4460 I JarvisStage: light on
+12-25 19:36:42.867  4460  4460 I JarvisLive: look: 259 ms, 11 things
+12-25 19:36:42.869  4460  4460 I JarvisLive: panel: Aa at 786 207
+12-25 19:36:43.175  4460  4460 I JarvisLive: step 1: type "I'm running late, start without me"
+12-25 19:36:43.524  4460  4460 I JarvisStage: arrow at 80,1407 in 121 ms
+12-25 19:36:44.600  4460  4460 I JarvisLive: look: 230 ms, 11 things
+12-25 19:36:44.600  4460  4460 I JarvisLive: step 2: tap "Send"
+12-25 19:36:44.986  4460  4460 I JarvisStage: arrow at 952,1419 in 120 ms
+12-25 19:36:44.986  4460  4460 I JarvisLive: breath 1000
+12-25 19:36:45.089  4460  4460 I JarvisStage: breath 1000 ms
+12-25 19:36:46.059  4460  4460 I JarvisLive: touch: the owner's, flags 0, tool 1, 23 ms ago
+12-25 19:36:46.073  4460  4460 I JarvisLive: yours
+12-25 19:36:46.143  4460  4460 I JarvisStage: yours
+12-25 19:36:47.910  4460  4460 I JarvisLive: mine again
+12-25 19:36:47.911  4460  4460 I JarvisStage: back to work
+12-25 19:36:47.937  4460  4460 I JarvisLive: look: 26 ms, 11 things
+12-25 19:36:48.455  4460  4460 I JarvisLive: step 2: checking the result
+12-25 19:36:48.967  4460  4460 I JarvisLive: end: Finished: I held it back, sir. Nothing was sent.
+12-25 19:36:48.967  4460  4460 I JarvisLive: looked 3 times in 515 ms, acted for 1194 ms, 1 steps ahead, 0 by the words, between steps 
+12-25 19:36:49.339  4460  4460 I JarvisLive: panel: Close at 948 207
+12-25 19:36:50.477  6588  6588 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-25 19:36:50.481  6588  6588 I AndroidRuntime: Using default boot image
+12-25 19:36:50.481  6588  6588 I AndroidRuntime: Leaving lock profiling enabled
+12-25 19:36:50.883  6588  6588 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-25 19:36:52.201  6588  6588 D AndroidRuntime: Shutting down VM
+12-25 19:36:55.548  4460  4460 I JarvisStage: light off
+12-25 19:36:58.887  4460  4460 I JarvisLive: start: open the Display settings
+12-25 19:36:59.715  4460  4460 I JarvisStage: light on
+12-25 19:37:00.274  4460  4460 I JarvisLive: step 1: open Settings
+12-25 19:37:02.741  4460  4460 I JarvisLive: panel: Aa at 786 207
+12-25 19:37:09.849  4460  4460 I JarvisLive: look: 3346 ms, 27 things
+12-25 19:37:11.041  4460  4460 I JarvisLive: step 1: scroll down
+12-25 19:37:12.732  4460  4460 I JarvisLive: look: 516 ms, 31 things
+12-25 19:37:13.415  4460  4460 I JarvisLive: step 2: tap "Display"
+12-25 19:37:14.102  4460  4460 I JarvisStage: arrow at 275,2062 in 162 ms
+12-25 19:37:14.651  4460  4460 I JarvisLive: touch: mine, flags 0, tool 0, 365 ms ago
+12-25 19:37:16.084  4460  4460 I JarvisLive: look: 583 ms, 28 things
+12-25 19:37:17.342  4460  4460 I JarvisLive: step 3: checking the result
+12-25 19:37:17.421  4460  4460 I JarvisLive: look: 49 ms, 28 things
+12-25 19:37:17.615  4460  4460 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+12-25 19:37:17.618  4460  4460 I JarvisLive: looked 4 times in 4494 ms, acted for 9438 ms, 0 steps ahead, 0 by the words, between steps 4537 1200
+12-25 19:37:18.419  4460  4460 I JarvisLive: panel: Close at 948 207
+12-25 19:37:22.320  4460  4460 I JarvisStage: light off
+12-25 19:37:27.536  4460  4460 I JarvisLive: start: scroll through the settings forever
+12-25 19:37:27.866  4460  4460 I JarvisStage: light on
+12-25 19:37:27.870  4460  4460 I JarvisLive: step 1: open settings
+12-25 19:37:29.300  4460  4460 I JarvisLive: panel: Aa at 786 207
+12-25 19:37:34.022  4460  4460 I JarvisLive: look: 1175 ms, 27 things
+12-25 19:37:34.596  4460  4460 I JarvisLive: step 1: scroll down
+12-25 19:37:36.191  4460  4460 I JarvisLive: look: 488 ms, 31 things
+12-25 19:37:36.708  4460  4460 I JarvisLive: step 2: scroll up
+12-25 19:37:37.473  4460  4460 I JarvisLive: look: 257 ms, 27 things
+12-25 19:37:37.984  4460  4460 I JarvisLive: step 3: scroll down
+12-25 19:37:38.441  4460  4460 I JarvisLive: touch: the owner's, flags 0, tool 1, 3 ms ago
+12-25 19:37:38.637  4460  4460 I JarvisLive: yours
+12-25 19:37:38.860  4460  4460 I JarvisStage: yours
+12-25 19:37:40.276  4460  4460 I JarvisLive: mine again
+12-25 19:37:40.277  4460  4460 I JarvisStage: back to work
+12-25 19:37:40.455  4460  4460 I JarvisLive: look: 178 ms, 30 things
+12-25 19:37:40.962  4460  4460 I JarvisLive: step 4: scroll up
+12-25 19:37:41.806  4460  4460 I JarvisLive: look: 203 ms, 31 things
+12-25 19:37:42.318  4460  4460 I JarvisLive: step 5: scroll down
+12-25 19:37:42.322  4460  4460 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-25 19:37:43.698  4460  4460 I JarvisLive: look: 463 ms, 30 things
+12-25 19:37:44.044  4460  4460 I JarvisLive: step 6: scroll up
+12-25 19:37:44.708  4460  4460 I JarvisLive: typing line open
+12-25 19:37:51.079  4460  4460 I JarvisLive: reflex Speed
+12-25 19:37:51.202  4460  4460 I JarvisLive: typing line shut
+12-25 19:37:52.321  4460  4460 I JarvisLive: look: 1117 ms, 31 things
+12-25 19:37:52.633  4460  4460 I JarvisLive: step 7: scroll down
+12-25 19:37:52.634  4460  4460 I JarvisLive: first step 1556 ms after the words
+12-25 19:37:52.757  4460  4460 I JarvisLive: touch: mine, flags 2048, tool 0, 72 ms ago
+12-25 19:37:55.011  4460  4460 I JarvisLive: look: 1154 ms, 29 things
+12-25 19:37:55.225  4460  4460 I JarvisLive: step 8: scroll up
+12-25 19:37:55.856  4460  4460 I JarvisLive: reflex Speed
+12-25 19:37:56.424  4460  4460 I JarvisLive: reflex Stop
+12-25 19:37:56.425  4460  4460 I JarvisLive: stopped
+12-25 19:37:56.663  4460  4460 I JarvisStage: light off
+12-25 19:37:56.684  4460  4460 I JarvisLive: end: Stopped: Stopped, sir.
+12-25 19:37:56.684  4460  4460 I JarvisLive: looked 8 times in 5035 ms, acted for 12115 ms, 0 steps ahead, 0 by the words, between steps 1750 1006 768 2326 715 809 7672 1369
