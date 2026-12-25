@@ -204,9 +204,11 @@ class PlainJob(private val plain: Plain, /** Whether this app (by name) is the p
         while (true) {
             val w = plain.wishes.getOrNull(at)
             if (w == null) {
+                // The last press has to have done something. A slow page gets a moment, and then it's worth a thought.
+                val still = before != null && before == v.fingerprint()
+                if (still) wait(v)?.let { return it }
                 over = true
-                // The last press has to have done something, or it's worth a thought.
-                return if (plain.rest || before != null && before == v.fingerprint()) null else AgentMove(AgentStep.Done(""))
+                return if (plain.rest || still) null else AgentMove(AgentStep.Done(""))
             }
             when (w) {
                 is Wish.Open -> { val there = front(w.app, v.app); if (there == true || there == null && asked) { on(); before = null; continue }

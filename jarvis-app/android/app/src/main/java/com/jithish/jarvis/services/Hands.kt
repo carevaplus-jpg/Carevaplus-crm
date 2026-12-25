@@ -24,6 +24,13 @@ private fun walk(root: AccessibilityNodeInfo?, max: Int = 900, visit: (Accessibi
     while (todo.isNotEmpty() && n++ < max) { val x = todo.removeFirst(); if (visit(x)) return; for (i in 0 until x.childCount) x.getChild(i)?.let { todo += it } }
 }
 
+/** The same, but only what's in view: a panel's other pages and rows are left out, so the end of a big page is reached. */
+private fun walkSeen(root: AccessibilityNodeInfo?, max: Int = 2_500, visit: (AccessibilityNodeInfo) -> Boolean): Int {
+    val todo = ArrayDeque<AccessibilityNodeInfo>(); root?.let { todo += it }; var n = 0
+    while (todo.isNotEmpty() && n++ < max) { val x = todo.removeFirst(); if (x !== root && !x.isVisibleToUser) continue; if (visit(x)) return n; for (i in 0 until x.childCount) x.getChild(i)?.let { todo += it } }
+    return n
+}
+
 private fun AccessibilityNodeInfo.press(): Boolean { var t: AccessibilityNodeInfo? = this; while (t != null && !t.isClickable) t = t.parent; return t?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true }
 
 enum class Sent { Yes, NoButton, NotThere, Unsure }
@@ -63,9 +70,11 @@ enum class Flip { Done, Already, NotFound, Stuck }
 /** Opens quick settings, finds the tile, flips it only if it isn't already as wanted, and looks again. */
 suspend fun JarvisAccessibility.flipTile(names: List<Regex>, on: Boolean): Flip {
     if (!performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)) return Flip.NotFound
+    var tiles = 0; var saw = 0
     fun find(): AccessibilityNodeInfo? {
-        var hit: AccessibilityNodeInfo? = null
-        for (w in windows) walk(w.root) { n -> val s = n.words(); if (n.isVisibleToUser && s.length in 2..90 && names.any { it.containsMatchIn(s) }) { var c: AccessibilityNodeInfo? = n; while (c != null && !c.isClickable) c = c.parent; if (c != null) { hit = c; true } else false } else false }
+        var hit: AccessibilityNodeInfo? = null; tiles = 0; saw = 0
+        // JARVIS's own panel says "Airplane mode on" too, so its windows are left out.
+        for (w in windows.filter { it.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY }) if (hit == null) saw += walkSeen(w.root) { n -> if (n.isClickable && n.className?.toString()?.contains("Switch") == true) tiles++; val s = n.words(); if (n.isVisibleToUser && s.length in 2..90 && names.any { it.containsMatchIn(s) }) { var c: AccessibilityNodeInfo? = n; while (c != null && !c.isClickable) c = c.parent; if (c != null) { hit = c; true } else false } else false }
         return hit
     }
     /** On, off, or not said. */
@@ -83,7 +92,7 @@ suspend fun JarvisAccessibility.flipTile(names: List<Regex>, on: Boolean): Flip 
     suspend fun close() { performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); delay(250); performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); delay(200) }
     // As soon as the tile is there and still, not after a fixed wait.
     // The panel's own pages have to be in before "it isn't here" means anything: a busy phone opens it slowly.
-    fun pages() = windows.any { w -> var hit = false; walk(w.root) { n -> hit = n.isVisibleToUser && Regex("tile_page|qs_pager|quick_settings_panel|:id/pager", RegexOption.IGNORE_CASE).containsMatchIn(n.viewIdResourceName.orEmpty()); hit }; hit }
+    fun pages() = tiles >= 3 || windows.any { w -> var hit = false; walkSeen(w.root) { n -> hit = n.isVisibleToUser && Regex("tile_page|qs_pager|quick_settings_panel|:id/pager", RegexOption.IGNORE_CASE).containsMatchIn(n.viewIdResourceName.orEmpty()); hit }; hit }
     var tile = find(); var waited = 0; var there = 0
     while (tile == null && waited < 3000 && there < 700) { delay(90); waited += 90; tile = find(); if (tile == null && pages()) there += 90 }
     delay(160); tile = find() ?: tile; var pages = 0
@@ -93,7 +102,7 @@ suspend fun JarvisAccessibility.flipTile(names: List<Regex>, on: Boolean): Flip 
         if (!moved) break
         delay(120); tile = find(); var w = 0; while (tile == null && w < 500) { delay(80); w += 80; tile = find() }
     }
-    if (tile == null) { close(); return Flip.NotFound }
+    if (tile == null) { android.util.Log.i("JarvisSwitch", "not among $tiles tiles, $saw things looked at, $waited ms"); close(); return Flip.NotFound }
     if (state(tile) == on) { close(); return Flip.Already }
     pointAt(tile); tile.press(); var t = 0
     while (t < 4000) { delay(120); t += 120; val now = find() ?: break; if (state(now) == on) { close(); return Flip.Done } }
