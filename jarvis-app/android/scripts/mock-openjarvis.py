@@ -55,8 +55,8 @@ def core_move(msgs, tools):
     asks = [str(m.get("content", "")) for m in msgs if m.get("role") == "user" and "Note from the phone" not in str(m.get("content", ""))]
     ask = asks[-1] if asks else ""
     # 3.4.0: one press on the page that's open, as the chat's brain asks for it.
-    if "Press the Display row" in ask:
-        return ("Done, sir.", None) if msgs[-1].get("role") == "tool" else ("", ("screen_action", {"action": "tap", "text": "Display"}))
+    if "Press Connected devices" in ask:
+        return ("Done, sir.", None) if msgs[-1].get("role") == "tool" else ("", ("screen_action", {"action": "tap", "text": "Connected devices"}))
     if "Stickies" not in ask: return None
     sys.stdout.write("mock: core tools=%s\n" % ",".join(names)); sys.stdout.flush()
     if msgs[-1].get("role") == "tool": return "Done: " + str(msgs[-1].get("content", ""))[:120], None
@@ -85,8 +85,7 @@ class H(BaseHTTPRequestHandler):
             if msgs and "operating the owner's Android phone" in str(msgs[0].get("content", "")):
                 last = msgs[-1].get("content", "")
                 if isinstance(last, list): last = " ".join(p.get("text", "") for p in last if isinstance(p, dict))
-                if "the brain falls over" in last: self.send_response(500); self.send_header("Content-Length", "0"); self.end_headers(); print("mock: fell over", flush=True); return
-                reply = json.dumps(agent_move(last, '"then"' in str(msgs[0].get("content", "")))); time.sleep(THINK)
+                reply = "Well, let me see." if "the brain talks nonsense" in last else json.dumps(agent_move(last, '"then"' in str(msgs[0].get("content", "")))); time.sleep(THINK)
                 front = re.search(r"App in front: [^\n]*", last)
                 sys.stdout.write("mock: agent [%s] -> %s\n" % (front.group(0) if front else "?", reply)); sys.stdout.flush()
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()

@@ -252,7 +252,7 @@ class Stage(private val eyes: Context, private val over: Boolean = false, privat
     private fun move(px: Float, py: Float, follow: Float = 1f) {
         val a = arrow ?: return; x = px; y = py; place(a, px, py, Arrow.PAD * dp)
         hx += (px + 5 * dp - hx) * follow; hy += (py + 9 * dp - hy) * follow; halo?.let { place(it, hx, hy, HALO / 2 * dp) }
-        caption?.let { c -> val w = pane?.width?.toFloat()?.takeIf { it > 0 } ?: return; val h = pane!!.height.toFloat(); val lx = px - here[0]; val ly = py - here[1]
+        caption?.let { c -> val m = eyes.resources.displayMetrics; val w = pane?.width?.toFloat()?.takeIf { it > 0 } ?: m.widthPixels.toFloat(); val h = pane?.height?.toFloat()?.takeIf { it > 0 } ?: m.heightPixels.toFloat(); val lx = px - here[0]; val ly = py - here[1]
             val right = lx + 24 * dp; c.translationX = (if (right + c.wide < w - 8 * dp) right else lx - c.wide - 10 * dp).coerceIn(8 * dp, max(8 * dp, w - c.wide - 8 * dp)); c.translationY = (if (ly + 24 * dp + c.tall < h - 12 * dp) ly + 24 * dp else ly - c.tall - 14 * dp).coerceAtLeast(8 * dp) }
     }
 

@@ -61,7 +61,7 @@ job() { clear; start_home; adb shell am force-stop com.android.settings; sleep 1
 film words 60; job "open the Display settings" 20-display; sleep 1; dump; cp /tmp/ui.xml "$OUT/display.xml"; grep -q "Screen timeout" /tmp/ui.xml || miss "the Display page is open"; access
 adb shell cmd uimode night no >/dev/null; job "open Settings, open Display and turn on Dark theme" 21-dark; adb shell cmd uimode night | tee -a "$OUT/notes.txt" | grep -qi "yes" || miss "the dark theme is on"; cut_film words; adb shell cmd uimode night no >/dev/null
 # The words lead as far as they can, and the brain goes on from there.
-clear; start_home; a=$(thoughts); ask "open Settings and tap Nothing like this"; wait_log "JarvisLive: step 4" 30; sleep 2; [ "$(thoughts)" -gt "$a" ] || miss "the brain goes on when the words aren't enough"; ask "stop"; wait_log "light off" 6
+clear; start_home; a=$(thoughts); ask "open Settings and tap Moon landing"; wait_log "JarvisLive: step 4" 30; sleep 2; [ "$(thoughts)" -gt "$a" ] || miss "the brain goes on when the words aren't enough"; ask "stop"; wait_log "light off" 6
 
 # 3. A press by eye.
 send "--es astrabase http://10.0.2.2:8000/v1"; sleep 1; clear; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4

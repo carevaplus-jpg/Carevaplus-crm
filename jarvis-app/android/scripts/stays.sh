@@ -7,7 +7,8 @@ ADB=$(command -v adb); adb() { timeout 90 "$ADB" "$@"; }
 send() { adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >/dev/null 2>&1; }
 put() { echo "$1" | tee -a "$OUT/stays.txt"; }
 access() { adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; adb shell settings put secure accessibility_enabled 1; sleep 3; }
-page() { adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 1; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 5; }
+still() { send "--es ask stop"; sleep 3; }
+page() { still; adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 1; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 5; }
 # What the log says of one job, in ms: light up, light gone, the end of the job.
 read_log() { adb logcat -d -v epoch -s JarvisStage JarvisLive JarvisGlow > "$OUT/$1.log"; python3 - "$OUT/$1.log" "$1" <<'PY' | tee -a "$OUT/stays.txt"
 import re, sys
@@ -44,17 +45,17 @@ round() { local v=$1; adb uninstall $PKG >/dev/null 2>&1; adb install "$2" >/dev
   for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
   adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12; access; send "--es brain 10.0.2.2:8000"; sleep 2
   # 1. One press on an open page, asked for in the chat.
-  page; run "$v-one-press" "--es ask 'Press the Display row'" 9
+  page; run "$v-one-press" "--es ask 'Press Connected devices'" 9
   # 2. An app opened by its name.
-  adb shell input keyevent 3; sleep 1; run "$v-open-app" "--es ask 'open Clock'" 7
+  still; adb shell input keyevent 3; sleep 1; run "$v-open-app" "--es ask 'open Clock'" 7
   # The same words the owner was given to try.
-  adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 1; run "$v-display" "--es ask 'open the Display settings'" 14; adb shell dumpsys activity activities | grep -m1 ResumedActivity | tee -a "$OUT/stays.txt"
+  still; adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 1; run "$v-display" "--es ask 'open the Display settings'" 14; adb shell dumpsys activity activities | grep -m1 ResumedActivity | tee -a "$OUT/stays.txt"
   # 3. A job whose brain stops answering, and one that turns out to be done already.
-  page; run "$v-brain-lost" "--es live 'the brain falls over'" 18; page; run "$v-done-at-once" "--es live 'is it already done'" 9
+  page; run "$v-brain-lost" "--es live 'the brain talks nonsense'" 14; page; run "$v-done-at-once" "--es live 'is it already done'" 9
   # 4. An ordinary job, start to finish.
-  adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 2; run "$v-whole-job" "--es live 'open the Display settings'" 22
+  still; adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 2; run "$v-whole-job" "--es live 'open the Display settings'" 22
   # 5. Android restarts Screen access in the middle of a job.
-  page; adb logcat -c; send "--es live 'scroll through the settings forever'"; sleep 7; adb shell settings put secure enabled_accessibility_services '""'; sleep 1.5; adb logcat -c; access; sleep 3
+  page; adb logcat -c; send "--es live 'scroll through the settings forever'"; sleep 7; adb logcat -d | grep -E "Jarvis(Stage|Live)" > "$OUT/$v-before-restart.log"; adb shell settings put secure enabled_accessibility_services '""'; sleep 1.5; adb logcat -c; access; sleep 6
   adb exec-out screencap -p > "$OUT/$v-restart.png"; adb logcat -d | grep -E "Jarvis(Stage|Live)" > "$OUT/$v-restart.log"
   put "$v-restart: steps after it $(grep -c 'JarvisLive: step' "$OUT/$v-restart.log"), light again $(grep -c 'light on' "$OUT/$v-restart.log")"; send "--es ask stop"; sleep 3; }
 round old "$1"; round new "$2"

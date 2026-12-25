@@ -829,7 +829,7 @@ class Engine(private val context: Context) {
         }
         runTurn(clean) { onText, onStatus ->
             // The light is up from the first moment when there's something to do.
-            val n = if (com.jithish.jarvis.core.Wants.done(clean) && com.jithish.jarvis.core.Wants.onPhone(clean)) showcase.thinking() else -1
+            val n = if (com.jithish.jarvis.core.Wants.done(clean) && com.jithish.jarvis.core.Wants.onPhone(clean) && com.jithish.jarvis.core.Reflex.parse(clean) == null) showcase.thinking() else -1
             try { jarvis.handle(clean, history.toList(), onText, onStatus) } finally { showcase.finish(n) }
         }
     }
@@ -1269,7 +1269,7 @@ class Engine(private val context: Context) {
         val who = s.addressAs.ifBlank { "sir" }
         // Always the current Screen access service: Android can restart it in the middle of a job.
         suspend fun currentEyes(): JarvisAccessibility {
-            repeat(20) { JarvisAccessibility.instance?.let { return it }; delay(250) }
+            repeat(75) { i -> JarvisAccessibility.instance?.let { return it }; if (i == 4) android.util.Log.i("JarvisLive", "waiting for screen access to come back"); delay(200) }
             throw com.jithish.jarvis.core.AgentProblem("Screen access was switched off")
         }
         fun eyesNow() = JarvisAccessibility.instance

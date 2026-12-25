@@ -82,7 +82,10 @@ suspend fun JarvisAccessibility.flipTile(names: List<Regex>, on: Boolean): Flip 
     }
     suspend fun close() { performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); delay(250); performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK); delay(200) }
     // As soon as the tile is there and still, not after a fixed wait.
-    var tile = find(); var waited = 0; while (tile == null && waited < 1100) { delay(90); waited += 90; tile = find() }
+    // The panel's own pages have to be in before "it isn't here" means anything: a busy phone opens it slowly.
+    fun pages() = windows.any { w -> var hit = false; walk(w.root) { n -> hit = n.isVisibleToUser && Regex("tile_page|qs_pager|quick_settings_panel|:id/pager", RegexOption.IGNORE_CASE).containsMatchIn(n.viewIdResourceName.orEmpty()); hit }; hit }
+    var tile = find(); var waited = 0; var there = 0
+    while (tile == null && waited < 3000 && there < 700) { delay(90); waited += 90; tile = find(); if (tile == null && pages()) there += 90 }
     delay(160); tile = find() ?: tile; var pages = 0
     while (tile == null && pages++ < 5) {
         var moved = false
