@@ -119,4 +119,15 @@ class FrontDeskTest {
         assertEquals(Heard.Nothing, LineWords.read("""{"text":"Thank you for watching","segments":[]}""")); assertEquals(Heard.Nothing, LineWords.read("""{"text":"something","segments":[{"no_speech_prob":0.9,"avg_logprob":-1.2,"compression_ratio":1.0}]}"""))
         assertTrue(LineWords.read("oops") is Heard.Trouble)
     }
+
+    @Test fun `a sentence isn't taken for a town, and is after it was asked twice`() {
+        val t = DeskTalk(1, "9000000001"); t.open(); t.hear("I need a nurse for my mother")
+        assertEquals(DeskLine.PLACE, t.question)
+        t.hear("She is seventy two", DeskRead()); assertEquals(DeskLine.PLACE, t.question); assertEquals("", t.note("talked").place)
+        t.hear("near the old bus stand road"); assertEquals("near the old bus stand road", t.note("talked").place)
+    }
+    @Test fun `a call that the owner took says so`() {
+        val t = DeskTalk(1, "9000000001"); t.open(); val n = t.note("taken over")
+        assertEquals("You took this call yourself", n.line); assertTrue("taken by a person" in n.lead().toString())
+    }
 }

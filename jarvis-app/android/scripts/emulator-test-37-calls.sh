@@ -42,7 +42,7 @@ send "--es lanes http://10.0.2.2:8036 --ei n 4"; sleep 1
 # 2. The helper app Shizuku itself, started the way a computer starts it, and what it finds on this phone.
 if [ -f /tmp/shizuku.apk ]; then
   adb install -r /tmp/shizuku.apk; adb shell am start -n moe.shizuku.privileged.api/moe.shizuku.manager.MainActivity >/dev/null 2>&1; sleep 4
-  L=$(adb shell pm path moe.shizuku.privileged.api | sed 's/package://; s/base.apk//' | tr -d '\r'); adb shell "su 2000 ${L}lib/x86_64/libshizuku.so" > "$OUT/shizuku.txt" 2>&1; sleep 4; desk; shot 02-helper-running
+  L=$(adb shell pm path moe.shizuku.privileged.api | sed 's/package://' | tr -d '\r'); unzip -o -q -j /tmp/shizuku.apk lib/x86_64/libshizuku.so -d /tmp/shz; adb push /tmp/shz/libshizuku.so /data/local/tmp/shizuku_starter >/dev/null; adb shell "chmod 755 /data/local/tmp/shizuku_starter; chown 2000:2000 /data/local/tmp/shizuku_starter; su 2000 /data/local/tmp/shizuku_starter --apk=$L" > "$OUT/shizuku.txt" 2>&1; sleep 4; desk; shot 02-helper-running
   mark; send "--ez deskfacts true"; sleep 4; look; for w in "Allow all the time" "Allow"; do pos=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $pos; break; }; done; sleep 3; shot 03-helper-allowed
   ring 9000000008; sleep 2; adb emu gsm accept 9000000008 >/dev/null; adb shell input keyevent 5; sleep 3; send "--ez deskfacts true"; wait_log "facts: helper: ready" 25; adb logcat -d -s JarvisDesk JarvisCall | grep -E "facts:|line open|hear |speak " | tail -20 | tee "$OUT/helper-facts.txt"; end 9000000008
 fi

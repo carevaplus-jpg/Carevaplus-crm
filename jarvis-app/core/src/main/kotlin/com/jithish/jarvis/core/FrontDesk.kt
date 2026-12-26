@@ -93,11 +93,12 @@ data class CallerNote(
     val spoke get() = talk.any { it.caller }
     val title get() = name.ifBlank { if (number.isBlank()) "Hidden number" else number }
     val line get() = when {
-        urgent -> "May be urgent. " + summary()
+        urgent -> listOf("May be urgent", summary()).filter { it.isNotBlank() }.joinToString(", ")
         want == "care" -> summary().ifBlank { "Needs care at home" }
         want == "job" -> listOf("Looking for work", study, place).filter { it.isNotBlank() }.joinToString(", ")
         want == "client" -> message.ifBlank { "Already with you, wants a call" }
         spoke -> message.ifBlank { need }.ifBlank { "Wants a call back" }
+        end == "taken over" -> "You took this call yourself"
         end == "missed" -> "Rang and didn't wait"
         else -> "Didn't say anything"
     }
@@ -110,7 +111,7 @@ data class CallerNote(
     fun lead(): JsonObject = buildJsonObject {
         put("id", "jv$id"); put("name", name.ifBlank { "Phone caller" }); put("phone", callback.ifBlank { number }.filter { it.isDigit() }.takeLast(10)); put("city", place.take(60)); put("svc", service)
         put("plan", from.take(80)); put("stage", "new"); put("src", "Phone (JARVIS)"); put("t", id); put("fu", ""); put("lost", "")
-        put("note", (listOfNotNull(if (urgent) "MAY BE URGENT" else null, if (!spoke) (if (end == "missed") "Missed call" else "Called and said nothing") else null, who.takeIf { it.isNotBlank() }?.let { "For: $it" }, need.takeIf { it.isNotBlank() && it != service }?.let { "Needs: $it" }, message.takeIf { it.isNotBlank() }?.let { "Message: $it" },
+        put("note", (listOfNotNull(if (urgent) "MAY BE URGENT" else null, if (end == "taken over") "The call was then taken by a person" else if (!spoke) (if (end == "missed") "Missed call" else "Called and said nothing") else null, who.takeIf { it.isNotBlank() }?.let { "For: $it" }, need.takeIf { it.isNotBlank() && it != service }?.let { "Needs: $it" }, message.takeIf { it.isNotBlank() }?.let { "Message: $it" },
             asked.takeIf { it.isNotEmpty() }?.let { "Asked about: ${it.joinToString(", ")}" }, when { !spoke -> null; tongue == "en" -> "Spoke English"; else -> "Spoke Tamil" })).joinToString(" \u00B7 ").take(700))
     }
 }
@@ -229,7 +230,9 @@ class DeskTalk(private val id: Long, private val number: String, /** The languag
         val hollow = DeskWords.hollow(t)
         // The answer to what was asked, in the caller's own words, when it couldn't be sorted.
         val aside = r.asks.isNotEmpty() || r.bye || r.danger
-        if (!hollow && !aside && got == before && asking != DeskLine.HELLO) got = raw(got, asking, t)
+        // A long sentence is hardly a town or a name, so those are asked once more first.
+        val fits = asking != DeskLine.PLACE && asking != DeskLine.NAME || (tries[asking] ?: 0) >= 2 || t.split(Regex("""\s+""")).size <= 3
+        if (!hollow && !aside && got == before && asking != DeskLine.HELLO && fits) got = raw(got, asking, t)
         if (got.want.isBlank() && !aside && !hollow && (tries[DeskLine.NEED] ?: 0) >= 1) got = got.copy(want = "other", message = got.message.ifBlank { t.take(220) })
         else if (got.want.isBlank() && !aside && !hollow && asking == DeskLine.HELLO && t.length > 8 && got.need.isBlank() && got.message.isBlank()) opening = t.take(220)
         if (DeskWords.wrongNumber(t) || r.bye && !r.danger) return out(if (got.empty) DeskLine.BYE else DeskLine.DONE, ends = true)
