@@ -152,5 +152,10 @@ class VoiceGate(private val now: () -> Long = System::currentTimeMillis) {
      */
     fun blocks(tool: String, voiceIdOn: Boolean, locked: Boolean = true): Boolean = voiceIdOn && locked && strangerTalking && (tool in VoiceId.privateTools || Tools.connected(tool))
 
+    /** 3.7.0: the one asking spoke into the TV's remote, which anyone in the room can pick up. */
+    @Volatile var guest = false
+    fun shuts(tool: String): Boolean = guest && (tool in VoiceId.privateTools || tool in guestShut || Tools.connected(tool))
+    private val guestShut = setOf(Tools.REMEMBER, Tools.REMEMBER_PERSON, Tools.PC, Tools.TRANSLATE_SCREEN, Tools.SCREEN_ACTION, Tools.LATER, Tools.ROUTINE, Tools.INK, Tools.GUIDE)
+
     companion object { const val WINDOW_MS = 2 * 60_000L }
 }

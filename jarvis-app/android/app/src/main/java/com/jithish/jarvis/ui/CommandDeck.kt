@@ -108,11 +108,11 @@ private val jobTints = listOf(Color(0xFF4FD1FF), Color(0xFFB18CFF), Color(0xFF2E
 private val ink = Color(0xFF02060C)
 
 /** Each open job keeps its colour for as long as it's there. */
-private fun tints(open: List<Mission>): Map<Long, Color> = open.sortedBy { it.id }.mapIndexed { i, m -> m.id to jobTints[i % jobTints.size] }.toMap()
+internal fun tints(open: List<Mission>): Map<Long, Color> = open.sortedBy { it.id }.mapIndexed { i, m -> m.id to jobTints[i % jobTints.size] }.toMap()
 
 /** Time for the drawing. It stands still, and costs nothing, unless [on]. */
 @Composable
-private fun workClock(on: Boolean, saving: Boolean): State<Float> {
+internal fun workClock(on: Boolean, saving: Boolean): State<Float> {
     val t = remember { mutableFloatStateOf(0f) }; val gap = if (saving) 0.1f else 0.030f
     LaunchedEffect(on, gap) { if (!on) return@LaunchedEffect; val base = t.floatValue; var t0 = 0L; while (true) { withFrameNanos { n -> if (t0 == 0L) t0 = n; val now = base + (n - t0) / 1_000_000_000f; t.floatValue = now }; delay((gap * 1000).toLong() - 6) } }
     return t
@@ -143,7 +143,7 @@ fun CommandDeck(f: CommandFace, a: CommandActs, inset: Modifier) {
     }
 }
 
-private fun headline(open: List<Mission>): String {
+internal fun headline(open: List<Mission>): String {
     val busy = open.sumOf { it.busy }
     return when {
         open.isEmpty() -> "Ready for a big job"
@@ -172,7 +172,7 @@ private fun pieces(open: List<Mission>, colour: Map<Long, Color>): List<Piece> {
 }
 
 @Composable
-private fun Table(f: CommandFace, open: List<Mission>, colour: Map<Long, Color>, clock: State<Float>) {
+internal fun Table(f: CommandFace, open: List<Mission>, colour: Map<Long, Color>, clock: State<Float>) {
     val ring = remember(open, colour) { pieces(open, colour) }
     val shown = remember(f.lanes, ring) { f.lanes.sortedByDescending { l -> (if (l.busy > 0) 4 else 0) + (if (ring.any { it.step?.state == StepState.Working && it.step.brain == MissionRunner.short(l.label) }) 8 else 0) + (if (l.restsUntil > 0) -1 else 1) }.take(5).let { top -> f.lanes.filter { it in top } } }
     val names = shown.map { MissionRunner.short(it.label) }
@@ -277,7 +277,7 @@ private fun DrawScope.table(t: Float, ring: List<Piece>, names: List<String>, la
 
 // ---------- one job ----------
 
-private fun word(m: Mission) = when (m.stage) { MissionStage.Planning -> "Splitting it into parts"; MissionStage.Working -> "At work"; MissionStage.Checking -> "Checking the work"; MissionStage.Done -> "Done"; MissionStage.Stopped -> "Stopped"; MissionStage.Failed -> "Didn't work"
+internal fun word(m: Mission) = when (m.stage) { MissionStage.Planning -> "Splitting it into parts"; MissionStage.Working -> "At work"; MissionStage.Checking -> "Checking the work"; MissionStage.Done -> "Done"; MissionStage.Stopped -> "Stopped"; MissionStage.Failed -> "Didn't work"
     MissionStage.Paused -> "Paused"; MissionStage.Resting -> if (m.wakeAt > 0) "Goes on at ${MissionTalk.clock(m.wakeAt)}" else "Waiting"; MissionStage.Asking -> "Needs you" }
 
 @Composable
@@ -322,7 +322,7 @@ private fun ChangeBox(text: String, set: (String) -> Unit, tint: Color, say: () 
 
 /** Every part on one clock: bars that lie over each other were worked on at the same moment. */
 @Composable
-private fun TimeLanes(m: Mission, tint: Color, now: Long) {
+internal fun TimeLanes(m: Mission, tint: Color, now: Long) {
     val line = JobClock(m.steps, now)
     m.steps.forEach { s ->
         val c = when (s.state) { StepState.Failed -> J.amber; StepState.Held -> Color.White; else -> tint }

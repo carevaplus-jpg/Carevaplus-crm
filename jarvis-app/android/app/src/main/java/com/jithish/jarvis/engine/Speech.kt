@@ -248,8 +248,12 @@ class Speaker(
         }.sortedWith(compareBy({ it.locale.language }, { it.isNetworkConnectionRequired }, { it.name }))
     }.getOrDefault(emptyList())
 
+    /** 3.7.0: while the TV has asked, the answer is said there instead of here. */
+    @Volatile var away: ((String) -> Unit)? = null
+
     fun speak(text: String): Boolean {
         if (text.isBlank()) return false
+        away?.let { it(text); return false }
         _busy.value = true
         return say(text).also { if (!it) _busy.value = isSpeaking }
     }

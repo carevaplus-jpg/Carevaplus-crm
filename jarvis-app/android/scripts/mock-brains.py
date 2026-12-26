@@ -46,9 +46,18 @@ def words(title, extra):
     out = next((v for k, v in body.items() if k in t), "Here is what came of it: " + title + ".")
     return out + ("\nChanged as you asked: " + extra + "." if extra else "")
 
+SAY = []  # what the stand-in for writing down speech hears next, set by /calls?say=a|b|c
+
+def sort_caller(t):
+    t = t.split("The caller said:", 1)[-1].lower(); o = {}
+    for w, k, v in (("nurse", "want", "care"), ("nurse", "service", "Home Nursing Care"), ("job", "want", "job"), ("mother", "who", "mother, 72"), ("salem", "place", "Salem"), ("tomorrow", "from", "tomorrow, nights"), ("sample", "name", "Sample Caller")):
+        if w in t: o[k] = v
+    return o
+
 def answer(req):
     msgs = req.get("messages", []); system = str(msgs[0].get("content", "")); last = str(msgs[-1].get("content", "")); tools = req.get("tools") or []
     if any(t.get("type") == "browser_search" for t in tools): return "Tea 12 to 20 rupees a cup (Stand-in Times). Food registration is renewed each year (Stand-in Gazette).", None, 3.0
+    if "You sort what a caller said" in system: return json.dumps(sort_caller(last)), None, 0.6
     if "You plan jobs" in system: return json.dumps(plan(last)), None, 1.6
     if "You change a job" in system: return json.dumps({"redo": [3] if "tea shop" in last else [4], "drop": [], "add": []}), None, 1.4
     if "You check a finished job" in system:
@@ -74,11 +83,17 @@ class H(BaseHTTPRequestHandler):
         u = urlparse(self.path); q = {k: v[0] for k, v in parse_qs(u.query).items()}
         with LOCK:
             if u.path == "/spend": SPENT[q.get("model", "all")] = time.time() + float(q.get("for", "60")); say("spent", q)
+            elif u.path == "/calls": SAY[:] = [x for x in q.get("say", "").split("|") if x]; say("callers will say", SAY)
             elif u.path == "/calm": SPENT.clear(); SENT.clear(); NOW.update(busy=NOW["busy"], most=0, asked=0, refused=0); say("calm")
             seen = dict(NOW)
         self.out(200, json.dumps(seen))
 
     def do_POST(self):
+        if self.path.endswith("/audio/transcriptions"):
+            b = self.rfile.read(int(self.headers.get("Content-Length", "0"))); at = b.find(b"RIFF"); secs = (len(b) - at) / 32000.0; time.sleep(0.5)
+            with LOCK: t = SAY.pop(0) if SAY else ""
+            say("wrote down %.1f s of sound (%s): %s" % (secs, "a wav at 16000" if at > 0 and int.from_bytes(b[at + 24:at + 28], "little") == 16000 else "NOT a wav at 16000", t))
+            return self.out(200, json.dumps({"text": t, "segments": [{"no_speech_prob": 0.02, "avg_logprob": -0.2, "compression_ratio": 1.1}]}))
         req = json.loads(self.rfile.read(int(self.headers.get("Content-Length", "0"))) or b"{}"); model = str(req.get("model")); t = time.time()
         search = any(x.get("type") == "browser_search" for x in req.get("tools") or [])
         with LOCK:

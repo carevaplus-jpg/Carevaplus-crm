@@ -107,6 +107,7 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         engine.activityVisible = true
+        engine.wall.look()
         // A microphone service may only start while the app is open, so (re)start it here.
         if (engine.settings.value.wakeEnabled && engine.hasMicPermission()) WakeService.start(this)
         // 0.7.0: the hand-movement watch can only start while JARVIS is open.
@@ -132,7 +133,7 @@ class MainActivity : ComponentActivity() {
             intent.removeExtra(EXTRA_WORKBENCH)
             workbenchRequest.value++
         }
-        for ((extra, to) in listOf(EXTRA_STUDIO to Screen.Studio, EXTRA_MISSIONS to Screen.Missions, EXTRA_APPS to Screen.Apps, EXTRA_REPLIES to Screen.Replies, EXTRA_INTERPRET to Screen.Interpret, EXTRA_DESK to Screen.Desk)) if (intent?.getBooleanExtra(extra, false) == true) { intent.removeExtra(extra); screenRequest.value = (screenRequest.value.first + 1) to to }
+        for ((extra, to) in listOf(EXTRA_STUDIO to Screen.Studio, EXTRA_MISSIONS to Screen.Missions, EXTRA_APPS to Screen.Apps, EXTRA_REPLIES to Screen.Replies, EXTRA_INTERPRET to Screen.Interpret, EXTRA_DESK to Screen.Desk, EXTRA_TV to Screen.Tv)) if (intent?.getBooleanExtra(extra, false) == true) { intent.removeExtra(extra); screenRequest.value = (screenRequest.value.first + 1) to to }
         if (intent?.getBooleanExtra(EXTRA_EYES, false) == true) { intent.removeExtra(EXTRA_EYES); com.jithish.jarvis.services.ScreenDoor.open(this) }
         intent?.getStringExtra(EXTRA_PERMISSION)?.let { p -> intent.removeExtra(EXTRA_PERMISSION); permissionRequest.value = (permissionRequest.value.first + 1) to p }
         if (intent?.getBooleanExtra(EXTRA_LISTEN, false) == true || intent?.action == Intent.ACTION_ASSIST) {
@@ -140,7 +141,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    companion object { const val EXTRA_EYES = "eyes"; const val EXTRA_INTERPRET = "interpret"; const val EXTRA_DESK = "desk"; const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_STUDIO = "studio"; const val EXTRA_MISSIONS = "missions"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview"; const val EXTRA_APPS = "apps"; const val EXTRA_REPLIES = "replies"; const val EXTRA_PERMISSION = "permission" }
+    companion object { const val EXTRA_EYES = "eyes"; const val EXTRA_INTERPRET = "interpret"; const val EXTRA_DESK = "desk"; const val EXTRA_TV = "tvpage"; const val EXTRA_LISTEN = "listen"; const val EXTRA_UPDATE = "update"; const val EXTRA_WORKBENCH = "workbench"; const val EXTRA_STUDIO = "studio"; const val EXTRA_MISSIONS = "missions"; const val EXTRA_UPGRADE_PREVIEW = "upgrade_preview"; const val EXTRA_APPS = "apps"; const val EXTRA_REPLIES = "replies"; const val EXTRA_PERMISSION = "permission" }
 }
 
 enum class Screen { Home, Chat, Settings, Memory, Vision, Hologram, Workbench, Studio, Missions, Tv, Apps, Know, CheckUp, Taught, Business, Replies, Interpret, Desk }

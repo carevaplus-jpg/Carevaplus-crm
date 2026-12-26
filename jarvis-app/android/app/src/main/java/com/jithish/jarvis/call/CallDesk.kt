@@ -221,7 +221,8 @@ class CallDesk(private val e: Engine, private val context: Context, private val 
         } }
     }
 
-    private suspend fun speak(line: CallLine, t: DeskTurn) { for (s in t.say) { if (over || taken) return; sound(s.text, s.tongue)?.let { line.say(it, RATE) } } }
+    private suspend fun speak(line: CallLine, t: DeskTurn) { for (s in t.say) { if (over || taken) return; // A phone without a Tamil voice still answers, in English.
+        (sound(s.text, s.tongue) ?: sound(s.line.en, Tongue.ENGLISH))?.let { line.say(it, RATE) } } }
 
     private sealed class Said { class Sound(val s: ShortArray) : Said(); data object Nothing : Said(); data object Dead : Said() }
 
@@ -281,6 +282,10 @@ class CallDesk(private val e: Engine, private val context: Context, private val 
         _voices.value = when { bad == 0 -> ""; bad >= all.size -> "I couldn't make my voice for the line. Check the phone's text-to-speech."; else -> "The phone has no Tamil voice yet. Add it under Settings, Text-to-speech, Google, Install voice data." }
         Log.i(TAG, "lines ready: ${all.size - bad} of ${all.size}")
     }
+
+    /** What the helper finds on this phone, tried without a call; for the test and for finding faults. */
+    suspend fun facts(): String { val st = Helper.state(context); if (st != HelperState.READY) return "helper: $st"; val s = shellLine.connect() ?: return "helper: didn't start"
+        val f = withContext(Dispatchers.IO) { runCatching { s.facts() }.getOrElse { it.message } }; val ways = CallWay.speaks.map { w -> "$w=${shellLine.open(if (w >= 2) CallWay.HEAR_REDIRECT else CallWay.HEAR_CALLER, w) ?: "open"}" }; val live = shellLine.next()?.size ?: -1; shellLine.close(); return "helper: ready, $f, ways $ways, a piece of $live" }
 
     /** For the emulator test: as if the test call had been made. */
     fun pretend() { if (_way.value == null) _way.value = LineWay(at = 1) }
@@ -364,7 +369,7 @@ class CallDesk(private val e: Engine, private val context: Context, private val 
 
     private val syncing = Mutex()
     /** Sends what waits to the office's list. Nothing is lost when it can't: it stays here and goes later. */
-    suspend fun sync() = syncing.withLock {
+    suspend fun sync(): Unit = syncing.withLock {
         val t = System.currentTimeMillis()
         // An office phone that was saving at the same moment can push the new one out, so each is sent a second time a few minutes later. The list takes the same one only once.
         for (n in _notes.value.filter { it.crm == "waits" || it.crm == "sent" && t - it.crmAt > 170_000 }.sortedBy { it.id }) {

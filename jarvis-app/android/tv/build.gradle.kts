@@ -1,0 +1,53 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+// 3.7.0: JARVIS on the TV. A small app of its own: it shows what the phone sends, and passes on what is
+// said into the remote. The drawing and the locked link are the phone app's own files, copied in as they are.
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("org.jetbrains.kotlin.plugin.serialization")
+}
+
+android {
+    namespace = "com.jithish.jarvis.tv"
+    compileSdk = 35
+    defaultConfig {
+        applicationId = "com.jithish.jarvis.tv"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 23
+        versionName = "3.7.0"
+    }
+    buildTypes { release { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
+    compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
+    buildFeatures { compose = true }
+    packaging { resources { excludes += setOf("/META-INF/{AL2.0,LGPL2.1}") } }
+}
+
+kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
+
+val shared = layout.buildDirectory.dir("shared")
+val share = tasks.register<Sync>("share") {
+    from("../app/src/main/java") { include(listOf("Theme", "HoloCore", "HoloKit", "CommandDeck", "WallDeck").map { "com/jithish/jarvis/ui/$it.kt" }) }
+    from("../../core/src/main/kotlin")
+    into(shared)
+}
+android.sourceSets["main"].java.srcDir(shared)
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach { dependsOn(share) }
+tasks.matching { it.name.startsWith("compile") && it.name.endsWith("JavaWithJavac") }.configureEach { dependsOn(share) }
+tasks.matching { it.name.contains("Lint", true) || it.name.contains("ArtProfile") || it.name.contains("Sources") }.configureEach { dependsOn(share) }
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2025.05.00"))
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.activity:activity-compose:1.10.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    // The core's other parts need these to compile; what the TV doesn't use is left out of the finished app.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    compileOnly("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
+    compileOnly("org.apache.commons:commons-compress:1.27.1")
+}

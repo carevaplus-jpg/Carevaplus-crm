@@ -84,6 +84,9 @@ class Learner(private val e: Engine, private val context: Context, private val s
      * Whatever the owner says comes by here first. True when it was about one of these four things.
      * [again] is set when JARVIS itself passes on the order a lesson stands for.
      */
+    /** 3.7.0: only a question about the business in numbers, for one who asks from the TV. */
+    fun counts(text: String): Boolean { val a = BizWords.parse(text, java.time.LocalDate.now(), ready()) ?: return false; business(text, a, Lang.isTamil(text)); return true }
+
     fun heard(text: String, again: Boolean = false): Boolean {
         val ta = Lang.isTamil(text); val locked = e.sensors.locked()
         // Being shown a job: only "done" and "cancel" mean anything now.

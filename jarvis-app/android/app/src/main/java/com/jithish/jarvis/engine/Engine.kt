@@ -213,6 +213,7 @@ class Engine(private val context: Context) {
         val s = settings.value
         // 3.1.0: with the names the owner has put right.
         val call = learner.mend(asked)
+        if (asked.id != "desk" && voiceGate.shuts(call.name)) return@ToolRunner "That's private, so it can't be done from the TV's remote. Ask on the phone, or trust the TV on the TV page."
         if (voiceGate.blocks(call.name, s.voiceId && voiceIds.profile != null, sensors.locked())) {
             _state.update { it.copy(guarded = true) }
             return@ToolRunner "That didn't sound like you, and the phone is locked, so I've kept it. Unlock the phone and it's done; if it was you, tap \"That was me\" in JARVIS and I'll learn."
@@ -225,7 +226,7 @@ class Engine(private val context: Context) {
         val out = checked.run(call)
         // 3.1.0: writing or calling back answers whoever was waiting.
         if ((call.name == Tools.MESSAGE && out.startsWith("Sent to")) || (call.name == Tools.CALL && !com.jithish.jarvis.core.ToolTalk.failed(out))) scope.launch { learner.answered(null, (call.str("to") ?: call.str("who")).orEmpty()) }
-        if (s.lifeMemory && !com.jithish.jarvis.core.ToolTalk.failed(out)) life.habitFor(call)?.let { (key, label) -> life.noteHabit(key, label, call.name, call.arguments); saveLife() }
+        if (asked.id != "desk" && s.lifeMemory && !com.jithish.jarvis.core.ToolTalk.failed(out)) life.habitFor(call)?.let { (key, label) -> life.noteHabit(key, label, call.name, call.arguments); saveLife() }
         out
     }
 
@@ -683,15 +684,19 @@ class Engine(private val context: Context) {
     /** 3.1.0: the order a lesson or a correction stands for, on the owner's behalf. */
     fun submitAgain(text: String) = submit(text, true)
 
-    private fun submit(text: String, again: Boolean) {
+    private fun submit(text: String, again: Boolean, fromTv: Boolean = false, free: Boolean = true) {
         val clean = text.trim()
         if (clean.isEmpty()) return
+        // 3.7.0: where the answer is said, and how much the one who asked may have done.
+        tvTurn = fromTv; speaker.away = if (fromTv) { t -> wall.speak(t) } else null; voiceGate.guest = !free
+        com.jithish.jarvis.core.TvWallTalk.parse(clean)?.let { on -> listener.stop(); cancelTurn(); speaker.stop(); runTurn(clean) { onText, onStatus -> val t = if (on) { onStatus("Going to the TV"); wall.show() } else { wall.stop(); "I'm off the TV." }; onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }; return }
         // 3.0.0: a yes or no, typed or said, answers the question on the screen and doesn't start something new.
         if (_state.value.confirm != null) { YesNo.parse(clean)?.let { answerConfirm(it); return }; answerConfirm(false) }
         listener.stop()
         cancelTurn()
         speaker.stop()
         lastSaid = clean; askedAt = android.os.SystemClock.elapsedRealtime()
+        if (!free) { guestAsk(clean); return }
         // 3.1.0: corrections, taught jobs, the business and waiting messages.
         if (!tv.isCode(clean) && (live == null || learner.watching) && learner.heard(clean, again)) return
         // The TV's pairing code, read out while the TV waits for it.
@@ -927,7 +932,7 @@ class Engine(private val context: Context) {
         if (_state.value.phase == Phase.Listening || _state.value.confirm != null) return
         if (turnJob?.isActive == true) return
         _state.update { it.copy(phase = Phase.Idle, level = 0f) }
-        if (followUp) { followUp = false; startListening(quiet = true) }
+        if (followUp) { followUp = false; if (tvTurn) wall.tell("again") else startListening(quiet = true) }
     }
 
     private fun cancelTurn() {
@@ -2058,6 +2063,33 @@ class Engine(private val context: Context) {
     fun lanes() = runner.lanes.view()
 
     // ---------- 3.7.0: the front desk, which talks to customers whose call nobody took ----------
+
+    val wall: TvWall by lazy { TvWall(this, context, store, scope) }
+    /** The last thing asked came from the TV's remote. */
+    @Volatile var tvTurn = false; private set
+
+    /**
+     * Something said into the TV's remote. Anyone in the room can do that, so unless the owner has trusted
+     * the TV, it can run the TV, look things up and start and follow jobs, but not read, write or call.
+     */
+    fun askFromTv(text: String) {
+        val clean = text.trim(); if (clean.isEmpty()) return
+        val free = settings.value.wallTrust && !sensors.locked()
+        if (_state.value.confirm != null && !free) { wall.speak("Please answer that on your phone."); return }
+        android.util.Log.i("JarvisWall", "asked from the TV, ${if (free) "trusted" else "as a guest"}")
+        submit(clean, false, fromTv = true, free = free)
+    }
+    fun hushTv() { if (tvTurn) { cancelTurn(); speaker.stop(); _state.update { it.copy(phase = Phase.Idle, status = "") } } }
+
+    /** What a guest at the TV may ask: the jobs, counts, and whatever needs nothing private. */
+    private fun guestAsk(clean: String) {
+        if (com.jithish.jarvis.core.DeskBook.asked(clean)) { onPhone(clean, "desk") { val c = com.jithish.jarvis.core.DeskBook.counts(desk.notes.value, System.currentTimeMillis()); "${c[0].second} callers today, and ${c[2].second} new enquiries. Who they are is on your phone." }; return }
+        MissionTalk.parse(clean, missions.list.value)?.let { o -> onPhone(clean, "mission") { missions.heed(o) }; return }
+        MissionTalk.start(clean)?.let { jobs -> onPhone(clean, Tools.MISSION) { startMissions(jobs) }; return }
+        if (com.jithish.jarvis.core.Insight.asks.containsMatchIn(clean)) { onPhone(clean, "private") { "That's private, so I only say it on your phone." }; return }
+        if (learner.counts(clean)) return
+        runTurn(clean) { onText, onStatus -> jarvis.handle(clean, emptyList(), onText, onStatus) }
+    }
 
     val desk: com.jithish.jarvis.call.CallDesk by lazy { com.jithish.jarvis.call.CallDesk(this, context, store, scope) }
     fun deskNotice(line: String) { postHeadsUp(line, MainActivity.EXTRA_DESK); _state.update { it.copy(notice = line) } }

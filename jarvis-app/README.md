@@ -1,8 +1,36 @@
-# JARVIS 3.6.0
+# JARVIS 3.7.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. The code in this folder is under the MIT licence; see `NOTICE.md` for the parts that aren't.
+
+## New in 3.7.0: it talks to customers, and fills the TV
+
+**The front desk.** When a customer calls and nobody picks up, JARVIS answers on the owner's own SIM, says that it is an AI
+assistant, asks in Tamil or English what is needed, for whom, where and from when, and keeps a note. New callers go into the
+office's own list of enquiries once the office has allowed it; until then they wait on the phone.
+
+- Off until it's switched on, and it can't be switched on before a **test call** from another phone has shown that this phone lets
+  it hear and speak on a call. Android gives no ordinary app that right, so it goes through the free, open helper app
+  [Shizuku](https://shizuku.rikka.app/) (`call/CallShell.kt`). Which way works differs between makers; the test call goes through
+  them and keeps the one that does. On some phones none will.
+- Every sentence that a caller can hear is written in `core/FrontDesk.kt`. The brain only sorts what they said into fields, so no
+  price, promise or advice can be made up. Somebody in danger is told to call 108 first.
+- The sound of a call goes to the owner's own Groq account to be written down and is not kept on the phone. The words are kept,
+  encrypted, for thirty days.
+- People in the owner's contacts just ring. "I'll take the call" hands a call over at any moment.
+- Missed callers can get one WhatsApp message a day, sent when the phone is unlocked and free.
+
+**The command centre on the TV.** A small app for Android TV and Google TV (`android/tv`) shows the jobs, the front desk and the
+business in counts across the whole screen, and passes on what's said into the TV's remote (press OK).
+
+- Joined once with a code of eight letters on the TV; everything between the two is locked (`core/TvLink.kt`). The phone goes to
+  the TV, so nothing on the phone waits for connections.
+- The TV never gets results, messages, contacts or callers' names. With "Names of jobs" off it shows only "Job 1".
+- From the remote, JARVIS runs the TV, looks things up and handles jobs. Messages, calls and contacts stay shut unless the owner
+  trusts the remote.
+
+The server's part of the front desk is `server/careva/enquiry.sql` with its undo beside it; it isn't live until the owner says so.
 
 ## New in 3.6.0: many jobs at once, and a command centre
 

@@ -68,7 +68,17 @@ fun TvScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
                 choose = { h -> engine.go { engine.tv.setUp(h) } }, press = { o: TvOrder -> engine.go { said = "…"; said = engine.tv.order(o) } },
                 address = { at -> engine.go { engine.tv.setUp(at) } }, forget = { engine.tv.forget(); said = "" }, key = { k -> engine.go { engine.tv.youtubeKey(k) } }, page = { runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
             ), inset, onBack,
-        )
+        ) {
+            // 3.7.0: the command centre on the TV.
+            val w by engine.wall.view.collectAsState()
+            WallPanel(
+                WallPanelFace(w.on, w.linked, w.tv, w.paired, w.line, w.busy, s.wallNames, s.wallTalk, s.wallTrust),
+                WallPanelActs(
+                    pair = { c -> engine.go { engine.wall.pair(c) } }, show = { engine.submitTyped("Put yourself on the TV") }, off = { engine.wall.stop() }, forget = { engine.wall.forget() },
+                    names = { on -> engine.settings.update { it.copy(wallNames = on) } }, talk = { on -> engine.settings.update { it.copy(wallTalk = on) } }, trust = { on -> engine.settings.update { it.copy(wallTrust = on) } },
+                ),
+            )
+        }
     }
 }
 

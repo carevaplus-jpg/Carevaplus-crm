@@ -2,7 +2,7 @@ name: JARVIS app (jarvis-app)
 
 on:
   push:
-    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32', 'claude/jarvis-app-35', 'claude/jarvis-app-36']
+    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32', 'claude/jarvis-app-35', 'claude/jarvis-app-36', 'claude/jarvis-app-37']
     paths: ['jarvis-app/**', '.github/workflows/jarvis.yml']
   workflow_dispatch:
 
@@ -67,6 +67,7 @@ jobs:
         if: success()
         run: |
           cp jarvis-app/android/app/build/outputs/apk/release/app-release-unsigned.apk out/JARVIS-unsigned.apk
+          cp jarvis-app/android/tv/build/outputs/apk/release/tv-release-unsigned.apk out/JARVIS-TV-unsigned.apk
           (cd jarvis-app && zip -qr ../out/JARVIS-PC-Link.zip pc-link)
           ls -la out
       # Copies the APK and logs to the claude/jarvis-app-build branch, so they can be fetched with plain git.
@@ -149,8 +150,9 @@ jobs:
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
           keytool -genkeypair -keystore /tmp/test.p12 -storetype PKCS12 -storepass testtest -keypass testtest -alias t -keyalg RSA -keysize 2048 -validity 30 -dname "CN=test"
           $BT/apksigner sign --ks /tmp/test.p12 --ks-pass pass:testtest --out /tmp/apks/jarvis-test.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          $BT/apksigner sign --ks /tmp/test.p12 --ks-pass pass:testtest --out /tmp/apks/jarvis-tv-test.apk tv/build/outputs/apk/release/tv-release-unsigned.apk
           # The same app as a newer version, for the update test to install over the first.
-          gradle assembleRelease --no-daemon -Pjarvis.allAbis=true -Pjarvis.ndk=$NDK -Pjarvis.ccache -Pjarvis.testCode=99 -Pjarvis.testName=9.9.9
+          gradle :app:assembleRelease --no-daemon -Pjarvis.allAbis=true -Pjarvis.ndk=$NDK -Pjarvis.ccache -Pjarvis.testCode=99 -Pjarvis.testName=9.9.9
           $BT/apksigner sign --ks /tmp/test.p12 --ks-pass pass:testtest --out /tmp/apks/jarvis-next.apk app/build/outputs/apk/release/app-release-unsigned.apk
           ls -l /tmp/apks
       - uses: actions/upload-artifact@v4
@@ -168,7 +170,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: a8fd8779732b9873cb1eeddb4b9d5401d658091f
+          ref: 5dd7f0845b693f574cc96178b6ca2ef2c633d9d9
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -610,6 +612,141 @@ jobs:
           git add -A
           git commit -q -m "JARVIS tv-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-tv
+
+  calls-test:
+    needs: test-apks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: /tmp/apks
+      - name: A voice for the callers, and the helper app from its makers
+        run: |
+          sudo apt-get install -y -q espeak-ng >/dev/null
+          curl -sSfL -o /tmp/shizuku.apk "$(curl -sSf https://api.github.com/repos/RikkaApps/Shizuku/releases/tags/v13.5.4 | grep -oE 'https://[^"]+\.apk' | head -1)" || true
+          ls -l /tmp/shizuku.apk || true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Ring the test phone and let the front desk talk to made-up callers
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash jarvis-app/android/scripts/emulator-test-37-calls.sh /tmp/apks/jarvis-test.apk test-out
+      - name: Publish test results
+        if: always()
+        run: |
+          mkdir -p test-out && cd test-out
+          echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
+          git init -q -b ${GITHUB_REF_NAME}-test-calls
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "JARVIS calls-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-calls
+
+  wall-test:
+    needs: test-apks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: /tmp/apks
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Join the phone app and the TV app on one test device
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash jarvis-app/android/scripts/emulator-test-37-wall.sh both /tmp/apks test-out
+      - name: Publish test results
+        if: always()
+        run: |
+          mkdir -p test-out && cd test-out
+          echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
+          git init -q -b ${GITHUB_REF_NAME}-test-wall
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "JARVIS wall-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-wall
+
+  wall-tv-test:
+    needs: test-apks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: test-apks
+          path: /tmp/apks
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Get the stand-in phone ready
+        working-directory: jarvis-app/core
+        run: gradle -q testClasses
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Try the TV app on an Android TV with a stand-in phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86
+          target: android-tv
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: tv_1080p
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: bash jarvis-app/android/scripts/emulator-test-37-wall.sh tv /tmp/apks test-out
+      - name: Publish test results
+        if: always()
+        run: |
+          mkdir -p test-out && cd test-out
+          echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
+          git init -q -b ${GITHUB_REF_NAME}-test-walltv
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "JARVIS wall-tv-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-walltv
 
   jobs-test:
     needs: test-apks

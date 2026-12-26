@@ -270,6 +270,10 @@ data class AppSettings(
     /** 3.3.0: how quickly it works in other apps, and whether a message is held for a breath before it goes. */
     val pace: String = "steady",
     val sendBreath: Boolean = true,
+    /** 3.7.0: the TV's screen may name the jobs, and show what's said to the phone; what's said into the remote may do everything. */
+    val wallNames: Boolean = true,
+    val wallTalk: Boolean = true,
+    val wallTrust: Boolean = false,
 ) {
     val askRules get() = com.jithish.jarvis.core.AskRules(askPay, askErase, askReach)
 
