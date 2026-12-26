@@ -1,0 +1,23 @@
+mock: authorize client=dynamic_agent_client name=JARVIS scope=openid profile email offline_access resource.invoke chatgpt.tokens.use.direct redirect=http://127.0.0.1:8917/auth/callback
+mock: token authorization_code app_test1
+mock: plan model=gpt-test-luna -> Good evening, sir. This answer came through your ChatGPT plan.
+mock: plan model=gpt-test-luna -> Good evening, sir. This answer came through your ChatGPT plan.
+mock: eleven allow client=https://cdn.jsdelivr.net/gh/carevaplus-jpg/carevaplus-crm@jarvis-id/jarvis/client.json
+mock: eleven token
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
+mock: plan model=gpt-test-luna -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: plan model=gpt-test-luna -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: plan model=gpt-test-luna -> {"done": true, "why": ""}
+mock: plan model=gpt-test-luna -> {"say": "Opening Settings", "action": "open_app", "app": "Settings"}
+mock: plan model=gpt-test-luna -> {"action": "ask", "question": "What should I look for?"}
+mock: plan model=gpt-test-luna -> {"action": "tap", "id": 20}
+mock: plan model=gpt-test-luna -> {"action": "done", "summary": "Battery is open, sir."}
+mock: plan model=gpt-test-luna -> {"done": true, "why": ""}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "up"}
+mock: plan model=gpt-test-luna -> {"action": "scroll", "direction": "down"}
+mock: plan model=gpt-test-luna -> காலையில் 2 மாத்திரை சாப்பிடுங்கள்.
+mock: plan model=gpt-test-luna -> It hurts here, since 3 days.
+mock: plan model=gpt-test-luna -> Good evening, sir. This answer came through your ChatGPT plan.
+mock: full
+mock: revoked

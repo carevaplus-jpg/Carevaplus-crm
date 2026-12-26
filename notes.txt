@@ -1,0 +1,28 @@
+12-26 21:03:48.181  5288  5288 I JarvisLive: shown 166896 ms after the words
+12-26 21:03:48.181  5288  5288 I JarvisLive: start: open the Display settings
+12-26 21:03:48.192  5288  5288 I JarvisStage: light on
+12-26 21:03:48.214  5288  5288 I JarvisLive: step 1: open Settings
+12-26 21:03:48.214  5288  5288 I JarvisLive: first step 166928 ms after the words
+12-26 21:03:50.882  5288  5288 I JarvisLive: panel: Aa at 786 207
+12-26 21:03:55.605  5288  5288 I JarvisLive: look: 1138 ms, 27 things
+12-26 21:03:56.408  5288  5288 I JarvisLive: step 1: scroll down
+12-26 21:03:57.616  5288  5288 I JarvisLive: look: 274 ms, 31 things
+12-26 21:03:58.139  5288  5288 I JarvisLive: step 2: tap "Display"
+12-26 21:03:58.626  5288  5288 I JarvisStage: arrow at 275,2062 in 162 ms
+12-26 21:03:58.957  5288  5288 I JarvisLive: touch: mine, flags 0, tool 0, 66 ms ago
+12-26 21:04:00.263  5288  5288 I JarvisLive: look: 1098 ms, 28 things
+12-26 21:04:00.704  5288  5288 I JarvisLive: step 3: checking the result
+12-26 21:04:01.362  5288  5288 I JarvisLive: look: 622 ms, 28 things
+12-26 21:04:01.931  5288  5288 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+12-26 21:04:01.931  5288  5288 I JarvisLive: looked 4 times in 3132 ms, acted for 8089 ms, 0 steps ahead, 0 by the words, between steps 2057 805
+12-26 21:04:02.387  5288  5288 I JarvisLive: panel: Close at 948 207
+12-26 21:04:05.962  5288  5288 I JarvisStage: light off
+12-26 21:06:39.675  5288  9923 I JarvisAir: picture: hands 1, first 299 ms, then 20 ms, tip 0.29,0.07 gap 0.99 droop -1.09
+air keyboard typed: text="Display size"
+12-26 21:06:57.538  5288  5288 I JarvisAir: open
+12-26 21:06:58.356  5288  5288 I JarvisAir: camera rate [30, 30]
+12-26 21:06:58.368  5288  5288 I JarvisAir: watching
+12-26 21:07:03.895  5288  5288 I JarvisAir: closed after 19 pictures; camera to finger 124 ms in the middle
+12-26 21:07:12.502  5288  5288 I JarvisAir: shown: frames 59, middle 153 ms, slow end 281 ms
+12-26 21:07:14.172  5288  5288 I JarvisAir: camera rate [30, 30]
+12-26 21:07:14.182  5288  5288 I JarvisAir: watching
