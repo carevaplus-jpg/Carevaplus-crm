@@ -1,0 +1,35 @@
+12-26 15:29:17.396  4572  4572 I JarvisTv: simple ip: true
+12-26 15:29:18.552  4572  4572 I JarvisTv: google tv: the TV's Google TV remote service didn't answer at 10.0.2.2
+12-26 15:29:18.552  4572  4572 I JarvisTv: Your TV is set up through Sony's Simple IP control, sir: power, volume, inputs and the remote buttons work. Opening apps needs the TV's Google link, which didn't answer just now. Restart the TV and tap Test my TV to add it.
+12-26 15:29:20.501  4572  5584 I JarvisTv: volume up: ok (NOTHING): TV volume 23.
+12-26 15:29:28.375  4572  5584 I JarvisTv: volume down: ok (NOTHING): TV volume 20.
+12-26 15:29:33.605  4572  5584 I JarvisTv: home: ok (NOTHING): Going to the TV's home screen.
+12-26 15:29:38.330  4572  5584 I JarvisTv: volume 12: ok (NOTHING): TV volume 12.
+12-26 15:29:38.715  4572  5584 I JarvisTv: mute: ok (NOTHING): TV muted.
+12-26 15:30:03.910  4572  4572 I JarvisNeeds: screen access went off
+12-26 15:30:09.612  4572  4572 I JarvisTv: volume up: ok (NOTHING): TV volume 15.
+12-26 15:30:20.673  4572  4572 I JarvisTv: check GOOD: Your phone's Wi-Fi: The phone is on a Wi-Fi.
+12-26 15:30:20.673  4572  4572 I JarvisTv: check GOOD: Finding the TV: It's where I left it.
+12-26 15:30:20.673  4572  4572 I JarvisTv: check GOOD: Power, volume and inputs: Working. The TV is on.
+12-26 15:30:20.673  4572  4572 I JarvisTv: check BAD: Apps, search and typing: Not paired yet. The TV shows a code, you type it here once.
+12-26 15:30:20.673  4572  4572 I JarvisTv: check WEAK: Waking it from sleep: I can turn it on from standby. If it ever stays asleep, turn on Remote start in the TV's network settings.
+12-26 15:30:20.673  4572  4572 I JarvisTv: check GOOD: A real order: The TV took an order from me (volume stays at 15).
+12-26 15:30:55.202  4572  4618 I JarvisTv: found 1: Sony TV sony
+12-26 15:30:56.248  4572  4618 I JarvisTv: volume 25: ok (NOTHING): TV volume 25.
+12-26 15:31:02.858  4572  4572 I JarvisLater: set: Turn off the TV
+12-26 15:32:02.339  4572  4572 I JarvisLater: running: Turn off the TV
+12-26 15:32:02.884  4572  6836 I JarvisTv: off: ok (NOTHING): Turning the TV off.
+12-26 15:32:03.974  4572  6836 I JarvisTv: on: ok (NOTHING): Turning the TV on.
+12-26 15:32:12.351  4572  4618 I JarvisTv: found 0: 
+12-26 15:32:12.352  4572  4618 I JarvisTv: mute: not done (TURN_ON): The TV isn't answering anywhere on this Wi-Fi. It looks like it's off or on another network. Say "turn on the TV" and I'll try to wake it.
+12-26 15:32:20.268  4572  4618 I JarvisLive: shown 863 ms after the words
+12-26 15:32:26.082  4572  7028 I JarvisLive: shown 709 ms after the words
+12-26 15:32:31.458  4572  7028 I JarvisLive: shown 446 ms after the words
+12-26 15:32:31.466  4572  7028 I JarvisLive: shown 454 ms after the words
+12-26 15:32:42.691  4572  7028 I JarvisLive: shown 1768 ms after the words
+12-26 15:32:59.693  4572  4618 I JarvisLive: shown 590 ms after the words
+12-26 15:33:09.175  4572  4618 I JarvisLive: by gesture
+12-26 15:33:10.248  4572  4618 I JarvisSend: sms: Yes
+12-26 15:35:35.387  4572  4572 I JarvisApps: check stickies: ok: Connected. 2 things I can do there.
+12-26 15:36:21.185  4572  4572 I JarvisKnow: learnt 1
+12-26 15:36:32.310  4572  4572 I JarvisKnow: learnt 1
