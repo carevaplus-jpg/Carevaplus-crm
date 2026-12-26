@@ -1,0 +1,13 @@
+12-26 15:28:55.753  4391  4698 I JarvisMission: Working: Waiting, Waiting
+12-26 15:28:55.905  4391  4698 I JarvisMission: note: Split into 2 parts.
+12-26 15:28:55.923  4391  4698 I JarvisMission: Working: Working, Waiting
+12-26 15:29:00.002  4391  4473 I JarvisMission: Working: Done, Waiting
+12-26 15:29:00.211  4391  4473 I JarvisMission: Working: Done, Working
+12-26 15:29:04.923  4391  4473 I JarvisPdf: made Quotation for website and apps.pdf: 56762 bytes
+12-26 15:29:09.199  4391  4698 I JarvisMission: Working: Done, Done
+12-26 15:29:09.237  4391  4698 I JarvisMission: Checking: Done, Done
+12-26 15:29:13.332  4391  4473 I JarvisMission: Done: Done, Done
+12-26 15:29:13.367  4391  4473 I JarvisMission: times: 2 parts, together 1, work 12890 ms, clock 13239 ms, whole 22101 ms
+12-26 15:29:36.401  4391  4391 I JarvisRoutine: next: 8:00 AM Every day: Tell me the time
+12-26 15:29:56.871  4391  4391 I JarvisRoutine: running: Tell me the time
+12-26 15:30:01.402  4391  4391 I JarvisRoutine: done: It's 3:29 PM.
