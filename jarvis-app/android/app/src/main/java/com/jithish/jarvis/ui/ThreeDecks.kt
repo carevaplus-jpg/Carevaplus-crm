@@ -129,7 +129,7 @@ fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit, wall: @Com
         if (f.busy || f.checking) { HoloRing(0.35f, tvGold, 26.dp, spinning = true); Spacer(Modifier.width(10.dp)) }
         Text(f.line, color = lerp(tvGold, Color.White, 0.6f), fontSize = 14.5.sp, lineHeight = 20.sp)
     }
-    wall()
+    if (f.line.isBlank()) Spacer(Modifier.height(12.dp)); wall(); if (f.known) Spacer(Modifier.height(12.dp))
     if (f.known) {
         PlayOnTv(f, a); Spacer(Modifier.height(14.dp))
         Remote(f, a)

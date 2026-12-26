@@ -55,7 +55,7 @@ else
   adb shell dumpsys activity services $PKG | grep -q WallService || miss "its note while on the TV"; adb shell dumpsys gfxinfo $TV | head -30 > "$OUT/frames-both.txt"
   said "take yourself off the TV"; sleep 5; shot 08-off; expect "out of reach"; adb shell dumpsys activity services $PKG | grep -q WallService && miss "its note gone"
   # The phone's own page for it.
-  adb shell am start -n $PKG/.ui.MainActivity >/dev/null; adb shell wm size 1080x2400; adb shell wm density 420; sleep 3; send "--es ask 'open the TV page'"; sleep 2; adb shell am start -n $PKG/.ui.MainActivity --ez tvpage true >/dev/null; sleep 4; shot 09-page; expect "JARVIS on the TV"; adb shell wm size reset; adb shell wm density reset
+  adb shell am start -n $PKG/.ui.MainActivity >/dev/null; adb shell wm size 1080x2400; adb shell wm density 420; sleep 3; send "--es ask 'open the TV page'"; sleep 2; adb shell am start -n $PKG/.ui.MainActivity --ez tvpage true >/dev/null; sleep 4; shot 09-page; expect "JARVIS on the TV"; expect "Show it on the TV"; adb shell wm size reset; adb shell wm density reset
   kill $BRAINS $BIZ
 fi
 adb logcat -d -s JarvisWall > "$OUT/log.txt"; adb logcat -d -b crash > "$OUT/crashes.txt"; grep -q "Process: com.jithish" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"

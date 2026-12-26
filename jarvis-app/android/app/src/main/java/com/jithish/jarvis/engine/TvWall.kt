@@ -94,10 +94,10 @@ class TvWall(private val e: Engine, private val context: Context, private val st
         return try { runCatching { nsd.discoverServices(TvShake.SERVICE, NsdManager.PROTOCOL_DNS_SD, l) }; withTimeoutOrNull(6_000) { got.await() } } finally { runCatching { nsd.stopServiceDiscovery(l) }; runCatching { lock?.release() } }
     }
 
-    fun start() { if (work?.isActive == true || store.get(KEY) == null) return; _view.update { it.copy(on = true) }; WallService.start(context); work = scope.launch(Dispatchers.Default) { run() } }
-    /** When the app is opened: if the TV's JARVIS is on its screen, join it. One quick knock, nothing more. */
-    fun look() { if (work?.isActive == true || store.get(KEY) == null) return; val at = testHost.ifBlank { store.get(AT) ?: return }; scope.launch(Dispatchers.IO) { if (runCatching { Socket().use { it.connect(InetSocketAddress(at.substringBeforeLast(':'), at.substringAfterLast(':').toInt()), 900) } }.isSuccess) start() } }
-    fun stop() { work?.cancel(); work = null; val m = meeting; val s = socket; meeting = null; scope.launch(Dispatchers.IO) { runCatching { m?.pipe?.send(TvMsg("bye")) }; runCatching { s?.close() } }; _view.update { it.copy(on = false, linked = false, line = "") }; WallService.stop(context) }
+    fun start() { if (work?.isActive == true || store.get(KEY) == null) return; store.put(OFF, null); _view.update { it.copy(on = true) }; WallService.start(context); work = scope.launch(Dispatchers.Default) { run() } }
+    /** When the app is opened: if the TV's JARVIS is on its screen, join it. One quick knock, nothing more, and none after it was taken off the TV on purpose. */
+    fun look() { if (work?.isActive == true || store.get(KEY) == null || store.get(OFF) != null) return; val at = testHost.ifBlank { store.get(AT) ?: return }; scope.launch(Dispatchers.IO) { if (runCatching { Socket().use { it.connect(InetSocketAddress(at.substringBeforeLast(':'), at.substringAfterLast(':').toInt()), 900) } }.isSuccess) start() } }
+    fun stop() { store.put(OFF, "1"); work?.cancel(); work = null; val m = meeting; val s = socket; meeting = null; scope.launch(Dispatchers.IO) { runCatching { m?.pipe?.send(TvMsg("bye")) }; runCatching { s?.close() } }; _view.update { it.copy(on = false, linked = false, line = "") }; WallService.stop(context) }
     fun forget() { stop(); listOf(KEY, TV, NAME, AT).forEach { store.put(it, null) }; _view.value = WallView() }
 
     /** "Put yourself on the TV": opens the app there through the TV's own remote control, when that is paired, and joins it. */
@@ -160,7 +160,7 @@ class TvWall(private val e: Engine, private val context: Context, private val st
     fun speak(text: String) { val m = meeting ?: return; val now = android.os.SystemClock.elapsedRealtime(); sayingUntil = maxOf(now, sayingUntil) + 800 + text.length * 70L; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("say", text.take(1_500))) } } }
     fun tell(kind: String) { val m = meeting ?: return; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg(kind)) } } }
 
-    companion object { const val TAG = "JarvisWall"; private const val KEY = "wall_key"; private const val TV = "wall_tv"; private const val NAME = "wall_name"; private const val AT = "wall_at"; private const val ME = "wall_me" }
+    companion object { const val TAG = "JarvisWall"; private const val KEY = "wall_key"; private const val TV = "wall_tv"; private const val NAME = "wall_name"; private const val AT = "wall_at"; private const val ME = "wall_me"; private const val OFF = "wall_off" }
 }
 
 /** Says that JARVIS is on the TV, with a button to take it off, and keeps the line up with the phone's screen off. */
