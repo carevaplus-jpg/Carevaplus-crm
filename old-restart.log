@@ -1,0 +1,19 @@
+12-26 15:33:18.446  3923  3923 I JarvisLive: screen access is back, going on
+12-26 15:33:18.462  3923  3923 I JarvisStage: light on
+12-26 15:33:20.348  3923  3923 I JarvisLive: scroll: no word back
+12-26 15:33:20.348  3923  3923 I JarvisLive: panel: Aa at 786 207
+12-26 15:33:21.063  3923  3923 I JarvisLive: look: 233 ms, 29 things
+12-26 15:33:21.582  3923  3923 I JarvisLive: step 6: scroll down
+12-26 15:33:21.586  3923  3923 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-26 15:33:22.773  3923  3923 I JarvisLive: look: 307 ms, 29 things
+12-26 15:33:23.281  3923  3923 I JarvisLive: step 7: scroll down
+12-26 15:33:23.308  3923  3923 I JarvisLive: touch: mine, flags 2048, tool 0, 3 ms ago
+12-26 15:33:24.249  3923  3923 I JarvisLive: look: 74 ms, 29 things
+12-26 15:33:24.758  3923  3923 I JarvisLive: step 8: scroll down
+12-26 15:33:24.763  3923  3923 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-26 15:33:25.780  3923  3923 I JarvisLive: look: 114 ms, 29 things
+12-26 15:33:26.299  3923  3923 I JarvisLive: step 9: scroll down
+12-26 15:33:26.333  3923  3923 I JarvisLive: touch: mine, flags 2048, tool 0, 3 ms ago
+12-26 15:33:27.436  3923  3923 I JarvisLive: look: 314 ms, 29 things
+12-26 15:33:27.964  3923  3923 I JarvisLive: step 10: scroll down
+12-26 15:33:28.048  3923  3923 I JarvisLive: touch: mine, flags 2048, tool 0, 31 ms ago

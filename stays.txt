@@ -1,0 +1,16 @@
+old-one-press: light stayed 9890 ms, job took 6731 ms, after the end 3623 ms, hands seen 0, listening glow 10394 ms. Finished: Done, sir.
+old-open-app: light stayed 8240 ms, job took never, after the end -, hands seen 0, listening glow 9880 ms. 
+old-display: light stayed 15799 ms, job took 12691 ms, after the end 3199 ms, hands seen 0, listening glow 16170 ms. Finished: Done, sir.
+    topResumedActivity=ActivityRecord{32177b4 u0 com.android.settings/.SubSettings t11}
+old-brain-lost: light stayed 10184 ms, job took 2656 ms, after the end 7826 ms, hands seen 0, listening glow 5054 ms. Failed: I couldn't finish that: the brain's answers did
+old-done-at-once: light stayed 4304 ms, job took 1329 ms, after the end 2987 ms, hands seen 0, listening glow 3472 ms. Finished: It was done already, sir.
+old-whole-job: light stayed 16878 ms, job took 12583 ms, after the end 4336 ms, hands seen 0, listening glow 5033 ms. Finished: Done, sir. The Display settings are open, sir
+old-restart: steps after it 5, light again 1
+new-one-press: light stayed 6574 ms, job took 3393 ms, after the end 3266 ms, hands seen 0, listening glow 7162 ms. Finished: Done, sir.
+new-open-app: light stayed 5943 ms, job took never, after the end -, hands seen 0, listening glow 7199 ms. 
+new-display: light stayed 14752 ms, job took 12013 ms, after the end 2803 ms, hands seen 0, listening glow 14720 ms. Finished: Done, sir.
+    topResumedActivity=ActivityRecord{a0c6583 u0 com.android.settings/.SubSettings t18}
+new-brain-lost: light stayed 9405 ms, job took 2142 ms, after the end 7271 ms, hands seen 0, listening glow 5470 ms. Failed: I couldn't finish that: the brain's answers did
+new-done-at-once: light stayed 3505 ms, job took 773 ms, after the end 2746 ms, hands seen 0, listening glow 3305 ms. Finished: It was done already, sir.
+new-whole-job: light stayed 16132 ms, job took 12070 ms, after the end 4184 ms, hands seen 0, listening glow 5043 ms. Finished: Done, sir. The Display settings are open, sir
+new-restart: steps after it 5, light again 1
