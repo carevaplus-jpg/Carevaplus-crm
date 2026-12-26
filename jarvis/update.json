@@ -1,8 +1,8 @@
 {
-  "versionCode": 20,
-  "versionName": "3.4.1",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.4.1.apk",
-  "sha256": "b8f0a915d58d57e5aa8cc9b4970e3d29154749e93cb6a23cd94f70d1cd2a4320",
-  "size": 73217053,
-  "notes": "The cursor and purple light now show for everything JARVIS does on the phone, and stay until the job is over. Simple jobs go quicker. If a job stops early, JARVIS says why and offers to try again. Airplane mode now turns on and off from quick settings."
+  "versionCode": 22,
+  "versionName": "3.6.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.6.0.apk",
+  "sha256": "351fe2ea190bf4db3202dc8a687b18baaad05514b2d9a7f831b2770badb491fc",
+  "size": 73548846,
+  "notes": "Give JARVIS a big job and it works on up to 6 parts at once, then brings you one finished result. Run several jobs, ask how one is going, change it, pause it or stop it. A new live command centre shows it all. Also new since 3.4: say a title and it starts on your TV."
 }
