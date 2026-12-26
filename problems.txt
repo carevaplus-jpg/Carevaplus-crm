@@ -1,0 +1,10 @@
+MISSING: after scrolling: Continue with ChatGPT
+MISSING: log: plan sign-in: true
+MISSING: log: JarvisLive: breath
+MISSING: log: JarvisLive: end: Finished: .*told Ravi
+MISSING: log: [2-9] steps ahead
+MISSING: one thought for writing and sending (it took 0)
+MISSING: the message is on the page
+MISSING: log: JarvisLive: breath
+MISSING: log: JarvisLive: yours
+MISSING: log: JarvisLive: end: Finished: .*held it back
