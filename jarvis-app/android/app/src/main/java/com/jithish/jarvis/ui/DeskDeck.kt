@@ -74,6 +74,7 @@ fun DeskDeck(f: DeskFace, a: DeskActs, inset: Modifier, onBack: () -> Unit) = De
         ThreePanel {
             Choice("Ring for you first", listOf(10 to "10 s", 18 to "18 s", 25 to "25 s"), f.rules.rings) { v -> a.rules { it.copy(rings = v) } }
             Choice("Which SIM", listOf(-1 to "Both", 0 to "SIM 1", 1 to "SIM 2"), f.rules.sim) { v -> a.rules { it.copy(sim = v) } }
+            if (f.rules.sim < 0) Text("Pick the CarevaPlus SIM if this phone has two. On both, I'd answer strangers who call your own number as CarevaPlus too.", color = J.amber, fontSize = 12.5.sp, lineHeight = 17.sp)
             Choice("When", listOf(0 to "Always", 1 to "9 to 9", 2 to "Nights"), when { f.rules.from == f.rules.to -> 0; f.rules.from < f.rules.to -> 1; else -> 2 }) { v -> a.rules { when (v) { 0 -> it.copy(from = 0, to = 0); 1 -> it.copy(from = 9, to = 21); else -> it.copy(from = 21, to = 9) } } }
             DeckSwitch("Also people in my contacts", "Off: family and friends just ring.", f.rules.contacts, leaf) { on -> a.rules { it.copy(contacts = on) } }
             DeckSwitch("Answer them on WhatsApp", if (f.screenAccess) "One message a day to each caller, sent when the phone is unlocked and free." else "Needs Screen access for JARVIS, under Check-up.", f.rules.reply, leaf) { on -> a.rules { it.copy(reply = on) } }
