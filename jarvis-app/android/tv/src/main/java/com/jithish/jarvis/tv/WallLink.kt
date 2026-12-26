@@ -61,14 +61,14 @@ class WallLink(private val context: Context, private val keys: WallKeys, private
             val m = TvShake.tv(c.getInputStream(), c.getOutputStream(), keys.id, name, { code.ifEmpty { null } }) { keys.key(it) }
             m.keep?.let { keys.keep(m.id, m.name, it) }; code = ""
             // The newest line counts: the phone may have come back on another one.
-            runCatching { socket?.close() }; socket = c; meeting = m; tell(""); Log.i(TAG, "joined to the phone${if (m.keep != null) ", newly paired" else ""}")
+            val before = synchronized(this) { val s = socket; socket = c; meeting = m; s }; runCatching { before?.close() }; tell(""); Log.i(TAG, "joined to the phone${if (m.keep != null) ", newly paired" else ""}")
             // The phone says something at least every fifteen seconds.
             c.soTimeout = 40_000
             while (true) { val x = m.pipe.next(); if (x.kind == "bye") break; if (x.kind == "ping") m.pipe.send(TvMsg("ping")) else on(x) }
         } catch (e: TvLinkProblem) { Log.i(TAG, "turned away: ${e.kind}")
             if (e.kind == "code" && code.isNotEmpty()) { wrong++; if (wrong >= 3) { fresh(); tell("That was the wrong code three times, so here's a new one.") } else tell("That wasn't the code. Try once more.") }
         } catch (e: Exception) { Log.i(TAG, "line ended: ${e.javaClass.simpleName}") }
-        finally { runCatching { c.close() }; if (socket === c) { socket = null; meeting = null; tell("") } }
+        finally { runCatching { c.close() }; if (synchronized(this) { (socket === c).also { if (it) { socket = null; meeting = null } } }) tell("") }
     }
 
     fun send(m: TvMsg) { val x = meeting ?: return; thread { runCatching { x.pipe.send(m) }.onFailure { runCatching { socket?.close() } } } }

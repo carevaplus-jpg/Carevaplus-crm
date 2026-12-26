@@ -6,7 +6,7 @@ import kotlin.concurrent.thread
 /** A stand-in phone: pairs with the TV app through the code on its screen, then shows it a made-up day. */
 fun main(a: Array<String>) {
     val (host, port) = a[0].split(":"); val hold = a.getOrNull(2)?.toLongOrNull() ?: 12_000
-    fun meet(code: String?, key: ByteArray?) = Socket(host, port.toInt()).let { s -> s.soTimeout = 30_000; TvShake.phone(s.getInputStream(), s.getOutputStream(), "phtest", "Test phone", code) { key } }
+    fun meet(code: String?, key: ByteArray?) = Socket(host, port.toInt()).let { s -> s.soTimeout = 120_000; TvShake.phone(s.getInputStream(), s.getOutputStream(), "phtest", "Test phone", code) { key } }
     val first = meet(a[1], null); println("driver: paired with ${first.name}"); first.pipe.send(TvMsg("bye")); Thread.sleep(1_500)
     val m = meet(null, first.keep); println("driver: met again")
     thread(isDaemon = true) { runCatching { while (true) { val x = m.pipe.next(); println("driver: from the TV: ${x.kind} ${x.text}") } } }
