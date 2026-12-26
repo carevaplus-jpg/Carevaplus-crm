@@ -1,0 +1,571 @@
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.google.android.apps.nexuslauncher] -> {"action": "open_app", "app": "Settings"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "tap", "id": 27, "then": [{"action": "tap", "target": "Screen timeout"}, {"action": "done", "summary": "The screen timeout page is open, sir."}]}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"say": "Here we are", "action": "tap", "id": 27}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
