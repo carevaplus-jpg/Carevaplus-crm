@@ -74,7 +74,7 @@ class WallActivity : ComponentActivity() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 1); return }
         face = face.copy(listening = true, hearing = "", problem = "", level = 0f); ear.start()
     }
-    override fun onRequestPermissionsResult(code: Int, p: Array<out String>, r: IntArray) { super.onRequestPermissionsResult(code, p, r); if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) talk() else "Without the microphone, say \"Hey Jarvis\" to your phone; the answer shows here.".let { face = face.copy(problem = it); later(it) } }
+    override fun onRequestPermissionsResult(code: Int, p: Array<String>, r: IntArray) { super.onRequestPermissionsResult(code, p, r); if (r.firstOrNull() == PackageManager.PERMISSION_GRANTED) talk() else "Without the microphone, say \"Hey Jarvis\" to your phone; the answer shows here.".let { face = face.copy(problem = it); later(it) } }
     @Deprecated("Deprecated in Java") override fun onActivityResult(q: Int, r: Int, d: Intent?) { @Suppress("DEPRECATION") super.onActivityResult(q, r, d); if (q == WallEar.WINDOW) ear.result(r, d) }
 
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
