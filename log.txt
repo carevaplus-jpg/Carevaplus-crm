@@ -1,0 +1,91 @@
+12-26 15:28:30.986  3736  3736 I JarvisTv: simple ip: true
+12-26 15:28:33.559  3736  3736 I JarvisTv: Your TV is showing a 6-character code, sir. Read it to me, or type it here. It's only this once. Power and volume already work without it.
+12-26 15:29:22.089  3736  3963 I JarvisTv: Paired. Your TV is all yours, sir.
+12-26 15:29:43.093  3736  4499 I JarvisTv: play 0.0 s  Heard: Naa Ready
+12-26 15:29:43.093  3736  4499 I JarvisTv: play 0.6 s  The TV answers, the home screen is in front
+12-26 15:29:43.093  3736  4499 I JarvisTv: play 0.7 s  Found: LEO - Naa Ready Lyric Video | Thalapathy Vijay (Sony Music South)
+12-26 15:29:43.093  3736  4499 I JarvisTv: play 0.7 s  Sent it to the TV
+12-26 15:29:43.093  3736  4499 I JarvisTv: play 1.7 s  YouTube is in front
+12-26 15:29:43.093  3736  4499 I JarvisTv: play 1.7 s  Done
+12-26 15:29:43.093  3736  4499 I JarvisTv: watch Naa Ready: ok (NOTHING): Playing “LEO - Naa Ready Lyric Video” by Sony Music South on your TV.
+12-26 15:29:49.376  3736  4499 I JarvisTv: pause: ok (NOTHING): Done on the TV.
+12-26 15:29:50.586  3736  4499 I JarvisTv: play: ok (NOTHING): Done on the TV.
+12-26 15:29:52.071  3736  3963 I JarvisTv: next: ok (NOTHING): Done on the TV.
+12-26 15:29:53.337  3736  4499 I JarvisTv: play 0.0 s  Heard: Naa Ready
+12-26 15:29:53.339  3736  4499 I JarvisTv: play 0.0 s  The TV answers, YouTube is in front
+12-26 15:29:53.339  3736  4499 I JarvisTv: play 0.1 s  Found: LEO - Naa Ready Lyric Video | Thalapathy Vijay (Sony Music South)
+12-26 15:29:53.339  3736  4499 I JarvisTv: play 0.1 s  Sent it to the TV
+12-26 15:29:53.339  3736  4499 I JarvisTv: play 0.1 s  YouTube is in front
+12-26 15:29:53.339  3736  4499 I JarvisTv: play 0.1 s  Done
+12-26 15:29:53.339  3736  4499 I JarvisTv: watch Naa Ready: ok (NOTHING): Playing “LEO - Naa Ready Lyric Video” by Sony Music South on your TV.
+12-26 15:29:56.648  3736  5143 I JarvisTv: play 0.0 s  Heard: Hukum
+12-26 15:29:56.649  3736  5143 I JarvisTv: play 0.1 s  The TV answers, YouTube is in front
+12-26 15:29:56.649  3736  5143 I JarvisTv: play 0.2 s  Found: JAILER - Hukum Lyric Video (Sun TV)
+12-26 15:29:56.650  3736  5143 I JarvisTv: play 0.2 s  Sent it to the TV
+12-26 15:29:56.650  3736  5143 I JarvisTv: play 0.2 s  YouTube is in front
+12-26 15:29:56.653  3736  5143 I JarvisTv: play 0.2 s  Done
+12-26 15:29:56.653  3736  5143 I JarvisTv: watch Hukum: ok (NOTHING): Playing “JAILER - Hukum Lyric Video” by Sun TV on your TV.
+12-26 15:30:00.225  3736  3963 I JarvisTv: play 0.0 s  Heard: Naa Ready paattu
+12-26 15:30:00.225  3736  3963 I JarvisTv: play 0.6 s  The TV answers, YouTube is in front
+12-26 15:30:00.225  3736  3963 I JarvisTv: play 0.6 s  Found: LEO - Naa Ready Lyric Video | Thalapathy Vijay (Sony Music South)
+12-26 15:30:00.225  3736  3963 I JarvisTv: play 0.6 s  Sent it to the TV
+12-26 15:30:00.225  3736  3963 I JarvisTv: play 0.6 s  YouTube is in front
+12-26 15:30:00.225  3736  3963 I JarvisTv: play 0.6 s  Done
+12-26 15:30:00.225  3736  3963 I JarvisTv: watch Naa Ready paattu: ok (NOTHING): Playing “LEO - Naa Ready Lyric Video” by Sony Music South on your TV.
+12-26 15:30:04.116  3736  4499 I JarvisTv: play 0.0 s  Heard: Hukum
+12-26 15:30:04.117  3736  4499 I JarvisTv: play 0.5 s  The TV answers, YouTube is in front
+12-26 15:30:04.117  3736  4499 I JarvisTv: play 0.6 s  Found: JAILER - Hukum Lyric Video (Sun TV)
+12-26 15:30:04.117  3736  4499 I JarvisTv: play 0.6 s  Sent it to the TV
+12-26 15:30:04.121  3736  4499 I JarvisTv: play 0.6 s  YouTube is in front
+12-26 15:30:04.121  3736  4499 I JarvisTv: play 0.6 s  Done
+12-26 15:30:04.121  3736  4499 I JarvisTv: watch Hukum: ok (NOTHING): Playing “JAILER - Hukum Lyric Video” by Sun TV on your TV.
+12-26 15:30:07.455  3736  4499 I JarvisTv: play 0.0 s  Heard: Naa Ready paattu
+12-26 15:30:07.455  3736  4499 I JarvisTv: play 0.5 s  The TV answers, YouTube is in front
+12-26 15:30:07.455  3736  4499 I JarvisTv: play 0.6 s  Found: LEO - Naa Ready Lyric Video | Thalapathy Vijay (Sony Music South)
+12-26 15:30:07.455  3736  4499 I JarvisTv: play 0.6 s  Sent it to the TV
+12-26 15:30:07.455  3736  4499 I JarvisTv: play 0.6 s  YouTube is in front
+12-26 15:30:07.455  3736  4499 I JarvisTv: play 0.6 s  Done
+12-26 15:30:07.455  3736  4499 I JarvisTv: watch Naa Ready paattu: ok (NOTHING): Playing “LEO - Naa Ready Lyric Video” by Sony Music South on your TV.
+12-26 15:30:10.961  3736  3962 I JarvisTv: play 0.0 s  Heard: Hukum
+12-26 15:30:10.961  3736  3962 I JarvisTv: play 0.3 s  The TV answers, YouTube is in front
+12-26 15:30:10.961  3736  3962 I JarvisTv: play 0.3 s  Found: JAILER - Hukum Lyric Video (Sun TV)
+12-26 15:30:10.961  3736  3962 I JarvisTv: play 0.3 s  Sent it to the TV
+12-26 15:30:10.961  3736  3962 I JarvisTv: play 0.3 s  YouTube is in front
+12-26 15:30:10.961  3736  3962 I JarvisTv: play 0.3 s  Done
+12-26 15:30:10.961  3736  3962 I JarvisTv: watch Hukum: ok (NOTHING): Playing “JAILER - Hukum Lyric Video” by Sun TV on your TV.
+12-26 15:30:14.984  3736  3962 I JarvisTv: play 0.0 s  Heard: Naa Ready paattu
+12-26 15:30:14.985  3736  3962 I JarvisTv: play 0.6 s  The TV answers, YouTube is in front
+12-26 15:30:14.985  3736  3962 I JarvisTv: play 0.7 s  Found: LEO - Naa Ready Lyric Video | Thalapathy Vijay (Sony Music South)
+12-26 15:30:14.985  3736  3962 I JarvisTv: play 0.7 s  Sent it to the TV
+12-26 15:30:14.985  3736  3962 I JarvisTv: play 0.7 s  YouTube is in front
+12-26 15:30:14.985  3736  3962 I JarvisTv: play 0.7 s  Done
+12-26 15:30:14.985  3736  3962 I JarvisTv: watch Naa Ready paattu: ok (NOTHING): Playing “LEO - Naa Ready Lyric Video” by Sony Music South on your TV.
+12-26 15:30:20.661  3736  4499 I JarvisTv: play 0.0 s  Heard: LEO - Naa Ready Lyric Video | Thalapathy Vijay, in YouTube, from the phone
+12-26 15:30:20.661  3736  4499 I JarvisTv: play 0.2 s  The TV answers, YouTube is in front
+12-26 15:30:20.661  3736  4499 I JarvisTv: play 0.2 s  Found: LEO - Naa Ready Lyric Video | Thalapathy Vijay (Sony Music South)
+12-26 15:30:20.661  3736  4499 I JarvisTv: play 0.2 s  Sent it to the TV
+12-26 15:30:20.661  3736  4499 I JarvisTv: play 0.2 s  YouTube is in front
+12-26 15:30:20.661  3736  4499 I JarvisTv: play 0.2 s  Done
+12-26 15:30:20.661  3736  4499 I JarvisTv: watch @phone: ok (NOTHING): Playing “LEO - Naa Ready Lyric Video” by Sony Music South on your TV.
+12-26 15:30:21.127  3736  3736 I JarvisTv: the phone was paused
+12-26 15:30:27.002  3736  3962 I JarvisTv: play 0.0 s  Heard: Stranger Things, in Netflix
+12-26 15:30:27.002  3736  3962 I JarvisTv: play 0.0 s  The TV answers, YouTube is in front
+12-26 15:30:27.002  3736  3962 I JarvisTv: play 3.0 s  Asked the TV's assistant: “Play Stranger Things on Netflix”
+12-26 15:30:27.002  3736  3962 I JarvisTv: play 3.2 s  Netflix came to the front
+12-26 15:30:27.002  3736  3962 I JarvisTv: play 3.2 s  Done
+12-26 15:30:27.002  3736  3962 I JarvisTv: watch Stranger Things|netflix: ok (NOTHING): Your TV's own assistant is starting Stranger Things in Netflix.
+12-26 15:30:40.037  3736  4499 I JarvisTv: pause: ok (NOTHING): Done on the TV.
+12-26 15:31:41.879  3736  3736 I JarvisTv: play 0.0 s  Heard: Hukum
+12-26 15:31:41.879  3736  3736 I JarvisTv: play 0.9 s  The TV answers, Netflix is in front
+12-26 15:31:41.879  3736  3736 I JarvisTv: play 1.0 s  Found: JAILER - Hukum Lyric Video (Sun TV)
+12-26 15:31:41.879  3736  3736 I JarvisTv: play 1.2 s  Sent it to the TV
+12-26 15:31:41.879  3736  3736 I JarvisTv: play 2.0 s  YouTube is in front
+12-26 15:31:41.879  3736  3736 I JarvisTv: play 2.0 s  Done
+12-26 15:31:41.879  3736  3736 I JarvisTv: watch Hukum: ok (NOTHING): Playing “JAILER - Hukum Lyric Video” by Sun TV on your TV.
+12-26 15:32:28.934  3736  3736 I JarvisTv: check GOOD: Your phone's Wi-Fi: The phone is on a Wi-Fi.
+12-26 15:32:28.934  3736  3736 I JarvisTv: check GOOD: Finding the TV: It's where I left it.
+12-26 15:32:28.934  3736  3736 I JarvisTv: check GOOD: Power, volume and inputs: Working. The TV is on.
+12-26 15:32:28.934  3736  3736 I JarvisTv: check GOOD: Apps, search and typing: Paired and working.
+12-26 15:32:28.934  3736  3736 I JarvisTv: check GOOD: Playing what you name: Ready: I can find a title and open it, and speak to the TV's own assistant for the other apps.
+12-26 15:32:28.934  3736  3736 I JarvisTv: check WEAK: Waking it from sleep: I can turn it on from standby. If it ever stays asleep, turn on Remote start in the TV's network settings.
+12-26 15:32:28.934  3736  3736 I JarvisTv: check GOOD: A real order: The TV took an order from me (volume stays at 20).
