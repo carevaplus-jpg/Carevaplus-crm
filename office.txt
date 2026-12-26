@@ -1,0 +1,18 @@
+biz: careva hello key=False
+biz: careva signin
+biz: careva connect key=False
+biz: careva signout
+biz: careva numbers key=True
+biz: careva enquiry key=True
+biz: careva enquiry key=True
+biz: get /openlist
+biz: careva enquiry key=True
+biz: NEW ENQUIRY {"id": "jv1798299149976", "name": "Sample Caller", "phone": "9000000002", "city": "Salem", "svc": "Home Nursing Care", "plan": "tomorrow, nights", "stage": "new", "src": "Phone (JARVIS)", "t": 1798299149976, "fu": "", "lost": "", "note": "For: mother, 72 · Spoke English"}
+biz: careva enquiry key=True
+biz: NEW ENQUIRY {"id": "jv1798299222301", "name": "Sample Caller", "phone": "9000000003", "city": "", "svc": "", "plan": "", "stage": "new", "src": "Phone (JARVIS)", "t": 1798299222301, "fu": "", "lost": "", "note": "MAY BE URGENT · For: father · Spoke English"}
+biz: careva enquiry key=True
+biz: NEW ENQUIRY {"id": "jv1798299292437", "name": "Phone caller", "phone": "9000000006", "city": "", "svc": "", "plan": "", "stage": "new", "src": "Phone (JARVIS)", "t": 1798299292437, "fu": "", "lost": "", "note": "Missed call"}
+biz: careva enquiry key=True
+biz: NEW ENQUIRY {"id": "jv1798299306323", "name": "Phone caller", "phone": "9000000016", "city": "", "svc": "", "plan": "", "stage": "new", "src": "Phone (JARVIS)", "t": 1798299306323, "fu": "", "lost": "", "note": "Called and said nothing"}
+biz: careva enquiry key=True
+biz: NEW ENQUIRY {"id": "jv1798299323595", "name": "Phone caller", "phone": "9000000017", "city": "", "svc": "", "plan": "", "stage": "new", "src": "Phone (JARVIS)", "t": 1798299323595, "fu": "", "lost": "", "note": "The call was then taken by a person"}

@@ -1,0 +1,65 @@
+--------- beginning of main
+12-26 15:29:29.746  4074  4074 I JarvisDesk: facts: helper: ASK
+12-26 15:29:49.633  4074  4143 I JarvisDesk: not mine: off
+12-26 15:29:52.683  5430  5447 I JarvisCall: line open: hear 0 at 16000, speak 0 at 16000, to 18
+12-26 15:29:53.051  5430  5457 I JarvisCall: line open: hear 0 at 16000, speak 1 at 16000, to 18
+12-26 15:29:53.367  5430  5457 I JarvisCall: line open: hear 1 at 16000, speak 2 at 16000, to 18
+12-26 15:29:53.820  5430  5447 I JarvisCall: line open: hear 1 at 16000, speak 3 at 16000, to 18
+12-26 15:29:53.934  4074  4074 I JarvisDesk: facts: helper: ready, sdk 34, line there, redirect offered, mode 1, uid 2000, ways [0=open, 1=open, 2=open, 3=open], a piece of 320
+12-26 15:29:57.996  4074  4074 I JarvisDesk: missing: [test]
+--------- beginning of main
+12-26 15:30:21.528  4074  4143 I JarvisDesk: lines ready: 50 of 50
+12-26 15:31:10.127  4074  5486 I JarvisDesk: not mine: off
+12-26 15:31:18.648  4074  5486 I JarvisDesk: test: way 0 isn't heard
+12-26 15:31:29.327  4074  5486 I JarvisDesk: test: way 1 is heard
+12-26 15:31:36.549  4074  5486 I JarvisCall: test line open: 1 things to hear, ways 1 and 1
+12-26 15:31:58.302  4074  5486 I JarvisDesk: hung up: true
+12-26 15:32:15.564  4074  4074 I JarvisDesk: switched on
+12-26 15:32:15.564  4074  4074 I JarvisDesk: missing: []
+12-26 15:32:15.575  4074  5486 I JarvisDesk: lines ready: 50 of 50
+--------- beginning of main
+12-26 15:32:30.610  4074  6537 I JarvisCall: test line open: 5 things to hear, ways 1 and 1
+12-26 15:32:42.616  4074  4143 I JarvisDesk: heard in 545 ms, sorted in 624 ms
+12-26 15:32:46.923  4074  4143 I JarvisDesk: heard in 521 ms, sorted in 609 ms
+12-26 15:32:50.656  4074  6537 I JarvisDesk: heard in 538 ms, sorted in 629 ms
+12-26 15:32:57.920  4074  4143 I JarvisDesk: heard in 715 ms, sorted in 682 ms
+12-26 15:33:03.820  4074  4143 I JarvisDesk: heard in 1093 ms, sorted in 755 ms
+12-26 15:33:06.843  4074  4143 I JarvisDesk: hung up: true
+12-26 15:33:06.990  4074  4143 I JarvisDesk: noted: talked, care, office waits, reply skipped
+12-26 15:33:06.992  4074  4143 I JarvisDesk: call over: talked, 5 answers
+12-26 15:33:07.531  4074  6537 I JarvisDesk: office list: closed
+12-26 15:33:12.467  4074  4074 I JarvisDesk: office list: closed
+12-26 15:33:32.156  4074  4074 I JarvisDesk: office list: saved
+--------- beginning of main
+12-26 15:33:42.974  4074  6537 I JarvisCall: test line open: 2 things to hear, ways 1 and 1
+12-26 15:33:55.072  4074  4143 I JarvisDesk: heard in 623 ms, sorted in 850 ms
+12-26 15:34:03.130  4074  4143 I JarvisDesk: heard in 1193 ms, sorted in 648 ms
+12-26 15:34:06.365  4074  4143 I JarvisDesk: hung up: true
+12-26 15:34:06.519  4074  4143 I JarvisDesk: noted: talked, other, office waits, reply skipped
+12-26 15:34:06.519  4074  4143 I JarvisDesk: call over: talked, 2 answers
+12-26 15:34:06.595  4074  6537 I JarvisDesk: office list: saved
+--------- beginning of main
+12-26 15:34:27.335  4074  4143 I JarvisDesk: not mine: in contacts
+--------- beginning of main
+12-26 15:34:57.335  4074  5486 I JarvisDesk: noted: missed, nothing said, office waits, reply skipped
+12-26 15:34:58.051  4074  6537 I JarvisDesk: office list: saved
+--------- beginning of main
+12-26 15:35:06.933  4074  6537 I JarvisCall: test line open: 1 things to hear, ways 1 and 1
+12-26 15:35:15.032  4074  6537 I JarvisDesk: noted: hung up, nothing said, office waits, reply skipped
+12-26 15:35:15.040  4074  6537 I JarvisDesk: call over: hung up, 0 answers
+--------- beginning of main
+12-26 15:35:24.253  4074  6537 I JarvisCall: test line open: 1 things to hear, ways 1 and 1
+12-26 15:35:28.699  4074  4074 I JarvisDesk: taken over
+12-26 15:35:28.953  4074  6537 I JarvisDesk: noted: taken over, nothing said, office waits, reply skipped
+12-26 15:35:28.954  4074  6537 I JarvisDesk: call over: taken over, 0 answers
+12-26 15:35:29.030  4074  5486 I JarvisDesk: office list: saved
+--------- beginning of main
+12-26 15:35:38.433  8143  8143 I JarvisDesk: missing: []
+12-26 15:35:47.007  8143  8169 I JarvisCall: test line open: 4 things to hear, ways 1 and 1
+12-26 15:35:58.111  8143  8168 I JarvisDesk: heard in 563 ms, sorted in 616 ms
+12-26 15:36:02.862  8143  8169 I JarvisDesk: heard in 522 ms, sorted in 612 ms
+12-26 15:36:06.332  8143  8218 I JarvisDesk: heard in 516 ms, sorted in 614 ms
+12-26 15:36:09.763  8143  8168 I JarvisDesk: heard in 515 ms, sorted in 611 ms
+12-26 15:36:11.929  8143  8168 I JarvisDesk: hung up: true
+12-26 15:36:11.944  8143  8168 I JarvisDesk: noted: talked, job, office no, reply skipped
+12-26 15:36:11.945  8143  8168 I JarvisDesk: call over: talked, 4 answers
