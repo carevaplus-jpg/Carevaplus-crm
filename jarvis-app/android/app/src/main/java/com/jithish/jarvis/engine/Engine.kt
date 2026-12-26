@@ -122,6 +122,8 @@ sealed class UiEvent {
     /** 2.0.0: open the 3D studio or the missions page. */
     data object Studio : UiEvent()
     data object Missions : UiEvent()
+    /** 3.7.0: the front desk and its callers. */
+    data object Desk : UiEvent()
     /** 3.0.0: ask Android for a permission; open the TV page, or the page about the owner. */
     data class Permission(val name: String) : UiEvent()
     data object Tv : UiEvent()
@@ -755,6 +757,10 @@ class Engine(private val context: Context) {
         com.jithish.jarvis.core.StudioCommand.parse(clean, studioOpen && activityVisible)?.let { c -> onPhone(clean, "studio") { studioCommand(c) }; return }
         // 3.6.0: how a job is going, pausing, changing and stopping it, and starting several, all in plain words.
         MissionTalk.parse(clean, missions.list.value)?.let { o -> onPhone(clean, "mission") { if (activityVisible && (o == JobOrder.Show || o is JobOrder.Status || o is JobOrder.Which)) _events.tryEmit(UiEvent.Missions); missions.heed(o) }; return }
+        // 3.7.0: who called the front desk, and switching it on or off.
+        if (com.jithish.jarvis.core.DeskBook.asked(clean)) { onPhone(clean, "desk") { if (activityVisible) _events.tryEmit(UiEvent.Desk); if (sensors.locked()) "Unlock the phone and I'll tell you who called." else com.jithish.jarvis.core.DeskBook.spoken(desk.notes.value, settings.value.addressAs.ifBlank { "sir" }, System.currentTimeMillis()) }; return }
+        com.jithish.jarvis.core.DeskBook.switched(clean)?.let { on -> onPhone(clean, "desk") { val lacks = desk.missing()
+            if (on && lacks.isNotEmpty()) { if (activityVisible) _events.tryEmit(UiEvent.Desk); "The front desk isn't set up yet. The page shows what's left to do." } else { desk.set { it.copy(on = on) }; if (on) "I'm at the front desk. If a customer's call isn't picked up, I'll talk to them." else "I've left the front desk. Calls just ring now." } }; return }
         com.jithish.jarvis.core.DailyRoutines.parse(clean, System.currentTimeMillis())?.let { d -> onPhone(clean, Tools.ROUTINE) { RoutineAlarms.add(context, d) }; return }
         MissionTalk.start(clean)?.let { jobs -> onPhone(clean, Tools.MISSION) { startMissions(jobs) }; return }
         // 0.9.0: the hologram workbench: "open the workshop", and inside it "take it apart", "zoom in", "next".
@@ -1952,6 +1958,8 @@ class Engine(private val context: Context) {
             Check("Staying awake", context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName), if (context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)) "Android leaves me running." else "Android may stop me to save battery.", "battery"),
             Check("Phone settings", Settings.System.canWrite(context), if (Settings.System.canWrite(context)) "I can set the brightness and rotation." else "For the brightness and rotation.", "write", must = false),
             Check("Calendar", apps.calendarAllowed(), if (apps.calendarAllowed()) "I can read and write your calendar." else "To read your days and add events.", "calendar", must = false),
+            // 3.7.0
+            desk.missing().let { l -> Check("Front desk", l.isEmpty() && desk.rules.value.on, if (l.isEmpty()) (if (desk.rules.value.on) "I talk to customers whose call nobody took." else "Set up, and switched off.") else "Lets me talk to customers whose call nobody took.", "desk", must = false) },
             Check("Your TV", tv.spot().known && (s.tvSimpleIp || s.tvGtvPin.isNotBlank() || s.tvCode.isNotBlank()), if (tv.spot().known) s.tvName.ifBlank { "Set up." } else "Not set up yet.", "tv", must = false),
         )
     }
@@ -2048,6 +2056,21 @@ class Engine(private val context: Context) {
     }
     /** 3.6.0: the brains and how busy each one is, for the command centre. */
     fun lanes() = runner.lanes.view()
+
+    // ---------- 3.7.0: the front desk, which talks to customers whose call nobody took ----------
+
+    val desk: com.jithish.jarvis.call.CallDesk by lazy { com.jithish.jarvis.call.CallDesk(this, context, store, scope) }
+    fun deskNotice(line: String) { postHeadsUp(line, MainActivity.EXTRA_DESK); _state.update { it.copy(notice = line) } }
+
+    /** One sentence as sound for a phone line: in the owner's ElevenLabs voice when they chose that, else in the phone's. */
+    suspend fun lineSound(text: String, tamil: Boolean, own: Boolean): Pair<ShortArray, Int>? {
+        val s = settings.value
+        if (own && s.elevenKey.isNotBlank() && s.elevenVoiceId.isNotBlank()) CloudVoices.eleven(text, s.elevenVoiceId, s.elevenKey, s.elevenModel, 1f)?.let { r ->
+            withContext(Dispatchers.IO) { runCatching { lineHttp.newCall(okhttp3.Request.Builder().url(r.url).apply { r.headers.forEach { (k, v) -> header(k, v) } }.post(okhttp3.RequestBody.create(null, r.body.toString().toByteArray())).header("Content-Type", "application/json").build()).execute().use { a -> if (!a.isSuccessful) null else a.body?.bytes()?.let { b -> ShortArray(b.size / 2) { ((b[2 * it + 1].toInt() shl 8) or (b[2 * it].toInt() and 255)).toShort() } to r.sampleRate } } }.getOrNull() }?.takeIf { it.first.size > 2000 }?.let { return it }
+        }
+        return speaker.words(text, tamil)
+    }
+    private val lineHttp by lazy { okhttp3.OkHttpClient.Builder().readTimeout(30, java.util.concurrent.TimeUnit.SECONDS).build() }
 
     val missions: MissionDesk by lazy { MissionDesk(context, store, runner, ::missionPaper) { m ->
         scope.launch(Dispatchers.Main) {

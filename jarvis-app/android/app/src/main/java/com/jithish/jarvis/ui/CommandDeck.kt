@@ -90,15 +90,18 @@ import kotlin.math.sin
 data class CommandTv(val known: Boolean, val name: String, val line: String, val busy: Boolean = false)
 data class CommandBiz(val id: String, val name: String, val on: Boolean, val busy: Boolean, val now: List<Pair<String, String>>, val line: String = "")
 
+/** 3.7.0: the front desk in counts only. */
+data class CommandDesk(val on: Boolean, val now: List<Pair<String, String>>, val talking: Boolean = false)
+
 data class CommandFace(
     val missions: List<Mission>, val lanes: List<LaneView>, val now: Long, val tv: CommandTv? = null, val biz: List<CommandBiz> = emptyList(),
-    val routines: List<DailyRoutine> = emptyList(), val laters: List<Triple<Long, String, String>> = emptyList(), /** The phone is saving battery: fewer pictures a second. */ val saving: Boolean = false,
+    val routines: List<DailyRoutine> = emptyList(), val laters: List<Triple<Long, String, String>> = emptyList(), /** The phone is saving battery: fewer pictures a second. */ val saving: Boolean = false, val desk: CommandDesk? = null,
 )
 
 class CommandActs(
     val back: () -> Unit, val tell: () -> Unit, val example: (String) -> Unit, val pause: (Long) -> Unit, val resume: (Long) -> Unit, val stop: (Long) -> Unit, val change: (Long, String) -> Unit, val sayChange: (Long) -> Unit,
     val screen: (Long, Int, Boolean) -> Unit, val forget: (Long) -> Unit, val open: (Mission) -> Unit, val share: (Mission) -> Unit, val tv: (String) -> Unit, val tvPage: () -> Unit, val bizPage: () -> Unit,
-    val routine: (Long, Boolean) -> Unit, val removeRoutine: (Long) -> Unit, val addRoutine: () -> Unit, val removeLater: (Long) -> Unit,
+    val routine: (Long, Boolean) -> Unit, val removeRoutine: (Long) -> Unit, val addRoutine: () -> Unit, val removeLater: (Long) -> Unit, val deskPage: () -> Unit = {},
 )
 
 private val jobTints = listOf(Color(0xFF4FD1FF), Color(0xFFB18CFF), Color(0xFF2EE6C5), Color(0xFFFF8FC0))
@@ -131,7 +134,7 @@ fun CommandDeck(f: CommandFace, a: CommandActs, inset: Modifier) {
                 if (open.isEmpty()) Welcome(a)
                 open.sortedBy { if (it.stage == MissionStage.Asking || it.steps.any { s -> s.state == StepState.Held }) 0 else if (it.running) 1 else 2 }.forEachIndexed { i, m -> HoloRise(i) { JobCard(m, colour[m.id] ?: J.cyan, f.now, a) }; Spacer(Modifier.height(12.dp)) }
                 if (open.isNotEmpty() && open.size < 4) HoloButton("Give me another job", Modifier.fillMaxWidth(), J.cyan, filled = false, icon = JIcons.Mic, onClick = a.tell)
-                if (f.tv != null || f.biz.isNotEmpty()) { HoloSection("Your house and business", J.cyan); f.tv?.let { TvTile(it, a); Spacer(Modifier.height(10.dp)) }; BizTiles(f.biz, a) }
+                if (f.tv != null || f.biz.isNotEmpty()) { HoloSection("Your house and business", J.cyan); f.tv?.let { TvTile(it, a); Spacer(Modifier.height(10.dp)) }; f.desk?.let { DeskTile(it, a); Spacer(Modifier.height(10.dp)) }; BizTiles(f.biz, a) }
                 (past - setOfNotNull(fresh)).let { l -> if (l.isNotEmpty()) { HoloSection("Finished", J.violet); l.forEach { m -> DoneCard(m, false, a); Spacer(Modifier.height(10.dp)) } } }
                 Times(f, a)
                 Spacer(Modifier.height(40.dp))
@@ -412,6 +415,17 @@ private fun TvTile(tv: CommandTv, a: CommandActs) {
             @Composable fun key(label: String, say: String, order: String, icon: ImageVector? = null) = Box(Modifier.weight(1f).height(46.dp).springClick { a.tv(order) }.clip(RoundedCornerShape(14.dp)).background(Color(0xCC0A1624)).border(1.dp, gold.copy(alpha = 0.30f), RoundedCornerShape(14.dp)).semantics { contentDescription = say }, contentAlignment = Alignment.Center) {
                 if (icon != null) Icon(icon, null, tint = J.ok, modifier = Modifier.size(20.dp)) else Text(label, color = J.text, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false) }
             key("", "TV on", "on", JIcons.Power); key("Off", "TV off", "off"); key("Vol \u2212", "TV volume down", "down"); key("Vol +", "TV volume up", "up"); key("Pause", "Pause the TV", "pause") } }
+    }
+}
+
+@Composable
+private fun DeskTile(d: CommandDesk, a: CommandActs) {
+    val leaf = Color(0xFF7BE3A4)
+    Column(Modifier.fillMaxWidth().springClick(a.deskPage).glass(RoundedCornerShape(20.dp)).padding(horizontal = 15.dp, vertical = 13.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) { Icon(JIcons.Chat, null, tint = leaf, modifier = Modifier.size(22.dp)); Spacer(Modifier.width(11.dp))
+            Column(Modifier.weight(1f)) { Text("Front desk", color = J.text, fontSize = 15.5.sp); Text(if (d.talking) "Talking to a caller now" else if (d.on) "I talk to customers you miss" else "Tap to let me talk to customers you miss", color = J.text2, fontSize = 12.5.sp) }
+            if (d.talking) HoloRing(0.3f, leaf, 22.dp, spinning = true) }
+        if (d.now.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(top = 9.dp)) { d.now.forEach { (k, v) -> Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) { Text(v, color = J.text, fontSize = 23.sp, lineHeight = 27.sp, fontWeight = FontWeight.Light); Text(k, color = J.text2, fontSize = 12.sp) } } }
     }
 }
 

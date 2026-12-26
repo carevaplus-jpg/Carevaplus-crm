@@ -388,6 +388,9 @@ class Learner(private val e: Engine, private val context: Context, private val s
         _version.value++
     }
 
+    /** 3.7.0: a caller for the office's list, through the same door and key as the numbers. */
+    suspend fun enquiry(lead: kotlinx.serialization.json.JsonObject): String { val k = key("careva") ?: return "sign in"; return link.enquiry(site("careva"), k, lead) }
+
     fun disconnect(id: String) = scope.launch { val k = key(id); store.put("biz_key_$id", null); fresh.remove(id); _biz.update { it - id }; _version.value++; if (k != null) link.bye(site(id), k) }
 
     fun refresh(id: String) = scope.launch {

@@ -45,7 +45,14 @@
     <!-- 0.8.0: find and read the owner's files when they turn on "Files on this phone". -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
 
+    <!-- 3.7.0: the front desk. Seeing that a call comes in and from which number, and picking it up and ending it. Asked for on its own page only. -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
+
     <queries>
+        <package android:name="moe.shizuku.privileged.api" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -133,6 +140,16 @@
         <service android:name=".engine.JobService" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Works on a job the owner gave the assistant, such as research and writing, until it is done" />
         </service>
+
+        <!-- 3.7.0: the front desk talks to customers whose call nobody took. Off until the owner switches it on. -->
+        <receiver android:name=".call.PhoneReceiver" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.PHONE_STATE" /></intent-filter>
+        </receiver>
+        <service android:name=".call.DeskService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Answers a missed call for the owner's business, talks with the caller and takes a message, for as long as the call lasts" />
+        </service>
+        <!-- Shizuku reaches JARVIS through this; only holders of a system permission can call it. -->
+        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku" android:enabled="true" android:exported="true" android:multiprocess="false" android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <receiver
             android:name=".services.BootReceiver"

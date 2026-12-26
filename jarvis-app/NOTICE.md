@@ -10,6 +10,7 @@ These parts were made by others and keep their own terms:
 | openWakeWord models ("Hey Jarvis") | `android/app/src/main/assets/wakeword/` | CC BY-NC-SA 4.0: not for commercial use |
 | MediaPipe face and hand models | `android/app/src/main/assets/senses/` | Apache 2.0 |
 | MiDaS small depth model | `android/app/src/main/assets/studio/depth.onnx` | MIT |
+| Shizuku API | fetched while building | MIT |
 | llama.cpp | fetched while building | MIT |
 | sherpa-onnx | fetched while building | Apache 2.0 |
 | ONNX Runtime | fetched while building | MIT |

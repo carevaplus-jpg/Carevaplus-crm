@@ -100,6 +100,13 @@ class BizLink(private val http: OkHttpClient = OkHttpClient.Builder().connectTim
         }
     }
 
+    /** 3.7.0: puts one new caller in the office's list. "saved", "closed" (the office hasn't let this phone), "sign in", or "later". */
+    suspend fun enquiry(site: BizSite, key: String, lead: JsonObject): String {
+        val (code, body) = try { post(site.door, buildJsonObject { put("op", "enquiry"); put("lead", lead) }, "x-jarvis-key" to key) } catch (e: BizProblem) { return "later" }
+        // A server that hasn't been given this yet answers "Unknown op".
+        return when { code == 200 && body.s("ok") == "true" -> "saved"; code == 401 -> "sign in"; code == 403 || code == 404 || code == 400 && body.s("error") == "Unknown op" -> "closed"; else -> "later" }
+    }
+
     /** Ends the key on the server too, so an old phone can't use it. */
     suspend fun bye(site: BizSite, key: String): Boolean = runCatching { post(site.door, op("bye"), "x-jarvis-key" to key).first == 200 }.getOrDefault(false)
 }

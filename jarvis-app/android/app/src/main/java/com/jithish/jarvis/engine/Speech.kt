@@ -170,6 +170,19 @@ class Speaker(
         } catch (e: java.io.IOException) { null } finally { files.remove(id); to.delete() }
     }
 
+    private val filing = kotlinx.coroutines.sync.Mutex()
+    /** 3.7.0: [text] in the phone's own voice as sound with its rate, for a phone line; null when the phone has no voice for the language. */
+    suspend fun words(text: String, tamil: Boolean): Pair<ShortArray, Int>? {
+        var w = 0; while (!ready && w < 4_000) { kotlinx.coroutines.delay(100); w += 100 }; if (!ready) return null
+        filing.lock(); val id = "file${counter.incrementAndGet()}"; val to = java.io.File(cache, "$id.wav"); val done = kotlinx.coroutines.CompletableDeferred<Boolean>(); files[id] = done
+        return try {
+            val at = (if (tamil) listOf(Locale("ta", "IN"), Locale("ta")) else listOf(Locale("en", "IN"), Locale.UK, Locale.US)).firstOrNull { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE } ?: return null
+            tts.language = at; (if (tamil) voiceTa else "").takeIf { it.isNotBlank() }?.let { n -> tts.voices?.firstOrNull { it.name == n }?.let { tts.voice = it } }; tts.setSpeechRate(1.0f); tts.setPitch(1f)
+            if (tts.synthesizeToFile(text, Bundle(), to, id) != TextToSpeech.SUCCESS || kotlinx.coroutines.withTimeoutOrNull(15_000) { done.await() } != true) return null
+            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.jithish.jarvis.core.LineSound.fromWav(to.readBytes()) }?.takeIf { it.first.size > 2000 }
+        } catch (e: java.io.IOException) { null } finally { files.remove(id); to.delete(); filing.unlock() }
+    }
+
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { status -> onInit(status) }
 
     private fun onInit(status: Int) {

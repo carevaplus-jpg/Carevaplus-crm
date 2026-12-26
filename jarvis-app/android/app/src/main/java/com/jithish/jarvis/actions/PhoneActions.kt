@@ -225,7 +225,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         val label = when (via) { "whatsapp" -> "WhatsApp"; "sms" -> "SMS"; else -> via.replaceFirstChar { it.uppercase() } }
         val name = person?.name ?: to.trim()
         if (rules.reach && !engine.confirm("Send this to $name on $label?", words, "Send")) return "Okay, I won't send it."
-        if (asked.isNotBlank() && person != null && via in chatApps) engine.settings.update { it.copy(messageApps = it.messageApps + (com.jithish.jarvis.core.Translit.key(person.name) to via)) }
+        if (asked.isNotBlank() && person != null && person.name.any { it.isLetter() } && via in chatApps) engine.settings.update { it.copy(messageApps = it.messageApps + (com.jithish.jarvis.core.Translit.key(person.name) to via)) }
 
         NotificationReader.instance?.answer(name, words, when (via) { "whatsapp" -> chatApps["whatsapp"]!!; "sms" -> smsPackages(); else -> emptyList() }.ifEmpty { if (asked.isBlank()) emptyList() else listOf("-") })?.let { return "Sent to $name on $it: \"$words\"" }
 

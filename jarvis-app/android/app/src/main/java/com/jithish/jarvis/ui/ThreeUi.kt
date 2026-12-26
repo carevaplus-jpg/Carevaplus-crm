@@ -137,7 +137,7 @@ fun KnowScreen(engine: Engine, state: UiState, onBack: () -> Unit) {
 }
 
 @Composable
-fun CheckScreen(engine: Engine, state: UiState, onBack: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit) {
+fun CheckScreen(engine: Engine, state: UiState, onBack: () -> Unit, onTv: () -> Unit, onSettings: () -> Unit, onDesk: () -> Unit = {}) {
     val context = LocalContext.current; val s by engine.settings.flow.collectAsState(); val scope = rememberCoroutineScope()
     val did by engine.proofs.view.collectAsState()
     var tick by remember { mutableIntStateOf(0) }; var brain by remember { mutableStateOf("") }
@@ -151,7 +151,7 @@ fun CheckScreen(engine: Engine, state: UiState, onBack: () -> Unit, onTv: () -> 
         CheckDeck(list, s.askPay, s.askErase, s.askReach, brain, inset, onBack, onFix = { f ->
             when (f) {
                 "screen" -> com.jithish.jarvis.services.ScreenDoor.open(context); "notifications" -> context.open(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); "overlay" -> context.open(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, pkg))
-                "battery" -> context.open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)); "write" -> context.open(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg)); "brain" -> onSettings(); "tv" -> onTv()
+                "battery" -> context.open(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)); "write" -> context.open(Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, pkg)); "brain" -> onSettings(); "tv" -> onTv(); "desk" -> onDesk()
                 "calendar" -> ask.launch(arrayOf(Manifest.permission.READ_CALENDAR, Manifest.permission.WRITE_CALENDAR)); else -> ask.launch(arrayOf(f))
             }
         }, onAsk = { w, on -> engine.settings.update { when (w) { "pay" -> it.copy(askPay = on); "erase" -> it.copy(askErase = on); else -> it.copy(askReach = on) } } },
@@ -166,5 +166,8 @@ internal fun homeDoors(engine: Engine): List<DockItem> {
     var tick by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { tick++ }
     val wrong = remember(tick, s) { engine.checkUp().count { it.must && !it.ok } }
+    val calls by engine.desk.notes.collectAsState(); val at by engine.desk.rules.collectAsState(); val fresh = calls.count { !it.seen }
+    // 3.7.0: the front desk takes the place of "You" once it's in use; "You" stays under Settings.
+    if (at.on || fresh > 0) return listOf(DockItem("TV", JIcons.Tv, "Your TV") { engine.show(UiEvent.Tv) }, DockItem(if (fresh > 0) "$fresh new" else "Callers", JIcons.Chat, "Front desk") { engine.show(UiEvent.Desk) }, DockItem("Apps", JIcons.Link, "Connections") { engine.show(UiEvent.Apps) }, DockItem(if (wrong == 0) "Check-up" else "$wrong to fix", JIcons.Pulse, "Check-up") { engine.show(UiEvent.CheckUp) })
     return listOf(DockItem("TV", JIcons.Tv, "Your TV") { engine.show(UiEvent.Tv) }, DockItem("Apps", JIcons.Link, "Connections") { engine.show(UiEvent.Apps) }, DockItem("You", JIcons.You, "What I know about you") { engine.show(UiEvent.Know) }, DockItem(if (wrong == 0) "Check-up" else "$wrong to fix", JIcons.Pulse, "Check-up") { engine.show(UiEvent.CheckUp) })
 }

@@ -88,7 +88,7 @@ data class CallerNote(
     val id: Long, val number: String = "", /** "care", "job", "client", "other" or "" when nothing was said. */ val want: String = "", val service: String = "", val need: String = "", val who: String = "", val place: String = "", val from: String = "",
     val name: String = "", val callback: String = "", val study: String = "", val message: String = "", val asked: List<String> = emptyList(), val urgent: Boolean = false, val tongue: String = "", val talk: List<DeskWord> = emptyList(), val secs: Int = 0,
     /** "talked", "hung up", "silent", "taken over", "missed" (JARVIS never got to talk) or "failed". */ val end: String = "", val why: String = "",
-    /** "" not for the CRM or not yet, "waits", "saved". */ val crm: String = "", /** "", "waits", "sent", "skipped" or what went wrong. */ val reply: String = "", val seen: Boolean = false,
+    /** "" not for the CRM, "waits", "sent" and to be looked at once more, "saved". */ val crm: String = "", val crmAt: Long = 0, /** "", "waits", "sent", "skipped" or what went wrong. */ val reply: String = "", val seen: Boolean = false,
 ) {
     val spoke get() = talk.any { it.caller }
     val title get() = name.ifBlank { if (number.isBlank()) "Hidden number" else number }
@@ -196,17 +196,19 @@ class DeskTalk(private val id: Long, private val number: String, /** The languag
     private var tongue: Tongue = start ?: Tongue.TAMIL
     private var known = start != null
     var question: DeskLine = DeskLine.HELLO; private set
-    private val words = mutableListOf<DeskWord>()
+    private val kept = mutableListOf<DeskWord>()
+    /** What has been said so far, by both. */
+    val words: List<DeskWord> get() = kept.toList()
     private var got = DeskRead(); private val asked = LinkedHashSet<DeskAsk>(); private var urgent = false
     private val tries = HashMap<DeskLine, Int>(); private var quiet = 0; private var muddled = 0; private var turns = 0; private var over = false; private var warned = false
     val speaks: Tongue get() = tongue
     /** The language to listen for; null until the caller has said something. */
     val hears: Tongue? get() = if (known) tongue else null
 
-    private fun out(vararg l: DeskLine, ends: Boolean = false): DeskTurn { over = over || ends; val say = l.map { DeskSay(it, tongue) }; say.forEach { words += DeskWord(false, it.text) }; return DeskTurn(say, ends) }
+    private fun out(vararg l: DeskLine, ends: Boolean = false): DeskTurn { over = over || ends; val say = l.map { DeskSay(it, tongue) }; say.forEach { kept += DeskWord(false, it.text) }; return DeskTurn(say, ends) }
 
     /** Both languages at the start, so everyone knows who is speaking and that either will do. */
-    fun open(): DeskTurn { val say = if (known) listOf(DeskSay(DeskLine.HELLO, tongue)) else listOf(DeskSay(DeskLine.HELLO, Tongue.TAMIL), DeskSay(DeskLine.HELLO, Tongue.ENGLISH)); say.forEach { words += DeskWord(false, it.text) }; return DeskTurn(say) }
+    fun open(): DeskTurn { val say = if (known) listOf(DeskSay(DeskLine.HELLO, tongue)) else listOf(DeskSay(DeskLine.HELLO, Tongue.TAMIL), DeskSay(DeskLine.HELLO, Tongue.ENGLISH)); say.forEach { kept += DeskWord(false, it.text) }; return DeskTurn(say) }
 
     /** Nothing was heard for a while. */
     fun silence(): DeskTurn { if (over) return DeskTurn(emptyList(), true); quiet++; return if (quiet == 1) out(DeskLine.THERE) else out(if (got.empty) DeskLine.BYE else DeskLine.DONE, ends = true) }
@@ -218,7 +220,7 @@ class DeskTalk(private val id: Long, private val number: String, /** The languag
     fun hear(text: String, smart: DeskRead? = null): DeskTurn {
         if (over) return DeskTurn(emptyList(), true)
         val t = text.trim(); if (t.isBlank()) return muffled()
-        quiet = 0; muddled = 0; turns++; words += DeskWord(true, t.take(600))
+        quiet = 0; muddled = 0; turns++; kept += DeskWord(true, t.take(600))
         val mine = DeskWords.read(t); mine.tongue?.let { if (!known || t.length > 12 || question == DeskLine.HELLO) { tongue = it; known = true } }
         // Its own reading of names of places, services and danger is sure; for what somebody is called, and what they need, the brain reads better.
         val r = if (smart == null) mine else mine.copy(want = if (mine.want == "care" && smart.want in setOf("job", "client")) smart.want else mine.want.ifBlank { smart.want }, name = smart.name.ifBlank { mine.name }, who = smart.who.ifBlank { mine.who }, from = smart.from.ifBlank { mine.from }).or(smart)
@@ -279,11 +281,28 @@ class DeskTalk(private val id: Long, private val number: String, /** The languag
     companion object { /** A call goes on for at most this many answers. */ const val MOST = 14; /** And this long. */ const val LONGEST_MS = 6 * 60_000L }
 }
 
+/** Which of the ways to hear and speak on a call works on this phone, as the test call found. */
+@Serializable data class LineWay(val hear: Int = 0, val speak: Int = 0, /** The phone's own microphone can be shut meanwhile. */ val quiet: Boolean = false, val at: Long = 0)
+
+/** The test call that the owner makes from another phone before any customer is answered. */
+enum class DeskTest {
+    WAITING, SPEAK, QUIET, HEAR, DONE, FAILED;
+    enum class Words(val ta: String, val en: String) {
+        HELLO("இது ஜார்விஸ், டெஸ்ட் கால். நான் பேசுறது கேக்குதுனா, ஜார்விஸ் இருக்கிற ஃபோன்ல Yes-ங்கிற பட்டனை அழுத்துங்க.", "This is Jarvis, on a test call. If you can hear me, press Yes on the phone that has Jarvis."),
+        STILL("இன்னும் நான் பேசுறது கேக்குதா?", "Can you still hear me?"),
+        ASK("இப்போ ஏதாவது சொல்லுங்க. உங்க ஊர் பேர் சொல்லுங்க.", "Now say something, please. Tell me the name of your town."),
+        THANKS("நன்றி, டெஸ்ட் முடிஞ்சுது.", "Thank you. I heard you, and the test is done. Goodbye!");
+        fun text(t: Tongue) = if (t == Tongue.ENGLISH) en else ta
+    }
+    companion object { val HELLO = Words.HELLO; val STILL = Words.STILL; val ASK = Words.ASK; val THANKS = Words.THANKS; val said = Words.entries.toList() }
+}
+
 /** Which calls JARVIS picks up. */
 @Serializable
 data class DeskRules(
     val on: Boolean = false, /** Seconds it rings for the owner first. */ val rings: Int = 18, /** Also people in the owner's contacts. */ val contacts: Boolean = false, /** -1 both SIMs, else the slot. */ val sim: Int = -1,
     /** Hours of the day, or the same twice for always. */ val from: Int = 0, val to: Int = 0, val reply: Boolean = true, val replyTa: String = REPLY_TA, val replyEn: String = REPLY_EN,
+    /** JARVIS's own ElevenLabs voice for callers, instead of the phone's. */ val ownVoice: Boolean = false,
 ) {
     /** Why a call isn't JARVIS's, or null when it is. */
     fun skips(number: String, inContacts: Boolean, slot: Int, hour: Int): String? = when {

@@ -436,6 +436,12 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("airpic") -> kotlin.concurrent.thread { android.util.Log.i("JarvisAir", "picture: " + runCatching { com.jithish.jarvis.senses.HandCam.tryOn(context, java.io.File(context.getExternalFilesDir(null), intent.getStringExtra("airpic").orEmpty())) }.getOrElse { it.toString() }) }
             intent.hasExtra("kept") -> e.settings.value.let { k -> android.util.Log.i("JarvisStore", "kept: openai=${k.openaiKey.isNotBlank()} brain=${k.customBaseUrl.isNotBlank()} lessons=${e.learner.lessons.all.size} upgraded=${k.upgraded32}") }
             intent.hasExtra("say") -> e.interpreter.heard(intent.getStringExtra("say").orEmpty(), if (intent.getStringExtra("tongue") == "ta") com.jithish.jarvis.core.Tongue.TAMIL else com.jithish.jarvis.core.Tongue.ENGLISH)
+            // 3.7.0 test hooks: a line made of files, what the test call found, the switches, and the test call's buttons.
+            intent.hasExtra("deskline") -> { e.desk.testLine = java.io.File(context.getExternalFilesDir(null), intent.getStringExtra("deskline").orEmpty()).takeIf { intent.getStringExtra("deskline") != "off" }; if (intent.getBooleanExtra("deskon", false)) { e.desk.pretend(); e.desk.set { it.copy(on = true, rings = intent.getIntExtra("rings", 4), reply = intent.getBooleanExtra("reply", false)) } }; android.util.Log.i("JarvisDesk", "missing: ${e.desk.missing()}") }
+            intent.hasExtra("desktest") -> e.desk.startTest(intent.getStringExtra("desktest").orEmpty())
+            intent.hasExtra("deskyes") -> e.desk.tell(intent.getStringExtra("deskyes") == "yes")
+            intent.getBooleanExtra("desktake", false) -> e.desk.takeOver()
+            intent.hasExtra("desksync") -> e.go { e.desk.sync() }
             intent.hasExtra("motion") -> runCatching { com.jithish.jarvis.core.Motion.valueOf(intent.getStringExtra("motion").orEmpty()) }.getOrNull()?.let(e::onMotion)
             else -> e.onWake()
         }

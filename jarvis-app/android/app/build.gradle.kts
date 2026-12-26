@@ -16,8 +16,8 @@ android {
         minSdk = 28 // Android 9+: MediaPipe 1.5 needs it
         targetSdk = 35
         // -Pjarvis.testCode=99 makes the "newer version" that the emulator test updates to.
-        versionCode = (project.findProperty("jarvis.testCode") as String?)?.toInt() ?: 22
-        versionName = (project.findProperty("jarvis.testName") as String?) ?: "3.6.0"
+        versionCode = (project.findProperty("jarvis.testCode") as String?)?.toInt() ?: 23
+        versionName = (project.findProperty("jarvis.testName") as String?) ?: "3.7.0"
         // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
         // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
         ndk {
@@ -48,7 +48,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; aidl = true }
 
     // The core logic lives in ../../core so it can be tested on any computer.
     sourceSets["main"].java.srcDir("../../core/src/main/kotlin")
@@ -95,5 +95,8 @@ dependencies {
     implementation("androidx.camera:camera-camera2:$camerax")
     implementation("androidx.camera:camera-lifecycle:$camerax")
     implementation("androidx.camera:camera-view:$camerax")
+    // 3.7.0: the helper that lets the front desk hear and speak on a call (MIT licence).
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
     implementation("com.google.mediapipe:tasks-vision:${(project.findProperty("jarvis.mediapipe") as String?) ?: "1.5.0"}")
 }
