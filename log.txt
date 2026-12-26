@@ -1,0 +1,164 @@
+12-26 15:28:28.507  3488  3554 I JarvisLive: shown 2660 ms after the words
+12-26 15:28:30.848  3488  3488 I JarvisStage: light on
+12-26 15:28:32.134  3488  3554 I JarvisLive: shown 6288 ms after the words
+12-26 15:28:37.543  3488  3488 I JarvisStage: light on
+12-26 15:28:37.551  3488  3488 I JarvisLive: panel: Stop at 957 207
+12-26 15:28:42.364  3488  3488 I JarvisStage: arrow at 540,1016 in 120 ms
+12-26 15:28:48.657  3488  3488 I JarvisStage: light off
+12-26 15:29:12.150  3488  4015 I JarvisLive: shown 1650 ms after the words
+12-26 15:29:12.552  3488  3488 I JarvisStage: light on
+12-26 15:29:15.109  3488  3488 I JarvisLive: panel: Stop at 957 207
+12-26 15:29:23.868  3488  3488 I JarvisStage: light off
+12-26 15:29:29.343  3488  4015 I JarvisLive: shown 1819 ms after the words
+12-26 15:29:29.644  3488  3488 I JarvisStage: light on
+12-26 15:29:32.152  3488  3488 I JarvisLive: panel: Stop at 957 207
+12-26 15:29:34.271  3488  3488 I JarvisStage: arrow at 712,530 in 134 ms
+12-26 15:29:36.492  3488  3488 I JarvisStage: light off
+12-26 15:29:49.791  3488  5519 I JarvisLive: shown 427 ms after the words
+12-26 15:29:50.007  3488  3488 I JarvisStage: light on
+12-26 15:29:50.956  3488  5519 I JarvisLive: shown 1592 ms after the words
+12-26 15:29:51.404  3488  3488 I JarvisLive: panel: Stop at 957 207
+12-26 15:29:51.404  3488  3488 I JarvisStage: light on
+12-26 15:30:03.602  3488  3488 I JarvisStage: light off
+12-26 15:30:11.542  3488  5519 I JarvisLive: shown 417 ms after the words
+12-26 15:30:11.766  3488  3488 I JarvisStage: light on
+12-26 15:30:12.259  3488  5519 I JarvisLive: shown 1134 ms after the words
+12-26 15:30:13.824  3488  3488 I JarvisStage: light on
+12-26 15:30:14.481  3488  3488 I JarvisLive: panel: Stop at 957 207
+12-26 15:30:14.778  3488  3488 I JarvisStage: arrow at 712,530 in 134 ms
+12-26 15:30:25.279  3488  5519 I JarvisSwitch: first page, 720 ms: 0 tiles, 71 things, named 0, unreachable 0
+12-26 15:30:27.804  3488  5519 I JarvisSwitch: a page back: 3 tiles, 116 things, named 0, unreachable 0
+12-26 15:30:33.637  3488  3488 I JarvisStage: light on
+12-26 15:30:33.659  3488  3488 I JarvisStage: arrow at 793,1113 in 120 ms
+12-26 15:30:34.415  3488  3488 I JarvisLive: touch: mine, flags 0, tool 0, 426 ms ago
+12-26 15:30:34.868  3488  5519 I JarvisSwitch: airplane mode on: Done
+12-26 15:30:38.005  1032  1032 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-26 15:30:39.095  3488  3488 I JarvisStage: light off
+12-26 15:30:40.950  3488  5519 I JarvisLive: shown 399 ms after the words
+12-26 15:30:41.030  3488  3488 I JarvisStage: light on
+12-26 15:30:41.535  3488  5519 I JarvisLive: shown 984 ms after the words
+12-26 15:30:42.092  3488  3488 I JarvisLive: panel: Stop at 957 207
+12-26 15:30:42.093  3488  3488 I JarvisStage: light on
+12-26 15:30:43.644  3488  3488 I JarvisStage: arrow at 712,530 in 134 ms
+12-26 15:30:47.337  3488  3488 I JarvisStage: light on
+12-26 15:30:48.019  3488  3488 I JarvisStage: arrow at 793,1113 in 120 ms
+12-26 15:30:48.737  3488  3488 I JarvisLive: touch: mine, flags 0, tool 0, 412 ms ago
+12-26 15:30:49.232  3488  5519 I JarvisSwitch: airplane mode off: Done
+12-26 15:30:55.712  3488  3488 I JarvisStage: light off
+12-26 15:30:57.849  3488  3488 I JarvisLive: straight: open the Display settings
+12-26 15:30:59.302  3488  3488 I JarvisLive: shown 2615 ms after the words
+12-26 15:30:59.304  3488  3488 I JarvisLive: start: open the Display settings
+12-26 15:30:59.612  3488  3488 I JarvisStage: light on
+12-26 15:30:59.619  3488  3488 I JarvisLive: step 1: open Settings
+12-26 15:30:59.619  3488  3488 I JarvisLive: first step 2932 ms after the words
+12-26 15:31:05.619  3488  3488 I JarvisLive: panel: Aa at 786 207
+12-26 15:31:11.056  3488  3488 I JarvisLive: look: 704 ms, 27 things
+12-26 15:31:11.285  3488  3488 I JarvisLive: step 1: scroll down
+12-26 15:31:13.667  3488  3488 I JarvisLive: look: 1032 ms, 31 things
+12-26 15:31:13.818  3488  3488 I JarvisLive: step 2: tap "Display"
+12-26 15:31:14.543  3488  3488 I JarvisStage: arrow at 275,2062 in 162 ms
+12-26 15:31:15.609  3488  3488 I JarvisLive: touch: mine, flags 0, tool 0, 467 ms ago
+12-26 15:31:17.163  3488  3488 I JarvisLive: look: 393 ms, 28 things
+12-26 15:31:17.168  3488  3488 I JarvisLive: end: Finished: Done, sir.
+12-26 15:31:17.169  3488  3488 I JarvisLive: looked 3 times in 2129 ms, acted for 14997 ms, 0 steps ahead, 2 by the words, between steps 936 1218
+12-26 15:31:19.275  3488  3488 I JarvisLive: panel: Close at 948 207
+12-26 15:31:20.358  7137  7137 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-26 15:31:20.365  7137  7137 I AndroidRuntime: Using default boot image
+12-26 15:31:20.365  7137  7137 I AndroidRuntime: Leaving lock profiling enabled
+12-26 15:31:20.742  7137  7137 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-26 15:31:21.823  7137  7137 D AndroidRuntime: Shutting down VM
+12-26 15:31:31.203  3488  3488 I JarvisLive: straight: open Settings, open Display and turn on Dark theme
+12-26 15:31:31.700  3488  3488 I JarvisLive: shown 1730 ms after the words
+12-26 15:31:31.700  3488  3488 I JarvisLive: start: open Settings, open Display and turn on Dark theme
+12-26 15:31:31.765  3488  3488 I JarvisStage: light off
+12-26 15:31:31.851  3488  3488 I JarvisStage: light on
+12-26 15:31:31.910  3488  3488 I JarvisLive: step 1: open Settings
+12-26 15:31:31.910  3488  3488 I JarvisLive: first step 1941 ms after the words
+12-26 15:31:40.881  3488  3488 I JarvisLive: panel: Aa at 786 207
+12-26 15:31:45.972  3488  3488 I JarvisLive: look: 613 ms, 27 things
+12-26 15:31:46.013  3488  3488 I JarvisLive: step 1: scroll down
+12-26 15:31:48.127  3488  3488 I JarvisLive: look: 835 ms, 31 things
+12-26 15:31:48.184  3488  3488 I JarvisLive: step 2: tap "Display"
+12-26 15:31:49.003  3488  3488 I JarvisStage: arrow at 275,2062 in 162 ms
+12-26 15:31:50.083  3488  3488 I JarvisLive: touch: mine, flags 0, tool 0, 642 ms ago
+12-26 15:31:52.021  3488  3488 I JarvisLive: look: 274 ms, 28 things
+12-26 15:31:52.031  3488  3488 I JarvisLive: step 3: tap "Dark theme"
+12-26 15:31:52.255  3488  3488 I JarvisStage: arrow at 943,1744 in 130 ms
+12-26 15:31:53.406  3488  3488 I JarvisLive: touch: mine, flags 0, tool 0, 681 ms ago
+12-26 15:31:54.153  3488  3488 I JarvisLive: look: 78 ms, 28 things
+12-26 15:31:54.202  3488  3488 I JarvisLive: end: Finished: Done, sir.
+12-26 15:31:54.202  3488  3488 I JarvisLive: looked 4 times in 1800 ms, acted for 20299 ms, 0 steps ahead, 3 by the words, between steps 657 917 291
+12-26 15:31:56.344  3488  3488 I JarvisLive: panel: Close at 948 207
+12-26 15:31:59.378  3488  3488 I JarvisStage: light off
+12-26 15:32:03.586  3488  3488 I JarvisLive: straight: open Settings and tap Moon landing
+12-26 15:32:04.012  3488  3488 I JarvisLive: shown 2011 ms after the words
+12-26 15:32:04.012  3488  3488 I JarvisLive: start: open Settings and tap Moon landing
+12-26 15:32:04.056  3488  3488 I JarvisStage: light off
+12-26 15:32:04.166  3488  3488 I JarvisStage: light on
+12-26 15:32:04.233  3488  3488 I JarvisLive: step 1: open Settings
+12-26 15:32:04.233  3488  3488 I JarvisLive: first step 2232 ms after the words
+12-26 15:32:07.086  3488  3488 I JarvisLive: panel: Aa at 786 207
+12-26 15:32:08.840  3488  3488 I JarvisLive: look: 1108 ms, 28 things
+12-26 15:32:08.855  3488  3488 I JarvisLive: step 1: scroll down
+12-26 15:32:10.436  3488  3488 I JarvisLive: look: 309 ms, 31 things
+12-26 15:32:10.447  3488  3488 I JarvisLive: step 2: scroll down
+12-26 15:32:10.453  3488  3488 I JarvisLive: touch: mine, flags 2048, tool 0, 2 ms ago
+12-26 15:32:13.150  3488  3488 I JarvisLive: look: 914 ms, 31 things
+12-26 15:32:13.175  3488  3488 I JarvisLive: step 3: scroll down
+12-26 15:32:13.224  3488  3488 I JarvisLive: touch: mine, flags 2048, tool 0, 2 ms ago
+12-26 15:32:15.052  3488  3488 I JarvisLive: look: 75 ms, 31 things
+12-26 15:32:15.704  3488  3488 I JarvisLive: step 4: scroll down
+12-26 15:32:15.716  3488  3488 I JarvisLive: touch: mine, flags 2048, tool 0, 3 ms ago
+12-26 15:32:17.137  3488  3488 I JarvisLive: look: 85 ms, 31 things
+12-26 15:32:17.693  3488  3488 I JarvisLive: step 5: scroll down
+12-26 15:32:17.708  3488  3488 I JarvisLive: touch: mine, flags 2048, tool 0, 9 ms ago
+12-26 15:32:18.877  3488  3488 I JarvisLive: reflex Stop
+12-26 15:32:18.878  3488  3488 I JarvisLive: end: Stopped: Stopped, sir.
+12-26 15:32:18.879  3488  3488 I JarvisLive: looked 5 times in 2491 ms, acted for 9656 ms, 0 steps ahead, 3 by the words, between steps 1167 321 946 727 644
+12-26 15:32:18.880  3488  3488 I JarvisLive: stopped
+12-26 15:32:19.524  3488  3488 I JarvisStage: light off
+12-26 15:32:25.101  3488  3488 I JarvisLive: shown 6224 ms after the words
+12-26 15:32:25.101  3488  3488 I JarvisLive: start astra: press it by eye
+12-26 15:32:25.105  3488  3488 I JarvisStage: light off
+12-26 15:32:25.116  3488  3488 I JarvisStage: light on
+12-26 15:32:25.560  3488  3488 I JarvisLive: look: 436 ms, 31 things
+12-26 15:32:25.567  3488  3488 I JarvisLive: panel: Aa at 786 207
+12-26 15:32:26.434  3488  3488 I JarvisLive: step 1: tap "that row" by eye
+12-26 15:32:26.434  3488  3488 I JarvisLive: first step 7557 ms after the words
+12-26 15:32:26.679  3488  3488 I JarvisStage: arrow at 540,960 in 120 ms
+12-26 15:32:26.683  3488  3488 I JarvisLive: by gesture
+12-26 15:32:26.767  3488  3488 I JarvisLive: touch: mine, flags 2048, tool 0, 7 ms ago
+12-26 15:32:27.625  3488  3488 I JarvisLive: look: 64 ms, 31 things
+12-26 15:32:28.237  3488  3488 I JarvisLive: step 2: checking the result
+12-26 15:32:28.305  3488  3488 I JarvisLive: look: 69 ms, 31 things
+12-26 15:32:29.143  3488  3488 I JarvisLive: end: Finished: Done, sir. Pressed it by eye, sir.
+12-26 15:32:29.143  3488  3488 I JarvisLive: looked 3 times in 569 ms, acted for 1125 ms, 0 steps ahead, 0 by the words, between steps 
+12-26 15:32:29.818  3488  3488 I JarvisLive: panel: Close at 948 207
+12-26 15:32:38.756  3488  3488 I JarvisNeeds: screen access went off
+12-26 15:32:44.163  3488  4015 I JarvisLive: shown 811 ms after the words
+12-26 15:32:44.454  3488  3488 I JarvisStage: light off
+12-26 15:32:44.518  3488  3488 I JarvisStage: light on
+12-26 15:32:45.330  3488  4015 I JarvisLive: shown 1977 ms after the words
+12-26 15:32:46.106  3488  3488 I JarvisStage: light on
+12-26 15:32:47.889  3488  3488 I JarvisStage: arrow at 540,1016 in 120 ms
+12-26 15:32:55.365  3488  3488 I JarvisStage: light off
+12-26 15:33:02.330  3488  3488 I JarvisLive: straight: open the Display settings
+12-26 15:33:02.553  3488  3488 I JarvisLive: shown 1020 ms after the words
+12-26 15:33:02.553  3488  3488 I JarvisLive: start: open the Display settings
+12-26 15:33:02.568  3488  3488 I JarvisStage: light off
+12-26 15:33:02.643  3488  3488 I JarvisStage: light on
+12-26 15:33:02.686  3488  3488 I JarvisLive: step 1: open Settings
+12-26 15:33:02.687  3488  3488 I JarvisLive: first step 1154 ms after the words
+12-26 15:33:06.305  3488  3488 I JarvisLive: panel: Aa at 786 207
+12-26 15:33:08.271  3488  3488 I JarvisLive: look: 531 ms, 31 things
+12-26 15:33:08.289  3488  3488 I JarvisLive: step 1: tap "Display"
+12-26 15:33:08.899  3488  3488 I JarvisStage: arrow at 367,165 in 160 ms
+12-26 15:33:08.912  3488  3488 I JarvisLive: by gesture
+12-26 15:33:10.339  3488  3488 I JarvisLive: look: 71 ms, 31 things
+12-26 15:33:10.342  3488  3488 I JarvisLive: step 2: wait 1 s
+12-26 15:33:11.366  3488  3488 I JarvisLive: look: 22 ms, 31 things
+12-26 15:33:11.926  3488  3488 I JarvisLive: step 3: checking the result
+12-26 15:33:12.501  3488  3488 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+12-26 15:33:12.501  3488  3488 I JarvisLive: looked 3 times in 624 ms, acted for 7914 ms, 0 steps ahead, 1 by the words, between steps 569 174
+12-26 15:33:12.790  3488  3488 I JarvisLive: panel: Close at 948 207
+12-26 15:33:17.273  3488  3488 I JarvisStage: light off

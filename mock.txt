@@ -1,0 +1,19 @@
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: astra model=gpt-6.3-astra image=True -> {"action": "tap_at", "x": 500, "y": 400, "what": "that row"}
+mock: "POST /v1/responses HTTP/1.1" 200 -
+mock: astra model=gpt-6.3-astra image=True -> {"action": "done", "summary": "Pressed it by eye, sir."}
+mock: "POST /v1/responses HTTP/1.1" 200 -
+mock: astra model=gpt-6.3-astra image=True -> {"action": "done", "summary": "Pressed it by eye, sir."}
+mock: "POST /v1/responses HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: agent [App in front: com.android.settings] -> {"action": "done", "summary": "The Display settings are open, sir."}
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
