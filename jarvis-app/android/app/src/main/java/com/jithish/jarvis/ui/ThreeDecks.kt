@@ -129,7 +129,7 @@ fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit, wall: @Com
         if (f.busy || f.checking) { HoloRing(0.35f, tvGold, 26.dp, spinning = true); Spacer(Modifier.width(10.dp)) }
         Text(f.line, color = lerp(tvGold, Color.White, 0.6f), fontSize = 14.5.sp, lineHeight = 20.sp)
     }
-    if (f.line.isBlank()) Spacer(Modifier.height(12.dp)); wall(); if (f.known) Spacer(Modifier.height(12.dp))
+    if (!f.known) { if (f.line.isBlank()) Spacer(Modifier.height(12.dp)); wall() }
     if (f.known) {
         PlayOnTv(f, a); Spacer(Modifier.height(14.dp))
         Remote(f, a)
@@ -140,6 +140,8 @@ fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit, wall: @Com
         ThreePanel { f.checks.forEachIndexed { i, c -> HoloRise(i) { CheckLine(c.name, c.line, when (c.how) { TvCheck.How.GOOD -> J.ok; TvCheck.How.FIXED -> J.cyan; TvCheck.How.WEAK -> tvGold; TvCheck.How.BAD -> J.danger },
             when (c.fix) { TvNeed.PAIR -> "Pair"; TvNeed.SETUP -> "Find it"; TvNeed.TURN_ON, TvNeed.WIFI -> "Try again"; TvNeed.NOTHING -> null }) { when (c.fix) { TvNeed.PAIR -> a.pair(); TvNeed.SETUP -> a.find(); else -> a.test() } } } } }
     }
+    // Under the remote, which is what the page is opened for once the TV is known.
+    if (f.known) { Spacer(Modifier.height(14.dp)); wall() }
     HoloSection("Or just say it", tvGold)
     ThreePanel { Text("\u201CTurn on the TV\u201D, \u201Cvolume 20 on the TV\u201D, \u201Copen YouTube on the TV\u201D, \u201Cplay Naa Ready on the TV\u201D, \u201Cplay Stranger Things on Netflix on the TV\u201D, \u201Cplay this on the TV\u201D for what\u2019s on the phone, then \u201Cpause\u201D, \u201Cnext\u201D, \u201Cagain\u201D, \u201CTV off in 20 minutes\u201D. Tamil works too: \u201C\u0b9f\u0bbf\u0bb5\u0bbf \u0b86\u0ba9\u0bcd \u0baa\u0ba3\u0bcd\u0ba3\u0bc1\u201D, \u201CTV la Leo paattu podu\u201D, \u201CTV sound konjam kammi pannu\u201D.", color = J.text2, fontSize = 14.sp, lineHeight = 21.sp) }
     HoloSection("Finding exact titles", tvGold)
