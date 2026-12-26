@@ -1,8 +1,8 @@
 {
-  "versionCode": 22,
-  "versionName": "3.6.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.6.0.apk",
-  "sha256": "351fe2ea190bf4db3202dc8a687b18baaad05514b2d9a7f831b2770badb491fc",
-  "size": 73548846,
-  "notes": "Give JARVIS a big job and it works on up to 6 parts at once, then brings you one finished result. Run several jobs, ask how one is going, change it, pause it or stop it. A new live command centre shows it all. Also new since 3.4: say a title and it starts on your TV."
+  "versionCode": 23,
+  "versionName": "3.7.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.7.0.apk",
+  "sha256": "e3489d94d462937d6cb0bcc706cfa548042ba24c989896cf791a906e0e0fd004",
+  "size": 74015114,
+  "notes": "A new Front desk page: JARVIS can pick up CarevaPlus calls you miss, talk with the caller in Tamil or English and keep each one as an enquiry. It's off until you set it up and make a test call there. JARVIS can also fill your TV with the live command centre, using the separate JARVIS TV app."
 }
