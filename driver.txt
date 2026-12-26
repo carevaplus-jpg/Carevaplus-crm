@@ -1,0 +1,7 @@
+driver: paired with AOSP TV on x86
+driver: met again
+driver: showing quiet
+driver: showing jobs
+driver: showing a call
+driver: from the TV: ask how many duties today
+driver: done
