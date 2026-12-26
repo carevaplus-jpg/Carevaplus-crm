@@ -1,0 +1,26 @@
+Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400020 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400020 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400020 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400020 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.tv.TEST flg=0x400000 cmp=com.jithish.jarvis.tv/.WallTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.tv.TEST flg=0x400000 cmp=com.jithish.jarvis.tv/.WallTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.tv.TEST flg=0x400000 cmp=com.jithish.jarvis.tv/.WallTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.tv.TEST flg=0x400000 cmp=com.jithish.jarvis.tv/.WallTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.tv.TEST flg=0x400000 cmp=com.jithish.jarvis.tv/.WallTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400020 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400020 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.tv.TEST flg=0x400000 cmp=com.jithish.jarvis.tv/.WallTestReceiver (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400020 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+Broadcast completed: result=0

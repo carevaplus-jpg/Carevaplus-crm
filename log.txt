@@ -1,0 +1,32 @@
+--------- beginning of main
+12-26 15:28:22.836  4903  4903 I JarvisWall: a code is showing
+12-26 15:28:22.847  4903  4903 I JarvisWall: waiting on 47370, not paired
+12-26 15:28:23.885  4903  4946 I JarvisWall: announced
+12-26 15:28:25.700  4903  4903 I JarvisWall: voice ready
+12-26 15:28:30.487  4903  5111 I JarvisWall: turned away: code
+12-26 15:28:30.488  4364  4364 I JarvisWall: paired: That isn't the code on the TV.
+12-26 15:28:34.072  4903  5256 I JarvisWall: joined to the phone, newly paired
+12-26 15:28:34.072  4903  5256 I JarvisWall: line ended: EOFException
+12-26 15:28:34.522  4364  4364 I JarvisWall: paired: Done. I'm on sdk_gphone64_x86_64 now.
+12-26 15:28:34.592  4903  5261 I JarvisWall: joined to the phone
+12-26 15:28:34.604  4364  4507 I JarvisWall: on the TV
+12-26 15:28:43.726  4903  4903 I JarvisWall: said into the remote: 85 letters
+12-26 15:28:43.728  4364  4364 I JarvisWall: asked from the TV, as a guest
+12-26 15:29:00.619  4903  4903 I JarvisWall: said into the remote: 25 letters
+12-26 15:29:00.620  4364  4364 I JarvisWall: asked from the TV, as a guest
+12-26 15:29:12.312  4903  4903 I JarvisWall: said into the remote: 21 letters
+12-26 15:29:12.323  4364  4364 I JarvisWall: asked from the TV, as a guest
+12-26 15:29:24.245  4903  4903 I JarvisWall: said into the remote: 10 letters
+12-26 15:29:24.262  4364  4364 I JarvisWall: asked from the TV, as a guest
+12-26 15:29:31.982  4903  4903 I JarvisWall: said into the remote: 44 letters
+12-26 15:29:32.358  4364  4364 I JarvisWall: asked from the TV, as a guest
+12-26 15:29:45.350  4364  4409 I JarvisWall: TV line: EOFException
+12-26 15:29:45.351  4903  5261 I JarvisWall: line ended: SocketException
+12-26 15:29:48.393  4903  4903 I JarvisWall: waiting on 47370, paired
+12-26 15:29:49.422  4903  4946 I JarvisWall: announced
+12-26 15:29:57.355  4903  6938 I JarvisWall: joined to the phone
+12-26 15:29:57.356  4364  4409 I JarvisWall: on the TV
+12-26 15:30:01.038  4903  4903 I JarvisWall: said into the remote: 24 letters
+12-26 15:30:01.039  4364  4364 I JarvisWall: asked from the TV, as a guest
+12-26 15:30:01.044  4364  5888 I JarvisWall: TV line: SocketException
+12-26 15:30:01.045  4903  6938 I JarvisWall: line ended: EOFException
