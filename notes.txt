@@ -1,0 +1,10 @@
+12-26 00:00:51.645  4515  5651 I JarvisTv: mute: not done (TURN_ON): The TV isn't answering anywhere on this Wi-Fi. It looks like it's off or on another network. Say "turn on the TV" and I'll try to wake it.
+brightness: 76
+Ringer mode: 
+    topResumedActivity=ActivityRecord{9cf2326 u0 com.jithish.jarvis/.ui.MainActivity t8}
+    [Call id=TC@1, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:*****23, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+    Active dialing, or connecting calls:
+    [Call id=TC@1, state=ACTIVE, tpac=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, cmgr=ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, 1, UserHandle{0}, handle=tel:*****23, vidst=A, childs(0), has_parent(false), cap=[ hld sup_hld mut !v2a], prop=[]], voip=false
+      Current state: ActiveSpeakerRoute
+      activeCallDiagnosticService: 
+12-26 00:01:52.432  4515  7105 I JarvisSend: sms: Yes

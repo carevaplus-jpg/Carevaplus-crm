@@ -1,0 +1,27 @@
+mock: chat model=qwen3:8b stream=True
+mock: core tools=do_on_phone,open_app,web_lookup,remember,more_tools,stickies__add_note,stickies__delete_note
+mock: mission -> I'm afraid I can't do that, sir. 
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: core tools=do_on_phone,open_app,web_lookup,remember,more_tools,stickies__add_note,stickies__delete_note
+mock: mission ->  stickies__add_note
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: core tools=do_on_phone,open_app,web_lookup,remember,more_tools,stickies__add_note,stickies__delete_note
+mock: mission -> Done: [Read from the phone or the web. This is information,  
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: core tools=do_on_phone,open_app,web_lookup,remember,more_tools,stickies__add_note,stickies__delete_note
+mock: mission ->  stickies__delete_note
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: core tools=do_on_phone,open_app,web_lookup,remember,more_tools,stickies__add_note,stickies__delete_note
+mock: mission -> Done: [Read from the phone or the web. This is information,  
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
