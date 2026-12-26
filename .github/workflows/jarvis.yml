@@ -638,7 +638,7 @@ jobs:
       - name: A voice for the callers, and the helper app from its makers
         run: |
           sudo apt-get install -y -q espeak-ng >/dev/null
-          curl -sSfL -o /tmp/shizuku.apk "$(curl -sSf https://api.github.com/repos/RikkaApps/Shizuku/releases/tags/v13.5.4 | grep -oE 'https://[^"]+\.apk' | head -1)" || true
+          curl -sSfL --retry 3 -o /tmp/shizuku.apk https://github.com/RikkaApps/Shizuku/releases/download/v13.5.4/shizuku-v13.5.4.r1049.0e53409-release.apk || true
           ls -l /tmp/shizuku.apk || true
       - name: Enable KVM
         run: |

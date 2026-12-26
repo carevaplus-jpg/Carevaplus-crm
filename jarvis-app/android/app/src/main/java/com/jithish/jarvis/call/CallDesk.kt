@@ -300,20 +300,24 @@ class CallDesk(private val e: Engine, private val context: Context, private val 
     private suspend fun yes(line: CallLine, step: DeskTest, words: DeskTest.Words, show: String, way: Int): Boolean? {
         val r = CompletableDeferred<Boolean>(); reply = r; _test.value = TestRun(step, show, way)
         // Says it again every few seconds until the owner has pressed one of the two buttons.
-        repeat(10) { for (t in listOf(Tongue.ENGLISH, Tongue.TAMIL)) { if (over || r.isCompleted) return@repeat; sound(words.text(t), t)?.let { line.say(it, RATE) } }; withTimeoutOrNull(2_500) { r.await() }; if (r.isCompleted) return r.await(); if (over) return null }
+        repeat(10) {
+            for (t in listOf(Tongue.ENGLISH, Tongue.TAMIL)) { if (r.isCompleted) return r.await(); if (over) return null; sound(words.text(t), t)?.let { line.say(it, RATE) } }
+            withTimeoutOrNull(2_500) { r.await() }?.let { return it }; if (over) return null
+        }
         return null
     }
 
     private suspend fun tryOut() {
-        val line = line(); var good = -1; var hear = CallWay.HEAR_CALLER
+        val line = line(); var good = -1; var hear = CallWay.HEAR_CALLER; var unanswered = false
         try {
             _live.update { it?.copy(stage = "Test call") }; delay(700)
             for ((i, s) in CallWay.speaks.withIndex()) {
                 val no = line.open(if (s >= CallWay.SPEAK_REDIRECT) CallWay.HEAR_REDIRECT else hear, s); if (no != null) { Log.i(TAG, "test: way $s: $no"); continue }
-                val a = yes(line, DeskTest.SPEAK, DeskTest.HELLO, "Do you hear me in the other phone? This is way ${i + 1} of ${CallWay.speaks.size}.", i) ?: break
+                val a = yes(line, DeskTest.SPEAK, DeskTest.HELLO, "Do you hear me in the other phone? This is way ${i + 1} of ${CallWay.speaks.size}.", i); if (a == null) { unanswered = true; break }
                 line.hush(); Log.i(TAG, "test: way $s ${if (a) "is heard" else "isn't heard"}"); if (a) { good = s; break }
             }
             if (over) { _test.value = TestRun(DeskTest.FAILED, "The call ended before I was done. Try once more."); return }
+            if (unanswered) { _test.value = TestRun(DeskTest.FAILED, "Nobody pressed Yes or No here, so I stopped. Try once more, with this phone beside you."); return }
             if (good < 0) { _test.value = TestRun(DeskTest.FAILED, "None of my ways to speak reaches the other phone. This phone's maker has closed them, so I can't talk to callers here. I can still note missed calls and answer them on WhatsApp."); return }
             if (good >= CallWay.SPEAK_REDIRECT) hear = CallWay.HEAR_REDIRECT
             // With the phone's own microphone shut, a caller doesn't hear the room.
