@@ -2038,7 +2038,7 @@ class Engine(private val context: Context) {
     /** Says a line that isn't an answer to anything, and shows it. */
     fun tell(line: String) {
         if (_state.value.phase != Phase.Idle && _state.value.phase != Phase.Speaking) { _state.update { it.copy(notice = line) }; return }
-        configureVoice(); _state.update { it.copy(reply = line, notice = null) }
+        configureVoice(); _state.update { it.copy(heard = "", reply = line, notice = null) }
         if (settings.value.speakReplies) speaker.speak(Speakable.of(line))
     }
 
@@ -2079,7 +2079,7 @@ class Engine(private val context: Context) {
         android.util.Log.i("JarvisWall", "asked from the TV, ${if (free) "trusted" else "as a guest"}")
         submit(clean, false, fromTv = true, free = free)
     }
-    fun hushTv() { if (tvTurn) { cancelTurn(); speaker.stop(); _state.update { it.copy(phase = Phase.Idle, status = "") } } }
+    fun hushTv() { wall.sayingUntil = 0; if (tvTurn) { cancelTurn(); speaker.stop(); _state.update { it.copy(phase = Phase.Idle, status = "") } } }
 
     /** What a guest at the TV may ask: the jobs, counts, and whatever needs nothing private. */
     private fun guestAsk(clean: String) {
@@ -2111,7 +2111,7 @@ class Engine(private val context: Context) {
             missionNote(m, line)
             if (m.fileUri.isNotBlank()) made(Shelf.Saved(android.net.Uri.parse(m.fileUri), m.file, "application/pdf", 0))
             // Waits for a gap, so it never talks over a conversation.
-            var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking) && waited < 60_000) { delay(500); waited += 500 }
+            var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking || android.os.SystemClock.elapsedRealtime() < wall.sayingUntil) && waited < 60_000) { delay(500); waited += 500 }
             // One that was changed or let go on meanwhile isn't over any more.
             if (missions.find(m.id)?.stage != m.stage) return@launch
             val said = if (asks || m.name.isBlank()) line else "${m.name}: $line"

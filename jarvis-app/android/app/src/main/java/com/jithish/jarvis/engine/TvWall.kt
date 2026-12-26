@@ -155,7 +155,9 @@ class TvWall(private val e: Engine, private val context: Context, private val st
             open.mapIndexed { i, m -> TvBoard.job(m, i + 1, names) } + past.map { TvBoard.job(it, open.size + 1, names) }, e.lanes().map { BoardLane(it.label, it.busy, it.restsUntil) }, tiles, next.take(5), if (st.confirm != null) (if (names && talk) st.confirm.title.take(120) else "I need your yes") else "")
     }
 
-    fun speak(text: String) { val m = meeting ?: return; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("say", text.take(1_500))) } } }
+    /** When the TV is through with what it was given to say, as far as the phone can tell. */
+    @Volatile var sayingUntil = 0L
+    fun speak(text: String) { val m = meeting ?: return; val now = android.os.SystemClock.elapsedRealtime(); sayingUntil = maxOf(now, sayingUntil) + 800 + text.length * 70L; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("say", text.take(1_500))) } } }
     fun tell(kind: String) { val m = meeting ?: return; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg(kind)) } } }
 
     companion object { const val TAG = "JarvisWall"; private const val KEY = "wall_key"; private const val TV = "wall_tv"; private const val NAME = "wall_name"; private const val AT = "wall_at"; private const val ME = "wall_me" }

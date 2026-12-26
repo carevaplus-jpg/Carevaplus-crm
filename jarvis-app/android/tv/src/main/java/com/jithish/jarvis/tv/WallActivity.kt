@@ -80,7 +80,9 @@ class WallActivity : ComponentActivity() {
     override fun dispatchKeyEvent(e: KeyEvent): Boolean {
         when (e.keyCode) {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_BUTTON_A -> {
-                if (e.action == KeyEvent.ACTION_DOWN) { if (e.repeatCount == 0) held = false else if (!held && e.eventTime - e.downTime > 900) { held = true; ear.stop(); face = face.copy(listening = false); link.fresh() } }
+                if (e.action == KeyEvent.ACTION_DOWN) { if (e.repeatCount == 0) held = false
+                    // Held on the code: another code. On a TV that's already joined only a long hold (5 s) asks for one, since many hold the button while they talk.
+                    else if (!held && if (face.code.isNotEmpty()) e.isLongPress || e.eventTime - e.downTime > 900 else e.eventTime - e.downTime > 5_000) { held = true; ear.stop(); face = face.copy(listening = false); link.fresh() } }
                 else if (!held && face.code.isEmpty()) talk()
                 return true
             }

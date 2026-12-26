@@ -22,7 +22,7 @@ if [ "$MODE" = tv ]; then
   adb shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER" | tee "$OUT/launcher.txt" | grep -q "$TV" || miss "JARVIS among the TV's apps"
   adb shell am start -a android.intent.action.VIEW -d jarvis-tv://wall >/dev/null; sleep 8; shot 01-pairing; expect "Join this TV to your phone"; C=$(code); echo "code read: ${#C} letters"; [ ${#C} = 8 ] || miss "a code of eight"
   # OK held gives another code.
-  adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 2; C2=$(code); [ "$C" != "$C2" ] || miss "a new code after holding OK"
+  adb shell input keyevent --longpress KEYCODE_DPAD_CENTER; sleep 2; C2=$(code); [ ${#C2} = 8 ] && [ "$C" != "$C2" ] || miss "a new code after holding OK"
   P=$(adb logcat -d -s JarvisWall | grep -oE "waiting on [0-9]+" | head -1 | grep -oE "[0-9]+"); adb forward tcp:47399 tcp:$P
   adb shell screenrecord --bit-rate 6000000 --time-limit 60 /sdcard/film.mp4 & FILM=$!
   (cd "$HERE/../../core" && gradle -q wallDriver --args="127.0.0.1:47399 $C2 13000" > "$OUT/driver.txt" 2>&1) & DRIVE=$!
@@ -47,7 +47,7 @@ else
   send "--es wallpair $C --es wallat 127.0.0.1:$P"; wait_log "paired: Done" 20; wait_log "on the TV" 15; sleep 4; shot 02-joined; expect "Duties today"; expect "Press OK and talk"
   said "start two jobs: plan the opening of a small tea shop; compare three phones for travel"; wait_log "asked from the TV, as a guest" 8; sleep 9; shot 03-jobs; expect "Tea shop opening"; expect "2 jobs"
   said "how is the tea shop going"; sleep 5; shot 04-answer; expect "tea shop"
-  said "how many duties today"; sleep 5; shot 05-duties; expect "3 (duties|visits)|duties"
+  said "how many duties today"; sleep 3; shot 05-duties; expect "(three|3) duties "
   # A guest at the TV gets nothing private.
   said "who called"; sleep 4; expect "callers today"; said "send a WhatsApp message to Amma saying hello"; sleep 6; shot 06-private; expect "private|on the phone"
   # With the names off, the TV doesn't say what the jobs are about.
