@@ -79,6 +79,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-build
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS build outputs from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-build
@@ -249,6 +250,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS emulator-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test
@@ -289,6 +291,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-upgrade
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS upgrade-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-upgrade
@@ -329,6 +332,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-studio
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS studio-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-studio
@@ -369,6 +373,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-desk
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS desk-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-desk
@@ -409,6 +414,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-core
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS core-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-core
@@ -449,6 +455,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-learn
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS learn-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-learn
@@ -489,6 +496,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-connect
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS connect-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-connect
@@ -529,6 +537,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-flow
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS flow-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-flow
@@ -569,6 +578,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-every
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS every-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-every
@@ -609,6 +619,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-tv
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS tv-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-tv
@@ -654,6 +665,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-calls
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS calls-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-calls
@@ -694,6 +706,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-wall
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS wall-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-wall
@@ -744,6 +757,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-walltv
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS wall-tv-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-walltv
@@ -784,6 +798,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-jobs
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS jobs-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-jobs
@@ -828,6 +843,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-stays
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS stays-test from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-stays
@@ -872,6 +888,7 @@ jobs:
           git init -q -b ${GITHUB_REF_NAME}-test-measure
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website
           git add -A
           git commit -q -m "JARVIS measure from ${GITHUB_SHA} (run ${GITHUB_RUN_ID})"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:${GITHUB_REF_NAME}-test-measure
