@@ -20,13 +20,19 @@ def numbers(who):
         o["now"] = {"orders": 18, "sales": 5382, "bars": 18, "new": 13, "paid": 3, "packed": 2, "shipped": 0, "delivered": 0, "cancelled": 0, "toPack": 9, "toPay": 7, "toPayTotal": 2093, "claimed": 1, "toShip": 2, "stock": None, "low": False}
     return o
 
+OPEN = False  # whether the office has let this phone add enquiries (3.7.0)
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, f, *a): pass
     def note(self, s): sys.stdout.write("biz: " + s + "\n"); sys.stdout.flush()
     def give(self, code, body, kind="application/json"):
         b = body if isinstance(body, bytes) else json.dumps(body).encode()
         self.send_response(code); self.send_header("Content-Type", kind); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
-    def do_GET(self): self.note("get " + self.path); self.give(200, SHOP, "text/html")
+    def do_GET(self):
+        global OPEN
+        self.note("get " + self.path)
+        if self.path == "/openlist": OPEN = True
+        self.give(200, SHOP, "text/html")
     def do_POST(self):
         raw = self.rfile.read(int(self.headers.get("Content-Length", "0"))); p = self.path.split("?")[0]
         if p in ("/paid", "/look"): self.note(p[1:]); return self.give(200, {})
@@ -37,6 +43,9 @@ class H(BaseHTTPRequestHandler):
         if op == "hello": return self.give(200, {"ok": True, "anon": "anon"})
         if op == "connect": return self.give(200, {"ok": True, "key": "jn_" + "k" * 40, "numbers": numbers(who)})
         if op == "numbers": return self.give(200, numbers(who)) if self.headers.get("x-jarvis-key") else self.give(401, {"error": "key"})
+        if op == "enquiry":
+            if not OPEN: return self.give(403, {"error": "closed"})
+            self.note("NEW ENQUIRY " + json.dumps(json.loads(raw)["lead"], ensure_ascii=False)); return self.give(200, {"ok": True})
         return self.give(200, {"ok": True})
 
 ThreadingHTTPServer(("0.0.0.0", int(sys.argv[1])), H).serve_forever()

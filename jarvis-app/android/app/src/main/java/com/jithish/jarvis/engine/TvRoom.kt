@@ -264,6 +264,9 @@ class TvRoom(private val context: Context, private val settings: SettingsRepo, p
         }
     }
 
+    /** 3.7.0: asks the TV to open an address, through its own remote control; false when that isn't paired or doesn't answer. */
+    suspend fun openLink(link: String): Boolean { val s = spot(); if (!s.known) return false; if (!quietOn()) return false; val r = remote(s, false) ?: return false; return withContext(Dispatchers.IO) { runCatching { r.openLink(link); true }.getOrDefault(false) } }
+
     override fun google(spot: TvSpot, typing: Boolean): TvWay? = remote(spot, typing)
     override suspend fun googleState(spot: TvSpot): GoogleTvRemote.State? = remote(spot, false)?.let { r -> withContext(Dispatchers.IO) { r.state() } }
 

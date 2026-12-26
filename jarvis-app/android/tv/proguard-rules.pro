@@ -1,0 +1,8 @@
+-dontobfuscate
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
+-keep class com.jithish.jarvis.tv.** { *; }
+-dontwarn ai.onnxruntime.**
+-dontwarn org.apache.commons.compress.**
+-dontwarn org.bouncycastle.**
+-dontwarn org.conscrypt.**
+-dontwarn org.openjsse.**

@@ -41,9 +41,10 @@ import kotlinx.coroutines.delay
 
 /** 3.6.0: the command centre, joined to the engine: the jobs, the brains, the TV, the business and what comes at its own time. */
 @Composable
-fun CommandScreen(engine: Engine, state: UiState, talk: () -> Unit, onTv: () -> Unit, onBusiness: () -> Unit, onBack: () -> Unit) {
+fun CommandScreen(engine: Engine, state: UiState, talk: () -> Unit, onTv: () -> Unit, onBusiness: () -> Unit, onDesk: () -> Unit = {}, onBack: () -> Unit) {
     val list by engine.missions.list.collectAsState(); val s by engine.settings.flow.collectAsState(); val context = LocalContext.current
     val tv by engine.tv.view.collectAsState(); val learner = engine.learner; val biz by learner.biz.collectAsState(); val version by learner.version.collectAsState()
+    val callers by engine.desk.notes.collectAsState(); val deskRules by engine.desk.rules.collectAsState(); val onCall by engine.desk.live.collectAsState()
     val running = list.any { it.running }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }; var lanes by remember { mutableStateOf(engine.lanes()) }
     // The bars grow twice a second while something is at work; otherwise a look now and then is enough.
@@ -59,12 +60,12 @@ fun CommandScreen(engine: Engine, state: UiState, talk: () -> Unit, onTv: () -> 
     fun saved(m: Mission) = Shelf.Saved(android.net.Uri.parse(m.fileUri), m.file, "application/pdf", 0)
     Box(Modifier.fillMaxSize()) {
         CommandDeck(
-            CommandFace(list, lanes, now, CommandTv(s.tvAddress.isNotBlank(), s.tvName, said.ifBlank { tv.line }, tv.busy), shops, routines, laters, saving),
+            CommandFace(list, lanes, now, CommandTv(s.tvAddress.isNotBlank(), s.tvName, said.ifBlank { tv.line }, tv.busy), shops, routines, laters, saving, CommandDesk(deskRules.on, if (deskRules.on || callers.isNotEmpty()) com.jithish.jarvis.core.DeskBook.counts(callers, now) else emptyList(), onCall != null)),
             CommandActs(
                 back = onBack, tell = { listen("Tell me the job") { take(it) } }, example = { take(it) },
                 pause = { engine.missions.pause(it) }, resume = { engine.missions.resume(it) }, stop = { engine.missions.stop(it) }, change = { id, t -> engine.missions.change(id, t) }, sayChange = { id -> listen("What should change?") { engine.missions.change(id, it) } },
                 screen = { id, part, ok -> engine.missions.screen(id, part, ok) }, forget = { engine.missions.forget(it) }, open = { Shelf.open(context, saved(it)) }, share = { Shelf.share(context, saved(it)) },
-                tv = { o -> engine.go { said = "\u2026"; said = engine.tv.order(when (o) { "up", "down" -> TvOrder("volume", o); else -> TvOrder(o) }) } }, tvPage = onTv, bizPage = onBusiness,
+                tv = { o -> engine.go { said = "\u2026"; said = engine.tv.order(when (o) { "up", "down" -> TvOrder("volume", o); else -> TvOrder(o) }) } }, tvPage = onTv, bizPage = onBusiness, deskPage = onDesk,
                 routine = { id, on -> RoutineAlarms.set(context, id, on) }, removeRoutine = { RoutineAlarms.remove(context, it) },
                 addRoutine = { listen("Say when and what, like every day at 8, tell me the weather") { h -> if (DailyRoutines.parse(h, 1) != null) engine.submitTyped(h) else engine.notice("Say when and what, like \"every day at 8, tell me the weather\".") } },
                 removeLater = { LaterAlarms.remove(context, it) },

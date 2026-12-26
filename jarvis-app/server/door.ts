@@ -1,10 +1,11 @@
 // JARVIS 3.1: the one small door between the owner's phone and the business numbers.
-// It can only read, and it only ever answers with counts and totals: no names, phone numbers,
+// It can only read (but see enquiry), and it only ever answers with counts and totals: no names, phone numbers,
 // addresses, notes or medical details leave the server.
 //
 //   hello            -> the public sign-in key of this project (the same one the website uses)
 //   connect  + JWT   -> a new numbers-only key, if the signed-in person may see the business
 //   numbers  + key   -> counts and totals
+//   enquiry  + key   -> 3.7: one new caller for the office's list, if the office has allowed this phone
 //   bye      + key   -> that key stops working
 //
 // Only a fingerprint of each key is kept here, so the list of keys is of no use to anyone who sees it.
@@ -20,14 +21,16 @@ export type Door = {
   allowed(jwt: string): Promise<string | null>;
   keys: { add(hash: string, who: string): Promise<void>; seen(hash: string): Promise<boolean>; end(hash: string): Promise<void> };
   numbers(): Promise<unknown>;
+  /** 3.7: adds one enquiry; false when this key hasn't been allowed to. Absent where there's no such list. */
+  enquiry?(hash: string, lead: Record<string, unknown>): Promise<boolean>;
 };
 
 export async function open(req: Request, d: Door): Promise<Response> {
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
   if (req.method !== "POST") return out({ error: "POST only" }, 405);
   const raw = await req.text();
-  if (raw.length > 2000) return out({ error: "Too large" }, 413);
-  let op = ""; try { op = String(JSON.parse(raw || "{}").op || ""); } catch { return out({ error: "Bad request" }, 400); }
+  if (raw.length > 6000) return out({ error: "Too large" }, 413);
+  let op = "", lead: any = null; try { const b = JSON.parse(raw || "{}"); op = String(b.op || ""); lead = b.lead; } catch { return out({ error: "Bad request" }, 400); }
   try {
     if (op === "hello") return out({ ok: true, anon: d.anon });
     if (op === "connect") {
@@ -42,6 +45,10 @@ export async function open(req: Request, d: Door): Promise<Response> {
     const h = await hex(key);
     if (!(await d.keys.seen(h))) return out({ error: "not-allowed" }, 401);
     if (op === "numbers") return out(await d.numbers());
+    if (op === "enquiry" && d.enquiry) {
+      if (!lead || typeof lead !== "object" || !/^jv\d{10,16}$/.test(String(lead.id)) || String(lead.phone || "").replace(/\D/g, "").length < 7) return out({ error: "Bad request" }, 400);
+      return (await d.enquiry(h, lead)) ? out({ ok: true }) : out({ error: "closed" }, 403);
+    }
     if (op === "bye") { await d.keys.end(h); return out({ ok: true }); }
     return out({ error: "Unknown op" }, 400);
   } catch (e) { console.error("jarvis-numbers", op, (e as Error)?.message); return out({ error: "server" }, 500); }

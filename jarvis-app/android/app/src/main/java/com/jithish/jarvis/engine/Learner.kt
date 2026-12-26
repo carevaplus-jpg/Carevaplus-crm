@@ -84,6 +84,9 @@ class Learner(private val e: Engine, private val context: Context, private val s
      * Whatever the owner says comes by here first. True when it was about one of these four things.
      * [again] is set when JARVIS itself passes on the order a lesson stands for.
      */
+    /** 3.7.0: only a question about the business in numbers, for one who asks from the TV. */
+    fun counts(text: String): Boolean { val a = BizWords.parse(text, java.time.LocalDate.now(), ready()) ?: return false; business(text, a, Lang.isTamil(text)); return true }
+
     fun heard(text: String, again: Boolean = false): Boolean {
         val ta = Lang.isTamil(text); val locked = e.sensors.locked()
         // Being shown a job: only "done" and "cancel" mean anything now.
@@ -387,6 +390,9 @@ class Learner(private val e: Engine, private val context: Context, private val s
         catch (x: BizProblem) { log("business $id: ${x.kind}"); _biz.update { it + (id to BizState(false, x.message.orEmpty(), true)) } }
         _version.value++
     }
+
+    /** 3.7.0: a caller for the office's list, through the same door and key as the numbers. */
+    suspend fun enquiry(lead: kotlinx.serialization.json.JsonObject): String { val k = key("careva") ?: return "sign in"; return link.enquiry(site("careva"), k, lead) }
 
     fun disconnect(id: String) = scope.launch { val k = key(id); store.put("biz_key_$id", null); fresh.remove(id); _biz.update { it - id }; _version.value++; if (k != null) link.bye(site(id), k) }
 

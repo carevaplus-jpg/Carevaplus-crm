@@ -1,0 +1,7 @@
+<resources>
+    <style name="Wall" parent="android:Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">#FF020409</item>
+        <item name="android:statusBarColor">#FF020409</item>
+        <item name="android:navigationBarColor">#FF020409</item>
+    </style>
+</resources>

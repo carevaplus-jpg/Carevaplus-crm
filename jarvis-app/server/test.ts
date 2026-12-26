@@ -30,4 +30,11 @@ assert.equal((await call("numbers"))[0], 401); assert.equal((await call("connect
 const [, { key }] = await call("connect", { authorization: "Bearer good" }); assert.match(key, /^jn_/); assert.ok(kept.has(await hex(key)) && !kept.has(key));
 assert.equal((await call("numbers", { "x-jarvis-key": key }))[0], 200); assert.equal((await call("numbers", { "x-jarvis-key": key.slice(0, -1) + "_" }))[0], 401); assert.equal((await call("write", { "x-jarvis-key": key }))[0], 400);
 await call("bye", { "x-jarvis-key": key }); assert.equal((await call("numbers", { "x-jarvis-key": key }))[0], 401);
+// 3.7: a new caller goes in only through a key that the office has allowed.
+const leads: unknown[] = []; let may = false; const desk = { ...door, enquiry: async (_h: string, l: Record<string, unknown>) => { if (may) leads.push(l); return may; } };
+const send = async (lead: unknown, key: string, d = desk) => (await open(new Request("https://x/", { method: "POST", headers: { "x-jarvis-key": key }, body: JSON.stringify({ op: "enquiry", lead }) }), d as never)).status;
+const [, { key: k2 }] = await call("connect", { authorization: "Bearer good" }); const caller = { id: "jv1798000000000", phone: "9000000001", name: "Test Caller" };
+assert.equal(await send(caller, "jn_" + "x".repeat(43)), 401); assert.equal(await send(caller, k2), 403); assert.equal(leads.length, 0); may = true;
+assert.equal(await send(caller, k2), 200); assert.equal(leads.length, 1); assert.equal(await send({ ...caller, id: "crm-v2" }, k2), 400); assert.equal(await send({ ...caller, phone: "12" }, k2), 400); assert.equal(await send(null, k2), 400);
+assert.equal(await send(caller, k2, door as never), 400); // the shop has no such list
 console.log("server: all good");

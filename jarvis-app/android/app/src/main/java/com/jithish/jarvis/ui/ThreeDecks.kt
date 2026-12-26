@@ -105,7 +105,7 @@ data class TvFace(
 class TvActs(val find: () -> Unit, val test: () -> Unit, val pair: () -> Unit, val code: (String) -> Unit, val choose: (String) -> Unit, val press: (TvOrder) -> Unit, val address: (String) -> Unit, val forget: () -> Unit, val key: (String) -> Unit = {}, val page: (String) -> Unit = {})
 
 @Composable
-fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit) = Deck("Your TV", if (!f.known) "Not set up yet" else f.name.ifBlank { "Set up" } + if (f.paired) "" else ", apps not paired yet", tvGold, inset, onBack) {
+fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit, wall: @Composable () -> Unit = {}) = Deck("Your TV", if (!f.known) "Not set up yet" else f.name.ifBlank { "Set up" } + if (f.paired) "" else ", apps not paired yet", tvGold, inset, onBack) {
     var typed by remember(f.waitingCode) { mutableStateOf("") }
     if (f.waitingCode) {
         ThreePanel(strong = true) {
@@ -129,6 +129,7 @@ fun TvDeck(f: TvFace, a: TvActs, inset: Modifier, onBack: () -> Unit) = Deck("Yo
         if (f.busy || f.checking) { HoloRing(0.35f, tvGold, 26.dp, spinning = true); Spacer(Modifier.width(10.dp)) }
         Text(f.line, color = lerp(tvGold, Color.White, 0.6f), fontSize = 14.5.sp, lineHeight = 20.sp)
     }
+    wall()
     if (f.known) {
         PlayOnTv(f, a); Spacer(Modifier.height(14.dp))
         Remote(f, a)

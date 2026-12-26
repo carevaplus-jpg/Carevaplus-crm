@@ -24,3 +24,6 @@ tasks.test {
     systemProperty("oww.models", rootDir.resolve("../android/app/src/main/assets/wakeword").absolutePath)
     testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }
+
+// 3.7.0: a stand-in phone for trying the TV app: gradle wallDriver --args="host:port code file"
+tasks.register<JavaExec>("wallDriver") { classpath = sourceSets["test"].runtimeClasspath; mainClass.set("com.jithish.jarvis.core.WallDriverKt") }
