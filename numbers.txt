@@ -1,0 +1,15 @@
+home_front cpu_pct 40.7
+centre_idle cpu_pct 0.5
+centre_idle mem_kb 48829
+centre_working cpu_pct 37.3
+centre_working mem_kb 62212
+two at once: 8 parts, together 5, work 59306 ms, clock 28810 ms, whole 32839 ms
+two at once: 4 parts, together 3, work 40569 ms, clock 19626 ms, whole 23060 ms
+asked at the same moment: {"busy": 0, "most": 5, "asked": 26, "refused": 0}
+4 brain(s): 8 parts, together 5, work 59011 ms, clock 28675 ms, whole 32581 ms
+1 brain(s): 8 parts, together 2, work 76717 ms, clock 79566 ms, whole 83468 ms
+asleep cpu_pct 0.0
+asleep: sleeping: goes on in 113 s
+asleep: going on: Resting, 1 of 8
+asleep: times: 8 parts, together 3, work 56494 ms, clock 203772 ms, whole 207531 ms
+other_app cpu_pct 16.1
