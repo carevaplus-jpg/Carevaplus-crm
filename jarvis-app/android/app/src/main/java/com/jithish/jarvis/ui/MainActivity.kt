@@ -252,7 +252,7 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
                 Screen.Hologram -> HologramMode(engine, state, onExit = { screen = Screen.Home }, talk = talk)
                 Screen.Workbench -> Workbench(engine, state, onStudio = { engine.openStudio(true) }, onExit = { screen = Screen.Home })
                 Screen.Studio -> StudioScreen(engine, state, onBench = { screen = Screen.Workbench }, onExit = { screen = Screen.Home })
-                Screen.Missions -> MissionsScreen(engine, state, talk, onBack = { screen = Screen.Home })
+                Screen.Missions -> CommandScreen(engine, state, talk, onTv = { screen = Screen.Tv }, onBusiness = { screen = Screen.Business }, onBack = { screen = Screen.Home })
                 Screen.Settings -> SettingsScreen(engine, onBack = { screen = Screen.Home }, onMemory = { screen = Screen.Know })
                 Screen.Tv -> TvScreen(engine, state, onBack = { screen = Screen.Home })
                 Screen.Apps -> AppsScreen(engine, state, onBack = { screen = Screen.Home })
@@ -517,31 +517,6 @@ fun ConfirmOverlay(title: String, detail: String, yes: String, onYes: () -> Unit
                 BigButton(yes, Modifier.weight(1f), filled = true, onClick = onYes)
             }
         }
-    }
-}
-
-/** 2.0.0: missions and daily routines, joined to the engine. */
-@Composable
-fun MissionsScreen(engine: Engine, state: UiState, talk: () -> Unit, onBack: () -> Unit) {
-    val list by engine.missions.list.collectAsState(); val s by engine.settings.flow.collectAsState(); val context = LocalContext.current
-    val routines = remember(s.dailyRoutines) { com.jithish.jarvis.engine.RoutineAlarms.list() }
-    var asking by remember { mutableStateOf(0) }
-    fun listen(kind: Int, then: (String) -> Unit) { if (!engine.hasMicPermission()) { talk(); return }; asking = kind; engine.listenForText { h -> asking = 0; then(h) } }
-    Box(Modifier.fillMaxSize()) {
-        MissionDeck(list, routines, Modifier.safeDrawingPadding().imePadding(), onBack,
-            onStart = { listen(1) { h -> engine.submitTyped("mission: $h") } }, onExample = { engine.submitTyped("mission: $it") }, onStop = { engine.missions.stop() }, onForget = { engine.missions.forget(it) },
-            onRoutine = { id, on -> com.jithish.jarvis.engine.RoutineAlarms.set(context, id, on) }, onRemoveRoutine = { com.jithish.jarvis.engine.RoutineAlarms.remove(context, it) },
-            onAddRoutine = { listen(2) { h -> if (com.jithish.jarvis.core.DailyRoutines.parse(h, 1) != null) engine.submitTyped(h) else engine.notice("Say when and what, like \"every day at 8, tell me the weather\".") } },
-            laters = remember(s.laters) { com.jithish.jarvis.engine.LaterAlarms.list().map { Triple(it.id, com.jithish.jarvis.core.Reminders.spoken(java.time.Instant.ofEpochMilli(it.at).atZone(java.time.ZoneId.systemDefault()), java.time.ZonedDateTime.now()).replaceFirstChar { c -> c.uppercase() }, it.ask.replaceFirstChar { c -> c.uppercase() }) } },
-            onRemoveLater = { com.jithish.jarvis.engine.LaterAlarms.remove(context, it) })
-        val line = if (state.phase == Phase.Listening && asking > 0) state.heard.ifBlank { if (asking == 1) "Tell me the job" else "Say when and what, like every day at 8, tell me the weather" } else state.notice
-        if (line != null) Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
-            Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), strong = true).plainClick { engine.dismissNotice() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (state.phase == Phase.Listening) { HoloRing(state.level, J.violet, 34.dp, spinning = true); Spacer(Modifier.width(12.dp)) }
-                Text(line, color = J.text, fontSize = 15.sp)
-            }
-        }
-        state.confirm?.let { c -> ConfirmOverlay(c.title, c.detail, c.yesLabel, onYes = { engine.answerConfirm(true) }, onNo = { engine.answerConfirm(false) }) }
     }
 }
 

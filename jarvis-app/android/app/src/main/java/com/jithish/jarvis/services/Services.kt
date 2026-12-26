@@ -399,6 +399,10 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("live") -> e.startLive(intent.getStringExtra("live").orEmpty(), intent.getBooleanExtra("hard", false), byWords = intent.getBooleanExtra("words", false))
             // 2.0.0 test hooks: which brain to use; run the first daily routine now; let go of the app's memory of the screen.
             intent.hasExtra("brain") -> e.useOpenJarvis(intent.getStringExtra("brain").orEmpty(), "qwen3:8b")
+            // 3.6.0 test hook: several stand-in brains with limits of their own, or one; empty for the real ones.
+            intent.hasExtra("lanes") -> { val n = intent.getIntExtra("n", 4); val base = intent.getStringExtra("lanes").orEmpty()
+                if (base.isNotEmpty()) { e.webLookupBase = base; if (e.settings.value.keys["groq"].isNullOrBlank()) e.settings.update { it.copy(keys = it.keys + ("groq" to "stand-in")) } }
+                e.testLanes = if (base.isEmpty()) emptyList() else listOf("groq" to "openai/gpt-oss-120b", "groq" to "qwen/qwen3.8-27b", "groq" to "openai/gpt-oss-20b", "gemini" to "gemini-3.8-flash").take(n).map { (p, m) -> com.jithish.jarvis.core.Route(p, "${com.jithish.jarvis.core.Providers.byId(p)!!.label} · $m", base, m, "stand-in") } }
             intent.hasExtra("routine") -> com.jithish.jarvis.engine.RoutineAlarms.list().firstOrNull()?.let { e.runRoutine(it) }
             intent.hasExtra("testplan") -> e.studio.sample()
             intent.hasExtra("tvsetup") -> { e.settings.update { it.copy(tvAddress = intent.getStringExtra("tvsetup").orEmpty(), tvCode = "", tvLink = "", tvGtvPin = "", tvSimpleIp = false) }
@@ -462,6 +466,8 @@ class BootReceiver : android.content.BroadcastReceiver() {
         runCatching { com.jithish.jarvis.engine.ReminderAlarms.rescheduleAll(context) }
         runCatching { com.jithish.jarvis.engine.RoutineAlarms.rescheduleAll(context) }
         runCatching { com.jithish.jarvis.engine.LaterAlarms.rescheduleAll(context) }
+        // 3.6.0: big jobs go on where they were.
+        runCatching { JarvisApp.engine.missions.wake() }
         // 1.3.0: the new version comes back by itself when the owner was watching the update.
         if (a == Intent.ACTION_MY_PACKAGE_REPLACED) JarvisApp.engine.afterUpgrade()
     }

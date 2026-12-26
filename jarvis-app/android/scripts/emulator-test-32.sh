@@ -36,6 +36,8 @@ n=0; for who in "Ravi Kumar:5550123" "Ravi Shankar:5550188"; do n=$((n+1))
   adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:$n --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:${who##*:} --bind data2:i:2
 done
 adb shell cmd alarm set-timezone Asia/Kolkata; adb shell "echo 'chrome --disable-fre --no-default-browser-check --no-first-run --disable-features=PaintPreviewShowOnStartup' > /data/local/tmp/chrome-command-line"; adb shell am set-debug-app --persistent com.android.chrome
+# Chrome's very first start on a new phone can drop the page it was asked for and show its own instead, so that start is over before JARVIS needs it.
+adb shell monkey -p com.android.chrome -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 15; adb exec-out screencap -p > "$OUT/00-chrome-first.png"; adb shell input keyevent 3; sleep 2
 
 # The test phone's own launcher sometimes stalls; its dialog would cover the app. JARVIS's own crashes are still read from the log.
 adb shell settings put global hide_error_dialogs 1
@@ -46,7 +48,7 @@ adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.
 adb shell cmd notification allow_listener $PKG/$PKG.services.NotificationReader
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
-for i in 1 2 3 4 5 6; do dump; grep -q "Missions" /tmp/ui.xml && break; sleep 5; done; sleep 4
+for i in 1 2 3 4 5 6; do dump; grep -q "Command" /tmp/ui.xml && break; sleep 5; done; sleep 4
 shot 01-home; expect "Live translator"
 
 M=http://10.0.2.2:8097
@@ -112,7 +114,9 @@ home; tap "content-desc:Air keyboard"; sleep 3; send "--es airtype 'open setting
 adb shell am force-stop $PKG; sleep 1; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 7; access; send "--es planbase $M"; send "--es elevenbase $M/v1/mcp"; sleep 1
 home; ask "tell me something nice about rain"; said "through your ChatGPT plan"; shot 50-after-restart
 curl -s http://127.0.0.1:8097/full; home; ask "tell me something nice about tea"; sleep 9; shot 51-plan-full; grep -q "mock: full" "$OUT/openai.txt" || miss "the plan was asked"
-home; sleep 4; tap "content-desc:Connections"; sleep 3; find_tap "ChatGPT"; sleep 2; find_tap "Sign out"; wait_file "revoked" "$OUT/openai.txt" 15; sleep 2; shot 52-signed-out
+# The buttons move while a long answer comes or goes, so the tap is made again if another page opened.
+for i in 1 2 3; do home; sleep 4; tap "content-desc:Connections"; sleep 3; dump; grep -q "of [0-9]* ready" /tmp/ui.xml && break; done
+find_tap "ChatGPT"; sleep 2; find_tap "Sign out"; wait_file "revoked" "$OUT/openai.txt" 15; sleep 2; shot 52-signed-out
 home; tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3\.[0-9]" /tmp/ui.xml && break; down; done; shot 53-settings; expect "Live translator"
 grep -q REFUSED "$OUT/openai.txt" && miss "a request OpenAI's plan use doesn't allow"
 

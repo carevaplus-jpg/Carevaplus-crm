@@ -13,14 +13,19 @@ import android.os.PowerManager
 import com.jithish.jarvis.JarvisApp
 import com.jithish.jarvis.core.DailyRoutine
 import com.jithish.jarvis.core.DailyRoutines
+import com.jithish.jarvis.core.JobOrder
 import com.jithish.jarvis.core.Mission
 import com.jithish.jarvis.core.MissionRunner
 import com.jithish.jarvis.core.MissionStage
+import com.jithish.jarvis.core.MissionTalk
+import com.jithish.jarvis.core.Rein
 import com.jithish.jarvis.data.SecureStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -28,37 +33,173 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.ZonedDateTime
 
-/** 2.0.0: runs one mission at a time in the background, keeps the finished ones, and says how it went. */
-class MissionDesk(private val context: Context, private val store: SecureStore, private val runner: MissionRunner, private val done: (Mission) -> Unit) {
+/**
+ * 2.0.0: runs missions in the background, keeps the finished ones, and says how they went.
+ * 3.6.0: several at once. A job goes on with the screen off and while other apps are in use, is kept
+ * after every part, and is picked up again after a restart or when a free brain is back.
+ */
+class MissionDesk(private val context: Context, private val store: SecureStore, val runner: MissionRunner, /** Makes the finished document. */ private val paper: (Mission) -> Shelf.Saved?, private val said: (Mission) -> Unit) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _list = MutableStateFlow(MissionRunner.fromJson(store.get(KEY)))
     val list: StateFlow<List<Mission>> = _list.asStateFlow()
-    private var job: Job? = null
-    val running: Mission? get() = _list.value.firstOrNull { it.running }
+    private class Hand(val job: Job, val reins: Channel<Rein>)
+    private val hands = java.util.concurrent.ConcurrentHashMap<Long, Hand>()
+    private val dirty = Channel<Unit>(Channel.CONFLATED)
+    private var awake: PowerManager.WakeLock? = null
+
+    init {
+        // Written after every part, but not more than twice a second.
+        scope.launch { for (x in dirty) { keep(); delay(500) } }
+        // Whatever was under way when Android closed JARVIS goes on by itself.
+        if (_list.value.any { it.open }) scope.launch { delay(4_000); wake() }
+    }
+
+    fun find(id: Long) = _list.value.firstOrNull { it.id == id }
+    /** How many jobs are being worked on right now. */
+    val active: Int get() = hands.size
 
     /** Starts it, or says why not. */
     fun start(asked: String): String {
         val goal = asked.trim().replaceFirstChar { it.uppercase() }
-        running?.let { return "I'm still on a mission: ${it.goal}. Say \"stop the mission\" first, or wait for it." }
-        val id = System.currentTimeMillis()
-        _list.update { (listOf(Mission(id, goal)) + it).take(12) }
-        job = scope.launch {
-            val awake = context.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "jarvis:mission").apply { acquire(12 * 60_000L) }
-            try {
-                val end = runner.run(goal, id) { m -> _list.update { l -> l.map { if (it.id == id) m else it } }; android.util.Log.i(TAG, "${m.stage}: ${m.steps.joinToString { it.state.name }}") }
-                keep(); done(end)
-            } catch (e: kotlinx.coroutines.CancellationException) { keep(); throw e }
-            catch (e: Throwable) { android.util.Log.w(TAG, "mission", e); val m = (running ?: return@launch).copy(stage = MissionStage.Failed, report = "Something went wrong and I had to stop: ${e.message ?: e.javaClass.simpleName}."); _list.update { l -> l.map { if (it.id == id) m else it } }; keep(); done(m) }
-            finally { runCatching { awake.release() } }
-        }
-        return "On it. I'll plan it, work through it and tell you when it's checked."
+        if (_list.value.count { it.open } >= MOST) return "I'm on $MOST jobs already. Stop one first, or wait for one to finish."
+        val id = maxOf(System.currentTimeMillis(), (_list.value.maxOfOrNull { it.id } ?: 0) + 1)
+        val m = Mission(id, goal); _list.update { l -> listOf(m) + l.filter { it.open } + l.filterNot { it.open }.take(11 - l.count { it.open }) }
+        go(m); return "On it. I'll split it up, work on the parts together and tell you when it's done."
     }
 
-    fun stop(): Boolean { val on = running != null; job?.cancel(); return on }
-    fun forget(id: Long) { _list.update { l -> l.filterNot { it.id == id && !it.running } }; keep() }
+    private fun go(m: Mission, first: Rein? = null) {
+        synchronized(hands) {
+            hands[m.id]?.let { h -> first?.let { h.reins.trySend(it) }; return }
+            val reins = Channel<Rein>(Channel.UNLIMITED).apply { first?.let { trySend(it) } }
+            val job = scope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+                try { over(runner.go(m, reins, ::show)) }
+                catch (e: kotlinx.coroutines.CancellationException) { keep(); throw e }
+                catch (e: Throwable) {
+                    android.util.Log.w(TAG, "mission", e)
+                    val b = (find(m.id) ?: return@launch).copy(stage = MissionStage.Failed, end = System.currentTimeMillis(), report = "Something went wrong and I had to stop: ${e.message ?: e.javaClass.simpleName}.")
+                    show(b); keep(); said(b)
+                } finally { synchronized(hands) { hands.remove(m.id) }; settle(); /* Only a job no hand is on any more is woken by the alarm. */ if (find(m.id)?.stage == MissionStage.Resting) alarm() }
+            }
+            hands[m.id] = Hand(job, reins); job.start()
+        }
+        settle()
+    }
+
+    /** It has come to an end, or to a wait. */
+    private fun over(m: Mission) {
+        var end = m
+        if (m.stage == MissionStage.Done && (m.output == "document" || m.result.length > 900) && m.result.isNotBlank()) runCatching { paper(m) }.getOrElse { android.util.Log.w(TAG, "paper", it); null }?.let { f -> end = m.copy(file = f.name, fileUri = f.uri.toString()); show(end) }
+        keep()
+        if (m.stage == MissionStage.Done) android.util.Log.i(TAG, "times: ${m.steps.size} parts, together ${m.together}, work ${m.workTime} ms, clock ${m.clockTime} ms, whole ${m.end - m.id} ms")
+        if (m.stage != MissionStage.Resting && m.stage != MissionStage.Paused) said(end)
+    }
+
+    private fun show(m: Mission) {
+        val old = find(m.id); _list.update { l -> l.map { if (it.id == m.id) m else it } }
+        if (old == null || old.stage != m.stage || old.steps.map { it.state } != m.steps.map { it.state }) { android.util.Log.i(TAG, "${m.stage}: ${m.steps.joinToString { it.state.name }}"); JobService.look(context, this) }
+        if (old == null || old.log.size != m.log.size) m.log.lastOrNull()?.let { android.util.Log.i(TAG, "note: ${it.text}") }
+        dirty.trySend(Unit)
+    }
+
+    // ---------- the owner's hand on it ----------
+
+    fun pause(id: Long) { hands[id]?.reins?.trySend(Rein.Pause) ?: find(id)?.takeIf { it.open }?.let { show(it.copy(stage = MissionStage.Paused, wakeAt = 0)); alarm() } }
+    fun resume(id: Long) { find(id)?.takeIf { it.open && it.stage != MissionStage.Asking }?.let { m -> go(m.copy(steps = m.steps.map { it.copy(restUntil = 0) })) } }
+    fun stop(id: Long) { val h = hands[id]; if (h != null) h.job.cancel() else find(id)?.takeIf { it.open }?.let { show(it.copy(stage = MissionStage.Stopped, report = "Stopped.", end = System.currentTimeMillis())); alarm() } }
+    /** Something new about a job, at work or done already. */
+    fun change(id: Long, text: String) { find(id)?.let { go(it, Rein.Change(text.trim().take(600))) } }
+    fun screen(id: Long, part: Int, ok: Boolean) { find(id)?.let { go(it, Rein.Screen(part, ok)) } }
+    fun forget(id: Long) { _list.update { l -> l.filterNot { it.id == id && !it.open } }; dirty.trySend(Unit) }
+    fun pauseAll() = _list.value.filter { it.open }.forEach { pause(it.id) }
+
+    /** Does what was said about the jobs and gives the words to answer with. */
+    fun heed(o: JobOrder): String {
+        fun names(ids: List<Long>) = ids.mapNotNull(::find).let { l -> if (l.size == 1) "\"${l[0].title.take(60)}\"" else "all ${l.size} jobs" }
+        return when (o) {
+            is JobOrder.Start -> { val l = o.goals.map { start(it) }; if (o.goals.size > 1 && l.all { it.startsWith("On it") }) "On it: ${o.goals.size} jobs at once. I'll tell you as each one is done." else l.firstOrNull { !it.startsWith("On it") } ?: l[0] }
+            is JobOrder.Status -> MissionTalk.status(o.jobs.mapNotNull(::find))
+            is JobOrder.Pause -> { val n = names(o.jobs); o.jobs.forEach(::pause); "Paused $n. Say \"continue the job\" when you want me to go on." }
+            is JobOrder.Resume -> { val n = names(o.jobs); o.jobs.forEach(::resume); "Going on with $n." }
+            is JobOrder.Stop -> { val n = names(o.jobs); o.jobs.forEach(::stop); "Stopped $n." }
+            is JobOrder.Change -> { val n = names(listOf(o.job)); change(o.job, o.text); "Noted. I'm changing $n and redoing only the parts it touches." }
+            is JobOrder.Which -> MissionTalk.which(o.jobs.mapNotNull(::find), o.what)
+            is JobOrder.None -> "There's no job to ${o.what} right now."
+            JobOrder.Show -> "The command centre."
+        }
+    }
+
+    // ---------- staying awake, and waking ----------
+
+    /** Goes on with what can: jobs cut off by a restart, and those whose wait is over. */
+    fun wake() {
+        val now = System.currentTimeMillis()
+        for (m in _list.value) if (m.id !in hands.keys && (m.running || m.stage == MissionStage.Resting && m.wakeAt <= now + 2_000)) { android.util.Log.i(TAG, "going on: ${m.stage}, ${m.done} of ${m.steps.size}"); go(m) }
+        alarm()
+    }
+
+    private fun pending() = PendingIntent.getBroadcast(context, 1209, Intent(context, MissionReceiver::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun alarm() {
+        val am = context.getSystemService(AlarmManager::class.java); val at = _list.value.filter { it.stage == MissionStage.Resting && it.id !in hands.keys }.minOfOrNull { it.wakeAt }
+        if (at == null) { am.cancel(pending()); return }
+        val t = maxOf(at, System.currentTimeMillis() + 2_000)
+        if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pending()) else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pending())
+        android.util.Log.i(TAG, "sleeping: goes on in ${(t - System.currentTimeMillis()) / 1000} s")
+    }
+
+    /** The phone's processor is kept awake, and the note shown, only while a job is really being worked on. */
+    @Synchronized private fun settle() {
+        if (hands.isNotEmpty()) {
+            if (awake == null) awake = context.getSystemService(PowerManager::class.java).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "jarvis:mission").apply { setReferenceCounted(false) }
+            runCatching { awake?.acquire(45 * 60_000L) }; JobService.start(context)
+        } else { runCatching { awake?.let { if (it.isHeld) it.release() } }; JobService.stop(context) }
+    }
+
     private fun keep() = store.put(KEY, MissionRunner.toJson(_list.value))
 
-    companion object { const val TAG = "JarvisMission"; private const val KEY = "missions_v1" }
+    companion object { const val TAG = "JarvisMission"; private const val KEY = "missions_v1"; /** Open jobs at a time. */ const val MOST = 4 }
+}
+
+/** A free brain is back, so a sleeping job goes on. */
+class MissionReceiver : BroadcastReceiver() { override fun onReceive(context: Context, intent: Intent) { JarvisApp.engine.missions.wake() } }
+
+/**
+ * 3.6.0: tells Android that JARVIS is at work for the owner, so jobs keep the processor and the
+ * internet with the screen off. Its note shows how far they are, with a button to pause them.
+ */
+class JobService : android.app.Service() {
+    override fun onBind(intent: Intent?) = null
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val desk = JarvisApp.engine.missions
+        if (intent?.action == PAUSE) desk.pauseAll()
+        try {
+            if (Build.VERSION.SDK_INT >= 34) startForeground(NOTE, note(this, desk), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE) else startForeground(NOTE, note(this, desk))
+            up = true
+        } catch (e: Exception) { android.util.Log.w(MissionDesk.TAG, "without its own service: ${e.message}"); stopSelf() }
+        if (desk.active == 0) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+        return START_NOT_STICKY
+    }
+    override fun onDestroy() { up = false; super.onDestroy() }
+
+    companion object {
+        private const val NOTE = 1210; private const val CHANNEL = "jarvis_jobs"; private const val PAUSE = "pause"
+        @Volatile private var up = false; @Volatile private var shownAt = 0L
+
+        /** From the background Android may refuse; the job then runs on beside "Hey Jarvis" or on the wake lock alone. */
+        fun start(context: Context) { if (up) return; runCatching { context.startForegroundService(Intent(context, JobService::class.java)) }.onFailure { android.util.Log.w(MissionDesk.TAG, "service not allowed now: ${it.message}") } }
+        fun stop(context: Context) { if (up) context.stopService(Intent(context, JobService::class.java)) }
+        fun look(context: Context, desk: MissionDesk) { val t = System.currentTimeMillis(); if (!up || desk.active == 0 || t - shownAt < 700) return; shownAt = t; runCatching { context.getSystemService(NotificationManager::class.java).notify(NOTE, note(context, desk)) } }
+
+        private fun note(context: Context, desk: MissionDesk): Notification {
+            context.getSystemService(NotificationManager::class.java).createNotificationChannel(NotificationChannel(CHANNEL, "Jobs at work", NotificationManager.IMPORTANCE_LOW).apply { setSound(null, null); setShowBadge(false) })
+            val l = desk.list.value.filter { it.running }; val busy = l.sumOf { it.busy }; val done = l.sumOf { it.done }; val all = l.sumOf { it.steps.size }
+            val open = PendingIntent.getActivity(context, 12, Intent(context, com.jithish.jarvis.ui.MainActivity::class.java).putExtra(com.jithish.jarvis.ui.MainActivity.EXTRA_MISSIONS, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val pause = PendingIntent.getService(context, 14, Intent(context, JobService::class.java).setAction(PAUSE), PendingIntent.FLAG_IMMUTABLE)
+            return Notification.Builder(context, CHANNEL).setSmallIcon(com.jithish.jarvis.R.drawable.ic_tile).setOngoing(true).setOnlyAlertOnce(true).setContentIntent(open)
+                .setContentTitle(when (l.size) { 0 -> "JARVIS"; 1 -> l[0].title; else -> "${l.size} jobs at once" })
+                .setContentText(if (all == 0) "Splitting it into parts" else "$done of $all parts done" + if (busy > 1) ", $busy at once" else "")
+                .setProgress(maxOf(all, 1), done, all == 0).addAction(Notification.Action.Builder(null, "Pause", pause).build()).build()
+        }
+    }
 }
 
 /** 2.0.0: daily routines, woken by Android's own alarm clock so they run with the phone asleep and after a restart. */

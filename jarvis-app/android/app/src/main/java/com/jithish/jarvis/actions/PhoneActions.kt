@@ -93,7 +93,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
             Tools.OPEN_FILE -> openFile(call.str("name").orEmpty())
             // 0.9.0
             Tools.REMINDER -> engine.setReminder(call.str("text").orEmpty(), call.str("when").orEmpty(), call.int("minutes_from_now"))
-            Tools.WEB_LOOKUP -> engine.webLookup(call.str("question").orEmpty())
+            Tools.WEB_LOOKUP -> engine.webLookup(call.str("question").orEmpty(), call.str("long") == "true")
             // 1.0.0
             Tools.LIVE -> engine.startLive(call.str("job").orEmpty(), call.bool("hard") ?: (call.str("hard") == "true"))
             Tools.GUIDE -> JarvisAccessibility.instance?.highlight(call.str("target").orEmpty(), call.str("instruction").orEmpty()) ?: SCREEN_OFF

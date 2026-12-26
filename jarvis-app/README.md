@@ -1,8 +1,29 @@
-# JARVIS 3.5.0
+# JARVIS 3.6.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. The code in this folder is under the MIT licence; see `NOTICE.md` for the parts that aren't.
+
+## New in 3.6.0: many jobs at once, and a command centre
+
+- **One big job, split up.** "Plan the opening of my shop", "Start a mission to ...", in English, Tamil or a mix. JARVIS splits it into up
+  to 8 parts that say which others they build on. Whatever doesn't have to wait is worked on at the same time, up to 6 parts of
+  one job. At the end the parts are put together into one document, list or answer, with "What I couldn't do" under it.
+- **Several jobs.** Up to 4 at a time: "Start two jobs: ...; ...". Ask "how is the trip going", or say pause, continue, stop, or
+  "change the trip: keep it under 20,000". Only the parts a change touches are done again.
+- **Free brains share the work.** Every connected model is a lane with its own free limit, read from the service's own answers. When one is
+  used up its part goes on in another, and the job says so. When all are, the job sleeps with no work for the phone, and an
+  alarm wakes it when the first is back. Talking to JARVIS always comes first.
+- **It goes on without you.** In other apps, with the screen off, and after Android closes JARVIS. A part that had already sent
+  something isn't done a second time. The note in the shade shows how far it is, with Pause.
+- **Your screen is yours.** A part that has to work inside another app waits for "Use my screen". Payments and permanent deletes
+  still wait for one yes, and text from the web can't make a job write to anyone.
+- **The command centre.** The jobs stand round the core as a ring, one piece for each part. A line of light runs from each brain to the part it
+  is working on, and under it every job shows its parts on one clock, so you can see what ran together. Then the TV, the business totals (on the
+  phone only, never sent to a brain), finished work and the daily routines. Nothing is drawn again while no job is at work.
+- **Measured on a test phone with stand-in brains** (each answers after a fixed wait, so only the queue is measured): a job of 8 parts ran up to
+  6 at once and took 28 s on four brains, 85 s on one. Idle, the command centre used about 1 % of the processor and 47 MB; a job sleeping
+  through a used-up limit used 0.1 %, woke by its alarm and finished. Not yet tried with real brains' limits, or on the owner's own phone.
 
 ## New in 3.5.0: say a title, and it starts on the TV
 

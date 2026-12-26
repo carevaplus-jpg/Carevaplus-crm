@@ -1,5 +1,7 @@
 package com.jithish.jarvis.engine
 
+import com.jithish.jarvis.core.JobOrder
+import com.jithish.jarvis.core.MissionTalk
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -170,7 +172,9 @@ class Engine(private val context: Context) {
     /** 3.2.0: with the owner's ChatGPT plan when they've signed in; it rests at the ceiling they set for a week. */
     val brain: Brain by lazy { Brain(com.jithish.jarvis.core.PlanTransport(OkHttpTransport(), { apps.plan }, api = { if (apps.planBase.isBlank()) com.jithish.jarvis.core.ChatGptPlan.API else "${apps.planBase}/v1" }, count = { apps.planUsed(it) }), { routes() }, planUnasked = { settings.value.planUnasked }) }
     private fun set() = settings.value.brain().let { if (it.plan != null && apps.planFull()) it.copy(plan = null) else it }
-    private fun routes() = set().routes()
+    private fun routes() = testLanes.ifEmpty { set().routes() }
+    /** For the emulator test: several stand-in brains with limits of their own. */
+    @Volatile var testLanes: List<com.jithish.jarvis.core.Route> = emptyList()
     private val actions = PhoneActions(context, this)
     /** 3.4.0: the light and the arrow for everything done on the phone, shortcuts too. */
     val showcase = Showcase(context, this, scope)
@@ -749,9 +753,10 @@ class Engine(private val context: Context) {
         com.jithish.jarvis.core.Later.parse(clean, java.time.ZonedDateTime.now())?.let { (at, what) -> onPhone(clean, Tools.LATER) { LaterAlarms.add(context, at, what) }; return }
         // 2.0.0: the 3D studio, missions and daily routines are understood on the phone, with no brain needed.
         com.jithish.jarvis.core.StudioCommand.parse(clean, studioOpen && activityVisible)?.let { c -> onPhone(clean, "studio") { studioCommand(c) }; return }
-        if (Regex("""\b(?:stop|cancel|end)\b.*\bmission\b""", RegexOption.IGNORE_CASE).containsMatchIn(clean)) { onPhone(clean, "mission") { if (missions.stop()) "Mission stopped." else "There's no mission running." }; return }
-        com.jithish.jarvis.core.MissionRunner.asked(clean)?.let { job -> onPhone(clean, Tools.MISSION) { startMission(job) }; return }
+        // 3.6.0: how a job is going, pausing, changing and stopping it, and starting several, all in plain words.
+        MissionTalk.parse(clean, missions.list.value)?.let { o -> onPhone(clean, "mission") { if (activityVisible && (o == JobOrder.Show || o is JobOrder.Status || o is JobOrder.Which)) _events.tryEmit(UiEvent.Missions); missions.heed(o) }; return }
         com.jithish.jarvis.core.DailyRoutines.parse(clean, System.currentTimeMillis())?.let { d -> onPhone(clean, Tools.ROUTINE) { RoutineAlarms.add(context, d) }; return }
+        MissionTalk.start(clean)?.let { jobs -> onPhone(clean, Tools.MISSION) { startMissions(jobs) }; return }
         // 0.9.0: the hologram workbench: "open the workshop", and inside it "take it apart", "zoom in", "next".
         WorkshopCommand.parse(clean, workbenchOpen && activityVisible)?.let { c ->
             runTurn(clean) { onText, _ ->
@@ -1213,10 +1218,10 @@ class Engine(private val context: Context) {
     }
 
     /** The web_lookup tool: a short, current answer from the web (needs a free Groq key). */
-    suspend fun webLookup(question: String): String {
+    suspend fun webLookup(question: String, long: Boolean = false): String {
         if (question.isBlank()) return "What should I look up?"
         val key = settings.value.keys["groq"].orEmpty()
-        return com.jithish.jarvis.core.WebLookup(key, webLookupBase).ask(question)
+        return com.jithish.jarvis.core.WebLookup(key, webLookupBase).ask(question, long = long)
     }
 
     /** For the emulator test: where live web answers go. */
@@ -2037,27 +2042,49 @@ class Engine(private val context: Context) {
         "Saved \"${f.name}\" in the phone's Downloads, in the JARVIS folder." + if (p.rows.isNotEmpty()) " The total is ${p.money(p.total)}." else ""
     }.getOrElse { android.util.Log.w("JarvisPdf", "failed", it); "I couldn't save the PDF: ${it.message ?: it.javaClass.simpleName}." }
 
-    val missions = MissionDesk(context, store, com.jithish.jarvis.core.MissionRunner(brain, toolRunner, { Tools.specs(JarvisAccessibility.instance != null, true, pcSet(settings.value)) + apps.desk.specs(missionGoal) }, { q -> jarvis.systemPrompt(q) }, ask = { q -> ask(q) })) { m ->
+    private val runner by lazy {
+        val lanes = com.jithish.jarvis.core.Lanes(brain, talking = { _state.value.phase == Phase.Thinking || live != null })
+        com.jithish.jarvis.core.MissionRunner(brain, toolRunner, { Tools.specs(JarvisAccessibility.instance != null, true, pcSet(settings.value)) + apps.desk.specs(missionGoal) }, { q -> jarvis.systemPrompt(q) }, ask = { q -> ask(q) }, lanes = lanes)
+    }
+    /** 3.6.0: the brains and how busy each one is, for the command centre. */
+    fun lanes() = runner.lanes.view()
+
+    val missions: MissionDesk by lazy { MissionDesk(context, store, runner, ::missionPaper) { m ->
         scope.launch(Dispatchers.Main) {
-            missionNote(m)
+            val asks = m.stage == com.jithish.jarvis.core.MissionStage.Asking
+            val line = if (asks) MissionTalk.status(m) else m.report
+            missionNote(m, line)
+            if (m.fileUri.isNotBlank()) made(Shelf.Saved(android.net.Uri.parse(m.fileUri), m.file, "application/pdf", 0))
             // Waits for a gap, so it never talks over a conversation.
             var waited = 0; while ((_state.value.phase != Phase.Idle || speaker.isSpeaking) && waited < 60_000) { delay(500); waited += 500 }
-            addLine(false, m.report, "mission"); tell(m.report)
+            // One that was changed or let go on meanwhile isn't over any more.
+            if (missions.find(m.id)?.stage != m.stage) return@launch
+            val said = if (asks || m.name.isBlank()) line else "${m.name}: $line"
+            addLine(false, said, "mission"); tell(said)
         }
+    } }
+
+    /** The finished work as a PDF in Downloads. */
+    private fun missionPaper(m: com.jithish.jarvis.core.Mission): Shelf.Saved? {
+        val now = java.time.ZonedDateTime.now()
+        val p = com.jithish.jarvis.core.Paper("Report", m.title, "", "", m.result.lines().map { it.trim() }.filter { it.isNotEmpty() }, emptyList(), "", java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO, "", java.time.format.DateTimeFormatter.ofPattern("d MMMM yyyy", java.util.Locale.ENGLISH).format(now), "")
+        return Shelf.save(context, p.fileName + ".pdf", "application/pdf", PdfMaker.make(p)).also { android.util.Log.i("JarvisPdf", "made ${it.name}: ${it.bytes} bytes") }
     }
 
     @Volatile private var missionGoal = ""
-    fun startMission(job: String): String {
+    fun startMission(job: String): String = startMissions(listOf(job))
+    fun startMissions(jobs: List<String>): String {
         val s = settings.value
-        if (s.keepPrivateOnPhone) PrivacyFilter(s.privateWords).reason(job)?.let { return "That looks private (it $it), so I didn't send it to the cloud. Missions need my cloud brain." }
-        missionGoal = job; val said = missions.start(job); if (activityVisible) _events.tryEmit(UiEvent.Missions); return said
+        if (s.keepPrivateOnPhone) jobs.firstNotNullOfOrNull { PrivacyFilter(s.privateWords).reason(it) }?.let { return "That looks private (it $it), so I didn't send it to the cloud. Missions need my cloud brain." }
+        if (routes().isEmpty()) return "I need a free Groq key before I can take on a big job. Add one in Settings."
+        missionGoal = jobs.joinToString(". "); val said = missions.heed(JobOrder.Start(jobs)); if (activityVisible) _events.tryEmit(UiEvent.Missions); return said
     }
 
-    private fun missionNote(m: com.jithish.jarvis.core.Mission) {
+    private fun missionNote(m: com.jithish.jarvis.core.Mission, line: String) {
         val nm = context.getSystemService(android.app.NotificationManager::class.java)
         nm.createNotificationChannel(android.app.NotificationChannel("jarvis_missions", "Missions", android.app.NotificationManager.IMPORTANCE_DEFAULT).apply { setSound(null, null) })
         val open = android.app.PendingIntent.getActivity(context, 12, Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_MISSIONS, true), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
-        if (!activityVisible) runCatching { nm.notify(1207, android.app.Notification.Builder(context, "jarvis_missions").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(m.goal).setContentText(m.report).setStyle(android.app.Notification.BigTextStyle().bigText(m.report)).setContentIntent(open).setAutoCancel(true).build()) }
+        if (!activityVisible) runCatching { nm.notify((1_300_000 + m.id % 100_000).toInt(), android.app.Notification.Builder(context, "jarvis_missions").setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(m.title).setContentText(line).setStyle(android.app.Notification.BigTextStyle().bigText(line)).setContentIntent(open).setAutoCancel(true).build()) }
     }
 
     fun routineTool(call: ToolCall): String {

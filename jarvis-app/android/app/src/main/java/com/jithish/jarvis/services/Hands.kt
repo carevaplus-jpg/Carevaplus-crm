@@ -102,13 +102,20 @@ suspend fun JarvisAccessibility.flipTile(names: List<Regex>, on: Boolean): Flip 
     fun note(where: String) = android.util.Log.i("JarvisSwitch", "$where: $tiles tiles, $saw things, named $named, unreachable $bare")
     var tile = find(); var waited = 0; var there = 0
     while (tile == null && waited < 3000 && there < 700) { delay(90); waited += 90; tile = find(); if (tile == null && pages()) there += 90 }
-    delay(160); tile = find() ?: tile; var pages = 0; var back = false
+    delay(160); tile = find() ?: tile; var pages = 0; var back = false; var turned = false; var again = false
     if (tile == null) note("first page, $waited ms")
     while (tile == null && pages++ < 9) {
         var moved = false
         for (w in windows) walk(w.root) { n -> if (n.isScrollable && n.isVisibleToUser && Regex("""page|tile|qs|grid|recycler""", RegexOption.IGNORE_CASE).containsMatchIn(n.viewIdResourceName.orEmpty() + n.className) && n.performAction(if (back) AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD else AccessibilityNodeInfo.ACTION_SCROLL_FORWARD)) { moved = true; true } else false }
         // The panel can open on any of its pages, so the ones before are looked at too.
-        if (!moved) { if (back) break; back = true; continue }
+        if (!moved) {
+            if (!back) { back = true; continue }
+            // No page to turn at all: only the small panel over the notifications came down. Asked once more, Android opens it whole.
+            if (turned || again || !performGlobalAction(AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS)) break
+            again = true; back = false; var w = 0; while (w < 900) { delay(90); w += 90; tile = find(); if (tile != null && w > 300) break }
+            if (tile == null) note("opened whole"); continue
+        }
+        turned = true
         delay(120); tile = find(); var w = 0; while (tile == null && w < 500) { delay(80); w += 80; tile = find() }
         if (tile == null) note(if (back) "a page back" else "a page on")
     }

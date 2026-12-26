@@ -34,7 +34,7 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS; do adb shell pm grant $PKG android.per
 adb shell cmd notification allow_listener $PKG/$PKG.services.NotificationReader
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
-for i in 1 2 3 4 5 6; do look; grep -q "Missions" /tmp/ui.xml && break; sleep 5; done; sleep 3
+for i in 1 2 3 4 5 6; do look; grep -q "Command" /tmp/ui.xml && break; sleep 5; done; sleep 3
 send "--es ytbase http://10.0.2.2:8095 --es ytkey test-key"
 
 # 1. Pairing with a TV that knows another phone already.

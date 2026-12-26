@@ -55,7 +55,8 @@ class NineToolsTest {
     @Test fun webLookupAsksGroqWithSearch() = runBlocking {
         val server = MockWebServer()
         server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"role":"assistant","content":"India won by 5 wickets. Source: ESPNcricinfo."}}]}"""))
-        server.enqueue(MockResponse().setResponseCode(429))
+        repeat(3) { server.enqueue(MockResponse().setResponseCode(429)) }
+        server.enqueue(MockResponse().setBody("""{"choices":[{"message":{"role":"assistant","content":"From the spare."}}]}"""))
         server.start()
         val web = WebLookup("k", server.url("/v1").toString())
         assertEquals("India won by 5 wickets. Source: ESPNcricinfo.", web.ask("Who won today's match?", LocalDate.of(2026, 12, 21)))
@@ -65,7 +66,10 @@ class NineToolsTest {
         val body = JarvisJson.parseToJsonElement(req.body.readUtf8()) as JsonObject
         assertEquals(WebLookup.MODEL, (body["model"] as JsonPrimitive).content)
         assertEquals("browser_search", (((body["tools"] as JsonArray)[0] as JsonObject)["type"] as JsonPrimitive).content)
-        assertTrue(web.ask("again").contains("limit"))
+        assertTrue(web.ask("again").contains("limit")); repeat(2) { server.takeRequest() }
+        // 3.6.0: the other model's own free limit is used when the first one's is gone, and jobs get longer answers.
+        assertEquals("From the spare.", web.ask("once more", long = true))
+        assertTrue(WebLookup.MODEL in server.takeRequest().body.readUtf8()); server.takeRequest().body.readUtf8().let { assertTrue(WebLookup.SPARE in it && "220 words" in it) }
         server.shutdown()
         assertEquals(WebLookup.NO_KEY, WebLookup("").ask("x"))
     }
