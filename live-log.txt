@@ -1,0 +1,100 @@
+12-26 15:34:09.495  3788  3788 I JarvisLive: shown 18050 ms after the words
+12-26 15:34:09.496  3788  3788 I JarvisLive: start: open the Display settings
+12-26 15:34:09.516  3788  3788 I JarvisLive: step 1: open Settings
+12-26 15:34:09.516  3788  3788 I JarvisLive: first step 18072 ms after the words
+12-26 15:34:10.001  3788  3788 I JarvisLive: panel: Aa at 207 55
+12-26 15:34:11.088  3788  3788 I JarvisLive: look: 103 ms, 19 things
+12-26 15:34:11.601  3788  3788 I JarvisLive: step 1: scroll down
+12-26 15:34:12.460  3788  3788 I JarvisLive: look: 276 ms, 23 things
+12-26 15:34:12.964  3788  3788 I JarvisLive: step 2: scroll down
+12-26 15:34:13.763  3788  3788 I JarvisLive: waiting for screen access to come back
+12-26 15:34:13.981  3788  3788 I JarvisLive: screen access is back, going on
+12-26 15:34:14.023  3788  3788 I JarvisLive: panel: Aa at 207 55
+12-26 15:34:14.178  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 2 ms ago
+12-26 15:34:15.345  3788  3788 I JarvisLive: look: 64 ms, 23 things
+12-26 15:34:15.877  3788  3788 I JarvisLive: step 3: tap "Display"
+12-26 15:34:16.002  3788  3788 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+12-26 15:34:16.650  3788  3788 I JarvisLive: look: 8 ms, 20 things
+12-26 15:34:17.169  3788  3788 I JarvisLive: step 4: checking the result
+12-26 15:34:17.712  3788  3788 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+12-26 15:34:17.712  3788  3788 I JarvisLive: looked 4 times in 451 ms, acted for 5113 ms, 0 steps ahead, 0 by the words, between steps 636 780 597
+12-26 15:34:17.745  3788  3788 I JarvisLive: panel: Close at 269 55
+12-26 15:34:29.303  3788  3788 I JarvisLive: start astra: open the Display settings
+12-26 15:34:29.317  3788  3788 I JarvisLive: step 1: open Settings
+12-26 15:34:29.403  3788  3788 I JarvisLive: panel: Aa at 207 55
+12-26 15:34:29.680  3788  3788 I JarvisLive: look: 20 ms, 20 things
+12-26 15:34:30.064  3788  3788 I JarvisLive: step 1: tap "Display"
+12-26 15:34:30.182  3788  3788 I JarvisLive: by gesture
+12-26 15:34:30.184  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-26 15:34:30.737  3788  3788 I JarvisLive: look: 6 ms, 20 things
+12-26 15:34:31.267  3788  3788 I JarvisLive: step 2: checking the result
+12-26 15:34:31.268  3788  3788 I JarvisLive: look: 2 ms, 20 things
+12-26 15:34:31.789  3788  3788 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+12-26 15:34:31.789  3788  3788 I JarvisLive: looked 3 times in 28 ms, acted for 1009 ms, 0 steps ahead, 0 by the words, between steps 404
+12-26 15:34:31.799  3788  3788 I JarvisLive: panel: Close at 269 55
+12-26 15:34:37.423  3788  3788 I JarvisLive: start: scroll through the settings forever
+12-26 15:34:37.444  3788  3788 I JarvisLive: step 1: open settings
+12-26 15:34:38.085  3788  3788 I JarvisLive: panel: Aa at 207 55
+12-26 15:34:38.410  3788  3788 I JarvisLive: look: 14 ms, 20 things
+12-26 15:34:38.916  3788  3788 I JarvisLive: step 1: scroll down
+12-26 15:34:39.463  3788  3788 I JarvisLive: look: 8 ms, 23 things
+12-26 15:34:39.967  3788  3788 I JarvisLive: step 2: scroll down
+12-26 15:34:39.971  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-26 15:34:40.905  3788  3788 I JarvisLive: look: 5 ms, 23 things
+12-26 15:34:41.412  3788  3788 I JarvisLive: step 3: scroll down
+12-26 15:34:41.415  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-26 15:34:42.293  3788  3788 I JarvisLive: look: 18 ms, 23 things
+12-26 15:34:42.797  3788  3788 I JarvisLive: step 4: scroll down
+12-26 15:34:43.598  3788  3788 I JarvisLive: waiting for screen access to come back
+12-26 15:34:43.755  3788  3788 I JarvisLive: screen access is back, going on
+12-26 15:34:44.878  3788  3788 I JarvisLive: panel: Aa at 207 55
+12-26 15:34:44.880  3788  3788 I JarvisLive: reflex Stop
+12-26 15:34:44.880  3788  3788 I JarvisLive: end: Stopped: Stopped, sir.
+12-26 15:34:44.881  3788  3788 I JarvisLive: looked 4 times in 45 ms, acted for 3285 ms, 0 steps ahead, 0 by the words, between steps 521 512 513 523
+12-26 15:34:44.881  3788  3788 I JarvisLive: stopped
+12-26 15:34:44.888  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 10 ms ago
+12-26 15:34:51.416  3788  3788 I JarvisLive: session start
+12-26 15:34:51.802  3788  3788 I JarvisLive: panel: Talk at 209 55
+12-26 15:34:58.238  3788  3788 I JarvisLive: shown 13359 ms after the words
+12-26 15:34:58.245  3788  3788 I JarvisLive: start: scroll through the settings forever
+12-26 15:34:58.280  3788  3788 I JarvisLive: step 1: open settings
+12-26 15:34:58.280  3788  3788 I JarvisLive: first step 13401 ms after the words
+12-26 15:34:58.595  3788  3788 I JarvisLive: panel: Aa at 141 55
+12-26 15:34:59.026  3788  3788 I JarvisLive: look: 14 ms, 23 things
+12-26 15:34:59.113  3788  3788 I JarvisLive: step 1: scroll down
+12-26 15:34:59.117  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 1 ms ago
+12-26 15:34:59.996  3788  3788 I JarvisLive: look: 9 ms, 23 things
+12-26 15:35:00.452  3788  3788 I JarvisLive: step 2: scroll down
+12-26 15:35:00.469  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 11 ms ago
+12-26 15:35:01.261  3788  3788 I JarvisLive: look: 11 ms, 23 things
+12-26 15:35:01.327  3788  3788 I JarvisLive: step 3: scroll down
+12-26 15:35:01.365  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 7 ms ago
+12-26 15:35:02.240  3788  3788 I JarvisLive: look: 12 ms, 23 things
+12-26 15:35:02.304  3788  3788 I JarvisLive: reflex Pause
+12-26 15:35:02.346  3788  3788 I JarvisLive: step 4: scroll down
+12-26 15:35:02.347  3788  3788 I JarvisLive: first step 43 ms after the words
+12-26 15:35:02.378  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 2 ms ago
+12-26 15:35:06.045  3788  3788 I JarvisLive: screen access is back, going on
+12-26 15:35:06.761  3788  3788 I JarvisLive: panel: Aa at 207 55
+12-26 15:35:06.926  3788  3788 I JarvisLive: reflex Resume
+12-26 15:35:06.984  3788  3788 I JarvisLive: look: 9 ms, 23 things
+12-26 15:35:07.492  3788  3788 I JarvisLive: step 5: scroll down
+12-26 15:35:07.492  3788  3788 I JarvisLive: first step 567 ms after the words
+12-26 15:35:07.495  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 0 ms ago
+12-26 15:35:07.514  3788  3788 I JarvisLive: panel: Aa at 141 55
+12-26 15:35:08.376  3788  3788 I JarvisLive: look: 13 ms, 23 things
+12-26 15:35:08.383  3788  3788 I JarvisLive: step 6: scroll down
+12-26 15:35:08.411  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 2 ms ago
+12-26 15:35:09.293  3788  3788 I JarvisLive: look: 19 ms, 23 things
+12-26 15:35:09.328  3788  3788 I JarvisLive: step 7: scroll down
+12-26 15:35:09.359  3788  3788 I JarvisLive: touch: mine, flags 2048, tool 0, 0 ms ago
+12-26 15:35:10.227  3788  3788 I JarvisLive: look: 9 ms, 23 things
+12-26 15:35:10.228  3788  3788 I JarvisLive: end: Failed: I couldn't finish that: the screen stopped changing.
+12-26 15:35:10.228  3788  3788 I JarvisLive: looked 8 times in 96 ms, acted for 6846 ms, 0 steps ahead, 0 by the words, between steps 101 466 78 118 4254 20 55
+12-26 15:35:10.297  3788  3788 I JarvisLive: panel: Talk at 209 55
+12-26 15:35:10.473  3788  3788 I JarvisLive: reflex Stop
+12-26 15:35:12.778  3788  3788 I JarvisLive: reflex Recap
+12-26 15:35:18.383  3788  3788 I JarvisLive: reflex Do
+12-26 15:35:19.666  3788  3788 I JarvisLive: panel: Talk at 209 55
+12-26 15:35:20.801  3788  3788 I JarvisLive: reflex EndSession
+12-26 15:35:20.802  3788  3788 I JarvisLive: session end
