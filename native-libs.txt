@@ -1,0 +1,13 @@
+  5935696  1981-01-01 01:01   lib/arm64-v8a/libLiteRt.so
+  3415408  1981-01-01 01:01   lib/arm64-v8a/libLiteRtClGlAccelerator.so
+    10096  1981-01-01 01:01   lib/arm64-v8a/libandroidx.graphics.path.so
+  1423696  1981-01-01 01:01   lib/arm64-v8a/libc++_shared.so
+    29008  1981-01-01 01:01   lib/arm64-v8a/libimage_processing_util_jni.so
+  6151392  1981-01-01 01:01   lib/arm64-v8a/libjarvis_llm.so
+   220808  1981-01-01 01:01   lib/arm64-v8a/liblitert_jni.so
+ 12752472  1981-01-01 01:01   lib/arm64-v8a/libmediapipe_tasks_jni.so
+ 17571152  1981-01-01 01:01   lib/arm64-v8a/libonnxruntime.so
+    82056  1981-01-01 01:01   lib/arm64-v8a/libonnxruntime4j_jni.so
+  4795720  1981-01-01 01:01   lib/arm64-v8a/libsherpa-onnx-jni.so
+ 22254480  1981-01-01 01:01   lib/arm64-v8a/libsherpa-ort.so
+     4832  1981-01-01 01:01   lib/arm64-v8a/libsurface_util_jni.so
