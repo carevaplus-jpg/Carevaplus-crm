@@ -335,6 +335,8 @@ class Engine(private val context: Context) {
     /** 0.5.0: live view of the wake word for Settings › Test "Hey Jarvis". */
     val wakeDebug = MutableStateFlow(WakeDebug())
     @Volatile private var ackSpeaking = false
+    /** When the speech service last sent word, and the watch on it. */
+    @Volatile private var earAt = 0L; private var earWatch: Job? = null
     private var quietListen = false
 
     @Volatile var activityVisible = false
@@ -368,9 +370,10 @@ class Engine(private val context: Context) {
         // 0.8.0: open the line to the brain while the owner is still talking.
         scope.launch(Dispatchers.IO) { runCatching { brain.warm() } }
         val hears = object : Listener.Callback {
-            override fun onReady() { android.util.Log.i("JarvisTalk", "hearing") }
-            override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
+            override fun onReady() { earAt = android.os.SystemClock.elapsedRealtime(); android.util.Log.i("JarvisTalk", "hearing") }
+            override fun onLevel(level: Float) { earAt = android.os.SystemClock.elapsedRealtime(); _state.update { it.copy(level = level) } }
             override fun onPartial(text: String) {
+                earAt = android.os.SystemClock.elapsedRealtime()
                 _state.update { it.copy(heard = text) }
                 if (liveSessionOn && live == null) {
                     sessionBar()
@@ -407,6 +410,18 @@ class Engine(private val context: Context) {
         }
         if (testDeaf > 0) { testDeaf--; hears.onError("", android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS); return }
         listener.start(s.listenLanguage, s.preferOnDeviceListening, hears)
+        // 4.0.1: while the phone's speech service is alive it sends word many times a second. When it has gone quiet altogether
+        // it won't answer any more, so JARVIS stops waiting for it instead of listening for ever.
+        earAt = android.os.SystemClock.elapsedRealtime(); earWatch?.cancel()
+        earWatch = scope.launch {
+            while (_state.value.phase == Phase.Listening) {
+                delay(1_000)
+                if (_state.value.phase == Phase.Listening && android.os.SystemClock.elapsedRealtime() - earAt > 12_000) {
+                    android.util.Log.w("JarvisTalk", "the speech service went quiet"); listener.stop()
+                    hears.onError("I didn't catch that.", android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT); break
+                }
+            }
+        }
     }
 
     /** What the talk button and the orb do: the morning briefing first if it's due, otherwise listen. */
