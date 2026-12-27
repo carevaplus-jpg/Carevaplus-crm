@@ -408,6 +408,8 @@ class LiveAgent(
     /** 4.1.0: a quick look at the screen as it is this moment. With it, the job goes on as soon as the next thing can be pressed. */
     private val glance: (suspend () -> ScreenView)? = null,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
+    /** 4.1.0: when something on the screen last changed, by [clock]. */
+    private val moved: (() -> Long)? = null,
 ) {
     /** The owner's words, when they say more than the job line. */
     private fun words(goal: String) = owner.trim().take(400).takeIf { it.length >= 12 && !it.equals(goal.trim(), true) }.orEmpty()
@@ -468,7 +470,7 @@ class LiveAgent(
             val first = AgentStep.OpenApp(opening); onStep(1, first.short())
             val result = runCatching { act(first, planned) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; "That didn't work: ${it.message}" }
             history += "${first.short()} -> $result"; steps += "${first.short()}: $result"
-            if (Chain.failed(result)) plain?.leave() else { plain?.opened(opening); if (glance != null && !pictures) fresh = Ready.wait(first, planned, plain?.let { p -> p::aim }?.takeIf { plain.aims }, glance, clock, { stopped || handAt != 0L }) }
+            if (Chain.failed(result)) plain?.leave() else { plain?.opened(opening); if (glance != null && !pictures) fresh = Ready.wait(first, planned, plain?.let { p -> p::aim }?.takeIf { plain.aims }, glance, clock, { stopped || handAt != 0L }, moved = moved) }
         }
         var hidden = 0
         while (n < limit) {
@@ -604,7 +606,7 @@ class LiveAgent(
                     plain != null && plain.aims -> plain::aim
                     else -> null
                 }
-                fresh = Ready.wait(move.step, view, aim, glance, clock, { stopped || paused || handAt != 0L || notes.isNotEmpty() })
+                fresh = Ready.wait(move.step, view, aim, glance, clock, { stopped || paused || handAt != 0L || notes.isNotEmpty() }, moved = moved)
             }
         }
         return AgentOutcome.Failed("it took more than $limit steps", limit)

@@ -24,6 +24,19 @@ class ReadyTest {
         assertEquals("Screen timeout", v.nodes[0].label); assertTrue(currentTime < 300, "took $currentTime")
     }
 
+    @Test fun `on a slow phone that says nothing has moved, one look is enough`() = runTest {
+        // A look takes half a second here. The page came at 300 ms, and nothing has moved since.
+        var looks = 0; val moved = { if (currentTime >= 300) 300L else 0L }
+        val v = Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Screen timeout") }, { looks++; val now = if (currentTime < 300) home else page("Screen timeout"); delay(500); now }, { currentTime }, moved = moved)
+        assertEquals("Screen timeout", v.nodes[0].label); assertEquals(2, looks); assertTrue(currentTime < 1_150, "took $currentTime")
+        // Without word from the phone it has to see for itself.
+        looks = 0; val from = currentTime
+        Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Screen timeout") }, { looks++; delay(500); page("Screen timeout") }, { currentTime }); assertEquals(2, looks); assertTrue(currentTime - from > 1_000)
+        // A page that has moved while it was read is read again.
+        looks = 0; val at = currentTime
+        Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Send") }, { looks++; val top = if (currentTime < at + 400) 900 else 400; delay(300); ScreenView("a", listOf(b(1, "Send", top = top))) }, { currentTime }, moved = { if (currentTime >= at + 400) at + 400 else currentTime }).let { assertEquals(400, it.nodes[0].top) }
+    }
+
     @Test fun `something still sliding in isn't pressed`() = runTest {
         val v = Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Send") }, { ScreenView("a", listOf(b(1, "Send", top = (900 - currentTime).toInt().coerceAtLeast(400)))) }, { currentTime })
         assertEquals(400, v.nodes[0].top); assertTrue(currentTime in 500..650, "took $currentTime")

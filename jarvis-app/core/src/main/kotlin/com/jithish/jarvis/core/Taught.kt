@@ -315,6 +315,7 @@ class Replay(
     /** 4.1.0: one quick look, without waiting for a page that's still empty. */
     private val glance: suspend () -> ScreenView = observe,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
+    private val moved: (() -> Long)? = null,
 ) {
     @Volatile private var stopped = false
     fun stop() { stopped = true }
@@ -359,7 +360,7 @@ class Replay(
 /** 4.1.0: goes on the moment the next step's button is there and stands still, not when the whole page has gone quiet. */
     private suspend fun ready(step: AgentStep, before: ScreenView, at: Int, /** The page may already have come. */ there: Boolean = false) {
         val mark = job.steps.getOrNull(at + 1)?.takeIf { it.act in setOf("tap", "type", "hold") }?.mark; val (w, h) = size()
-        Ready.wait(step, if (there) ScreenView("", emptyList()) else before, mark?.let { m -> { v -> Finder.find(m, v, w, h) } }, glance, clock, { stopped })
+        Ready.wait(step, if (there) ScreenView("", emptyList()) else before, mark?.let { m -> { v -> Finder.find(m, v, w, h) } }, glance, clock, { stopped }, moved = moved)
     }
 
     /** Whether the screen is any different from [before]; a slow page gets a moment. */
