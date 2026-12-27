@@ -1,0 +1,52 @@
+--------- beginning of main
+         1798415182.551  5025  5025 I LabTap  : down
+         1798415184.006  4857  4857 E SpeechRecognizer: not connected to the recognition service
+         1798415184.648  5062  5062 I Ear     : start, silence 900, 6 words
+         1798415186.527  5062  5062 I Ear     : last word
+         1798415187.634  5062  5062 I Ear     : results
+         1798415188.055  5062  5062 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798415189.010  4857  4857 E SpeechRecognizer: not connected to the recognition service
+         1798415191.350  4857  5236 I JarvisVoice: cloud voice first sound in 372 ms
+         1798415192.861  4857  5236 I JarvisVoice: cloud voice first sound in 1430 ms
+== what is the capital of France
+--------- beginning of main
+         1798415201.429  5528  5528 I LabTap  : down
+         1798415203.531  5305  5305 E SpeechRecognizer: not connected to the recognition service
+         1798415203.773  5062  5062 I Ear     : start, silence 900, 4 words
+         1798415205.115  5062  5062 I Ear     : last word
+         1798415206.197  5062  5062 I Ear     : results
+         1798415206.384  5062  5062 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798415207.686  5305  5305 E SpeechRecognizer: not connected to the recognition service
+         1798415210.336  5305  5871 I JarvisVoice: cloud voice first sound in 314 ms
+== turn on the torch
+--------- beginning of main
+         1798415219.772  6165  6165 I LabTap  : down
+         1798415221.935  5987  5987 E SpeechRecognizer: not connected to the recognition service
+         1798415222.123  5062  5062 I Ear     : start, silence 900, 8 words
+         1798415224.508  5062  5062 I Ear     : last word
+         1798415225.586  5062  5062 I Ear     : results
+         1798415225.719  5062  5062 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798415226.550  5987  5987 E SpeechRecognizer: not connected to the recognition service
+         1798415228.210  5987  6299 I JarvisVoice: cloud voice first sound in 298 ms
+         1798415229.591  5987  6299 I JarvisVoice: cloud voice first sound in 1240 ms
+== why is the sky blue in the morning
+--------- beginning of main
+         1798415237.258  6453  6453 I LabTap  : down
+         1798415239.011  6338  6338 E SpeechRecognizer: not connected to the recognition service
+         1798415239.201  5062  5062 I Ear     : start, silence 900, 5 words
+         1798415240.804  5062  5062 I Ear     : last word
+         1798415241.883  5062  5062 I Ear     : results
+         1798415243.515  6338  6338 E SpeechRecognizer: not connected to the recognition service
+         1798415245.155  6338  6556 I JarvisVoice: cloud voice first sound in 359 ms
+         1798415246.614  6338  6556 I JarvisVoice: cloud voice first sound in 1419 ms
+== who wrote the epic Silappathikaram
+--------- beginning of main
+         1798415254.270  6693  6693 I LabTap  : down
+         1798415255.850  6600  6600 E SpeechRecognizer: not connected to the recognition service
+         1798415256.008  5062  5062 I Ear     : start, silence 900, 4 words
+         1798415257.349  5062  5062 I Ear     : last word
+         1798415258.429  5062  5062 I Ear     : results
+         1798415258.613  5062  5062 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798415259.702  6600  6600 E SpeechRecognizer: not connected to the recognition service
+         1798415262.021  6600  6815 I JarvisVoice: cloud voice first sound in 297 ms
+== turn off the torch
