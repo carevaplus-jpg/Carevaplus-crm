@@ -58,6 +58,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -107,7 +108,8 @@ fun HomeDeck(
         val radius = min(wide.value * 0.205f, tall.value * (if (short) 0.095f else 0.112f)); val at = if (short) 0.32f else 0.355f
         val room by androidx.compose.animation.animateColorAsState(v.tint, tween(600), label = "room")
         SlowLight { t -> roomGlow(t, room, 0.8f); stillFloor(room, Offset(size.width / 2, size.height * at), radius.dp.toPx() * 1.12f, 0.3f) }
-        Canvas(Modifier.fillMaxSize()) {
+        // On a layer of its own, so a new picture of the core doesn't have the whole page put down again.
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             val t = clock.value; val p = pose(); val c = Offset(size.width / 2, size.height * at); val r = radius.dp.toPx()
             motes(t, p.tint); movingFloor(t, p.tint, c, r * 1.12f, p.energy); holoCore(model, eye, t, p, c, r, detail = true)
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99020409), Color(0xD9020409)), size.height * 0.60f, size.height), Offset(0f, size.height * 0.60f), Size(size.width, size.height * 0.40f))
@@ -216,7 +218,7 @@ fun StudioDeck(f: StudioFace, a: StudioActs, inset: Modifier, thumb: @Composable
     val clock = frameClock(calm = f.busy == null); val holo = Color(0xFF52FFC8)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF02060A))) {
         val short = maxHeight < 660.dp; val showing = f.kind != null && f.busy == null && f.problem == null
-        Canvas(Modifier.fillMaxSize()) { val c = Offset(size.width / 2, size.height * 0.42f); roomLight(clock.value, holo, 0.6f); if (!f.walking) holoFloor(clock.value, holo, c, size.width * 0.27f, if (f.busy != null) 0.8f else 0.2f) }
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) { val c = Offset(size.width / 2, size.height * 0.42f); roomLight(clock.value, holo, 0.6f); if (!f.walking) holoFloor(clock.value, holo, c, size.width * 0.27f, if (f.busy != null) 0.8f else 0.2f) }
         if (showing) stage()
         Column(Modifier.fillMaxSize().then(inset).padding(horizontal = 18.dp)) {
             HoloTop(if (showing) f.name else "3D studio", if (showing) f.about else "Pictures into solid 3D", a.close, tint = holo) {
@@ -240,7 +242,7 @@ fun StudioDeck(f: StudioFace, a: StudioActs, inset: Modifier, thumb: @Composable
 private fun ColumnScope.StudioBusy(f: StudioFace, holo: Color) {
     Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         val clock = frameClock(); val p by animateFloatAsState(f.progress, tween(500), label = "p")
-        Canvas(Modifier.size(210.dp)) { cubeOfLight(clock.value, p, holo) }
+        Canvas(Modifier.size(210.dp).graphicsLayer()) { cubeOfLight(clock.value, p, holo) }
         Spacer(Modifier.height(26.dp)); Text(f.busy.orEmpty(), color = J.text, fontSize = 20.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp)); Box(Modifier.width(210.dp).height(3.dp).background(Color.White.copy(alpha = 0.12f), CircleShape)) { Box(Modifier.fillMaxWidth(p.coerceIn(0.02f, 1f)).fillMaxHeight().background(holo, CircleShape)) }
         Spacer(Modifier.height(80.dp))
@@ -274,7 +276,7 @@ private fun ColumnScope.StudioTrouble(f: StudioFace, a: StudioActs, holo: Color)
 private fun ColumnScope.StudioDoor(f: StudioFace, a: StudioActs, thumb: @Composable (String, Modifier) -> Unit, holo: Color, short: Boolean) {
     val clock = frameClock(calm = true)
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(if (short) 150.dp else 230.dp)) { cubeOfLight(clock.value, 0.62f + 0.2f * sin(clock.value * 0.5f), holo) }
+        Canvas(Modifier.size(if (short) 150.dp else 230.dp).graphicsLayer()) { cubeOfLight(clock.value, 0.62f + 0.2f * sin(clock.value * 0.5f), holo) }
         Text("Turn a picture into 3D", color = J.text, fontSize = 24.sp, fontWeight = FontWeight.Light); Spacer(Modifier.height(6.dp))
         Text("A photo, a floor plan or a logo. It works on the phone, with no internet.", color = J.text2, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 12.dp))
         Spacer(Modifier.height(20.dp)); HoloButton("Choose a picture", Modifier.fillMaxWidth(), holo, icon = JIcons.Picture, onClick = a.pick)

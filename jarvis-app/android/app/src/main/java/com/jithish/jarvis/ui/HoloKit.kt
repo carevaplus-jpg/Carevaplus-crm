@@ -94,7 +94,7 @@ fun LiveCore(mood: HoloMood, level: Float, tint: Color, size: Dp, modifier: Modi
     val clock = frameClock(calm = mood == HoloMood.Calm)
     val model = remember(points) { HoloModel(points, plates = true) }; val eye = remember { Eye() }
     val now = androidx.compose.runtime.rememberUpdatedState(level); val pose = livePose(mood, { now.value }, tint)
-    Canvas(modifier.size(size)) {
+    Canvas(modifier.size(size).graphicsLayer()) {
         val c = center; val r = this.size.minDimension * (if (room) 0.20f else 0.205f)
         holoCore(model, eye, clock.value, pose(), c, r, detail = true)
     }
@@ -118,7 +118,7 @@ fun HoloRoom(tint: Color, modifier: Modifier = Modifier, quiet: Boolean = true, 
     val clock = frameClock(calm = true); val color by animateColorAsState(tint, tween(900), label = "room")
     Box(modifier.fillMaxSize().background(Color(0xFF020409))) {
         SlowLight { roomGlow(it, color, if (quiet) 0.55f else 1f) }
-        Canvas(Modifier.fillMaxSize()) { motes(clock.value, color) }
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) { motes(clock.value, color) }
         content()
     }
 }
@@ -255,7 +255,7 @@ fun HoloDock(left: List<DockItem>, right: List<DockItem>, talking: Boolean, tint
 fun HoloRing(progress: Float, tint: Color, size: Dp, spinning: Boolean, modifier: Modifier = Modifier, middle: @Composable () -> Unit = {}) {
     val p by animateFloatAsState(progress.coerceIn(0f, 1f), tween(700, easing = FastOutSlowInEasing), label = "ring"); val clock = if (spinning) frameClock() else null
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.fillMaxSize()) {
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
             val r = this.size.minDimension / 2; val w = (r * 0.085f).coerceAtLeast(2f)
             for (k in 0 until 60) { val a = k / 60f * TAU - TAU / 4; val on = k / 60f < p; val o = Offset(cos(a), sin(a)); drawLine((if (on) tint else Color.White).copy(alpha = if (on) 0.95f else 0.14f), center + o * (r * 0.80f), center + o * (r * 0.95f), w * 0.55f, StrokeCap.Round) }
             clock?.let { val t = it.value; drawArc(tint.copy(alpha = 0.8f), t * 110f, 60f, false, Offset(r * 0.32f, r * 0.32f), Size(r * 1.36f, r * 1.36f), style = Stroke(w * 0.45f, cap = StrokeCap.Round)); drawArc(tint.copy(alpha = 0.4f), -t * 70f, 90f, false, Offset(r * 0.32f, r * 0.32f), Size(r * 1.36f, r * 1.36f), style = Stroke(w * 0.3f, cap = StrokeCap.Round)) }
