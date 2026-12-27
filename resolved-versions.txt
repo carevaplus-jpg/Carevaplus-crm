@@ -1,0 +1,7 @@
+     \--- com.google.mediapipe:tasks-core:1.5.0
++--- androidx.camera:camera-core:1.4.2
+\--- com.google.mediapipe:tasks-vision:1.5.0
+|    +--- androidx.camera:camera-core:1.4.2 (*)
+|    +--- androidx.camera:camera-core:1.4.2 (c)
+|    |    +--- androidx.camera:camera-core:1.4.2 (*)
+|    |    +--- androidx.camera:camera-core:1.4.2 (c)
