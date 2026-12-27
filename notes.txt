@@ -1,0 +1,13 @@
+first place: 726 877 1088 1330 
+after the drag: 230 518 592 971 
+top left: -6 19 356 472
+bigger after 2 looks: -31 13 440 602
+12-27 20:01:24.022  3971  3971 I JarvisPerson: stepped aside
+turned: 964 245 1435 834 
+back up: 304 905 775 1494 
+--------- beginning of main
+12-27 20:03:05.673  3971  6461 I JarvisUpdate: You have the newest JARVIS, version 4.0.1.
+12-27 20:03:17.336  3971  7404 I JarvisPerson: 3 a second, 70 ms each, 248x309, Calm
+12-27 20:03:29.068  3971  7709 I JarvisPerson: 0 a second, 707 ms each, 188x235, Calm
+12-27 20:03:39.078  3971  7709 I JarvisPerson: 0 a second, 18 ms each, 188x235, Calm
+drawn with the screen off: 0 then 0
