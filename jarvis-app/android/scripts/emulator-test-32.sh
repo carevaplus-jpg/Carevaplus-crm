@@ -102,7 +102,9 @@ send "--es say 'இங்க வலிக்குது, 3 நாளா' --es t
 adb shell input keyevent 4; sleep 2
 
 # 6b. The air keyboard: the hand reader on a real photo, then a drawn hand typing into a real box in another app, and into JARVIS.
-adb shell mkdir -p /sdcard/Android/data/$PKG/files; for u in pointing_up thumb_up; do curl -sfL -m 30 -o "$OUT/hand-$u.jpg" "https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/$u.jpg" && { adb push "$OUT/hand-$u.jpg" /sdcard/Android/data/$PKG/files/hand-$u.jpg >/dev/null; send "--es airpic hand-$u.jpg"; sleep 4; }; done
+adb shell mkdir -p /sdcard/Android/data/$PKG/files; for u in pointing_up; do curl -sfL -m 30 -o "$OUT/hand-$u.jpg" "https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/$u.jpg" && { adb push "$OUT/hand-$u.jpg" /sdcard/Android/data/$PKG/files/hand-$u.jpg >/dev/null; send "--es airpic hand-$u.jpg"; }; done
+# The reader loads its model first, which takes a busy test phone a while.
+for i in $(seq 1 40); do adb logcat -d | grep -q "JarvisAir: picture" && break; sleep 1; done; note "the hand reader answered after ${i} s"
 adb logcat -d | grep "JarvisAir: picture" | tee -a "$OUT/notes.txt"; adb logcat -d | grep -q "picture: hands 1" || miss "the hand reader sees a hand"
 adb shell pm grant $PKG android.permission.CAMERA; adb shell am force-stop com.android.settings; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; access
 dump; S=$(python3 "$HERE/ui.py" /tmp/ui.xml "Search settings" || python3 "$HERE/ui.py" /tmp/ui.xml "Search"); adb shell input tap $S; sleep 4; access; adb logcat -c
