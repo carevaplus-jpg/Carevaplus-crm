@@ -47,7 +47,8 @@ access() { adb shell settings put secure enabled_accessibility_services $PKG/$PK
 access; send "--es planbase $M"
 # The plan's sign-in, as in the test for 3.2, so there's a brain.
 tap "content-desc:Connections"; sleep 3; find_tap "ChatGPT"; sleep 2; find_tap "Continue with ChatGPT"
-for i in 1 2 3 4 5 6; do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 2; break; }; done; done
+# A test phone that has only just started can take most of a minute to bring Chrome's first page.
+for i in $(seq 1 14); do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; [ $i = 12 ] && shot 05-browser; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 2; break; }; done; done
 wait_log "plan sign-in: true" 30; sleep 2
 chat() { adb shell am start -a android.intent.action.VIEW -d "$M/chat?$1" com.android.chrome >/dev/null; sleep 7; dump; cp /tmp/ui.xml "$OUT/chat.xml"; grep -q "start at six" /tmp/ui.xml || { for w in "Use without an account" "Accept & continue" "No thanks" "Not now" "Got it"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 3; }; done; }; access; clear; }
 

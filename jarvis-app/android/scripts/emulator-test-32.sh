@@ -62,7 +62,7 @@ send "--es planbase $M"; send "--es elevenbase $M/v1/mcp"; sleep 1
 # 1. Continue with ChatGPT, in the browser and back.
 tap "content-desc:Connections"; sleep 3; shot 02-connections; for a in Calendar ChatGPT Claude Gemini; do expect "$a"; done
 find_tap "ChatGPT"; sleep 2; shot 03-chatgpt-card; expect "terms for using your plan"
-find_tap "Continue with ChatGPT"; for i in 1 2 3 4 5 6; do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && [ "$w" != JARVIS ] && { adb shell input tap $q; sleep 2; dump; }; done; done; shot 04-browser
+find_tap "Continue with ChatGPT"; for i in $(seq 1 14); do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && [ "$w" != JARVIS ] && { adb shell input tap $q; sleep 2; dump; }; done; done; shot 04-browser
 wait_file "authorize client=dynamic_agent_client name=JARVIS" "$OUT/openai.txt" 20; wait_file "token authorization_code app_test1" "$OUT/openai.txt" 25; wait_log "plan sign-in: true" 20
 sleep 3; for i in 1 2 3; do dump; grep -q "using your ChatGPT plan" /tmp/ui.xml && break; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3; done; shot 05-signed-in; expect "You.re using your ChatGPT plan"; find_tap "Got it"; sleep 1; expect "Using ChatGPT plan"; down; shot 06-plan-card; expect "Manage usage"; expect "of 500 you allow"
 home; ask "tell me something nice about the sea"; wait_file "plan model=" "$OUT/openai.txt" 30; said "through your ChatGPT plan"; shot 07-answer
