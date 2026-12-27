@@ -109,6 +109,19 @@ internal class HoloPose(
     val voice: Float = 0f, val listen: Float = 0f, val think: Float = 0f, val speak: Float = 0f,
 )
 
+/**
+ * How long one picture of the page takes when each is asked for right after the last. A phone that needs far longer than
+ * the eye notices (an old one, or a hot one) gets a breath between two pictures, so that words, taps and answers aren't
+ * kept waiting behind the drawing. On an ordinary phone this never comes into it.
+ */
+internal object Breath {
+    private var each = 16f; private var turn = 0
+    /** Milliseconds to leave free before the next picture; 0 on a phone that keeps up. Every ninth is timed anew, to see whether it does again. */
+    fun rest(): Long = if (each < HEAVY || ++turn % 9 == 0) 0L else each.toLong().coerceIn(40, 160)
+    fun took(ms: Float) { each += (ms.coerceAtMost(400f) - each) * 0.25f }
+    private const val HEAVY = 48f
+}
+
 /** Seconds since this first drew, moving with the screen's own frames. */
 @Composable
 internal fun frameClock(calm: Boolean = false): State<Float> {
@@ -118,8 +131,10 @@ internal fun frameClock(calm: Boolean = false): State<Float> {
     // which saves battery; in between nothing wakes up for it.
     LaunchedEffect(Unit) { var t0 = 0L; var calmFrom = -1f; while (true) {
         val gap = if (!slow) { calmFrom = -1f; 0f } else { if (calmFrom < 0) calmFrom = t.floatValue; if (t.floatValue - calmFrom < 15f) 0.0140f else 0.030f }
-        if (gap > 0.02f) kotlinx.coroutines.delay(22)
+        val rest = Breath.rest(); if (rest > 0) kotlinx.coroutines.delay(rest) else if (gap > 0.02f) kotlinx.coroutines.delay(22)
+        val asked = System.nanoTime()
         withFrameNanos { n -> if (t0 == 0L) t0 = n; val now = (n - t0) / 1_000_000_000f; if (now - t.floatValue >= gap) t.floatValue = now }
+        if (rest == 0L && gap < 0.02f) Breath.took((System.nanoTime() - asked) / 1_000_000f)
     } }
     return t
 }
