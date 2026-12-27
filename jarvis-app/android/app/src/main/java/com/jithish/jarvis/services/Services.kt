@@ -107,6 +107,7 @@ class WakeService : Service() {
         }
         engine.wakeDebug.value = WakeDebug(running = true, threshold = engine.settings.value.wakeThreshold)
         android.util.Log.i("JarvisWake", "listening for Hey Jarvis")
+        val ear = com.jithish.jarvis.core.WakeEar(detector)
         var silent = 0L
         var peak = 0f
         var lastShown = 0L
@@ -137,7 +138,7 @@ class WakeService : Service() {
                 if (engine.wakePaused) {
                     close()
                     engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = false, level = 0f)
-                    detector.reset()
+                    ear.reset()
                     delay(250); continue
                 }
                 if (reopen) { reopen = false; close(); silent = 0; triedThisRound = 0 }
@@ -200,13 +201,13 @@ class WakeService : Service() {
                 if (engine.settings.value.clapWake && claps.feed(buffer, n)) {
                     android.util.Log.i("JarvisClap", "heard a double clap")
                     close()
-                    detector.reset(); claps.reset()
+                    ear.reset(); claps.reset()
                     ringPos = 0; ringFull = false
                     withContext(Dispatchers.Main) { engine.onWake(null) }
                     delay(600)
                     continue
                 }
-                val score = detector.process(buffer, n) ?: continue
+                val score = ear.process(buffer, n) ?: continue
                 peak = maxOf(score, peak * 0.97f)
                 val nowMs = android.os.SystemClock.elapsedRealtime()
                 if (nowMs - lastShown > 120) {
@@ -221,7 +222,7 @@ class WakeService : Service() {
                     android.util.Log.i("JarvisWake", "heard Hey Jarvis (score $score)")
                     engine.wakeDebug.value = engine.wakeDebug.value.copy(heardAt = System.currentTimeMillis(), peak = maxOf(peak, score))
                     close()
-                    detector.reset()
+                    ear.reset()
                     val heard = clip()
                     ringPos = 0; ringFull = false
                     withContext(Dispatchers.Main) { engine.onWake(heard) }
@@ -250,7 +251,7 @@ class WakeService : Service() {
             @Suppress("MissingPermission")
             val r = AudioRecord(
                 input.source, OpenWakeWord.SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, OpenWakeWord.CHUNK * 4),
+                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, OpenWakeWord.CHUNK * 2 * 16), // over a second, so nothing is lost while the ear catches up
             )
             if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); null } else {
                 // Helps hear "Hey Jarvis" over JARVIS's own voice on phones that support it.
