@@ -1,0 +1,2 @@
+new starts: 10 in front, 0 not; held up at worst (ms): 4683 3633 4966 4033 4316 3550 3883 2966 3283 3016
+old starts: 8 in front, 2 not; held up at worst (ms): 2750 2933 3050 2583 2733 3000 2933 2683 2466 2433

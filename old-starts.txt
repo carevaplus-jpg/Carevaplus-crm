@@ -1,0 +1,10 @@
+== old 3:   ResumedActivity: ActivityRecord{ef30911 u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStart t21}
+Starting: Intent { cmp=com.jithish.jarvis/.ui.MainActivity }
+pid 8260
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-27 15:22:24.674
+== old 10:   ResumedActivity: ActivityRecord{42f3bba u0 com.google.android.packageinstaller/com.android.packageinstaller.InstallStart t30}
+Starting: Intent { cmp=com.jithish.jarvis/.ui.MainActivity }
+pid 9493
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 2026-12-27 15:24:23.630
