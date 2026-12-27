@@ -358,7 +358,7 @@ class Engine(private val context: Context) {
         if (!listener.available) { notice("This phone has no speech recognizer. Install or update the Google app."); return }
         cancelTurn()
         speaker.stop()
-        quietListen = quiet; earTries = 0
+        quietListen = quiet; earTries = 0; val turn = ++earTurn
         _state.update { it.copy(phase = Phase.Listening, heard = "", reply = if (quiet) it.reply else "", status = "Listening", level = 0f, notice = null) }
         // The wake word may still hold the microphone for a moment; it lets go as soon as it sees us listening.
         // 4.0.1: from behind another app, Android first has to be told that a talk is going on.
@@ -366,7 +366,7 @@ class Engine(private val context: Context) {
             var waited = 0
             while (wakeMicOpen && waited < 600) { delay(40); waited += 40 }
             ear()
-            if (_state.value.phase == Phase.Listening) beginRecognizer()
+            if (_state.value.phase == Phase.Listening && turn == earTurn) beginRecognizer()
         } else beginRecognizer()
     }
 
@@ -403,8 +403,9 @@ class Engine(private val context: Context) {
                 if (overTalk.value && !liveSessionOn && !activityVisible && !voiceScreenVisible && code in NO_EAR) {
                     android.util.Log.i("JarvisTalk", "no microphone (code $code), try ${earTries + 1}")
                     if (earTries++ == 0) {
+                        val turn = earTurn
                         scope.launch { delay(if (code == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY) 400 else 60); ear(again = code != android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY)
-                            if (_state.value.phase == Phase.Listening) beginRecognizer() }
+                            if (_state.value.phase == Phase.Listening && turn == earTurn) beginRecognizer() }
                         return
                     }
                     _state.update { it.copy(phase = Phase.Idle, status = if (quietListen) "" else DEAF, level = 0f) }
@@ -1152,6 +1153,8 @@ class Engine(private val context: Context) {
     /** A talk is going on over another app: the answer card is up, and stays until it has been quiet for a while. */
     private val overTalk = MutableStateFlow(false)
     @Volatile private var cardUntil = 0L
+    /** Counts the times the owner was listened to, so a second try never lands in a later talk. */
+    private var earTurn = 0
     private var earTries = 0; @Volatile private var saidAt = 0L
     /** For the emulator test: how many times Android is to refuse the microphone. */
     @Volatile var testDeaf = 0
@@ -1443,7 +1446,7 @@ class Engine(private val context: Context) {
         fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null, onWords = { submitTyped(it) }, onWriting = { on -> if (on) live?.pause() else live?.resume() }) }
         // The app the owner named, unless it's the one in front already.
         val opener = (com.jithish.jarvis.core.HeadStart.app(lastSaid, actions::named) ?: com.jithish.jarvis.core.HeadStart.app(job, actions::named))
-            ?.takeIf { name -> val front = eyesNow()?.frontApp(); front == null || front != (if (name.equals("settings", true)) "com.android.settings" else actions.appPackage(name)) }
+            ?.takeIf { name -> val front = eyesNow()?.frontApp(); front == null || com.jithish.jarvis.core.SettingsPages.of(name) != null || front != (if (name.equals("settings", true)) "com.android.settings" else actions.appPackage(name)) }
         /** How long it was between one step's end and the next one's start. */
         val gaps = mutableListOf<Long>(); var doneAt = 0L
         /** Looking (ms, times) and acting (ms), so a slow job can be told from a slow brain. */
@@ -1505,7 +1508,7 @@ class Engine(private val context: Context) {
             },
             onHand = { on -> android.util.Log.i("JarvisLive", if (on) "yours" else "mine again"); if (on) bar("Yours. I'll go on when you let go."); if (settings.value.workLight) eyesNow()?.stage?.yours(on) },
             onNext = { t -> eyesNow()?.let { e -> e.panel.next(t); if (t.isEmpty() && settings.value.workLight) e.stage.say("Thinking", busy = true) } },
-            plain = plain?.let { p -> com.jithish.jarvis.core.PlainJob(p) { name, pkg -> if (name.equals("settings", true)) pkg == "com.android.settings" else actions.appPackage(name)?.let { it == pkg } } },
+            plain = plain?.let { p -> com.jithish.jarvis.core.PlainJob(p) { name, pkg -> if (name.equals("settings", true)) pkg == "com.android.settings" else if (com.jithish.jarvis.core.SettingsPages.of(name) != null) null /* Which of its pages is in front can't be told from the app. */ else actions.appPackage(name)?.let { it == pkg } } },
             addressAs = who,
             maxSteps = s.liveMaxSteps.coerceIn(5, 90),
             pictures = astra != null,

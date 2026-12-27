@@ -34,12 +34,16 @@ if [ "$MODE" = tv ]; then
   # OK pressed: this test TV has no microphone, so it must say so and not hang.
   adb shell pm grant $TV android.permission.RECORD_AUDIO; adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3; shot 05-ok-pressed
   wait $DRIVE; grep -q "driver: done" "$OUT/driver.txt" || miss "the stand-in phone's whole round"; sleep 2; shot 06-phone-gone; expect "out of reach"; wait $FILM; adb pull /sdcard/film.mp4 "$OUT/film.mp4" >/dev/null 2>&1
+  # While it listens, the first Back only ends the listening.
+  look; grep -q "m listening" /tmp/ui.xml && { adb shell input keyevent KEYCODE_BACK; sleep 2; look; grep -q "m listening" /tmp/ui.xml && miss "Back ends the listening"; echo "Back ended the listening first" >> "$OUT/test.txt"; }
   adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$TV" && miss "Back closes it"
 else
   B=http://127.0.0.1:8036; python3 "$HERE/mock-brains.py" 8036 > "$OUT/brains.txt" 2>&1 & BRAINS=$!; python3 "$HERE/mock-business.py" 8031 > "$OUT/business.txt" 2>&1 & BIZ=$!
   send() { adb shell "am broadcast --include-stopped-packages -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >> "$OUT/test.txt" 2>&1; }
   adb install -r "$APKS/jarvis-test.apk" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
   for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p || true; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
+  # The stand-in office counts its days in India, and so does the owner's phone.
+  adb shell cmd alarm set-timezone Asia/Kolkata
   adb shell wm size 1920x1080; adb shell wm density 320; adb shell settings put system accelerometer_rotation 0
   adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12; send "--es lanes http://10.0.2.2:8036 --ei n 4"; send "--es bizbase http://10.0.2.2:8031 --es biz careva"; sleep 3
   # One small test phone plays the phone and the TV at once here; the phone's own character over the TV app would be a second one to draw. It has its own tests.
