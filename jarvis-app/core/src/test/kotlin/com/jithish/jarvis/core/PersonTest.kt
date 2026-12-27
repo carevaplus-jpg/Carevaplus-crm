@@ -32,6 +32,11 @@ class PersonTest {
     private fun tone(ms: Int, vararg hz: Pair<Double, Double>) = ShortArray(rate * ms / 1000) { i -> (hz.sumOf { (f, a) -> a * sin(2 * PI * f * i / rate) } * 9000).toInt().coerceIn(-32000, 32000).toShort() }
     private fun List<Mouth>.mid(what: (Mouth) -> Float) = subList(size / 2, size - 2).map(what).average()
 
+    @Test fun growingInACornerKeepsItsHeadOnTheScreen() {
+        val r = 1080f / 2400f; val c = Spot(size = 0.42f).at(0f, 0f, r); val b = c.grown(1.3f, r).box(1080, 2400)
+        assertTrue(b[0] >= -b[2] * 0.12f && b[1] >= -b[3] * 0.05f, b.joinToString()); assertTrue(b[3] > c.box(1080, 2400)[3])
+    }
+
     @Test fun mouthFollowsTheVowels() {
         val aa = Lips.of(tone(500, 750.0 to 1.0, 900.0 to 0.6), rate); val ee = Lips.of(tone(500, 280.0 to 0.7, 2300.0 to 0.5), rate); val oo = Lips.of(tone(500, 300.0 to 1.0, 420.0 to 0.4), rate); val hush = Lips.of(ShortArray(rate / 2), rate)
         assertEquals(25, aa.size); assertTrue(aa.mid { it.open } > 0.55, "aa opens"); assertTrue(ee.mid { it.wide } > oo.mid { it.wide } + 0.2, "ee is wide"); assertTrue(oo.mid { it.round } > aa.mid { it.round } + 0.2, "oo is round")

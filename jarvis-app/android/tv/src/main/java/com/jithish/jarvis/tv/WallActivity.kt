@@ -42,7 +42,7 @@ class WallActivity : ComponentActivity() {
         setContentView(frame)
     }
 
-    override fun onStart() { super.onStart(); now = this; room.entered(this) }
+    override fun onStart() { super.onStart(); now = this; room.entered(this); frame.post { if (!walker.on) put(room.person.spot, 0) } }
     override fun onResume() { super.onResume(); room.allowed() }
     override fun onStop() { super.onStop(); ear.stop(); if (walker.on) walker.down(); face = face.copy(listening = false, ask = -1); room.act(); room.left(this) }
 

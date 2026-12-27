@@ -17,6 +17,9 @@ data class Spot(val x: Float = 0.82f, val y: Float = 0.74f, val size: Float = 0.
     fun at(across: Float?, down: Float?, ratio: Float): Spot { val short = if (ratio < 1f) ratio else 1f; val high = size * short / 2; val wide = high * WIDE / ratio; fun put(v: Float, half: Float) = when { v < 0.34f -> half * 0.9f + 0.01f; v > 0.66f -> 1f - half * 0.9f - 0.01f; else -> 0.5f }
         return copy(x = across?.let { put(it, wide) } ?: x, y = down?.let { put(it, high) } ?: y) }
 
+    /** Bigger or smaller by [by], with its head and feet still on the screen. */
+    fun grown(by: Float, ratio: Float): Spot { val s = (size * by).coerceIn(LEAST, MOST); val short = if (ratio < 1f) ratio else 1f; val high = s * short / 2 * 0.96f; val wide = high * WIDE / ratio * 0.9f; return Spot(x.coerceIn(minOf(wide, 0.5f), maxOf(1f - wide, 0.5f)), y.coerceIn(minOf(high, 0.5f), maxOf(1f - high, 0.5f)), s) }
+
     companion object { /** Width of its picture against the height. */ const val WIDE = 0.8f; const val LEAST = 0.26f; const val MOST = 1.0f; val TV = Spot(0.87f, 0.70f, 0.52f) }
 }
 

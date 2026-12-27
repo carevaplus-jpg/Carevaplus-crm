@@ -196,7 +196,7 @@ class TvWall(private val e: Engine, private val context: Context, private val st
         return when (a) {
             is PersonAsk.Show -> { person { it.copy(on = a.on) }; if (!linked && a.on) start(); (if (a.on) "I'm on the TV." else "I've stepped off the TV.") + out }
             is PersonAsk.Go -> { person { it.at(it.spot.at(a.across, a.down, 16f / 9)) }; "Right here." + out }
-            is PersonAsk.Size -> { person { it.at(it.spot.copy(size = it.spot.size * if (a.bigger) 1.3f else 0.77f).kept(16f / 9)) }; (if (a.bigger) "Bigger it is." else "Smaller it is.") + out }
+            is PersonAsk.Size -> { person { it.at(it.spot.grown(if (a.bigger) 1.3f else 0.77f, 16f / 9)) }; (if (a.bigger) "Bigger it is." else "Smaller it is.") + out }
             is PersonAsk.Be -> { e.person.wear(a.who); "Nice to meet you like this." + out }
             is PersonAsk.Do -> { val m = meeting; if (m != null) scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("do", a.what)) } }; if (!p.on) "I'm not showing on the TV now. Say show yourself on the TV." else out.trim() }
         }

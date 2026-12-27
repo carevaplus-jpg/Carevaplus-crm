@@ -72,7 +72,7 @@ class PersonDesk(private val e: Engine, private val context: Context) {
         return when (a) {
             is PersonAsk.Show -> { e.settings.update { it.copy(personOn = a.on) }; if (a.on) { e.orbBack(); if (!FloatingPerson.allowed(context)) "I'm here in the app. To stand over your other apps, I need Display over other apps: it's on my character page." else "Here I am." } else "I'll step out. Say show yourself when you want me back." }
             is PersonAsk.Go -> { put(spot.at(a.across, a.down, ratio())); if (!s.personOn) "I'll stand there once you have me show myself." else "Right here." }
-            is PersonAsk.Size -> { put(spot.copy(size = spot.size * if (a.bigger) 1.3f else 0.77f)); if (a.bigger) "Bigger it is." else "Smaller it is." }
+            is PersonAsk.Size -> { put(spot.grown(if (a.bigger) 1.3f else 0.77f, ratio())); if (a.bigger) "Bigger it is." else "Smaller it is." }
             is PersonAsk.Be -> { wear(a.who); "Nice to meet you like this." }
             is PersonAsk.Do -> { actor.on { rig.play(a.what, if (a.what == "dance") 7f else 2.2f); if (a.what in setOf("dance", "cheer", "clap")) rig.feel(Feeling.Happy, 0.4f) }; if (a.what == "dance") "Watch this." else "" }
         }
