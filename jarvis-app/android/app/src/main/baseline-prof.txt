@@ -1,9 +1,9 @@
-# 4.1.0: JARVIS's own code is made ready by Android ahead of time, not learnt line by line while he's being used.
-HSPLcom/jithish/jarvis/ui/**->**(**)**
-HSPLcom/jithish/jarvis/engine/**->**(**)**
-HSPLcom/jithish/jarvis/core/**->**(**)**
-HSPLcom/jithish/jarvis/persona/**->**(**)**
-HSPLcom/jithish/jarvis/services/**->**(**)**
-HSPLcom/jithish/jarvis/data/**->**(**)**
-HSPLcom/jithish/jarvis/actions/**->**(**)**
+# 3.2.0: what Android prepares ahead of time after installing, so the app doesn't start cold.
+HSPLcom/jithish/jarvis/**->**(**)**
 Lcom/jithish/jarvis/**;
+HSPLandroidx/compose/animation/**->**(**)**
+HSPLandroidx/compose/foundation/**->**(**)**
+HSPLandroidx/compose/runtime/**->**(**)**
+HSPLandroidx/compose/ui/**->**(**)**
+HSPLkotlinx/coroutines/**->**(**)**
+HSPLkotlinx/serialization/json/**->**(**)**
