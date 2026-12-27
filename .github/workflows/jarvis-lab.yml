@@ -94,7 +94,7 @@ jobs:
     needs: apk
     strategy:
       fail-fast: false
-      matrix: { part: [starts-old, starts-new] }
+      matrix: { part: [fresh-new-1, fresh-new-2, fresh-new-3, fresh-new-4, fresh-new-5, fresh-new-6, fresh-new-7, fresh-new-8, fresh-new-9, fresh-new-10, fresh-old-1, fresh-old-2, fresh-old-3, fresh-old-4, fresh-old-5, fresh-old-6, fresh-old-7, fresh-old-8] }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -116,7 +116,7 @@ jobs:
           disk-size: 6000M
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: bash jarvis-app/android/scripts/lab/speed.sh /tmp/apks/old.apk /tmp/apks/new.apk /tmp/apks/ear.apk test-out ${{ matrix.part }}
+          script: P=${{ matrix.part }}; case $P in fresh-*) W=${P#fresh-}; bash jarvis-app/android/scripts/lab/fresh.sh /tmp/apks/${W%-*}.apk test-out $P;; *) bash jarvis-app/android/scripts/lab/speed.sh /tmp/apks/old.apk /tmp/apks/new.apk /tmp/apks/ear.apk test-out $P;; esac
       - name: Publish results
         if: always()
         run: |
