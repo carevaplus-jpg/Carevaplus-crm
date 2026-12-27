@@ -1,0 +1,1606 @@
+12-27 23:46:23.103 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:114 - ### Keystore Watchdog report - BEGIN ###
+12-27 23:46:23.103 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:175 - ### Keystore Watchdog report - END ###
+12-27 23:46:23.150 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:114 - ### Keystore Watchdog report - BEGIN ###
+12-27 23:46:23.150 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:175 - ### Keystore Watchdog report - END ###
+12-27 23:46:23.150 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:114 - ### Keystore Watchdog report - BEGIN ###
+12-27 23:46:23.150 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:175 - ### Keystore Watchdog report - END ###
+12-27 23:46:23.154 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:114 - ### Keystore Watchdog report - BEGIN ###
+12-27 23:46:23.154 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:175 - ### Keystore Watchdog report - END ###
+12-27 23:46:23.154 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:114 - ### Keystore Watchdog report - BEGIN ###
+12-27 23:46:23.154 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:175 - ### Keystore Watchdog report - END ###
+12-27 23:46:23.318 I/JarvisStart( 3781): process 328 ms, engine 621 ms
+12-27 23:46:23.353 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:114 - ### Keystore Watchdog report - BEGIN ###
+12-27 23:46:23.353 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:175 - ### Keystore Watchdog report - END ###
+12-27 23:46:23.369 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:114 - ### Keystore Watchdog report - BEGIN ###
+12-27 23:46:23.369 W/keystore2(  157): system/security/keystore2/src/watchdog.rs:175 - ### Keystore Watchdog report - END ###
+12-27 23:46:23.808 I/JarvisStart( 3781): first picture ready 1439 ms after the process began
+12-27 23:46:24.992 I/JarvisUpdate( 3781): You have the newest JARVIS, version 4.1.0.
+12-27 23:46:27.556 I/JarvisStart( 3781): home put up, ms for each layer: 187 38 403 212 830 550 532 645
+12-27 23:46:30.860 D/AndroidRuntime( 4402): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:46:30.865 I/AndroidRuntime( 4402): Using default boot image
+12-27 23:46:30.865 I/AndroidRuntime( 4402): Leaving lock profiling enabled
+12-27 23:46:31.132 D/AndroidRuntime( 4402): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:46:31.959 I/JarvisPerson( 3781): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 233 ms
+12-27 23:46:34.114 D/AndroidRuntime( 4402): Shutting down VM
+12-27 23:46:35.256 D/AndroidRuntime( 4501): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:46:35.259 I/AndroidRuntime( 4501): Using default boot image
+12-27 23:46:35.259 I/AndroidRuntime( 4501): Leaving lock profiling enabled
+12-27 23:46:35.352 D/AndroidRuntime( 4501): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:46:35.971 I/NnApiDriverManager( 1470): Registering application with GPU 'Android Emulator OpenGL ES Translator (Google SwiftShader)' by 'Google (Google Inc.)' [CONTEXT service_id=301 ]
+12-27 23:46:37.398 I/JarvisPerson( 3781): 0 a second, 476 ms each, 69x87, Calm
+12-27 23:46:37.617 D/AndroidRuntime( 4501): Shutting down VM
+12-27 23:46:38.786 D/AndroidRuntime( 4619): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:46:38.793 I/AndroidRuntime( 4619): Using default boot image
+12-27 23:46:38.799 I/AndroidRuntime( 4619): Leaving lock profiling enabled
+12-27 23:46:38.980 D/AndroidRuntime( 4619): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:46:40.143 D/AndroidRuntime( 4619): Shutting down VM
+12-27 23:46:41.230 D/AndroidRuntime( 4665): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:46:41.236 I/AndroidRuntime( 4665): Using default boot image
+12-27 23:46:41.236 I/AndroidRuntime( 4665): Leaving lock profiling enabled
+12-27 23:46:41.376 D/AndroidRuntime( 4665): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:46:42.438 I/JarvisPerson( 3781): 2 a second, 18 ms each, 69x87, Calm
+12-27 23:46:42.566 D/AndroidRuntime( 4665): Shutting down VM
+12-27 23:46:46.924 D/AndroidRuntime( 4864): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:46:46.927 I/AndroidRuntime( 4864): Using default boot image
+12-27 23:46:46.927 I/AndroidRuntime( 4864): Leaving lock profiling enabled
+12-27 23:46:47.069 D/AndroidRuntime( 4864): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:46:47.453 I/JarvisPerson( 3781): 12 a second, 17 ms each, 69x87, Calm
+12-27 23:46:48.299 D/AndroidRuntime( 4864): Shutting down VM
+12-27 23:46:52.173 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:52.173 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:46:52.175 I/PackageWatchdog(  522): Cancelling state sync, nothing to sync
+12-27 23:46:52.176 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:52.177 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.ext.services, com.google.android.providers.media.module, android]
+12-27 23:46:52.177 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:52.177 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:46:52.178 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:52.222 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.ext.services, com.google.android.providers.media.module, android}
+12-27 23:46:52.222 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.ext.services, com.google.android.providers.media.module, android}
+12-27 23:46:52.223 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:52.223 I/PackageWatchdog(  522): Updated health check state for package com.google.android.ext.services: INACTIVE -> PASSED
+12-27 23:46:52.223 I/PackageWatchdog(  522): Updated health check state for package com.google.android.providers.media.module: INACTIVE -> PASSED
+12-27 23:46:52.223 I/PackageWatchdog(  522): Updated health check state for package android: INACTIVE -> PASSED
+12-27 23:46:52.223 I/PackageWatchdog(  522): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:52.224 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:52.224 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:52.227 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:52.496 I/JarvisPerson( 3781): 15 a second, 15 ms each, 69x87, Calm
+12-27 23:46:54.900 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:54.901 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:46:54.901 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:54.901 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:46:54.901 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:54.934 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:54.949 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:54.949 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.005 I/keystore2(  157): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-27 23:46:55.009 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:55.011 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:55.012 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-27 23:46:55.017 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:55.017 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.as, com.google.android.as.oss}
+12-27 23:46:55.017 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:55.177 W/system_server(  522): Long monitor contention with owner android.bg (550) at boolean com.android.server.PackageWatchdog.saveToFile()(PackageWatchdog.java:1101) waiters=0 in void com.android.server.PackageWatchdog.onSupportedPackages(java.util.List) for 159ms
+12-27 23:46:55.177 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.178 I/PackageWatchdog(  522): Updated health check state for package com.google.android.as: INACTIVE -> PASSED
+12-27 23:46:55.178 I/PackageWatchdog(  522): Updated health check state for package com.google.android.as.oss: INACTIVE -> PASSED
+12-27 23:46:55.178 I/PackageWatchdog(  522): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.179 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:55.186 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.191 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:55.467 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:55.467 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.networkstack]
+12-27 23:46:55.467 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:55.467 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:46:55.467 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:55.509 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.networkstack}
+12-27 23:46:55.535 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.networkstack}
+12-27 23:46:55.540 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.540 I/PackageWatchdog(  522): Updated health check state for package com.google.android.networkstack: INACTIVE -> ACTIVE
+12-27 23:46:55.540 I/PackageWatchdog(  522): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.557 D/AndroidRuntime( 5041): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:46:55.561 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:55.566 I/AndroidRuntime( 5041): Using default boot image
+12-27 23:46:55.566 I/AndroidRuntime( 5041): Leaving lock profiling enabled
+12-27 23:46:55.622 I/PackageWatchdog(  522): Health check passed for package: com.google.android.networkstack
+12-27 23:46:55.622 I/PackageWatchdog(  522): Updated health check state for package com.google.android.networkstack: ACTIVE -> PASSED
+12-27 23:46:55.622 I/PackageWatchdog(  522): Syncing state, reason: health check passed for com.google.android.networkstack
+12-27 23:46:55.623 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:55.625 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.638 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:55.726 D/AndroidRuntime( 5041): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:46:55.810 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:55.810 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.permissioncontroller]
+12-27 23:46:55.810 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:55.810 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:46:55.810 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:55.825 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.permissioncontroller}
+12-27 23:46:55.849 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.permissioncontroller}
+12-27 23:46:55.850 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.850 I/PackageWatchdog(  522): Updated health check state for package com.google.android.permissioncontroller: INACTIVE -> PASSED
+12-27 23:46:55.850 I/PackageWatchdog(  522): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:55.850 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:55.897 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:55.915 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:55.917 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:56.841 I/JarvisTalk( 3781): hearing
+12-27 23:46:57.535 I/JarvisPerson( 3781): 11 a second, 21 ms each, 69x87, Listening
+12-27 23:46:57.571 I/JarvisTalk( 3781): hearing
+12-27 23:46:57.961 D/AndroidRuntime( 5041): Shutting down VM
+12-27 23:46:58.180 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:58.182 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:46:58.184 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:58.184 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:58.184 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:58.186 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:58.210 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:58.217 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:59.075 D/AndroidRuntime( 5121): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:46:59.084 I/AndroidRuntime( 5121): Using default boot image
+12-27 23:46:59.088 I/AndroidRuntime( 5121): Leaving lock profiling enabled
+12-27 23:46:59.297 D/AndroidRuntime( 5121): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:46:59.340 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:59.340 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:46:59.340 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:59.347 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:59.390 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:59.574 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:59.585 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:59.898 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:59.908 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.android.phone]
+12-27 23:46:59.908 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:59.908 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:46:59.909 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:59.921 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.android.phone}
+12-27 23:46:59.930 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.android.phone}
+12-27 23:46:59.934 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:59.934 I/PackageWatchdog(  522): Updated health check state for package com.android.phone: INACTIVE -> PASSED
+12-27 23:46:59.934 I/PackageWatchdog(  522): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:59.935 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:59.935 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:59.936 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:59.983 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:46:59.983 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui]
+12-27 23:46:59.984 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:46:59.984 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:46:59.984 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:46:59.987 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui}
+12-27 23:46:59.989 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui}
+12-27 23:46:59.990 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:59.990 I/PackageWatchdog(  522): Updated health check state for package com.google.android.apps.nexuslauncher: INACTIVE -> PASSED
+12-27 23:46:59.990 I/PackageWatchdog(  522): Updated health check state for package com.android.settings: INACTIVE -> PASSED
+12-27 23:46:59.990 I/PackageWatchdog(  522): Updated health check state for package com.android.systemui: INACTIVE -> PASSED
+12-27 23:46:59.990 I/PackageWatchdog(  522): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:59.990 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:46:59.990 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:46:59.991 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:00.210 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:00.211 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:00.211 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:00.211 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:00.211 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:00.213 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:00.230 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:00.231 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:01.034 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:01.034 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher]
+12-27 23:47:01.034 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:01.034 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:01.034 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:01.040 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:01.048 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:01.050 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:01.683 D/AndroidRuntime( 5121): Shutting down VM
+12-27 23:47:02.079 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:02.079 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:02.080 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:02.080 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:02.080 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:02.086 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:02.121 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:02.124 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:02.570 I/JarvisPerson( 3781): 11 a second, 19 ms each, 69x87, Listening
+12-27 23:47:02.941 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:02.941 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:02.941 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:02.941 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:02.941 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:02.970 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:02.978 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:02.978 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:03.580 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:03.582 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:03.583 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-27 23:47:03.583 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:03.583 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:03.583 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:03.591 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:03.591 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:04.033 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:04.033 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.as, com.android.systemui]
+12-27 23:47:04.033 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:04.033 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:04.033 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:04.063 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:04.073 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:04.074 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:04.290 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:04.291 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:04.291 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:04.291 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:04.291 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:04.300 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:04.318 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:04.318 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:04.859 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:04.860 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:04.860 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:04.860 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:04.860 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:04.875 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:04.896 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:04.897 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:05.773 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:05.773 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-27 23:47:05.773 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:05.773 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:05.785 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:05.792 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:05.792 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:06.014 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:06.033 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:06.033 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:06.033 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:06.033 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:06.065 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:06.065 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:06.068 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:06.707 I/init    (    0): processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-27 23:47:06.710 I/init    (    0): processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-27 23:47:06.712 I/init    (    0): starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+12-27 23:47:06.530 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:06.530 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-27 23:47:06.531 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:06.531 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:06.531 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:06.717 I/init    (    0): ... started service 'exec 23 (/system/bin/lmkd --reinit)' has pid 5317
+12-27 23:47:06.544 I/lowmemorykiller(  132): lmkd data connection established
+12-27 23:47:06.558 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:06.561 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:06.561 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:06.563 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:06.573 I/lowmemorykiller(  132): Using psi monitors for memory pressure detection
+12-27 23:47:06.573 I/lowmemorykiller(  132): Properties reinitilized
+12-27 23:47:06.573 I/lowmemorykiller( 5317): lmkd updated properties successfully
+12-27 23:47:06.573 I/lowmemorykiller(  132): lmkd data connection dropped
+12-27 23:47:06.573 I/lowmemorykiller(  132): closing lmkd data connection
+12-27 23:47:06.766 I/init    (    0): Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5317) exited with status 0 oneshot service took 0.049000 seconds in background
+12-27 23:47:06.770 I/init    (    0): Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5317) process group...
+12-27 23:47:07.410 D/AndroidRuntime( 5329): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:07.420 I/AndroidRuntime( 5329): Using default boot image
+12-27 23:47:07.420 I/AndroidRuntime( 5329): Leaving lock profiling enabled
+12-27 23:47:07.577 D/AndroidRuntime( 5329): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:07.656 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:07.668 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:07.668 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:07.669 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.673 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.674 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.674 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.675 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:07.675 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.bluetooth]
+12-27 23:47:07.675 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:07.675 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.bluetooth}
+12-27 23:47:07.676 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:07.708 I/PackageWatchdog(  522): Syncing health check requests for packages: {com.google.android.bluetooth}
+12-27 23:47:07.710 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.710 I/PackageWatchdog(  522): Updated health check state for package com.google.android.bluetooth: INACTIVE -> PASSED
+12-27 23:47:07.710 I/PackageWatchdog(  522): Syncing state, reason: updated health check supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.711 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.722 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.723 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.737 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:07.749 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:07.756 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.764 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.764 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.766 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-27 23:47:07.766 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:07.767 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.772 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.775 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.803 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:07.843 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:07.843 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:07.843 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:07.843 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:07.843 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:07.844 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:07.844 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:07.844 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:07.844 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:07.844 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:07.847 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.854 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.855 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.868 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:07.869 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.870 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-27 23:47:07.870 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.871 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:07.872 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:07.873 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.873 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.933 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:07.935 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.android.settings]
+12-27 23:47:07.936 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.936 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:07.937 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:07.938 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:07.939 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:07.940 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:08.718 D/AndroidRuntime( 5329): Shutting down VM
+12-27 23:47:09.702 D/AndroidRuntime( 5444): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:09.706 I/AndroidRuntime( 5444): Using default boot image
+12-27 23:47:09.706 I/AndroidRuntime( 5444): Leaving lock profiling enabled
+12-27 23:47:09.832 D/AndroidRuntime( 5444): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:10.832 I/NnApiDriverManager( 5454): Registering application with GPU 'Android Emulator OpenGL ES Translator (Google SwiftShader)' by 'Google (Google Inc.)' [CONTEXT service_id=301 ]
+12-27 23:47:10.911 D/AndroidRuntime( 5444): Shutting down VM
+12-27 23:47:13.386 D/AndroidRuntime( 5698): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:13.388 I/AndroidRuntime( 5698): Using default boot image
+12-27 23:47:13.388 I/AndroidRuntime( 5698): Leaving lock profiling enabled
+12-27 23:47:13.498 D/AndroidRuntime( 5698): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:15.174 D/AndroidRuntime( 5698): Shutting down VM
+12-27 23:47:15.681 I/NnApiDriverManager( 5454): Registering application with GPU 'Android Emulator OpenGL ES Translator (Google SwiftShader)' by 'Google (Google Inc.)' [CONTEXT service_id=301 ]
+12-27 23:47:17.623 D/AndroidRuntime( 5860): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:17.636 I/AndroidRuntime( 5860): Using default boot image
+12-27 23:47:17.636 I/AndroidRuntime( 5860): Leaving lock profiling enabled
+12-27 23:47:17.793 D/AndroidRuntime( 5860): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:18.856 D/AndroidRuntime( 5860): Shutting down VM
+12-27 23:47:19.833 D/AndroidRuntime( 5890): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:19.838 I/AndroidRuntime( 5890): Using default boot image
+12-27 23:47:19.838 I/AndroidRuntime( 5890): Leaving lock profiling enabled
+12-27 23:47:19.937 D/AndroidRuntime( 5890): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:20.911 W/TapAndPay( 5378): NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-27 23:47:20.911 W/TapAndPay( 5378): 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-27 23:47:20.998 D/AndroidRuntime( 5890): Shutting down VM
+12-27 23:47:23.517 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:23.521 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-27 23:47:23.521 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:23.521 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:23.521 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:23.522 D/AndroidRuntime( 5960): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:23.525 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:23.526 I/AndroidRuntime( 5960): Using default boot image
+12-27 23:47:23.527 I/AndroidRuntime( 5960): Leaving lock profiling enabled
+12-27 23:47:23.530 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:23.534 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:23.622 D/AndroidRuntime( 5960): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:24.649 D/AndroidRuntime( 5960): Shutting down VM
+12-27 23:47:25.567 D/AndroidRuntime( 5978): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:25.570 I/AndroidRuntime( 5978): Using default boot image
+12-27 23:47:25.570 I/AndroidRuntime( 5978): Leaving lock profiling enabled
+12-27 23:47:25.748 D/AndroidRuntime( 5978): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:26.947 D/AndroidRuntime( 5978): Shutting down VM
+12-27 23:47:27.743 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:27.743 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-27 23:47:27.743 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:27.743 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:27.760 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.768 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.768 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:27.801 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:27.801 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:27.801 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:27.801 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:27.801 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:27.809 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.821 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.823 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:27.861 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:27.861 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.863 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-27 23:47:27.863 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:27.863 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.863 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:27.874 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.875 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:27.908 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:27.910 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-27 23:47:27.910 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:27.910 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:27.910 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.920 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:27.921 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:27.922 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:27.992 D/AndroidRuntime( 6015): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:28.003 I/AndroidRuntime( 6015): Using default boot image
+12-27 23:47:28.003 I/AndroidRuntime( 6015): Leaving lock profiling enabled
+12-27 23:47:28.104 D/AndroidRuntime( 6015): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:28.736 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:28.736 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-27 23:47:28.736 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:28.736 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:28.737 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:28.740 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:28.754 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:28.755 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:28.773 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:28.773 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-27 23:47:28.773 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:28.773 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:28.773 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:28.774 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:28.775 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:28.776 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:28.789 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:29.198 D/AndroidRuntime( 6015): Shutting down VM
+12-27 23:47:30.820 I/keystore2(  157): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-27 23:47:31.650 D/AndroidRuntime( 6043): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:31.654 I/AndroidRuntime( 6043): Using default boot image
+12-27 23:47:31.656 I/AndroidRuntime( 6043): Leaving lock profiling enabled
+12-27 23:47:31.736 D/AndroidRuntime( 6043): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:32.007 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.007 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.007 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.007 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.008 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.011 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.013 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.033 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.033 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.033 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.033 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:32.033 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.036 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.037 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.038 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.087 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.087 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.087 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.087 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:32.087 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.088 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.090 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.091 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.123 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.123 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.123 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.123 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:32.123 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.125 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.132 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.132 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.260 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.260 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.260 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.260 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:32.260 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.260 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.264 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.269 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.270 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.299 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.299 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.299 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.299 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:32.299 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.299 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.301 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.303 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.303 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.306 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.306 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.307 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.307 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.308 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.309 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.309 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.309 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.334 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.334 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.334 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.334 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:32.334 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.336 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.338 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.338 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.408 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:47:32.408 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:47:32.408 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:47:32.408 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:47:32.408 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:47:32.409 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.411 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:47:32.411 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:47:32.815 D/AndroidRuntime( 6043): Shutting down VM
+12-27 23:47:33.759 D/AndroidRuntime( 6065): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:33.763 I/AndroidRuntime( 6065): Using default boot image
+12-27 23:47:33.763 I/AndroidRuntime( 6065): Leaving lock profiling enabled
+12-27 23:47:33.851 D/AndroidRuntime( 6065): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:34.875 D/AndroidRuntime( 6065): Shutting down VM
+12-27 23:47:35.758 D/AndroidRuntime( 6081): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:35.760 I/AndroidRuntime( 6081): Using default boot image
+12-27 23:47:35.760 I/AndroidRuntime( 6081): Leaving lock profiling enabled
+12-27 23:47:35.821 D/AndroidRuntime( 6081): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:36.857 D/AndroidRuntime( 6081): Shutting down VM
+12-27 23:47:39.176 D/AndroidRuntime( 6103): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:39.179 I/AndroidRuntime( 6103): Using default boot image
+12-27 23:47:39.179 I/AndroidRuntime( 6103): Leaving lock profiling enabled
+12-27 23:47:39.245 D/AndroidRuntime( 6103): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:40.267 D/AndroidRuntime( 6103): Shutting down VM
+12-27 23:47:42.592 D/AndroidRuntime( 6135): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:42.595 I/AndroidRuntime( 6135): Using default boot image
+12-27 23:47:42.596 I/AndroidRuntime( 6135): Leaving lock profiling enabled
+12-27 23:47:42.665 D/AndroidRuntime( 6135): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:43.700 D/AndroidRuntime( 6135): Shutting down VM
+12-27 23:47:44.588 D/AndroidRuntime( 6152): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:44.591 I/AndroidRuntime( 6152): Using default boot image
+12-27 23:47:44.591 I/AndroidRuntime( 6152): Leaving lock profiling enabled
+12-27 23:47:44.655 D/AndroidRuntime( 6152): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:45.681 D/AndroidRuntime( 6152): Shutting down VM
+12-27 23:47:47.999 D/AndroidRuntime( 6176): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:48.002 I/AndroidRuntime( 6176): Using default boot image
+12-27 23:47:48.002 I/AndroidRuntime( 6176): Leaving lock profiling enabled
+12-27 23:47:48.065 D/AndroidRuntime( 6176): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:49.091 D/AndroidRuntime( 6176): Shutting down VM
+12-27 23:47:51.424 D/AndroidRuntime( 6198): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:51.427 I/AndroidRuntime( 6198): Using default boot image
+12-27 23:47:51.427 I/AndroidRuntime( 6198): Leaving lock profiling enabled
+12-27 23:47:51.489 D/AndroidRuntime( 6198): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:51.877 W/TapAndPay( 5378): NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-27 23:47:51.877 W/TapAndPay( 5378): 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-27 23:47:52.520 D/AndroidRuntime( 6198): Shutting down VM
+12-27 23:47:54.843 D/AndroidRuntime( 6231): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:54.847 I/AndroidRuntime( 6231): Using default boot image
+12-27 23:47:54.847 I/AndroidRuntime( 6231): Leaving lock profiling enabled
+12-27 23:47:54.916 D/AndroidRuntime( 6231): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:55.952 D/AndroidRuntime( 6231): Shutting down VM
+12-27 23:47:58.255 D/AndroidRuntime( 6252): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:47:58.258 I/AndroidRuntime( 6252): Using default boot image
+12-27 23:47:58.258 I/AndroidRuntime( 6252): Leaving lock profiling enabled
+12-27 23:47:58.327 D/AndroidRuntime( 6252): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:47:59.364 D/AndroidRuntime( 6252): Shutting down VM
+12-27 23:48:01.676 D/AndroidRuntime( 6274): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:01.679 I/AndroidRuntime( 6274): Using default boot image
+12-27 23:48:01.679 I/AndroidRuntime( 6274): Leaving lock profiling enabled
+12-27 23:48:01.741 D/AndroidRuntime( 6274): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:02.770 D/AndroidRuntime( 6274): Shutting down VM
+12-27 23:48:05.074 D/AndroidRuntime( 6296): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:05.077 I/AndroidRuntime( 6296): Using default boot image
+12-27 23:48:05.077 I/AndroidRuntime( 6296): Leaving lock profiling enabled
+12-27 23:48:05.144 D/AndroidRuntime( 6296): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:06.162 D/AndroidRuntime( 6296): Shutting down VM
+12-27 23:48:08.473 D/AndroidRuntime( 6318): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:08.476 I/AndroidRuntime( 6318): Using default boot image
+12-27 23:48:08.476 I/AndroidRuntime( 6318): Leaving lock profiling enabled
+12-27 23:48:08.542 D/AndroidRuntime( 6318): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:09.564 D/AndroidRuntime( 6318): Shutting down VM
+12-27 23:48:11.144 I/NnApiDriverManager( 5454): Registering application with GPU 'Android Emulator OpenGL ES Translator (Google SwiftShader)' by 'Google (Google Inc.)' [CONTEXT service_id=301 ]
+12-27 23:48:11.924 D/AndroidRuntime( 6407): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:11.933 I/AndroidRuntime( 6407): Using default boot image
+12-27 23:48:11.936 I/AndroidRuntime( 6407): Leaving lock profiling enabled
+12-27 23:48:12.041 D/AndroidRuntime( 6407): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:13.089 D/AndroidRuntime( 6407): Shutting down VM
+12-27 23:48:14.131 D/AndroidRuntime( 6436): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:14.134 I/AndroidRuntime( 6436): Using default boot image
+12-27 23:48:14.134 I/AndroidRuntime( 6436): Leaving lock profiling enabled
+12-27 23:48:14.204 D/AndroidRuntime( 6436): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:15.233 D/AndroidRuntime( 6436): Shutting down VM
+12-27 23:48:16.119 D/AndroidRuntime( 6454): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:16.121 I/AndroidRuntime( 6454): Using default boot image
+12-27 23:48:16.121 I/AndroidRuntime( 6454): Leaving lock profiling enabled
+12-27 23:48:16.189 D/AndroidRuntime( 6454): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:17.221 D/AndroidRuntime( 6454): Shutting down VM
+12-27 23:48:19.558 D/AndroidRuntime( 6488): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:19.560 I/AndroidRuntime( 6488): Using default boot image
+12-27 23:48:19.560 I/AndroidRuntime( 6488): Leaving lock profiling enabled
+12-27 23:48:19.619 D/AndroidRuntime( 6488): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:20.636 D/AndroidRuntime( 6488): Shutting down VM
+12-27 23:48:21.406 I/keystore2(  157): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-27 23:48:21.534 D/AndroidRuntime( 6507): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:21.537 I/AndroidRuntime( 6507): Using default boot image
+12-27 23:48:21.537 I/AndroidRuntime( 6507): Leaving lock profiling enabled
+12-27 23:48:21.595 D/AndroidRuntime( 6507): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:22.627 D/AndroidRuntime( 6507): Shutting down VM
+12-27 23:48:24.609 D/AndroidRuntime( 6537): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:24.612 I/AndroidRuntime( 6537): Using default boot image
+12-27 23:48:24.612 I/AndroidRuntime( 6537): Leaving lock profiling enabled
+12-27 23:48:24.676 D/AndroidRuntime( 6537): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:25.700 D/AndroidRuntime( 6537): Shutting down VM
+12-27 23:48:26.810 D/AndroidRuntime( 6576): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:26.820 I/AndroidRuntime( 6576): Using default boot image
+12-27 23:48:26.820 I/AndroidRuntime( 6576): Leaving lock profiling enabled
+12-27 23:48:26.998 D/AndroidRuntime( 6576): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:28.122 D/AndroidRuntime( 6576): Shutting down VM
+12-27 23:48:29.171 D/AndroidRuntime( 6597): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:29.174 I/AndroidRuntime( 6597): Using default boot image
+12-27 23:48:29.174 I/AndroidRuntime( 6597): Leaving lock profiling enabled
+12-27 23:48:29.243 D/AndroidRuntime( 6597): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:30.257 D/AndroidRuntime( 6597): Shutting down VM
+12-27 23:48:31.150 D/AndroidRuntime( 6613): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:31.152 I/AndroidRuntime( 6613): Using default boot image
+12-27 23:48:31.152 I/AndroidRuntime( 6613): Leaving lock profiling enabled
+12-27 23:48:31.219 D/AndroidRuntime( 6613): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:32.248 D/AndroidRuntime( 6613): Shutting down VM
+12-27 23:48:33.147 D/AndroidRuntime( 6631): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:33.149 I/AndroidRuntime( 6631): Using default boot image
+12-27 23:48:33.149 I/AndroidRuntime( 6631): Leaving lock profiling enabled
+12-27 23:48:33.210 D/AndroidRuntime( 6631): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:34.237 D/AndroidRuntime( 6631): Shutting down VM
+12-27 23:48:36.159 D/AndroidRuntime( 6656): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:36.161 I/AndroidRuntime( 6656): Using default boot image
+12-27 23:48:36.161 I/AndroidRuntime( 6656): Leaving lock profiling enabled
+12-27 23:48:36.226 D/AndroidRuntime( 6656): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:37.268 D/AndroidRuntime( 6656): Shutting down VM
+12-27 23:48:39.590 D/AndroidRuntime( 6679): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:39.592 I/AndroidRuntime( 6679): Using default boot image
+12-27 23:48:39.592 I/AndroidRuntime( 6679): Leaving lock profiling enabled
+12-27 23:48:39.660 D/AndroidRuntime( 6679): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:40.697 D/AndroidRuntime( 6679): Shutting down VM
+12-27 23:48:41.739 D/AndroidRuntime( 6700): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:41.742 I/AndroidRuntime( 6700): Using default boot image
+12-27 23:48:41.742 I/AndroidRuntime( 6700): Leaving lock profiling enabled
+12-27 23:48:41.813 D/AndroidRuntime( 6700): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:42.829 D/AndroidRuntime( 6700): Shutting down VM
+12-27 23:48:43.723 D/AndroidRuntime( 6718): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:43.726 I/AndroidRuntime( 6718): Using default boot image
+12-27 23:48:43.726 I/AndroidRuntime( 6718): Leaving lock profiling enabled
+12-27 23:48:43.792 D/AndroidRuntime( 6718): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:44.818 D/AndroidRuntime( 6718): Shutting down VM
+12-27 23:48:45.726 D/AndroidRuntime( 6735): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:45.729 I/AndroidRuntime( 6735): Using default boot image
+12-27 23:48:45.729 I/AndroidRuntime( 6735): Leaving lock profiling enabled
+12-27 23:48:45.789 D/AndroidRuntime( 6735): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:46.830 D/AndroidRuntime( 6735): Shutting down VM
+12-27 23:48:49.944 D/AndroidRuntime( 6809): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:49.947 I/AndroidRuntime( 6809): Using default boot image
+12-27 23:48:49.947 I/AndroidRuntime( 6809): Leaving lock profiling enabled
+12-27 23:48:50.020 D/AndroidRuntime( 6809): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:51.045 D/AndroidRuntime( 6809): Shutting down VM
+12-27 23:48:51.950 D/AndroidRuntime( 6829): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:48:51.954 I/AndroidRuntime( 6829): Using default boot image
+12-27 23:48:51.954 I/AndroidRuntime( 6829): Leaving lock profiling enabled
+12-27 23:48:52.018 D/AndroidRuntime( 6829): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:48:53.037 D/AndroidRuntime( 6829): Shutting down VM
+12-27 23:48:54.422 I/JarvisVoice( 3781): cloud voice first sound in 516 ms
+12-27 23:48:56.765 W/TapAndPay( 5378): NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-27 23:48:56.765 W/TapAndPay( 5378): 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-27 23:49:00.118 D/AndroidRuntime( 6889): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:00.121 I/AndroidRuntime( 6889): Using default boot image
+12-27 23:49:00.121 I/AndroidRuntime( 6889): Leaving lock profiling enabled
+12-27 23:49:00.191 D/AndroidRuntime( 6889): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:01.218 D/AndroidRuntime( 6889): Shutting down VM
+12-27 23:49:02.239 D/AndroidRuntime( 6910): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:02.242 I/AndroidRuntime( 6910): Using default boot image
+12-27 23:49:02.242 I/AndroidRuntime( 6910): Leaving lock profiling enabled
+12-27 23:49:02.302 D/AndroidRuntime( 6910): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:03.322 D/AndroidRuntime( 6910): Shutting down VM
+12-27 23:49:05.646 D/AndroidRuntime( 6931): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:05.649 I/AndroidRuntime( 6931): Using default boot image
+12-27 23:49:05.649 I/AndroidRuntime( 6931): Leaving lock profiling enabled
+12-27 23:49:05.709 D/AndroidRuntime( 6931): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:06.731 D/AndroidRuntime( 6931): Shutting down VM
+12-27 23:49:07.611 D/AndroidRuntime( 6948): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:07.613 I/AndroidRuntime( 6948): Using default boot image
+12-27 23:49:07.613 I/AndroidRuntime( 6948): Leaving lock profiling enabled
+12-27 23:49:07.671 D/AndroidRuntime( 6948): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:08.708 D/AndroidRuntime( 6948): Shutting down VM
+12-27 23:49:11.046 D/AndroidRuntime( 6970): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:11.050 I/AndroidRuntime( 6970): Using default boot image
+12-27 23:49:11.050 I/AndroidRuntime( 6970): Leaving lock profiling enabled
+12-27 23:49:11.110 D/AndroidRuntime( 6970): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:12.123 D/AndroidRuntime( 6970): Shutting down VM
+12-27 23:49:13.024 D/AndroidRuntime( 6999): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:13.027 I/AndroidRuntime( 6999): Using default boot image
+12-27 23:49:13.027 I/AndroidRuntime( 6999): Leaving lock profiling enabled
+12-27 23:49:13.087 D/AndroidRuntime( 6999): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:14.109 D/AndroidRuntime( 6999): Shutting down VM
+12-27 23:49:17.103 D/AndroidRuntime( 7036): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:17.106 I/AndroidRuntime( 7036): Using default boot image
+12-27 23:49:17.106 I/AndroidRuntime( 7036): Leaving lock profiling enabled
+12-27 23:49:17.167 D/AndroidRuntime( 7036): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:18.199 D/AndroidRuntime( 7036): Shutting down VM
+12-27 23:49:19.108 D/AndroidRuntime( 7053): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:19.111 I/AndroidRuntime( 7053): Using default boot image
+12-27 23:49:19.111 I/AndroidRuntime( 7053): Leaving lock profiling enabled
+12-27 23:49:19.175 D/AndroidRuntime( 7053): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:20.200 D/AndroidRuntime( 7053): Shutting down VM
+12-27 23:49:22.516 I/keystore2(  157): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-27 23:49:26.272 D/AndroidRuntime( 7081): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:26.274 I/AndroidRuntime( 7081): Using default boot image
+12-27 23:49:26.274 I/AndroidRuntime( 7081): Leaving lock profiling enabled
+12-27 23:49:26.334 D/AndroidRuntime( 7081): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:27.359 D/AndroidRuntime( 7081): Shutting down VM
+12-27 23:49:28.245 D/AndroidRuntime( 7097): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:28.248 I/AndroidRuntime( 7097): Using default boot image
+12-27 23:49:28.248 I/AndroidRuntime( 7097): Leaving lock profiling enabled
+12-27 23:49:28.312 D/AndroidRuntime( 7097): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:29.333 D/AndroidRuntime( 7097): Shutting down VM
+12-27 23:49:30.233 D/AndroidRuntime( 7113): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:30.235 I/AndroidRuntime( 7113): Using default boot image
+12-27 23:49:30.235 I/AndroidRuntime( 7113): Leaving lock profiling enabled
+12-27 23:49:30.294 D/AndroidRuntime( 7113): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:31.311 D/AndroidRuntime( 7113): Shutting down VM
+12-27 23:49:32.198 D/AndroidRuntime( 7129): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:32.201 I/AndroidRuntime( 7129): Using default boot image
+12-27 23:49:32.201 I/AndroidRuntime( 7129): Leaving lock profiling enabled
+12-27 23:49:32.262 D/AndroidRuntime( 7129): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:33.294 D/AndroidRuntime( 7129): Shutting down VM
+12-27 23:49:35.667 D/AndroidRuntime( 7151): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:35.669 I/AndroidRuntime( 7151): Using default boot image
+12-27 23:49:35.669 I/AndroidRuntime( 7151): Leaving lock profiling enabled
+12-27 23:49:35.731 D/AndroidRuntime( 7151): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:36.759 D/AndroidRuntime( 7151): Shutting down VM
+12-27 23:49:37.800 D/AndroidRuntime( 7172): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:37.803 I/AndroidRuntime( 7172): Using default boot image
+12-27 23:49:37.803 I/AndroidRuntime( 7172): Leaving lock profiling enabled
+12-27 23:49:37.866 D/AndroidRuntime( 7172): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:38.889 D/AndroidRuntime( 7172): Shutting down VM
+12-27 23:49:39.785 D/AndroidRuntime( 7189): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:39.788 I/AndroidRuntime( 7189): Using default boot image
+12-27 23:49:39.788 I/AndroidRuntime( 7189): Leaving lock profiling enabled
+12-27 23:49:39.858 D/AndroidRuntime( 7189): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:40.881 D/AndroidRuntime( 7189): Shutting down VM
+12-27 23:49:41.775 D/AndroidRuntime( 7206): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:41.779 I/AndroidRuntime( 7206): Using default boot image
+12-27 23:49:41.779 I/AndroidRuntime( 7206): Leaving lock profiling enabled
+12-27 23:49:41.850 D/AndroidRuntime( 7206): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:42.905 D/AndroidRuntime( 7206): Shutting down VM
+12-27 23:49:45.233 D/AndroidRuntime( 7229): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:45.236 I/AndroidRuntime( 7229): Using default boot image
+12-27 23:49:45.237 I/AndroidRuntime( 7229): Leaving lock profiling enabled
+12-27 23:49:45.305 D/AndroidRuntime( 7229): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:46.344 D/AndroidRuntime( 7229): Shutting down VM
+12-27 23:49:48.660 D/AndroidRuntime( 7252): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:48.663 I/AndroidRuntime( 7252): Using default boot image
+12-27 23:49:48.663 I/AndroidRuntime( 7252): Leaving lock profiling enabled
+12-27 23:49:48.726 D/AndroidRuntime( 7252): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:49.771 D/AndroidRuntime( 7252): Shutting down VM
+12-27 23:49:52.092 D/AndroidRuntime( 7274): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:52.095 I/AndroidRuntime( 7274): Using default boot image
+12-27 23:49:52.095 I/AndroidRuntime( 7274): Leaving lock profiling enabled
+12-27 23:49:52.158 D/AndroidRuntime( 7274): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:53.177 D/AndroidRuntime( 7274): Shutting down VM
+12-27 23:49:54.254 D/AndroidRuntime( 7295): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:54.257 I/AndroidRuntime( 7295): Using default boot image
+12-27 23:49:54.257 I/AndroidRuntime( 7295): Leaving lock profiling enabled
+12-27 23:49:54.323 D/AndroidRuntime( 7295): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:55.344 D/AndroidRuntime( 7295): Shutting down VM
+12-27 23:49:56.234 D/AndroidRuntime( 7312): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:49:56.238 I/AndroidRuntime( 7312): Using default boot image
+12-27 23:49:56.238 I/AndroidRuntime( 7312): Leaving lock profiling enabled
+12-27 23:49:56.302 D/AndroidRuntime( 7312): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:49:57.321 D/AndroidRuntime( 7312): Shutting down VM
+12-27 23:49:59.499 I/JarvisPerson( 3781): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 48 ms
+12-27 23:50:02.974 I/JarvisVoice( 3781): cloud voice first sound in 42 ms
+12-27 23:50:04.343 I/JarvisVoice( 3781): cloud voice first sound in 1410 ms
+12-27 23:50:05.413 I/JarvisPerson( 3781): 0 a second, 518 ms each, 69x87, Speaking, speaking
+12-27 23:50:07.011 I/JarvisTalk( 3781): hearing
+12-27 23:50:10.526 I/JarvisPerson( 3781): 2 a second, 15 ms each, 69x87, Listening
+12-27 23:50:10.536 D/AndroidRuntime( 7368): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:10.541 I/AndroidRuntime( 7368): Using default boot image
+12-27 23:50:10.542 I/AndroidRuntime( 7368): Leaving lock profiling enabled
+12-27 23:50:10.651 D/AndroidRuntime( 7368): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:12.419 D/AndroidRuntime( 7368): Shutting down VM
+12-27 23:50:13.400 D/AndroidRuntime( 7391): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:13.404 I/AndroidRuntime( 7391): Using default boot image
+12-27 23:50:13.404 I/AndroidRuntime( 7391): Leaving lock profiling enabled
+12-27 23:50:13.489 D/AndroidRuntime( 7391): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:15.190 D/AndroidRuntime( 7391): Shutting down VM
+12-27 23:50:15.574 I/JarvisPerson( 3781): 13 a second, 14 ms each, 69x87, Calm
+12-27 23:50:16.195 D/AndroidRuntime( 7407): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:16.199 I/AndroidRuntime( 7407): Using default boot image
+12-27 23:50:16.200 I/AndroidRuntime( 7407): Leaving lock profiling enabled
+12-27 23:50:16.301 D/AndroidRuntime( 7407): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:18.302 D/AndroidRuntime( 7407): Shutting down VM
+12-27 23:50:20.600 I/JarvisPerson( 3781): 15 a second, 15 ms each, 69x87, Calm
+12-27 23:50:21.024 I/JarvisAnnounce( 3781): announcing
+12-27 23:50:21.543 I/JarvisVoice( 3781): cloud voice first sound in 518 ms
+12-27 23:50:23.620 D/AndroidRuntime( 7434): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:23.624 I/AndroidRuntime( 7434): Using default boot image
+12-27 23:50:23.624 I/AndroidRuntime( 7434): Leaving lock profiling enabled
+12-27 23:50:23.772 D/AndroidRuntime( 7434): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:25.397 D/AndroidRuntime( 7434): Shutting down VM
+12-27 23:50:25.653 I/JarvisPerson( 3781): 16 a second, 14 ms each, 69x87, Calm
+12-27 23:50:26.649 I/JarvisVoice( 3781): cloud voice first sound in 29 ms
+12-27 23:50:28.002 I/JarvisVoice( 3781): cloud voice first sound in 1381 ms
+12-27 23:50:29.393 I/JarvisVoice( 3781): cloud voice first sound in 2610 ms
+12-27 23:50:30.704 I/JarvisPerson( 3781): 18 a second, 13 ms each, 69x87, Speaking, speaking
+12-27 23:50:32.086 D/AndroidRuntime( 7466): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:32.090 I/AndroidRuntime( 7466): Using default boot image
+12-27 23:50:32.090 I/AndroidRuntime( 7466): Leaving lock profiling enabled
+12-27 23:50:32.121 I/JarvisTalk( 3781): hearing
+12-27 23:50:32.197 D/AndroidRuntime( 7466): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:33.823 D/AndroidRuntime( 7466): Shutting down VM
+12-27 23:50:34.843 D/AndroidRuntime( 7488): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:34.851 I/AndroidRuntime( 7488): Using default boot image
+12-27 23:50:34.851 I/AndroidRuntime( 7488): Leaving lock profiling enabled
+12-27 23:50:34.993 D/AndroidRuntime( 7488): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:35.776 I/JarvisPerson( 3781): 15 a second, 15 ms each, 69x87, Listening
+12-27 23:50:37.285 D/AndroidRuntime( 7488): Shutting down VM
+12-27 23:50:40.838 I/JarvisPerson( 3781): 16 a second, 14 ms each, 69x87, Calm
+12-27 23:50:44.291 D/AndroidRuntime( 7523): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:44.296 I/AndroidRuntime( 7523): Using default boot image
+12-27 23:50:44.296 I/AndroidRuntime( 7523): Leaving lock profiling enabled
+12-27 23:50:44.394 D/AndroidRuntime( 7523): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:45.834 I/JarvisPerson( 3781): 15 a second, 12 ms each, 69x87, Calm
+12-27 23:50:45.948 D/AndroidRuntime( 7523): Shutting down VM
+12-27 23:50:47.039 I/JarvisTalk( 3781): hearing
+12-27 23:50:48.007 D/AndroidRuntime( 7552): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:48.012 I/AndroidRuntime( 7552): Using default boot image
+12-27 23:50:48.013 I/AndroidRuntime( 7552): Leaving lock profiling enabled
+12-27 23:50:48.112 D/AndroidRuntime( 7552): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:49.744 D/AndroidRuntime( 7552): Shutting down VM
+12-27 23:50:50.891 I/JarvisPerson( 3781): 17 a second, 14 ms each, 69x87, Listening
+12-27 23:50:51.133 D/AndroidRuntime( 7575): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:51.137 I/AndroidRuntime( 7575): Using default boot image
+12-27 23:50:51.137 I/AndroidRuntime( 7575): Leaving lock profiling enabled
+12-27 23:50:51.227 D/AndroidRuntime( 7575): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:50:52.975 D/AndroidRuntime( 7575): Shutting down VM
+12-27 23:50:54.040 I/JarvisTalk( 3781): hearing
+12-27 23:50:55.915 I/JarvisPerson( 3781): 17 a second, 13 ms each, 69x87, Listening
+12-27 23:50:59.454 D/AndroidRuntime( 7626): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:50:59.459 I/AndroidRuntime( 7626): Using default boot image
+12-27 23:50:59.460 I/AndroidRuntime( 7626): Leaving lock profiling enabled
+12-27 23:50:59.573 D/AndroidRuntime( 7626): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:00.764 D/AndroidRuntime( 7626): Shutting down VM
+12-27 23:51:01.837 I/JarvisPerson( 3781): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 76 ms
+12-27 23:51:04.195 D/AndroidRuntime( 7656): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:04.200 I/AndroidRuntime( 7656): Using default boot image
+12-27 23:51:04.201 I/AndroidRuntime( 7656): Leaving lock profiling enabled
+12-27 23:51:04.299 D/AndroidRuntime( 7656): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:05.942 D/AndroidRuntime( 7656): Shutting down VM
+12-27 23:51:07.345 I/JarvisPerson( 3781): 1 a second, 353 ms each, 69x87, Calm
+12-27 23:51:10.197 I/JarvisVoice( 3781): cloud voice first sound in 176 ms
+12-27 23:51:12.384 I/JarvisPerson( 3781): 6 a second, 12 ms each, 69x87, Speaking, speaking
+12-27 23:51:12.689 I/JarvisVoice( 3781): cloud voice first sound in 2495 ms
+12-27 23:51:14.155 D/AndroidRuntime( 7697): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:14.159 I/AndroidRuntime( 7697): Using default boot image
+12-27 23:51:14.159 I/AndroidRuntime( 7697): Leaving lock profiling enabled
+12-27 23:51:14.250 D/AndroidRuntime( 7697): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:15.556 D/AndroidRuntime( 7697): Shutting down VM
+12-27 23:51:16.877 D/AndroidRuntime( 7718): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:16.880 I/AndroidRuntime( 7718): Using default boot image
+12-27 23:51:16.880 I/AndroidRuntime( 7718): Leaving lock profiling enabled
+12-27 23:51:16.964 D/AndroidRuntime( 7718): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:17.441 I/JarvisPerson( 3781): 17 a second, 12 ms each, 69x87, Calm
+12-27 23:51:18.692 D/AndroidRuntime( 7718): Shutting down VM
+12-27 23:51:21.040 I/JarvisPerson( 3781): standing over other apps
+12-27 23:51:21.082 I/JarvisPerson( 3781): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 16 ms
+12-27 23:51:21.682 I/JarvisReminder( 3781): ringing
+12-27 23:51:23.182 I/JarvisGlow( 3781): glow window added
+12-27 23:51:23.182 I/JarvisGlow( 3781): show
+12-27 23:51:23.186 I/JarvisGlow( 3781): draw shown=0.12 target=1.0 size=320x640 hw=true
+12-27 23:51:23.333 I/JarvisVoice( 3781): cloud voice first sound in 1613 ms
+12-27 23:51:24.220 I/JarvisGlow( 3781): draw shown=0.870663 target=1.0 size=320x640 hw=true
+12-27 23:51:25.232 I/JarvisGlow( 3781): draw shown=0.9983245 target=1.0 size=320x640 hw=true
+12-27 23:51:26.243 I/JarvisGlow( 3781): draw shown=0.9999753 target=1.0 size=320x640 hw=true
+12-27 23:51:26.472 I/JarvisPerson( 3781): 1 a second, 347 ms each, 42x53, Calm
+12-27 23:51:26.988 I/JarvisGlow( 3781): hide
+12-27 23:51:27.281 I/JarvisGlow( 3781): draw shown=0.35963404 target=0.0 size=320x640 hw=true
+12-27 23:51:27.521 D/AndroidRuntime( 7802): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:27.527 I/AndroidRuntime( 7802): Using default boot image
+12-27 23:51:27.527 I/AndroidRuntime( 7802): Leaving lock profiling enabled
+12-27 23:51:27.643 D/AndroidRuntime( 7802): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:29.075 D/AndroidRuntime( 7802): Shutting down VM
+12-27 23:51:30.072 D/AndroidRuntime( 7819): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:30.075 I/AndroidRuntime( 7819): Using default boot image
+12-27 23:51:30.075 I/AndroidRuntime( 7819): Leaving lock profiling enabled
+12-27 23:51:30.171 D/AndroidRuntime( 7819): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:31.318 D/AndroidRuntime( 7819): Shutting down VM
+12-27 23:51:31.471 I/JarvisPerson( 3781): 5 a second, 15 ms each, 42x53, Calm
+12-27 23:51:32.301 D/AndroidRuntime( 7837): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:32.307 I/AndroidRuntime( 7837): Using default boot image
+12-27 23:51:32.307 I/AndroidRuntime( 7837): Leaving lock profiling enabled
+12-27 23:51:32.434 D/AndroidRuntime( 7837): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:33.543 D/AndroidRuntime( 7837): Shutting down VM
+12-27 23:51:34.598 D/AndroidRuntime( 7854): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:34.605 I/AndroidRuntime( 7854): Using default boot image
+12-27 23:51:34.605 I/AndroidRuntime( 7854): Leaving lock profiling enabled
+12-27 23:51:34.776 D/AndroidRuntime( 7854): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:35.898 D/AndroidRuntime( 7854): Shutting down VM
+12-27 23:51:39.155 D/AndroidRuntime( 7888): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:39.158 I/AndroidRuntime( 7888): Using default boot image
+12-27 23:51:39.158 I/AndroidRuntime( 7888): Leaving lock profiling enabled
+12-27 23:51:39.215 D/AndroidRuntime( 7888): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:40.241 D/AndroidRuntime( 7888): Shutting down VM
+12-27 23:51:40.941 I/JarvisPerson( 3781): 7 a second, 14 ms each, 42x53, Calm
+12-27 23:51:43.168 I/JarvisGlow( 3781): show
+12-27 23:51:43.266 I/JarvisVoice( 3781): cloud voice first sound in 91 ms
+12-27 23:51:43.308 I/JarvisGlow( 3781): draw shown=0.12 target=1.0 size=320x640 hw=true
+12-27 23:51:43.322 I/JarvisGlow( 3781): hide
+12-27 23:51:43.323 I/JarvisPerson( 3781): gone from over other apps
+12-27 23:51:44.321 I/JarvisGlow( 3781): draw shown=0.01552044 target=0.0 size=320x640 hw=true
+12-27 23:51:44.641 I/JarvisVoice( 3781): cloud voice first sound in 1382 ms
+12-27 23:51:46.565 I/JarvisTalk( 3781): hearing
+12-27 23:51:48.313 D/AndroidRuntime( 7928): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:48.318 I/AndroidRuntime( 7928): Using default boot image
+12-27 23:51:48.318 I/AndroidRuntime( 7928): Leaving lock profiling enabled
+12-27 23:51:48.427 D/AndroidRuntime( 7928): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:49.644 D/AndroidRuntime( 7928): Shutting down VM
+12-27 23:51:51.058 D/AndroidRuntime( 7950): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:51.063 I/AndroidRuntime( 7950): Using default boot image
+12-27 23:51:51.063 I/AndroidRuntime( 7950): Leaving lock profiling enabled
+12-27 23:51:51.175 D/AndroidRuntime( 7950): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:52.329 D/AndroidRuntime( 7950): Shutting down VM
+12-27 23:51:53.669 I/JarvisVoice( 3781): cloud voice first sound in 146 ms
+12-27 23:51:55.714 I/JarvisVoice( 3781): cloud voice first sound in 2048 ms
+12-27 23:51:56.750 I/JarvisTalk( 3781): hearing
+12-27 23:51:57.789 D/AndroidRuntime( 7986): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:51:57.793 I/AndroidRuntime( 7986): Using default boot image
+12-27 23:51:57.794 I/AndroidRuntime( 7986): Leaving lock profiling enabled
+12-27 23:51:57.888 D/AndroidRuntime( 7986): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:51:59.176 D/AndroidRuntime( 7986): Shutting down VM
+12-27 23:52:00.232 D/AndroidRuntime( 8002): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:52:00.235 I/AndroidRuntime( 8002): Using default boot image
+12-27 23:52:00.235 I/AndroidRuntime( 8002): Leaving lock profiling enabled
+12-27 23:52:00.344 D/AndroidRuntime( 8002): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:52:01.583 D/AndroidRuntime( 8002): Shutting down VM
+12-27 23:52:03.311 I/JarvisVoice( 3781): cloud voice first sound in 543 ms
+12-27 23:52:05.614 I/JarvisTalk( 3781): hearing
+12-27 23:52:07.218 D/AndroidRuntime( 8037): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:52:07.223 I/AndroidRuntime( 8037): Using default boot image
+12-27 23:52:07.223 I/AndroidRuntime( 8037): Leaving lock profiling enabled
+12-27 23:52:07.311 D/AndroidRuntime( 8037): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:52:08.823 D/AndroidRuntime( 8037): Shutting down VM
+12-27 23:52:10.661 I/JarvisVoice( 3781): cloud voice first sound in 504 ms
+12-27 23:52:11.495 I/JarvisPerson( 3781): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 77 ms
+12-27 23:52:13.281 I/JarvisTalk( 3781): hearing
+12-27 23:52:13.454 D/AndroidRuntime( 8077): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:52:13.459 I/AndroidRuntime( 8077): Using default boot image
+12-27 23:52:13.459 I/AndroidRuntime( 8077): Leaving lock profiling enabled
+12-27 23:52:13.606 D/AndroidRuntime( 8077): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:52:13.794 W/TapAndPay( 5378): NfcAdapter is null while obtaining CardEmulation instance. [CONTEXT service_id=79 ]
+12-27 23:52:13.794 W/TapAndPay( 5378): 	at android.nfc.cardemulation.CardEmulation.getInstance(CardEmulation.java:152)
+12-27 23:52:13.808 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:13.808 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.ext.services, com.google.android.providers.media.module, android]
+12-27 23:52:13.808 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:13.808 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:13.808 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:13.833 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:13.833 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:13.833 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:13.833 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:13.833 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:13.833 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:13.834 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:13.834 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:13.834 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:13.834 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:13.834 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:13.837 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:13.837 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:13.837 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:13.837 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:13.837 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:13.881 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:13.892 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:13.897 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.108 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.108 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.108 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.112 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.113 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.115 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.115 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.118 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.118 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.122 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.132 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.132 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.136 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.137 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.138 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.139 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.139 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.142 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.142 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.144 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.157 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.157 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.157 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.157 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.157 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.168 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.169 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.169 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.169 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.169 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.174 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.178 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.180 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.184 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.206 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.206 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-27 23:52:14.206 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.206 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.206 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.209 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.212 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.214 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.220 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.220 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.permissioncontroller]
+12-27 23:52:14.220 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.220 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.220 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.223 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.233 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.234 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.254 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.254 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.254 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.254 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.254 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.255 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.261 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.261 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.272 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.272 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.272 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.272 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.272 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.277 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.279 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.280 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.282 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.282 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.282 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.282 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.282 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.284 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.290 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.291 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.318 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.318 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher, com.android.settings, com.android.systemui]
+12-27 23:52:14.318 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.318 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.318 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.320 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.324 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.324 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.327 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.327 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.327 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.327 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.327 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.341 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.341 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.341 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.341 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.341 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.342 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.344 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.348 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.350 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.420 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.420 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.420 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.420 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.420 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.421 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.434 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.436 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.485 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.485 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.485 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.485 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.485 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.488 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.492 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.492 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.509 I/RescueParty(  522): Starting to observe: [android], updated namespace: lmkd_native
+12-27 23:52:14.509 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.509 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.509 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.509 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.509 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.511 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.514 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.514 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:14.704 I/init    (    0): processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+12-27 23:52:14.707 I/init    (    0): processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+12-27 23:52:14.710 I/init    (    0): starting service 'exec 24 (/system/bin/lmkd --reinit)'...
+12-27 23:52:14.729 I/init    (    0): ... started service 'exec 24 (/system/bin/lmkd --reinit)' has pid 8126
+12-27 23:52:14.548 I/lowmemorykiller(  132): lmkd data connection established
+12-27 23:52:14.584 I/lowmemorykiller(  132): Using psi monitors for memory pressure detection
+12-27 23:52:14.584 I/lowmemorykiller(  132): Properties reinitilized
+12-27 23:52:14.589 I/lowmemorykiller( 8126): lmkd updated properties successfully
+12-27 23:52:14.589 I/lowmemorykiller(  132): lmkd data connection dropped
+12-27 23:52:14.589 I/lowmemorykiller(  132): closing lmkd data connection
+12-27 23:52:14.782 I/init    (    0): Service 'exec 24 (/system/bin/lmkd --reinit)' (pid 8126) exited with status 0 oneshot service took 0.066000 seconds in background
+12-27 23:52:14.784 I/init    (    0): Sending signal 9 to service 'exec 24 (/system/bin/lmkd --reinit)' (pid 8126) process group...
+12-27 23:52:14.850 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:14.850 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:14.850 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:14.850 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:14.850 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:14.858 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.873 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:14.874 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:15.472 D/AndroidRuntime( 8077): Shutting down VM
+12-27 23:52:15.663 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:15.663 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-27 23:52:15.663 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:15.663 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:15.663 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:15.747 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:15.760 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:15.782 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:16.732 I/JarvisPerson( 3781): 1 a second, 182 ms each, 69x87, Listening
+12-27 23:52:16.882 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:16.882 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.as, com.google.android.as.oss]
+12-27 23:52:16.882 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:16.882 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:16.882 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:16.883 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.897 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.903 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:16.932 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:16.932 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-27 23:52:16.932 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:16.932 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:16.932 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:16.934 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.936 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.937 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:16.954 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:16.954 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:16.954 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:16.954 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:16.954 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:16.956 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.957 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.958 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:16.959 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:16.959 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:16.959 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:16.959 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:16.959 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:16.960 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.964 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.965 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:16.965 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:16.965 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.android.phone]
+12-27 23:52:16.965 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:16.965 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:16.965 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:16.966 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.970 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.971 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:16.973 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:16.973 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.977 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:16.977 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:16.977 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:16.979 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.979 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:16.979 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:16.979 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.980 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:16.980 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:16.980 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:16.981 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.982 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:16.984 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:16.985 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.034 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.034 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.034 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.034 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.034 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.034 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.034 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [com.google.android.apps.nexuslauncher]
+12-27 23:52:17.034 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.034 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.034 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.034 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.034 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.034 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.034 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.035 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.035 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.035 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.035 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.035 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.035 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.035 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.035 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.035 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.035 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.035 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-27 23:52:17.035 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.035 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.035 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.035 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.035 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.036 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.as, com.android.systemui]
+12-27 23:52:17.036 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.036 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.036 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.036 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.036 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.036 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.036 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.036 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.038 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.045 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.057 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.068 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.074 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.075 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.076 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.076 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.077 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.077 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.085 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.142 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.143 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.android.settings]
+12-27 23:52:17.143 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.143 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.143 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.148 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.155 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.156 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.android.systemui]
+12-27 23:52:17.156 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.156 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.156 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.157 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.158 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.177 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.177 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.bluetooth]
+12-27 23:52:17.178 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.178 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.178 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.178 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.183 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.184 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.188 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.189 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.apps.nexuslauncher, com.android.systemui]
+12-27 23:52:17.189 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.190 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.190 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.192 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.198 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.204 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.204 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.204 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.204 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.205 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.206 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.206 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.208 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.208 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.209 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.209 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.209 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.209 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.209 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.214 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.215 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.218 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.218 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.219 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.220 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.220 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.220 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.222 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.223 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.230 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.230 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.230 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.230 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.230 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.230 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.239 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.240 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.242 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.242 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.networkstack]
+12-27 23:52:17.243 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.243 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.243 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.244 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.244 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.265 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.266 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.271 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.274 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.274 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.275 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.275 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.275 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.275 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.275 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.278 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.279 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.304 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.304 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android]
+12-27 23:52:17.304 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.304 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.304 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.306 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.311 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.312 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:17.324 I/PackageWatchdog(  522): Syncing state, reason: observing new packages
+12-27 23:52:17.324 D/PackageWatchdog(  522): rescue-party-observer added the following packages to monitor [android, com.google.android.permissioncontroller, com.android.settings, com.android.systemui]
+12-27 23:52:17.324 I/PackageWatchdog(  522): Syncing state, reason: updated observers
+12-27 23:52:17.325 I/PackageWatchdog(  522): Not pruning observers, elapsed time: 0ms
+12-27 23:52:17.325 I/PackageWatchdog(  522): Saving observer state to file
+12-27 23:52:17.339 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.342 I/PackageWatchdog(  522): Syncing health check requests for packages: {}
+12-27 23:52:17.343 D/PackageWatchdog(  522): Received supported packages [PackageConfig{com.google.android.networkstack, 86400000}]
+12-27 23:52:21.786 I/JarvisPerson( 3781): 11 a second, 14 ms each, 69x87, Calm
+12-27 23:52:26.841 I/JarvisPerson( 3781): 15 a second, 13 ms each, 69x87, Calm
+12-27 23:52:27.442 I/JarvisPerson( 3781): standing over other apps
+12-27 23:52:27.488 I/JarvisPerson( 3781): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 17 ms
+12-27 23:52:28.716 I/JarvisLive( 3781): shown 18842 ms after the words
+12-27 23:52:28.733 I/JarvisLive( 3781): start: open Settings and open Display
+12-27 23:52:28.753 I/JarvisStage( 3781): light on
+12-27 23:52:28.774 I/JarvisLive( 3781): step 1: open Settings
+12-27 23:52:28.778 I/JarvisLive( 3781): first step 18904 ms after the words
+12-27 23:52:29.587 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:52:29.984 I/JarvisLive( 3781): panel: Aa at 207 55
+12-27 23:52:31.874 I/JarvisLive( 3781): step 1: scroll down
+12-27 23:52:31.896 D/AndroidRuntime( 8289): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:52:31.900 I/AndroidRuntime( 8289): Using default boot image
+12-27 23:52:31.900 I/AndroidRuntime( 8289): Leaving lock profiling enabled
+12-27 23:52:31.976 D/AndroidRuntime( 8289): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:52:32.703 I/JarvisPerson( 3781): 1 a second, 336 ms each, 42x53, Working
+12-27 23:52:32.805 I/JarvisLive( 3781): waiting for screen access to come back
+12-27 23:52:33.284 D/AndroidRuntime( 8289): Shutting down VM
+12-27 23:52:33.287 I/JarvisLive( 3781): screen access is back, going on
+12-27 23:52:33.289 I/JarvisStage( 3781): light on
+12-27 23:52:33.318 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:52:33.322 I/JarvisLive( 3781): panel: Aa at 207 55
+12-27 23:52:33.926 I/JarvisLive( 3781): step 2: scroll down
+12-27 23:52:33.954 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 3 ms ago
+12-27 23:52:35.588 I/JarvisLive( 3781): step 3: tap "Display"
+12-27 23:52:35.682 I/JarvisStage( 3781): arrow at 104,385 in 120 ms
+12-27 23:52:35.709 I/JarvisLive( 3781): touch: mine, flags 0, tool 0, 2 ms ago
+12-27 23:52:36.092 I/JarvisVoice( 3781): cloud voice first sound in 503 ms
+12-27 23:52:36.906 I/JarvisLive( 3781): end: Finished: Done, sir. The Display settings are open, sir.
+12-27 23:52:36.906 I/JarvisLive( 3781): looked 7 times in 604 ms, acted for 2148 ms, 0 steps ahead, 0 by the words, 0 begun early, 1 shown, between steps 1459 2034 1286
+12-27 23:52:36.938 I/JarvisLive( 3781): panel: Close at 269 55
+12-27 23:52:36.972 I/JarvisGlow( 3781): show
+12-27 23:52:36.984 I/JarvisGlow( 3781): draw shown=0.12 target=1.0 size=320x640 hw=true
+12-27 23:52:37.409 I/JarvisVoice( 3781): cloud voice first sound in 502 ms
+12-27 23:52:37.719 I/JarvisPerson( 3781): 9 a second, 7 ms each, 42x53, Speaking, speaking
+12-27 23:52:37.998 I/JarvisGlow( 3781): draw shown=0.9995894 target=1.0 size=320x640 hw=true
+12-27 23:52:38.607 D/AndroidRuntime( 8342): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:52:38.613 I/AndroidRuntime( 8342): Using default boot image
+12-27 23:52:38.613 I/AndroidRuntime( 8342): Leaving lock profiling enabled
+12-27 23:52:38.711 D/AndroidRuntime( 8342): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:52:39.013 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:52:39.743 D/AndroidRuntime( 8342): Shutting down VM
+12-27 23:52:40.014 I/JarvisStage( 3781): light off
+12-27 23:52:40.030 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:52:40.980 D/AndroidRuntime( 8366): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:52:40.984 I/AndroidRuntime( 8366): Using default boot image
+12-27 23:52:40.984 I/AndroidRuntime( 8366): Leaving lock profiling enabled
+12-27 23:52:41.047 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:52:41.074 D/AndroidRuntime( 8366): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:52:41.137 I/JarvisGlow( 3781): hide
+12-27 23:52:42.100 D/AndroidRuntime( 8366): Shutting down VM
+12-27 23:52:42.743 I/JarvisPerson( 3781): 28 a second, 5 ms each, 42x53, Calm
+12-27 23:52:42.980 D/AndroidRuntime( 8383): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:52:42.983 I/AndroidRuntime( 8383): Using default boot image
+12-27 23:52:42.983 I/AndroidRuntime( 8383): Leaving lock profiling enabled
+12-27 23:52:43.048 D/AndroidRuntime( 8383): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:52:44.073 D/AndroidRuntime( 8383): Shutting down VM
+12-27 23:52:47.789 I/JarvisPerson( 3781): 16 a second, 5 ms each, 42x53, Calm
+12-27 23:52:47.991 I/JarvisLive( 3781): start astra: open Settings and open Display
+12-27 23:52:48.002 I/JarvisStage( 3781): light on
+12-27 23:52:48.006 I/JarvisLive( 3781): step 1: open Settings
+12-27 23:52:48.075 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:52:48.093 I/JarvisLive( 3781): panel: Aa at 207 55
+12-27 23:52:48.383 I/JarvisLive( 3781): look: 18 ms, 19 things
+12-27 23:52:48.984 I/JarvisLive( 3781): end: Finished: Done, sir. The Display settings are open, sir.
+12-27 23:52:48.984 I/JarvisLive( 3781): looked 1 times in 18 ms, acted for 360 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+12-27 23:52:48.987 I/JarvisGlow( 3781): show
+12-27 23:52:49.009 I/JarvisGlow( 3781): draw shown=0.12 target=1.0 size=320x640 hw=true
+12-27 23:52:49.025 I/JarvisLive( 3781): panel: Close at 269 55
+12-27 23:52:49.141 I/JarvisVoice( 3781): cloud voice first sound in 157 ms
+12-27 23:52:50.014 I/JarvisGlow( 3781): draw shown=0.9995334 target=1.0 size=320x640 hw=true
+12-27 23:52:51.019 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:52:51.666 D/AndroidRuntime( 8439): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:52:51.670 I/AndroidRuntime( 8439): Using default boot image
+12-27 23:52:51.670 I/AndroidRuntime( 8439): Leaving lock profiling enabled
+12-27 23:52:51.754 I/JarvisStage( 3781): light off
+12-27 23:52:51.769 D/AndroidRuntime( 8439): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:52:52.088 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:52:52.817 D/AndroidRuntime( 8439): Shutting down VM
+12-27 23:52:52.830 I/JarvisPerson( 3781): 25 a second, 8 ms each, 42x53, Calm
+12-27 23:52:52.867 I/JarvisGlow( 3781): hide
+12-27 23:52:53.096 I/JarvisGlow( 3781): draw shown=0.1670157 target=0.0 size=320x640 hw=true
+12-27 23:52:55.705 I/JarvisLive( 3781): start: scroll through the settings forever
+12-27 23:52:55.719 I/JarvisStage( 3781): light on
+12-27 23:52:55.722 I/JarvisLive( 3781): step 1: open settings
+12-27 23:52:56.398 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:52:56.971 I/JarvisLive( 3781): panel: Aa at 207 55
+12-27 23:52:57.649 I/JarvisLive( 3781): step 1: scroll down
+12-27 23:52:57.857 I/JarvisPerson( 3781): 14 a second, 11 ms each, 42x53, Working
+12-27 23:52:58.734 I/JarvisLive( 3781): step 2: scroll down
+12-27 23:52:58.737 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 1 ms ago
+12-27 23:53:00.194 I/JarvisLive( 3781): step 3: scroll down
+12-27 23:53:00.198 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 1 ms ago
+12-27 23:53:00.978 D/AndroidRuntime( 8482): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:53:00.985 I/AndroidRuntime( 8482): Using default boot image
+12-27 23:53:00.985 I/AndroidRuntime( 8482): Leaving lock profiling enabled
+12-27 23:53:01.079 D/AndroidRuntime( 8482): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:53:01.403 I/JarvisLive( 3781): step 4: scroll down
+12-27 23:53:02.098 D/AndroidRuntime( 8482): Shutting down VM
+12-27 23:53:02.104 I/JarvisLive( 3781): screen access is back, going on
+12-27 23:53:02.106 I/JarvisStage( 3781): light on
+12-27 23:53:02.690 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:53:03.001 I/JarvisPerson( 3781): 25 a second, 10 ms each, 42x53, Working
+12-27 23:53:03.210 I/JarvisLive( 3781): panel: Aa at 207 55
+12-27 23:53:03.220 I/JarvisLive( 3781): reflex Stop
+12-27 23:53:03.220 I/JarvisLive( 3781): stopped
+12-27 23:53:03.221 I/JarvisGlow( 3781): show
+12-27 23:53:03.237 I/JarvisGlow( 3781): draw shown=0.12 target=1.0 size=320x640 hw=true
+12-27 23:53:03.243 I/JarvisLive( 3781): end: Stopped: Stopped, sir.
+12-27 23:53:03.243 I/JarvisLive( 3781): looked 9 times in 345 ms, acted for 1962 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 678 1083 1108 849
+12-27 23:53:03.243 I/JarvisStage( 3781): light off
+12-27 23:53:03.726 I/JarvisVoice( 3781): cloud voice first sound in 506 ms
+12-27 23:53:04.251 I/JarvisGlow( 3781): draw shown=0.99911577 target=1.0 size=320x640 hw=true
+12-27 23:53:05.265 I/JarvisGlow( 3781): draw shown=0.9999996 target=1.0 size=320x640 hw=true
+12-27 23:53:05.622 D/AndroidRuntime( 8522): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:53:05.624 I/AndroidRuntime( 8522): Using default boot image
+12-27 23:53:05.624 I/AndroidRuntime( 8522): Leaving lock profiling enabled
+12-27 23:53:05.709 D/AndroidRuntime( 8522): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:53:06.025 I/JarvisGlow( 3781): hide
+12-27 23:53:06.269 I/JarvisGlow( 3781): draw shown=0.12933695 target=0.0 size=320x640 hw=true
+12-27 23:53:06.735 D/AndroidRuntime( 8522): Shutting down VM
+12-27 23:53:07.985 I/JarvisPerson( 3781): 18 a second, 8 ms each, 42x53, Calm
+12-27 23:53:09.615 I/JarvisLive( 3781): session start
+12-27 23:53:09.616 I/JarvisGlow( 3781): show
+12-27 23:53:09.634 I/JarvisGlow( 3781): draw shown=0.12 target=1.0 size=320x640 hw=true
+12-27 23:53:09.651 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:53:10.118 I/JarvisVoice( 3781): cloud voice first sound in 502 ms
+12-27 23:53:10.373 I/JarvisLive( 3781): panel: Talk at 209 55
+12-27 23:53:10.648 I/JarvisGlow( 3781): draw shown=0.91186047 target=1.0 size=320x640 hw=true
+12-27 23:53:11.665 I/JarvisGlow( 3781): draw shown=0.9999638 target=1.0 size=320x640 hw=true
+12-27 23:53:12.682 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:12.802 I/JarvisTalk( 3781): may hear from behind another app
+12-27 23:53:12.932 I/JarvisTalk( 3781): hearing
+12-27 23:53:12.983 I/JarvisPerson( 3781): 19 a second, 8 ms each, 42x53, Listening
+12-27 23:53:13.690 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:14.175 D/AndroidRuntime( 8568): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:53:14.180 I/AndroidRuntime( 8568): Using default boot image
+12-27 23:53:14.180 I/AndroidRuntime( 8568): Leaving lock profiling enabled
+12-27 23:53:14.270 D/AndroidRuntime( 8568): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:53:14.698 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:15.304 D/AndroidRuntime( 8568): Shutting down VM
+12-27 23:53:15.705 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:16.182 I/JarvisLive( 3781): shown 12962 ms after the words
+12-27 23:53:16.182 I/JarvisLive( 3781): start: scroll through the settings forever
+12-27 23:53:16.202 I/JarvisStage( 3781): light on
+12-27 23:53:16.205 I/JarvisLive( 3781): step 1: open settings
+12-27 23:53:16.205 I/JarvisLive( 3781): first step 12986 ms after the words
+12-27 23:53:16.206 I/JarvisGlow( 3781): hide
+12-27 23:53:16.367 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:53:16.556 I/JarvisLive( 3781): panel: Aa at 141 55
+12-27 23:53:16.740 I/JarvisGlow( 3781): draw shown=0.35963443 target=0.0 size=320x640 hw=true
+12-27 23:53:17.098 I/JarvisLive( 3781): step 1: scroll down
+12-27 23:53:17.136 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 2 ms ago
+12-27 23:53:17.708 I/JarvisLive( 3781): step 2: scroll down
+12-27 23:53:17.717 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 7 ms ago
+12-27 23:53:18.024 I/JarvisPerson( 3781): 28 a second, 8 ms each, 42x53, Listening
+12-27 23:53:18.774 I/JarvisLive( 3781): step 3: scroll down
+12-27 23:53:18.784 I/JarvisTalk( 3781): hearing
+12-27 23:53:18.792 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 1 ms ago
+12-27 23:53:19.521 I/JarvisLive( 3781): step 4: scroll down
+12-27 23:53:19.523 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 1 ms ago
+12-27 23:53:20.238 I/JarvisLive( 3781): reflex Pause
+12-27 23:53:20.244 I/JarvisLive( 3781): step 5: scroll down
+12-27 23:53:20.244 I/JarvisLive( 3781): first step 6 ms after the words
+12-27 23:53:20.255 I/JarvisVoice( 3781): cloud voice first sound in 17 ms
+12-27 23:53:20.304 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 1 ms ago
+12-27 23:53:22.084 I/JarvisTalk( 3781): hearing
+12-27 23:53:22.635 D/AndroidRuntime( 8628): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:53:22.639 I/AndroidRuntime( 8628): Using default boot image
+12-27 23:53:22.639 I/AndroidRuntime( 8628): Leaving lock profiling enabled
+12-27 23:53:22.727 D/AndroidRuntime( 8628): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:53:23.026 I/JarvisPerson( 3781): 37 a second, 6 ms each, 42x53, Listening
+12-27 23:53:24.016 D/AndroidRuntime( 8628): Shutting down VM
+12-27 23:53:24.020 I/JarvisLive( 3781): screen access is back, going on
+12-27 23:53:24.022 I/JarvisStage( 3781): light on
+12-27 23:53:24.042 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:53:24.123 I/JarvisLive( 3781): panel: Aa at 207 55
+12-27 23:53:24.924 I/JarvisLive( 3781): reflex Resume
+12-27 23:53:24.954 I/JarvisVoice( 3781): cloud voice first sound in 30 ms
+12-27 23:53:25.472 I/JarvisLive( 3781): step 6: scroll down
+12-27 23:53:25.472 I/JarvisLive( 3781): first step 549 ms after the words
+12-27 23:53:25.515 I/JarvisLive( 3781): panel: Aa at 141 55
+12-27 23:53:25.518 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 2 ms ago
+12-27 23:53:26.733 I/JarvisLive( 3781): step 7: scroll down
+12-27 23:53:26.738 I/JarvisLive( 3781): touch: mine, flags 2048, tool 0, 1 ms ago
+12-27 23:53:26.988 I/JarvisTalk( 3781): hearing
+12-27 23:53:27.457 I/JarvisLive( 3781): end: Failed: I couldn't finish that: the screen stopped changing.
+12-27 23:53:27.457 I/JarvisLive( 3781): looked 12 times in 160 ms, acted for 3078 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 512 222 705 380 353 4818 850
+12-27 23:53:27.490 I/JarvisLive( 3781): panel: Talk at 209 55
+12-27 23:53:27.492 I/JarvisGlow( 3781): show
+12-27 23:53:27.499 I/JarvisVoice( 3781): cloud voice first sound in 42 ms
+12-27 23:53:27.521 I/JarvisGlow( 3781): draw shown=0.12 target=1.0 size=320x640 hw=true
+12-27 23:53:28.029 I/JarvisPerson( 3781): 35 a second, 6 ms each, 42x53, Speaking, speaking
+12-27 23:53:28.234 I/JarvisLive( 3781): reflex Stop
+12-27 23:53:28.262 I/JarvisVoice( 3781): cloud voice first sound in 26 ms
+12-27 23:53:28.528 I/JarvisGlow( 3781): draw shown=0.99911577 target=1.0 size=320x640 hw=true
+12-27 23:53:29.531 I/JarvisGlow( 3781): draw shown=0.9999995 target=1.0 size=320x640 hw=true
+12-27 23:53:30.553 I/JarvisLive( 3781): reflex Recap
+12-27 23:53:30.562 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:53:30.570 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:30.593 I/JarvisVoice( 3781): cloud voice first sound in 39 ms
+12-27 23:53:31.578 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:32.581 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:33.031 I/JarvisPerson( 3781): 37 a second, 6 ms each, 42x53, Speaking, speaking
+12-27 23:53:33.581 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:33.926 I/JarvisTalk( 3781): hearing
+12-27 23:53:34.006 D/AndroidRuntime( 8698): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:53:34.009 I/AndroidRuntime( 8698): Using default boot image
+12-27 23:53:34.009 I/AndroidRuntime( 8698): Leaving lock profiling enabled
+12-27 23:53:34.100 D/AndroidRuntime( 8698): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:53:34.602 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:35.135 D/AndroidRuntime( 8698): Shutting down VM
+12-27 23:53:35.619 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:36.038 I/JarvisLive( 3781): reflex Do
+12-27 23:53:36.632 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:36.939 I/JarvisOrb( 3781): draw phase=Thinking size=42x42 hw=true
+12-27 23:53:36.947 I/JarvisTalk( 3781): hearing
+12-27 23:53:36.948 I/JarvisLive( 3781): panel: Talk at 209 55
+12-27 23:53:37.650 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:38.037 I/JarvisPerson( 3781): 35 a second, 6 ms each, 42x53, Listening
+12-27 23:53:38.309 I/JarvisLive( 3781): reflex EndSession
+12-27 23:53:38.310 I/JarvisLive( 3781): session end
+12-27 23:53:38.353 I/JarvisVoice( 3781): cloud voice first sound in 36 ms
+12-27 23:53:38.661 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:39.666 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:40.671 I/JarvisGlow( 3781): draw shown=0.99999976 target=1.0 size=320x640 hw=true
+12-27 23:53:41.598 I/JarvisGlow( 3781): hide
+12-27 23:53:41.686 I/JarvisGlow( 3781): draw shown=0.5277318 target=0.0 size=320x640 hw=true
+12-27 23:53:41.877 D/AndroidRuntime( 8757): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:53:41.882 I/AndroidRuntime( 8757): Using default boot image
+12-27 23:53:41.882 I/AndroidRuntime( 8757): Leaving lock profiling enabled
+12-27 23:53:41.956 D/AndroidRuntime( 8757): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:53:42.110 I/JarvisNeeds( 3781): screen access went off
+12-27 23:53:43.060 I/JarvisPerson( 3781): 27 a second, 6 ms each, 42x53, Calm
+12-27 23:53:43.336 D/AndroidRuntime( 8757): Shutting down VM
+12-27 23:53:44.204 I/JarvisPerson( 3781): gone from over other apps
+12-27 23:53:44.225 I/JarvisPerson( 3781): 0 a second, 22 ms each, 69x87, Calm
+12-27 23:53:47.315 I/JarvisStudio( 3781): built PLAN: 1820 corners, 910 faces, 3 rooms
+12-27 23:53:47.819 I/JarvisVoice( 3781): cloud voice first sound in 502 ms
+12-27 23:53:49.241 I/JarvisPerson( 3781): 8 a second, 30 ms each, 174x218, Speaking, speaking
+12-27 23:53:56.529 D/AndroidRuntime( 8808): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:53:56.532 I/AndroidRuntime( 8808): Using default boot image
+12-27 23:53:56.533 I/AndroidRuntime( 8808): Leaving lock profiling enabled
+12-27 23:53:56.609 D/AndroidRuntime( 8808): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:53:58.188 D/AndroidRuntime( 8808): Shutting down VM
+12-27 23:53:59.304 D/AndroidRuntime( 8829): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:53:59.308 I/AndroidRuntime( 8829): Using default boot image
+12-27 23:53:59.308 I/AndroidRuntime( 8829): Leaving lock profiling enabled
+12-27 23:53:59.391 D/AndroidRuntime( 8829): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:54:00.551 D/AndroidRuntime( 8829): Shutting down VM
+12-27 23:54:02.164 I/JarvisVoice( 3781): cloud voice first sound in 503 ms
+12-27 23:54:05.771 D/AndroidRuntime( 8860): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:54:05.775 I/AndroidRuntime( 8860): Using default boot image
+12-27 23:54:05.775 I/AndroidRuntime( 8860): Leaving lock profiling enabled
+12-27 23:54:05.865 D/AndroidRuntime( 8860): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:54:06.882 D/AndroidRuntime( 8860): Shutting down VM
+12-27 23:54:09.933 I/JarvisPerson( 3781): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 52 ms
+12-27 23:54:13.779 I/JarvisTv( 3781): simple ip: true
+12-27 23:54:13.933 I/JarvisTv( 3781): google tv: the TV's Google TV remote service didn't answer at 10.0.2.2
+12-27 23:54:13.933 I/JarvisTv( 3781): Your TV is set up through Sony's Simple IP control, sir: power, volume, inputs and the remote buttons work. Opening apps needs the TV's Google link, which didn't answer just now. Restart the TV and tap Test my TV to add it.
+12-27 23:54:15.237 I/JarvisPerson( 3781): 1 a second, 182 ms each, 69x87, Calm
+12-27 23:54:20.254 I/JarvisPerson( 3781): 11 a second, 13 ms each, 69x87, Calm
+12-27 23:54:25.263 I/JarvisPerson( 3781): 15 a second, 13 ms each, 69x87, Calm
+12-27 23:54:26.287 I/JarvisTv( 3781): volume up: ok (NOTHING): TV volume 23.
+12-27 23:54:26.288 I/JarvisTv( 3781): tv said: TV volume 23.
+12-27 23:54:30.268 I/JarvisPerson( 3781): 15 a second, 10 ms each, 69x87, Calm
+12-27 23:54:30.358 I/JarvisTv( 3781): home: ok (NOTHING): Going to the TV's home screen.
+12-27 23:54:30.358 I/JarvisTv( 3781): tv said: Going to the TV's home screen.
+12-27 23:54:35.328 I/JarvisPerson( 3781): 16 a second, 10 ms each, 69x87, Calm
+12-27 23:54:39.875 D/AndroidRuntime( 8948): >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:54:39.880 I/AndroidRuntime( 8948): Using default boot image
+12-27 23:54:39.880 I/AndroidRuntime( 8948): Leaving lock profiling enabled
+12-27 23:54:39.948 D/AndroidRuntime( 8948): Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:54:40.974 D/AndroidRuntime( 8948): Shutting down VM
