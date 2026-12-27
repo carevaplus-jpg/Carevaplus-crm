@@ -1,0 +1,7 @@
+12-27 22:56:14.751  4003  4003 I JarvisTv: simple ip: true
+12-27 22:56:15.000  4003  4003 I JarvisTv: google tv: the TV's Google TV remote service didn't answer at 10.0.2.2
+12-27 22:56:15.001  4003  4003 I JarvisTv: Your TV is set up through Sony's Simple IP control, sir: power, volume, inputs and the remote buttons work. Opening apps needs the TV's Google link, which didn't answer just now. Restart the TV and tap Test my TV to add it.
+12-27 22:56:26.224  4003  4003 I JarvisTv: volume up: ok (NOTHING): TV volume 23.
+12-27 22:56:26.225  4003  4003 I JarvisTv: tv said: TV volume 23.
+12-27 22:56:30.882  4003  4003 I JarvisTv: home: ok (NOTHING): Going to the TV's home screen.
+12-27 22:56:30.884  4003  4003 I JarvisTv: tv said: Going to the TV's home screen.
