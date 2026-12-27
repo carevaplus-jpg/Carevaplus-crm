@@ -1,0 +1,95 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :processResources NO-SOURCE
+> Task :processTestResources
+> Task :compileKotlin
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Brain.kt:143:30 'fun CoroutineScope.launch(context: Job, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> Unit): Job' is deprecated. Passing a Job to coroutine builders breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Business.kt:67:113 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Business.kt:88:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Business.kt:94:86 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Connect.kt:114:77 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/DeskEar.kt:108:206 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Devices.kt:159:33 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Devices.kt:254:37 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Lessons.kt:272:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LastTurn'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/LiveAgent.kt:322:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/LiveAgent.kt:512:33 'fun <T> CoroutineScope.async(context: Job, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> T): Deferred<T>' is deprecated. Passing a Job to coroutine builders breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:58:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:66:31 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:81:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:149:44 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:176:181 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:180:243 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mission.kt:199:39 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Nine.kt:129:38 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:118:84 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:141:243 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:164:178 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:303:56 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:312:71 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:316:91 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:317:59 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Ready.kt:54:95 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Long'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/SelfCheck.kt:10:171 Unused return value of 'matches'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/SelfCheck.kt:10:199 Unused return value of 'matches'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/SelfCheck.kt:17:52 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Taught.kt:336:50 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Taught.kt:337:50 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Taught.kt:338:29 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Taught.kt:380:13 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:137:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:145:28 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:161:67 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:177:43 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:182:28 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:208:33 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvLinks.kt:468:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvLinks.kt:508:56 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvLinks.kt:512:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvLinks.kt:543:32 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPilot.kt:388:44 Unnecessary safe call on a receiver of non-null type 'TvEyes'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPilot.kt:394:27 Unnecessary safe call on a receiver of non-null type 'TvEyes'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPilot.kt:472:61 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPlay.kt:211:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPlay.kt:251:57 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPlay.kt:277:60 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/WakeWord.kt:118:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/WakeWord.kt:118:38 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/WakeWord.kt:118:67 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/WakeWord.kt:119:9 Unused return value of 'runCatching'.
+
+> Task :compileJava NO-SOURCE
+> Task :classes UP-TO-DATE
+> Task :jar
+
+> Task :compileTestKotlin
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/ConnectTest.kt:38:38 The corresponding parameter in the supertype 'AppPhone' is named 'question'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/ConnectTest.kt:47:31 The corresponding parameter in the supertype 'Dispatcher' is named 'request'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/PlanTest.kt:41:31 The corresponding parameter in the supertype 'Dispatcher' is named 'request'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TvLinksTest.kt:111:47 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TvLinksTest.kt:117:47 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TvPlayTest.kt:198:158 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:37:53 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PlanMap'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:84:68 Unused return value of 'parseToJsonElement'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:119:357 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:122:34 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:122:76 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:126:79 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:167:150 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/TwoTest.kt:167:187 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/WallDriver.kt:13:31 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/WallDriver.kt:21:182 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/test/kotlin/com/jithish/jarvis/core/WallDriver.kt:24:71 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+
+> Task :compileTestJava NO-SOURCE
+> Task :testClasses
+[0;93m2026-12-27 20:03:58.441260038 [W:onnxruntime:ort-java, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+> Task :test
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_4-1798401752107.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1m 45s
+5 actionable tasks: 5 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
