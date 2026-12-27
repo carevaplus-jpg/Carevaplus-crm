@@ -34,6 +34,8 @@ if [ "$MODE" = tv ]; then
   # OK pressed: this test TV has no microphone, so it must say so and not hang.
   adb shell pm grant $TV android.permission.RECORD_AUDIO; adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3; shot 05-ok-pressed
   wait $DRIVE; grep -q "driver: done" "$OUT/driver.txt" || miss "the stand-in phone's whole round"; sleep 2; shot 06-phone-gone; expect "out of reach"; wait $FILM; adb pull /sdcard/film.mp4 "$OUT/film.mp4" >/dev/null 2>&1
+  # While it listens, the first Back only ends the listening.
+  look; grep -q "m listening" /tmp/ui.xml && { adb shell input keyevent KEYCODE_BACK; sleep 2; look; grep -q "m listening" /tmp/ui.xml && miss "Back ends the listening"; echo "Back ended the listening first" >> "$OUT/test.txt"; }
   adb shell input keyevent KEYCODE_BACK; sleep 2; adb shell dumpsys activity activities | grep -E "ResumedActivity" | grep -q "$TV" && miss "Back closes it"
 else
   B=http://127.0.0.1:8036; python3 "$HERE/mock-brains.py" 8036 > "$OUT/brains.txt" 2>&1 & BRAINS=$!; python3 "$HERE/mock-business.py" 8031 > "$OUT/business.txt" 2>&1 & BIZ=$!
