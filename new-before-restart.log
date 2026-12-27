@@ -1,0 +1,21 @@
+12-27 20:00:13.390  6914  6914 I JarvisLive: shown 10127 ms after the words
+12-27 20:00:13.390  6914  6914 I JarvisLive: start: scroll through the settings forever
+12-27 20:00:13.409  6914  6914 I JarvisStage: light on
+12-27 20:00:13.579  6914  6914 I JarvisLive: look: 167 ms, 27 things
+12-27 20:00:13.628  6914  6914 I JarvisLive: panel: Aa at 786 207
+12-27 20:00:13.977  6914  6914 I JarvisLive: step 1: scroll down
+12-27 20:00:13.977  6914  6914 I JarvisLive: first step 10714 ms after the words
+12-27 20:00:14.768  6914  6914 I JarvisLive: look: 137 ms, 31 things
+12-27 20:00:14.871  6914  6914 I JarvisLive: step 2: scroll down
+12-27 20:00:15.107  6914  6914 I JarvisLive: touch: mine, flags 2048, tool 0, 22 ms ago
+12-27 20:00:16.245  6914  6914 I JarvisLive: look: 347 ms, 30 things
+12-27 20:00:16.266  6914  6914 I JarvisLive: step 3: scroll down
+12-27 20:00:17.160  6914  6914 I JarvisLive: look: 87 ms, 29 things
+12-27 20:00:17.175  6914  6914 I JarvisLive: step 4: scroll down
+12-27 20:00:17.181  6914  6914 I JarvisLive: touch: mine, flags 2048, tool 0, 0 ms ago
+12-27 20:00:18.291  6914  6914 I JarvisLive: look: 50 ms, 29 things
+12-27 20:00:18.342  6914  6914 I JarvisLive: step 5: scroll down
+12-27 20:00:18.639  6914  6914 I JarvisLive: touch: mine, flags 2048, tool 0, 2 ms ago
+12-27 20:00:19.689  6914  6914 I JarvisLive: look: 105 ms, 29 things
+12-27 20:00:19.700  6914  6914 I JarvisLive: step 6: scroll down
+12-27 20:00:20.123  6914  6914 I JarvisLive: touch: mine, flags 2048, tool 0, 2 ms ago

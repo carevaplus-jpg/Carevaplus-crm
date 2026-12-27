@@ -1,0 +1,20 @@
+--------- beginning of main
+         1798401288.857  3989  3989 I JarvisLive: shown 10515 ms after the words
+         1798401288.857  3989  3989 I JarvisLive: start: the brain talks nonsense
+         1798401288.874  3989  3989 I JarvisStage: light on
+         1798401289.077  3989  3989 I JarvisLive: look: 193 ms, 27 things
+         1798401289.097  3989  3989 I JarvisLive: panel: Aa at 786 207
+         1798401289.730  3989  3989 I JarvisLive: end: Failed: I couldn't finish that: the brain's answers didn't make sense.
+         1798401289.730  3989  3989 I JarvisLive: looked 1 times in 193 ms, acted for 0 ms, 0 steps ahead, 0 by the words, between steps 
+         1798401289.997  3989  3989 I JarvisGlow: show
+         1798401290.043  3989  3989 I JarvisGlow: draw shown=0.12 target=1.0 size=1080x2337 hw=true
+         1798401290.347  3989  3989 I JarvisLive: panel: Try again at 729 207
+         1798401291.045  3989  3989 I JarvisGlow: draw shown=0.6403655 target=1.0 size=1080x2337 hw=true
+         1798401292.060  3989  3989 I JarvisGlow: draw shown=0.93174475 target=1.0 size=1080x2337 hw=true
+         1798401293.070  3989  3989 I JarvisGlow: draw shown=0.9852793 target=1.0 size=1080x2337 hw=true
+         1798401294.134  3989  3989 I JarvisGlow: draw shown=0.9972061 target=1.0 size=1080x2337 hw=true
+         1798401295.135  3989  3989 I JarvisGlow: draw shown=0.99946976 target=1.0 size=1080x2337 hw=true
+         1798401295.260  3989  3989 I JarvisGlow: hide
+         1798401296.243  3989  3989 I JarvisGlow: draw shown=0.18968998 target=0.0 size=1080x2337 hw=true
+         1798401297.325  3989  3989 I JarvisGlow: draw shown=0.031681217 target=0.0 size=1080x2337 hw=true
+         1798401297.444  3989  3989 I JarvisStage: light off

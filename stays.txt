@@ -1,0 +1,16 @@
+old-one-press: light stayed 8556 ms, job took 5701 ms, after the end 3024 ms, hands seen 0, listening glow 8273 ms. Finished: Done, sir.
+old-open-app: light stayed 6739 ms, job took never, after the end -, hands seen 0, listening glow 7535 ms. 
+old-display: light stayed 13896 ms, job took 10792 ms, after the end 3170 ms, hands seen 0, listening glow 13910 ms. Finished: Done, sir.
+    topResumedActivity=ActivityRecord{31e364f u0 com.android.settings/.SubSettings t11}
+old-brain-lost: light stayed 8570 ms, job took 873 ms, after the end 7714 ms, hands seen 0, listening glow 5263 ms. Failed: I couldn't finish that: the brain's answers did
+old-done-at-once: light stayed 2961 ms, job took 309 ms, after the end 2665 ms, hands seen 0, listening glow 3444 ms. Finished: It was done already, sir.
+old-whole-job: light stayed 14152 ms, job took 10271 ms, after the end 3911 ms, hands seen 0, listening glow 4967 ms. Finished: Done, sir. The Display settings are open, sir
+old-restart: steps after it 3, light again 1
+new-one-press: light stayed 6268 ms, job took 3539 ms, after the end 2836 ms, hands seen 0, listening glow 6559 ms. Finished: Done, sir.
+new-open-app: light stayed 6220 ms, job took never, after the end -, hands seen 0, listening glow 7496 ms. 
+new-display: light stayed 13894 ms, job took 11381 ms, after the end 2622 ms, hands seen 0, listening glow 14028 ms. Finished: Done, sir.
+    topResumedActivity=ActivityRecord{6ac013f u0 com.android.settings/.SubSettings t18}
+new-brain-lost: light stayed 7907 ms, job took 561 ms, after the end 7353 ms, hands seen 0, listening glow 5105 ms. Failed: I couldn't finish that: the brain's answers did
+new-done-at-once: light stayed 3311 ms, job took 530 ms, after the end 2799 ms, hands seen 0, listening glow 3532 ms. Finished: It was done already, sir.
+new-whole-job: light stayed 14858 ms, job took 10587 ms, after the end 4282 ms, hands seen 0, listening glow 5398 ms. Finished: Done, sir. The Display settings are open, sir
+new-restart: steps after it 4, light again 1
