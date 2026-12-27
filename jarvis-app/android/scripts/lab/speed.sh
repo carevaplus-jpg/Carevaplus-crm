@@ -69,7 +69,7 @@ starts() { local name=$1 ok=0 bad=0 worst=""; for i in $(seq 1 10); do adb shell
     w=$(grep -oE "Skipped [0-9]+ frames" /tmp/all.txt | grep -oE "[0-9]+" | sort -n | tail -1); worst="$worst $(( ${w:-0} * 1000 / 60 ))"
     if echo "$f" | grep -q "$PKG"; then ok=$((ok+1)); else bad=$((bad+1)); { echo "== $name $i: $f"; cat /tmp/start.txt; echo "pid $P"; adb shell dumpsys activity exit-info $PKG | head -40; } >> "$OUT/$name-starts.txt"; cp /tmp/all.txt "$OUT/$name-start-$i.txt"; adb shell "cat /data/anr/anr_* 2>/dev/null | head -400" > "$OUT/$name-anr-$i.txt"; fi
     [ $i = 1 ] && cp /tmp/all.txt "$OUT/$name-first.txt"; done; put "$name starts: $ok in front, $bad not; held up at worst (ms):$worst"; }
-round() { local name=$1; APK=$2; adb uninstall $PKG >/dev/null 2>&1; adb install "$2" >/dev/null || { put "$name: install failed"; return; }
+round() { local name=$1; APK=$2; [ "$PARTS" = starts ] && { starts $name; return; }; adb uninstall $PKG >/dev/null 2>&1; adb install "$2" >/dev/null || { put "$name: install failed"; return; }
   for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
   front; sleep 8; adb shell cmd package compile -m speed-profile -f $PKG >/dev/null; send "--es brain 10.0.2.2:8000"; send "--es voiceserver 10.0.2.2:8000"; sleep 1; adb shell am force-stop $PKG; sleep 1
   for w in $PARTS; do $w $name; done; adb logcat -d | grep -E "FATAL|AndroidRuntime" | head -20 >> "$OUT/crashes.txt"; }
