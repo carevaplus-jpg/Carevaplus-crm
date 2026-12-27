@@ -108,7 +108,7 @@ fun HomeDeck(
         val tall = maxHeight; val wide = maxWidth; val short = tall < 660.dp
         val radius = min(wide.value * 0.205f, tall.value * (if (short) 0.095f else 0.112f)); val at = if (short) 0.32f else 0.355f
         val room by androidx.compose.animation.animateColorAsState(v.tint, tween(600), label = "room")
-        SlowLight(Modifier.from(Opening.LIGHT)) { t -> roomGlow(t, room, 0.8f); stillFloor(room, Offset(size.width / 2, size.height * at), radius.dp.toPx() * 1.12f, 0.3f) }
+        SlowLight(Modifier.from(Opening.LIGHT)) { t -> roomGlow(t, room, 0.8f); if (Opening.layer >= Opening.GROUND) stillFloor(room, Offset(size.width / 2, size.height * at), radius.dp.toPx() * 1.12f, 0.3f) }
         // On a layer of its own, so a new picture of the core doesn't have the whole page put down again.
         Canvas(Modifier.from(Opening.FLOOR).fillMaxSize().graphicsLayer()) {
             val t = clock.value; val p = pose(); val c = Offset(size.width / 2, size.height * at); val r = radius.dp.toPx()
@@ -130,7 +130,7 @@ fun HomeDeck(
                     Text(v.clock, color = J.text.copy(alpha = 0.9f), fontSize = 15.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
                     Text(v.day, color = J.text2, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
                 }
-                if (dock) { Spacer(Modifier.width(12.dp)); Box(Modifier.from(Opening.BUTTONS)) { HoloIconButton(JIcons.Tune, "Settings", onSettings) } }
+                if (dock) { Spacer(Modifier.width(12.dp)); Box(Modifier.from(Opening.CHIPS)) { HoloIconButton(JIcons.Tune, "Settings", onSettings) } }
             }
             // The core is drawn in this space.
             Spacer(Modifier.height(tall * (if (short) 0.455f else 0.50f) - 30.dp))
@@ -143,7 +143,7 @@ fun HomeDeck(
                 val need = if (last.length > 120) 112.dp else if (last.length > 70) 68.dp else 56.dp; val tight = need > space; val small = short || last.length > 90
                 Text(if (v.hearing) "\u201C$last\u201D" else last, color = if (v.hearing) lerp(v.tint, Color.White, 0.6f) else J.text, fontSize = if (tight) 15.sp else if (small) 16.5.sp else 20.sp, lineHeight = if (tight) 19.sp else if (small) 22.sp else 27.sp, textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light, modifier = Modifier.alpha(shown))
-                if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(Modifier.from(Opening.BUTTONS), horizontalAlignment = Alignment.CenterHorizontally) {
+                if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(Modifier.from(Opening.CHIPS), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Tap to talk, or try", color = J.text2, fontSize = 13.sp)
                     Spacer(Modifier.height(10.dp))
                     v.hints.chunked(2).take(if (space < 126.dp) 1 else 2).forEach { pair -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { pair.forEach { h -> HoloChip(h, tint = v.tint) { onHint(h) } } } }
@@ -160,12 +160,12 @@ fun HomeDeck(
                 Text(n, color = J.amber, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
                 Box(Modifier.size(44.dp).springClick(onDismiss).semantics { contentDescription = "Dismiss" }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) } }
                 Spacer(Modifier.height(10.dp)) }
-            Column(Modifier.from(Opening.BUTTONS), horizontalAlignment = Alignment.CenterHorizontally) { extra() }
+            Column(Modifier.from(Opening.DOCK), horizontalAlignment = Alignment.CenterHorizontally) { extra() }
             // 3.1.0: a second row, where the screen is tall enough for both; the same pages are under Settings.
-            if (dock && doors.isNotEmpty()) { (if (full > 1 || full == 1 && (low || v.caption.length > 70)) emptyList() else if (full == 1 || low && above > 0 || tall < 720.dp || v.caption.length > 70) listOf(doors.take(4)) else listOf(doors.take(4), doors.drop(4))).filter { it.isNotEmpty() }.forEach { row -> if (row.size <= 4) Row(Modifier.from(Opening.BUTTONS).fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }
+            if (dock && doors.isNotEmpty()) { (if (full > 1 || full == 1 && (low || v.caption.length > 70)) emptyList() else if (full == 1 || low && above > 0 || tall < 720.dp || v.caption.length > 70) listOf(doors.take(4)) else listOf(doors.take(4), doors.drop(4))).filter { it.isNotEmpty() }.forEach { row -> if (row.size <= 4) Row(Modifier.from(Opening.CHIPS).fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }
                 // More than four slide sideways, with the next one peeping in.
-                else androidx.compose.foundation.layout.BoxWithConstraints(Modifier.from(Opening.BUTTONS).fillMaxWidth().padding(bottom = 8.dp)) { val one = (maxWidth - 24.dp) / 4.35f; Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.width(one)) } } } }; Spacer(Modifier.height(4.dp)) }
-            if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk, Modifier.from(Opening.BUTTONS))
+                else androidx.compose.foundation.layout.BoxWithConstraints(Modifier.from(Opening.CHIPS).fillMaxWidth().padding(bottom = 8.dp)) { val one = (maxWidth - 24.dp) / 4.35f; Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.width(one)) } } } }; Spacer(Modifier.height(4.dp)) }
+            if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk, Modifier.from(Opening.DOCK))
             Spacer(Modifier.height(if (short) 8.dp else 14.dp))
         }
     }

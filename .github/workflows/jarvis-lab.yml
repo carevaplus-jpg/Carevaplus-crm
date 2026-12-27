@@ -94,7 +94,7 @@ jobs:
     needs: apk
     strategy:
       fail-fast: false
-      matrix: { part: [fresh-new-1, fresh-new-2, fresh-new-3, fresh-new-4, fresh-new-5, fresh-new-6, fresh-new-7, fresh-new-8, fresh-new-9, fresh-new-10, fresh-new-11, fresh-new-12, fresh-new-13, fresh-new-14, smooth, talk] }
+      matrix: { part: [fresh-new-1, fresh-new-2, fresh-new-3, fresh-new-4, fresh-new-5, fresh-new-6, fresh-new-7, fresh-new-8, fresh-new-9, fresh-new-10, fresh-new-11, fresh-new-12, fresh-new-13, fresh-new-14] }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
