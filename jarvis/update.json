@@ -1,8 +1,8 @@
 {
-  "versionCode": 23,
-  "versionName": "3.7.0",
-  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-3.7.0.apk",
-  "sha256": "e3489d94d462937d6cb0bcc706cfa548042ba24c989896cf791a906e0e0fd004",
-  "size": 74015114,
-  "notes": "A new Front desk page: JARVIS can pick up CarevaPlus calls you miss, talk with the caller in Tamil or English and keep each one as an enquiry. It's off until you set it up and make a test call there. JARVIS can also fill your TV with the live command centre, using the separate JARVIS TV app."
+  "versionCode": 24,
+  "versionName": "4.0.0",
+  "apk": "https://raw.githubusercontent.com/carevaplus-jpg/Carevaplus-crm/jarvis-updates/jarvis/JARVIS-4.0.0.apk",
+  "sha256": "47cdbe5ab0f6730e54d2767b9238647f144c6b9279457431dcc1fbb0dc80bc62",
+  "size": 77439514,
+  "notes": "JARVIS has a face now. He looks at you, listens, thinks, talks in time with his voice and shows how things are going. Drag him anywhere on your phone, over other apps too. He can also stand on your TV, using the separate JARVIS TV app."
 }
