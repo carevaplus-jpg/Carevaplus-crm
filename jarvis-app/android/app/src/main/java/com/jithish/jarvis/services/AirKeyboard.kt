@@ -142,7 +142,7 @@ class AirKeyboard(private val context: Context, private val engine: Engine) {
             runCatching { e.softKeyboardController.setShowMode(AccessibilityService.SHOW_MODE_HIDDEN) }
             if (Build.VERSION.SDK_INT >= 33) runCatching { e.serviceInfo = e.serviceInfo.apply { flags = flags or AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR } }
         }
-        FloatingOrb.setVisibleForCapture(false) // it would sit on Close
+        FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false) // it would sit on Close
         runCatching { sound?.loadSoundEffects() }
         hands(0.75f); start(); fresh(); main.postDelayed(::tick, 700)
         Log.i(TAG, "open")
@@ -226,7 +226,7 @@ class AirKeyboard(private val context: Context, private val engine: Engine) {
     fun close() = main.post {
         if (!open) return@post
         open = false; show = null; cam?.close(); cam = null; typist = null
-        board?.let { v -> Log.i(TAG, "closed: ${v.pace()}"); runCatching { home?.removeView(v) } }; board = null; FloatingOrb.setVisibleForCapture(true)
+        board?.let { v -> Log.i(TAG, "closed: ${v.pace()}"); runCatching { home?.removeView(v) } }; board = null; FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true)
         JarvisAccessibility.instance?.let { e ->
             runCatching { e.softKeyboardController.setShowMode(AccessibilityService.SHOW_MODE_AUTO) }
             if (Build.VERSION.SDK_INT >= 33) runCatching { e.serviceInfo = e.serviceInfo.apply { flags = flags and AccessibilityServiceInfo.FLAG_INPUT_METHOD_EDITOR.inv() } }

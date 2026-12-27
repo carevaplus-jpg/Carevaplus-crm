@@ -17,6 +17,7 @@ code() { look; grep -oE '"[A-Z2-9]{4} [A-Z2-9]{4}"' /tmp/ui.xml | head -1 | tr -
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1
 adb install -r "$APKS/jarvis-tv-test.apk" || { echo "TV install failed" > "$OUT/problems.txt"; exit 1; }
 adb logcat -G 8M >/dev/null 2>&1; adb logcat -c
+adb shell appops set $TV SYSTEM_ALERT_WINDOW allow || true # 4.0.0 asks for it on the screen; that is tried in emulator-test-40.sh
 
 if [ "$MODE" = tv ]; then
   adb shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER" | tee "$OUT/launcher.txt" | grep -q "$TV" || miss "JARVIS among the TV's apps"
@@ -39,15 +40,21 @@ else
   send() { adb shell "am broadcast --include-stopped-packages -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >> "$OUT/test.txt" 2>&1; }
   adb install -r "$APKS/jarvis-test.apk" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
   for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p || true; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
+  # The stand-in office counts its days in India, and so does the owner's phone.
+  adb shell cmd alarm set-timezone Asia/Kolkata
   adb shell wm size 1920x1080; adb shell wm density 320; adb shell settings put system accelerometer_rotation 0
   adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12; send "--es lanes http://10.0.2.2:8036 --ei n 4"; send "--es bizbase http://10.0.2.2:8031 --es biz careva"; sleep 3
+  # One small test phone plays the phone and the TV at once here; the phone's own character over the TV app would be a second one to draw. It has its own tests.
+  send "--ez personon false"; sleep 1
   adb shell am start -n $TV/.WallActivity >/dev/null; sleep 6; shot 01-pairing; C=$(code); P=$(adb logcat -d -s JarvisWall | grep -oE "waiting on [0-9]+" | tail -1 | grep -oE "[0-9]+")
   # A wrong code first.
   send "--es wallpair AAAA2222 --es wallat 127.0.0.1:$P"; wait_log "paired: That isn't the code" 15; expect "That wasn.t the code"
   send "--es wallpair $C --es wallat 127.0.0.1:$P"; wait_log "paired: Done" 20; wait_log "on the TV" 15; sleep 4; shot 02-joined; expect "Duties today"; expect "Press OK and talk"
   said "start two jobs: plan the opening of a small tea shop; compare three phones for travel"; wait_log "asked from the TV, as a guest" 8; sleep 9; shot 03-jobs; expect "Tea shop opening"; expect "2 jobs"
   said "how is the tea shop going"; sleep 5; shot 04-answer; expect "tea shop"
-  said "how many duties today"; sleep 3; shot 05-duties; expect "(three|3) duties "
+  duties() { said "how many duties today"; sleep 3; shot 05-duties; for i in 1 2 3; do look; grep -qE "(three|3) duties " /tmp/ui.xml && return 0; sleep 1; done; return 1; }
+  # A job that finishes just then is told next and takes the answer's place on the board: then it's asked once more.
+  duties || { sleep 6; duties; } || expect "(three|3) duties "
   # A guest at the TV gets nothing private.
   said "who called"; sleep 4; expect "callers today"; said "send a WhatsApp message to Amma saying hello"; sleep 6; shot 06-private; expect "private|on the phone"
   # With the names off, the TV doesn't say what the jobs are about.

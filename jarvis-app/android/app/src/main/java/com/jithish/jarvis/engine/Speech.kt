@@ -45,13 +45,16 @@ class Listener(private val context: Context) {
         val r = if (onDevice) SpeechRecognizer.createOnDeviceSpeechRecognizer(context) else SpeechRecognizer.createSpeechRecognizer(context)
         usingOnDevice = onDevice
         recognizer = r
+        // 4.0.1: what a listener that was already let go still sends isn't about the talk that's going on now.
+        fun mine() = recognizer === r
         r.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) = callback.onReady()
+            override fun onReadyForSpeech(params: Bundle?) { if (mine()) callback.onReady() }
             override fun onBeginningOfSpeech() {}
-            override fun onRmsChanged(rmsdB: Float) = callback.onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+            override fun onRmsChanged(rmsdB: Float) { if (mine()) callback.onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f)) }
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
             override fun onError(error: Int) {
+                if (!mine()) return
                 // The phone's own recognizer may not have this language: try the normal one once.
                 if (usingOnDevice && (error == ERROR_LANGUAGE_NOT_SUPPORTED || error == ERROR_LANGUAGE_UNAVAILABLE || error == SpeechRecognizer.ERROR_CLIENT)) {
                     start(language, false, callback, shortAnswer)
@@ -60,10 +63,12 @@ class Listener(private val context: Context) {
                 callback.onError(describe(error), error)
             }
             override fun onResults(results: Bundle?) {
+                if (!mine()) return
                 val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 if (text.isBlank()) callback.onError("I didn't catch that.", SpeechRecognizer.ERROR_NO_MATCH) else callback.onFinal(text)
             }
             override fun onPartialResults(partialResults: Bundle?) {
+                if (!mine()) return
                 partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
                     if (it.isNotBlank()) callback.onPartial(it)
                 }
@@ -127,8 +132,11 @@ class Speaker(
     private val cloudRequest: () -> ((String) -> com.jithish.jarvis.core.SpeechRequest?)? = { null },
     onCloudProblem: (String) -> Unit = {},
 ) {
-    private val neural = NeuralSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakPhone(it) }, onSpeed = onSpeed)
-    private val cloud = CloudSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakLocal(it) }, onProblem = onCloudProblem)
+    /** 4.0.0: the mouths of what is being said, for the character. */
+    val lips = com.jithish.jarvis.persona.LipTrack()
+    private val neural = NeuralSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakPhone(it) }, onSpeed = onSpeed, lips = lips)
+    private val cloud = CloudSpeaker(onUtteranceDone = { idleIfDone() }, fallback = { speakLocal(it) }, onProblem = onCloudProblem, lips = lips)
+    private val spoken = PhoneLips(lips)
 
     /** How long the cloud voice took to start, for Settings; -1 when not measured. */
     val cloudFirstSoundMs: Long get() = cloud.lastFirstSoundMs
@@ -145,7 +153,9 @@ class Speaker(
     /** 0.7.0: loudness from the hour's mood, 0 to 1. */
     private var volume = 1f
     private val progress = object : UtteranceProgressListener() {
-        override fun onStart(utteranceId: String?) {}
+        override fun onStart(utteranceId: String?) = spoken.start(utteranceId)
+        override fun onBeginSynthesis(utteranceId: String?, rate: Int, format: Int, channels: Int) = spoken.begin(utteranceId, rate, format, channels)
+        override fun onAudioAvailable(utteranceId: String?, audio: ByteArray?) = spoken.sound(utteranceId, audio)
         override fun onDone(utteranceId: String?) { if (utteranceId?.startsWith("file") == true) { files.remove(utteranceId)?.complete(true); return }; if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() } }
         @Deprecated("Deprecated in Java")
         override fun onError(utteranceId: String?) { onError(utteranceId, -1) }
@@ -248,6 +258,17 @@ class Speaker(
         }.sortedWith(compareBy({ it.locale.language }, { it.isNetworkConnectionRequired }, { it.name }))
     }.getOrDefault(emptyList())
 
+    /**
+     * 4.0.0: [text] in JARVIS's own voice, handed to [out] piece by piece instead of to this phone's loudspeaker: the sound,
+     * its rate, and with the first of each piece its words. False when only Android's own voice could say it; what couldn't be made goes to [failed].
+     */
+    fun sendTo(text: String, out: (ShortArray, Int, String?) -> Unit, failed: (String) -> Unit): Boolean {
+        if (Lang.isTamil(text)) return false
+        cloudRequest()?.let { cloud.send(text, it, out, failed); return true }
+        neuralChoice()?.let { neural.send(text, it, rate, out, failed); return true }
+        return false
+    }
+
     /** 3.7.0: while the TV has asked, the answer is said there instead of here. */
     @Volatile var away: ((String) -> Unit)? = null
 
@@ -296,7 +317,8 @@ class Speaker(
         tts.setPitch(pitch)
         pending.incrementAndGet()
         val params = android.os.Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
-        val result = tts.speak(text, TextToSpeech.QUEUE_ADD, params, "u${counter.incrementAndGet()}")
+        val id = "u${counter.incrementAndGet()}"; spoken.words(id, text)
+        val result = tts.speak(text, TextToSpeech.QUEUE_ADD, params, id)
         if (result != TextToSpeech.SUCCESS) { if (pending.decrementAndGet() <= 0) { pending.set(0); idleIfDone() }; return false }
         return true
     }
@@ -304,7 +326,7 @@ class Speaker(
     fun stop() {
         neural.stop()
         cloud.stop()
-        pending.set(0); _busy.value = false
+        pending.set(0); _busy.value = false; spoken.stop(); lips.clear()
         if (ready) runCatching { tts.stop() }
     }
 

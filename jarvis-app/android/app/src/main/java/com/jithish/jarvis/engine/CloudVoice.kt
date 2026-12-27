@@ -27,6 +27,7 @@ class CloudSpeaker(
     private val onUtteranceDone: () -> Unit,
     private val fallback: (String) -> Unit,
     private val onProblem: (String) -> Unit,
+    /** 4.0.0: where the character reads its mouth. */ private val lips: com.jithish.jarvis.persona.LipTrack = com.jithish.jarvis.persona.LipTrack(),
 ) {
     @Volatile var level: Float = 0f; private set
     @Volatile var volume = 1f
@@ -60,6 +61,20 @@ class CloudSpeaker(
         }
     }
 
+    private val sender = Executors.newSingleThreadExecutor { r -> Thread(r, "jarvis-voice-away") }
+    /** 4.0.0: the same voice for another loudspeaker: nothing is played here. */
+    fun send(text: String, request: (String) -> SpeechRequest?, out: (ShortArray, Int, String?) -> Unit, failed: (String) -> Unit) {
+        val e = epoch.get()
+        for (piece in VoiceText.pieces(VoiceText.clean(text), max = 220)) {
+            val req = request(piece); if (req == null) { sender.execute { if (epoch.get() == e) failed(piece) }; continue }
+            val queue = LinkedBlockingQueue<Any>(); fetchers.execute { fetch(req, queue, e) }
+            sender.execute { var first = true
+                while (epoch.get() == e) { val x = queue.poll(15, TimeUnit.SECONDS) ?: break
+                    if (x === End) break; if (x is Failed) { onProblem(x.why); if (first) failed(piece); break }
+                    val b = x as ByteArray; out(ShortArray(b.size / 2) { ((b[2 * it + 1].toInt() shl 8) or (b[2 * it].toInt() and 0xff)).toShort() }, req.sampleRate, if (first) piece else null); first = false } }
+        }
+    }
+
     private fun fetch(req: SpeechRequest, queue: LinkedBlockingQueue<Any>, e: Int) {
         if (epoch.get() != e) { queue.put(End); return }
         val builder = Request.Builder().url(req.url).post(req.body.toString().toRequestBody("application/json".toMediaType()))
@@ -88,7 +103,7 @@ class CloudSpeaker(
     }
 
     private fun play(queue: LinkedBlockingQueue<Any>, rate: Int, e: Int, text: String, asked: Long) {
-        var played = false
+        var played = false; val reads = com.jithish.jarvis.persona.Lips(rate)
         try {
             while (epoch.get() == e) {
                 val item = queue.poll(15, TimeUnit.SECONDS) ?: break
@@ -101,8 +116,8 @@ class CloudSpeaker(
                     }
                     is ByteArray -> {
                         if (!played) { lastFirstSoundMs = SystemClock.elapsedRealtime() - asked; android.util.Log.i("JarvisVoice", "cloud voice first sound in $lastFirstSoundMs ms") }
+                        write(item, rate, e, reads, if (played) null else text)
                         played = true
-                        write(item, rate, e)
                     }
                 }
             }
@@ -124,7 +139,7 @@ class CloudSpeaker(
         return t
     }
 
-    private fun write(bytes: ByteArray, rate: Int, e: Int) {
+    private fun write(bytes: ByteArray, rate: Int, e: Int, reads: com.jithish.jarvis.persona.Lips, words: String?) {
         if (epoch.get() != e) return
         val t = trackFor(rate)
         runCatching { t.setVolume(volume) }
@@ -144,6 +159,9 @@ class CloudSpeaker(
             val rms = sqrt(sum / shorts.size).toFloat()
             level = level * 0.55f + (rms * 4.5f).coerceIn(0f, 1f) * 0.45f
         }
+        // When this sound will come out of the loudspeaker, so the character's mouth moves with it.
+        val at = SystemClock.uptimeMillis() + (written - (t.playbackHeadPosition.toLong() and 0xffffffffL)).coerceAtLeast(0) * 1000 / rate + com.jithish.jarvis.persona.LipTrack.EAR
+        if (words != null) lips.begin(at, words); val mouths = ArrayList<com.jithish.jarvis.persona.Mouth>(); reads.hear(shorts) { mouths += it }; lips.follow(at, mouths)
         var off = 0
         while (off < shorts.size && epoch.get() == e) {
             val w = t.write(shorts, off, shorts.size - off)

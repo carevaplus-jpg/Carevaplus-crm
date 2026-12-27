@@ -23,7 +23,7 @@ home() { adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 2; }
 read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
 down() { adb shell input swipe $((W/2)) $((H*75/100)) $((W/2)) $((H*35/100)) 350; sleep 1; }
 # Types into a field and looks that it's there: on a slow test phone the words can come before the field is ready.
-fill() { for k in 1 2 3; do find_tap "$1"; sleep $((k*2)); adb shell input text "$2"; adb shell input keyevent 111; sleep 1; dump; grep -qF "${3:-$2}" /tmp/ui.xml && return 0; done; miss "typed into $1"; return 1; }
+fill() { for k in 1 2 3; do find_tap "$1"; sleep $((k*2)); [ $k -gt 1 ] && { adb shell input keycombination 113 29; adb shell input keyevent 67; }; adb shell input text "$2"; adb shell input keyevent 111; sleep 1; dump; grep -qF "${3:-$2}" /tmp/ui.xml && return 0; done; miss "typed into $1"; return 1; }
 find_tap() { for i in $(seq 1 14); do dump; python3 "$HERE/ui.py" /tmp/ui.xml "$1" >/dev/null && { tap "$1"; return 0; }; down; done; miss "after scrolling: $1"; return 1; }
 
 python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock-server.txt" 2>&1 & MOCK=$!

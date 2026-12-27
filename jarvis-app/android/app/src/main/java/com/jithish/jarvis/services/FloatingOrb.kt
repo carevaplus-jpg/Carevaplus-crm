@@ -222,6 +222,7 @@ object FloatingOrb {
     fun allowed(context: Context) = Settings.canDrawOverlays(context)
 
     val isShown: Boolean get() = view != null
+    fun bounds(): android.graphics.Rect? { val p = params ?: return null; if (view == null) return null; return android.graphics.Rect(p.x, p.y, p.x + p.width, p.y + p.height) }
 
     @SuppressLint("ClickableViewAccessibility")
     fun show(context: Context, side: Int, height: Float, actions: Actions): OrbView? {

@@ -120,6 +120,16 @@
             android:showOnLockScreen="true"
             android:theme="@style/Theme.Jarvis" />
 
+        <!-- 4.0.1: a see-through step, so JARVIS can hear, and Android can ask for a permission, without leaving the app that's open. -->
+        <activity
+            android:name=".services.TalkDoor"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.jithish.jarvis.door"
+            android:excludeFromRecents="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|uiMode|keyboardHidden"
+            android:theme="@style/Theme.Jarvis.Door" />
+
         <!-- 0.9.0: ringing reminders. -->
         <activity
             android:name=".engine.ReminderActivity"
@@ -177,6 +187,11 @@
 
         <service
             android:name=".services.WakeService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <service
+            android:name=".services.TalkService"
             android:exported="false"
             android:foregroundServiceType="microphone" />
 

@@ -46,8 +46,9 @@ sleep 4; cpu centre_idle 20; mem centre_idle; adb shell dumpsys gfxinfo $PKG res
 # 2. One big job, split into parts that run together, filmed.
 mark; adb shell screenrecord --bit-rate 8000000 --time-limit 60 /sdcard/film.mp4 & FILM=$!
 sleep 1; ask "plan the opening of a small tea shop"
-wait_log "note: Split into 8 parts, 6 of them at once" 20; sleep 3; shot 03-one-job; sleep 3; shot 04-one-job-later; expect "at work now|AT ONCE"
-ask "start a mission to compare three phones for travel"; sleep 3; shot 05-two-jobs; expect "2 jobs"
+wait_log "note: Split into 8 parts, 6 of them at once" 20; sleep 3; shot 03-one-job; sleep 3; shot 04-one-job-later
+# Reading the screen can take ten seconds here, so the second job is asked for first: both looks then fall while the first job still runs.
+ask "start a mission to compare three phones for travel"; wait_log "note: Split into 4 parts" 20; shot 05-two-jobs; expect "2 jobs"; expect "at work now|AT ONCE"
 cpu centre_working 10; mem centre_working
 wait_log "times: 8 parts" 120; wait_log "times: 4 parts" 90; wait $FILM; adb pull /sdcard/film.mp4 "$OUT/film.mp4" >/dev/null 2>&1
 adb logcat -d -s JarvisMission | grep "times:" | sed 's/.*times: /two at once: /' | tee -a "$OUT/numbers.txt"

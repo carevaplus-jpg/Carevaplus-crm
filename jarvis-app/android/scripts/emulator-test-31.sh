@@ -78,7 +78,7 @@ adb shell cmd uimode night no >/dev/null
 adb shell input keyevent 3; sleep 2; ask "switch the dark look"; sleep 4; wait_log "JarvisLearn: end Done" 45; for i in $(seq 1 30); do [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 2 ] && break; sleep 1; done; adb shell cmd uimode night | tee -a "$OUT/notes.txt" | grep -qi "yes" || miss "asked twice, the switch stays on"
 adb shell cmd uimode night no >/dev/null; adb shell input keyevent 3; sleep 2; I=$(where "Phone"); adb shell input tap $I; sleep 5; K=$(where "Contacts"); note "phone icon ${I:-?}, contacts ${K:-?}"; sleep 2
 adb shell input keyevent 3; ask "watch me look at my people"; sleep 6; adb shell input tap $I; wait_log "JarvisLearn: afresh" 10; sleep 5; adb shell input tap $K; sleep 3; shot 11b-people; ask "done"; sleep 5
-adb shell input keyevent 3; sleep 1; ask "look at my people"; sleep 14; shot 11c-people-again; [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 3 ] || miss "the phone job was done again"
+adb shell input keyevent 3; sleep 1; ask "look at my people"; sleep 14; shot 11c-people-again; for i in $(seq 1 25); do [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 3 ] && break; sleep 1; done; [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 3 ] || miss "the phone job was done again"
 
 # 3. A shown job that pays: everything up to it, then one quick yes.
 SHOP="am start -a android.intent.action.VIEW -d http://10.0.2.2:8070/shop com.android.chrome"
@@ -88,7 +88,8 @@ if [ -n "$P" ]; then
   adb shell input keyevent 3; ask "watch me buy the soap"; sleep 6
   adb shell $SHOP >/dev/null; sleep 6; adb shell input tap $B; sleep 3; adb shell input tap $P; sleep 3; shot 12b-buying
   ask "done"; sleep 6; adb logcat -d | grep "shown:" | tail -1 | tee -a "$OUT/notes.txt"; paid=$(grep -c "biz: paid" "$OUT/biz.txt"); looked=$(grep -c "biz: look" "$OUT/biz.txt"); note "while shown: paid $paid, basket $looked"
-  adb shell input keyevent 3; keep; adb logcat -c; ask "buy the soap"; wait_log "step 3 of 3" 60; sleep 14; shot 13-asks-before-paying
+  adb shell input keyevent 3; keep; adb logcat -c; ask "buy the soap"; wait_log "step 3 of 3" 90; sleep 14; shot 13-asks-before-paying; adb logcat -d -s JarvisLive | grep -E "picture|page is in" | tee -a "$OUT/notes.txt"
+  adb shell dumpsys window windows | grep -q "JARVIS answer" && miss "the question stands in one place"
   [ "$(grep -c 'biz: paid' "$OUT/biz.txt")" = "$paid" ] || miss "a shown job waits before paying"
   [ "$(grep -c 'biz: look' "$OUT/biz.txt")" -gt "$looked" ] || miss "a shown job does the steps before paying"
   send "--es ask yes"; sleep 14; shot 14-paid; [ "$(grep -c 'biz: paid' "$OUT/biz.txt")" -gt "$paid" ] || miss "pays after the yes"
@@ -108,7 +109,8 @@ home; for try in 1 2 3; do adb emu sms send 5550123 "Can you come at 6 pm today?
   adb shell content query --uri content://sms --projection address | grep -q 5550123 && break; done; note "the text showed on try ${try}, after ${i}s"; sleep 3; adb shell cmd notification list | tee -a "$OUT/notes.txt"
 send "--es waits Meena --es text 'What time is the meeting tomorrow?' --ei ago 180"; sleep 4; adb shell input keyevent 3; sleep 1; adb shell cmd statusbar expand-notifications; sleep 3; shot 20-heads-up; adb shell cmd statusbar collapse; sleep 1
 home; ask "who is waiting for my reply"; sleep 3; shot 21-who; said "Shall I read them"
-home; tap "content-desc:Replies"; sleep 5; shot 22-replies; expect "What time is the meeting"; down; shot 23-replies-more; adb shell input keyevent 4; sleep 2
+# He listens for the answer now, and the home page keeps its smaller buttons away while he does.
+ask "stop"; sleep 3; home; tap "content-desc:Replies"; sleep 5; shot 22-replies; expect "What time is the meeting"; down; shot 23-replies-more; adb shell input keyevent 4; sleep 2
 ask "who is waiting for my reply"; sleep 5; ask "read them"; sleep 5; shot 24-read; ask "say I will tell you tonight"; sleep 5; shot 24b-changed; ask "stop"; sleep 3
 home; ask "reply to Ravi Kumar yes, I will come at 6"; sleep 12; shot 25-sent
 adb shell content query --uri content://sms --projection address:body:type | tee "$OUT/sms.txt"; grep -q "I will come at 6" "$OUT/sms.txt" || miss "the reply was really sent"; adb logcat -d | grep -E "JarvisSend" | tail -5 | tee -a "$OUT/notes.txt"

@@ -341,7 +341,7 @@ class Replay(
                     if (s.act == "tap" && mark.turned != null && node.checked == mark.turned) { i++; continue }
                     val step = when (s.act) { "hold" -> AgentStep.LongPress(node.id); "type" -> AgentStep.Type(node.id, if (s.ask.isNotEmpty()) values[s.ask] ?: s.text else s.text); else -> AgentStep.Tap(node.id) }
                     AgentRisk.blocked(step, view)?.let { return JobEnd.Yours(it, i + 1) }
-                    yes.question(step, view, owner)?.let { q -> if (!confirm(q)) return if (stopped) JobEnd.Stopped else JobEnd.Refused; if (stopped) return JobEnd.Stopped; yes.given(step, view) }
+                    yes.question(step, view, owner)?.let { q -> if (!confirm(if (quiet.isEmpty()) q else "Nothing changed when I tapped ${quiet.takeLast(2).joinToString(" and ") { "\"$it\"" }}. $q")) return if (stopped) JobEnd.Stopped else JobEnd.Refused; if (stopped) return JobEnd.Stopped; yes.given(step, view) }
                     if (Regex("didn't|there's no", RegexOption.IGNORE_CASE).containsMatchIn(act(step, view))) return lost(i)
                     settle()
                     // Not pressed again: a second tap could undo the first. It's said at the end instead.

@@ -377,7 +377,7 @@ home() { adb shell input keyevent 3; sleep 3; }
 visible() { adb shell dumpsys window windows | awk -v w="$1" '$0 ~ "u0 "w"\\}" {f=1} f && /isVisible=/ {print; exit}'; }
 adb shell am start -n $PKG/.ui.MainActivity; sleep 3
 tap "Settings"; sleep 3
-scroll_to "Always-there orb"; sleep 1
+scroll_to "My character"; sleep 1
 shot 55-alive-settings
 expect "Moods through the day"
 scroll_to "Answer in my mix"; sleep 1; shot 56-talk-settings
@@ -406,7 +406,8 @@ expect "TV.s address isn"
 adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE --es ask 'lock my computer' -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1; sleep 4
 shot 64-pc-command
 expect "computer.s address isn"
-# The orb over the home screen.
+# The orb over the home screen, for those who like it better than the character of 4.0 (that has a test of its own).
+adb shell am broadcast -a com.jithish.jarvis.TEST_WAKE --ez personon false -n $PKG/.services.WakeTestReceiver >> "$OUT/test-wake.txt" 2>&1
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
 home; sleep 2
 shot 65-orb-home

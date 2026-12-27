@@ -124,6 +124,7 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             onTalk = { if (holo == HoloMood.Calm) tap() else engine.stopAll() }, onSettings = onSettings,
             onHint = { h -> if (h == "Give me a big job") onMissions() else engine.submitTyped(h) }, onMission = onMissions,
             onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null, doors = if (onStudio == null) emptyList() else homeDoors(engine) + moreDoors(engine),
+            person = if (s.personOn && s.personHome && engine.person.trouble.isEmpty()) { m -> HomePerson(engine, m) } else null,
             touch = Modifier.pointerInput(Unit) { detectTapGestures(onTap = { tapNow() }, onDoubleTap = { chatNow() }, onLongPress = { settingsNow() }) },
         ) {
             // 3.0.0: what was just learnt, and the way out when the voice check got it wrong.

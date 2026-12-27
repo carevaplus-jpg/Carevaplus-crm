@@ -3,7 +3,11 @@ package com.jithish.jarvis.tv
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.os.Bundle
+import android.os.SystemClock
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -12,7 +16,12 @@ import android.speech.tts.UtteranceProgressListener
 import android.util.Log
 import com.jithish.jarvis.core.Lang
 import com.jithish.jarvis.core.Mix
+import com.jithish.jarvis.engine.PhoneLips
+import com.jithish.jarvis.persona.LipTrack
+import com.jithish.jarvis.persona.Lips
+import com.jithish.jarvis.persona.Mouth
 import java.util.Locale
+import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 
 /** Listens through the remote's microphone, with the TV's own speech service. */
@@ -49,18 +58,42 @@ class WallEar(private val activity: Activity, private val part: (String) -> Unit
 }
 
 /** Speaks what the phone has JARVIS say, from the TV's own speakers. */
-class WallMouth(context: Context, private val busy: (Boolean) -> Unit) {
+class WallMouth(context: Context, /** 4.0.0: where the character reads its mouth. */ private val lips: LipTrack, private val busy: (Boolean) -> Unit) {
+    private val reads = PhoneLips(lips)
     private var ready = false; private val count = AtomicInteger(); private val waiting = ArrayList<String>()
     private val tts: TextToSpeech = TextToSpeech(context.applicationContext) { s -> made(s) }
     private fun made(s: Int) { ready = s == TextToSpeech.SUCCESS; Log.i(WallLink.TAG, "voice ${if (ready) "ready" else "missing"}")
-        if (ready) { tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() { override fun onStart(i: String?) {}; override fun onDone(i: String?) = one(); @Deprecated("") override fun onError(i: String?) = one(); override fun onStop(i: String?, x: Boolean) = one() }); val l = waiting.toList(); waiting.clear(); l.forEach(::say) } }
+        if (ready) { tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() { override fun onStart(i: String?) = reads.start(i); override fun onBeginSynthesis(i: String?, r: Int, f: Int, c: Int) = reads.begin(i, r, f, c); override fun onAudioAvailable(i: String?, b: ByteArray?) = reads.sound(i, b); override fun onDone(i: String?) = one(); @Deprecated("") override fun onError(i: String?) = one(); override fun onStop(i: String?, x: Boolean) = one() }); val l = waiting.toList(); waiting.clear(); l.forEach(::say) } }
     private fun one() { if (count.decrementAndGet() <= 0) { count.set(0); busy(false) } }
     fun say(text: String) {
         if (!ready) { if (waiting.size < 6) waiting += text; return }
         for ((_, p) in Mix.speechParts(text).ifEmpty { listOf(false to text) }) { if (p.isBlank()) continue
             val want = if (Lang.isTamil(p)) listOf(Locale("ta", "IN")) else listOf(Locale("en", "IN"), Locale.UK, Locale.US); val at = want.firstOrNull { tts.isLanguageAvailable(it) >= TextToSpeech.LANG_AVAILABLE } ?: continue
-            tts.language = at; count.incrementAndGet(); busy(true); if (tts.speak(p, TextToSpeech.QUEUE_ADD, null, "w${System.nanoTime()}") != TextToSpeech.SUCCESS) one() }
+            tts.language = at; count.incrementAndGet(); busy(true); val id = "w${System.nanoTime()}"; reads.words(id, p); if (tts.speak(p, TextToSpeech.QUEUE_ADD, null, id) != TextToSpeech.SUCCESS) one() }
     }
-    fun hush() { waiting.clear(); runCatching { tts.stop() }; count.set(0); busy(false) }
+    fun hush() { waiting.clear(); reads.stop(); turn.incrementAndGet(); left.set(0); track?.let { t -> runCatching { t.pause(); t.flush() } }; written = 0; runCatching { tts.stop() }; count.set(0); busy(false) }
+
+    // ---------- 4.0.0: JARVIS's own voice, as sound from the phone ----------
+
+    private val player = Executors.newSingleThreadExecutor { r -> Thread(r, "wall-voice").apply { priority = Thread.MAX_PRIORITY } }
+    private var track: AudioTrack? = null; private var rate = 0; @Volatile private var written = 0L; private val turn = AtomicInteger(); private val left = AtomicInteger(); private var look: Lips? = null
+    /** The next stretch of sound: whole numbers of two bytes, [r] a second; [words] come with the first of a sentence. */
+    fun play(b: ByteArray, r: Int, words: String) {
+        if (r !in 8_000..48_000 || b.size < 2) return; val e = turn.get(); if (left.incrementAndGet() == 1) { count.incrementAndGet(); busy(true) }
+        player.execute {
+            if (turn.get() != e) return@execute
+            runCatching {
+                val t = track?.takeIf { rate == r } ?: AudioTrack.Builder().setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).setAudioFormat(AudioFormat.Builder().setSampleRate(r).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).setEncoding(AudioFormat.ENCODING_PCM_16BIT).build())
+                    .setBufferSizeInBytes(maxOf(AudioTrack.getMinBufferSize(r, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT), r / 5 * 2)).setTransferMode(AudioTrack.MODE_STREAM).build().also { track?.release(); track = it; rate = r; written = 0 }
+                if (t.playState != AudioTrack.PLAYSTATE_PLAYING) { t.play(); written = t.playbackHeadPosition.toLong() and 0xffffffffL }
+                val s = ShortArray(b.size / 2) { ((b[2 * it + 1].toInt() shl 8) or (b[2 * it].toInt() and 255)).toShort() }; val at = SystemClock.uptimeMillis() + (written - (t.playbackHeadPosition.toLong() and 0xffffffffL)).coerceAtLeast(0) * 1000 / r + LipTrack.EAR
+                if (words.isNotEmpty() || look == null) { look = Lips(r); lips.begin(at, words) }; val m = ArrayList<Mouth>(); look!!.hear(s) { m += it }; lips.follow(at, m)
+                var o = 0; while (o < s.size && turn.get() == e) { val n = t.write(s, o, s.size - o); if (n <= 0) break; o += n; written += n }
+                // The last of it: wait until it has come out.
+                if (left.get() == 1) { var w = 0; while (left.get() == 1 && turn.get() == e && w < 900 && (t.playbackHeadPosition.toLong() and 0xffffffffL) < written) { Thread.sleep(20); w += 20 } }
+            }.onFailure { Log.w(WallLink.TAG, "sound: ${it.message}") }
+            if (turn.get() == e && left.decrementAndGet() == 0) one()
+        }
+    }
     fun close() { runCatching { tts.shutdown() } }
 }

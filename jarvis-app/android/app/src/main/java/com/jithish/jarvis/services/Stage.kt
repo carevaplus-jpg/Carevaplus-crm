@@ -199,6 +199,8 @@ class Stage(private val eyes: Context, private val over: Boolean = false, privat
     private val here = IntArray(2)
     private var x = 0f; private var y = 0f
     val lit: Boolean get() = light?.lit == true
+    /** Where the arrow's tip is, while it can be seen. */
+    val at: FloatArray? get() = if ((arrow?.alpha ?: 0f) > 0.5f) floatArrayOf(x, y) else null
     val written: Boolean get() = glass?.empty == false
     private var clears = 0L
 

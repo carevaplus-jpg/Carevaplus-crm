@@ -16,8 +16,8 @@ android {
         applicationId = "com.jithish.jarvis.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 23
-        versionName = "3.7.0"
+        versionCode = 25
+        versionName = "4.0.1"
     }
     buildTypes { release { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
@@ -29,11 +29,13 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 val shared = layout.buildDirectory.dir("shared")
 val share = tasks.register<Sync>("share") {
-    from("../app/src/main/java") { include(listOf("Theme", "HoloCore", "HoloKit", "CommandDeck", "WallDeck").map { "com/jithish/jarvis/ui/$it.kt" }) }
+    from("../app/src/main/java") { include(listOf("Theme", "HoloCore", "HoloKit", "CommandDeck", "WallDeck", "PersonaView").map { "com/jithish/jarvis/ui/$it.kt" }) }
+    from("../app/src/main/java") { include("com/jithish/jarvis/engine/PhoneLips.kt") }
     from("../../core/src/main/kotlin")
     into(shared)
 }
 android.sourceSets["main"].java.srcDir(shared)
+android.sourceSets["main"].assets.srcDir("../../people")
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach { dependsOn(share) }
 tasks.matching { it.name.startsWith("compile") && it.name.endsWith("JavaWithJavac") }.configureEach { dependsOn(share) }
 tasks.matching { it.name.contains("Lint", true) || it.name.contains("ArtProfile") || it.name.contains("Sources") }.configureEach { dependsOn(share) }

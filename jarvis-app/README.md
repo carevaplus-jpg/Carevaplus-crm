@@ -1,8 +1,28 @@
-# JARVIS 3.7.0
+# JARVIS 4.0.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. The code in this folder is under the MIT licence; see `NOTICE.md` for the parts that aren't.
+
+## New in 4.0.0: somebody to talk to
+
+JARVIS has a character: a small person of its own design, with a face that listens, thinks, talks and feels. There are three to
+pick from (the futurist, the gentleman, the bright one), all invented for this app.
+
+- **It talks with JARVIS's real voice.** The mouth is read from the sound itself, fifty times a second (`core/persona/Lips.kt`), so it
+  fits every voice and Tamil as well as English. The feelings come from the words by simple rules (`Heart.kt`), which costs nothing.
+- **Anywhere on the phone.** Over other apps in place of the orb: drag it and it stays exactly there, pinch it bigger or smaller, tap to
+  talk, tap twice for "what's this?", drop it on the cross to send it away for an hour. When JARVIS has to touch the place it stands on,
+  it steps aside. On the home screen it stands in the middle of the rings.
+- **On the TV too.** The TV app draws it on JARVIS's own screen and, once the owner allows it on the TV, over other TV apps. The remote's
+  arrows move it, or the phone's Character page, or "stand on the left on the TV". It speaks there in the phone's voice when there is one.
+- **What a TV may not allow.** "Display over other apps" is hidden on some TVs. Then the Accessibility page has "JARVIS character" as
+  another way in (it asks for no reading and no pressing), or a computer: `adb shell appops set com.jithish.jarvis.tv SYSTEM_ALERT_WINDOW allow`.
+  Without either it stays on JARVIS's own screen. Android's Settings and some protected screens hide every app's windows, this one's too.
+- **How it's drawn.** Sculpted in code in `studio/`, baked into `people/`, and drawn with OpenGL ES 3 by one engine in `core/persona` on the
+  phone, the TV and the studio computer. At rest it needs about sixteen pictures a second, and none with the screen off.
+- **Updates.** A look for a new version that reaches nothing is tried again after a quarter of an hour instead of six hours, and GitHub's
+  second address is used when the first doesn't answer. The Updates page says which version is here, which is the newest and when it looked.
 
 ## New in 3.7.0: it talks to customers, and fills the TV
 

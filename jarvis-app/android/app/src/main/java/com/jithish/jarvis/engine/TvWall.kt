@@ -25,6 +25,9 @@ import com.jithish.jarvis.core.TvLock
 import com.jithish.jarvis.core.TvMeeting
 import com.jithish.jarvis.core.TvMsg
 import com.jithish.jarvis.core.TvShake
+import com.jithish.jarvis.persona.LipTrack
+import com.jithish.jarvis.persona.PersonAsk
+import com.jithish.jarvis.persona.TvPerson
 import com.jithish.jarvis.data.SecureStore
 import com.jithish.jarvis.ui.MainActivity
 import kotlinx.coroutines.CompletableDeferred
@@ -35,6 +38,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -114,7 +118,7 @@ class TvWall(private val e: Engine, private val context: Context, private val st
             try {
                 val at = store.get(AT).takeIf { testHost.isBlank() }
                 val m = (at?.let { runCatching { meet(it, null) }.getOrElse { x -> if (x is TvLinkProblem && x.kind != "bad") throw x; null } }) ?: find()?.let { a -> meet(a, null).also { store.put(AT, a) } }
-                if (m != null) { meeting = m; _view.update { it.copy(linked = true, line = "") }; Log.i(TAG, "on the TV"); last = ""; serve(m); gone = System.currentTimeMillis() }
+                if (m != null) { four = false; deck = true; meeting = m; _view.update { it.copy(linked = true, line = "") }; Log.i(TAG, "on the TV"); last = ""; serve(m); gone = System.currentTimeMillis() }
             } catch (x: TvLinkProblem) { Log.i(TAG, "TV: ${x.kind}"); if (x.kind == "unknown" || x.kind == "code") { say(x.message.orEmpty()); _view.update { it.copy(on = false, linked = false, paired = false) }; store.put(KEY, null); WallService.stop(context); return } }
             catch (x: java.io.IOException) { Log.i(TAG, "TV line: ${x.javaClass.simpleName}") }
             meeting = null; runCatching { socket?.close() }; _view.update { it.copy(linked = false) }
@@ -126,16 +130,21 @@ class TvWall(private val e: Engine, private val context: Context, private val st
 
     private suspend fun serve(m: TvMeeting) = kotlinx.coroutines.coroutineScope {
         val s = socket; s?.soTimeout = 45_000
-        val reads = launch(Dispatchers.IO) { try { while (isActive) { val x = m.pipe.next(); when (x.kind) { "ask" -> withContext(Dispatchers.Main) { e.askFromTv(x.text) }; "stop" -> withContext(Dispatchers.Main) { e.hushTv() }; "bye" -> throw java.io.EOFException() } } } finally { runCatching { s?.close() } } }
+        val reads = launch(Dispatchers.IO) { try { while (isActive) { val x = m.pipe.next(); when (x.kind) { "person" -> withContext(Dispatchers.Main) { x.person?.let(::fromTv) }; "deck" -> deck = x.n == 1L; "ask" -> withContext(Dispatchers.Main) { e.askFromTv(x.text) }; "stop" -> withContext(Dispatchers.Main) { e.hushTv() }; "bye" -> throw java.io.EOFException() } } } finally { runCatching { s?.close() } } }
+        // 4.0.0: the character on the TV moves its mouth with what this phone says.
+        val mouths = kotlinx.coroutines.channels.Channel<TvMsg>(200, kotlinx.coroutines.channels.BufferOverflow.DROP_OLDEST)
+        e.lips.tell = { at, l, words -> if (four && e.settings.value.wallTalk && !e.tvTurn) mouths.trySend(TvMsg("mouth", words, data = LipTrack.pack(l), n = if (at < 0) -1 else (at - android.os.SystemClock.uptimeMillis()).coerceAtLeast(0))) }
+        val talks = launch(Dispatchers.IO) { for (x in mouths) runCatching { m.pipe.send(x) } }
         try {
             var beat = 0L; var looked = 0L
             while (isActive) {
-                val now = System.currentTimeMillis(); if (now - looked > 5 * 60_000) { looked = now; e.learner.ready().forEach { e.learner.refresh(it) } }
+                val now = System.currentTimeMillis(); if (deck && now - looked > 5 * 60_000) { looked = now; e.learner.ready().forEach { e.learner.refresh(it) } }
                 val b = board(now); val same = com.jithish.jarvis.core.JarvisJson.encodeToString(TvBoard.serializer(), b.copy(at = 0))
                 withContext(Dispatchers.IO) { if (same != last || now - beat > 60_000) { last = same; m.pipe.send(TvMsg("board", board = b)); beat = now } else if (now - beat > 12_000) { m.pipe.send(TvMsg("ping")); beat = now } }
-                delay(if (b.mood != "calm" || b.jobs.any { it.stage == "Working" }) 350 else 1_000)
+                // What JARVIS is doing shows on the TV at once: the character there listens and thinks with the one here.
+                val was = e.state.value.phase; withTimeoutOrNull(if (!deck) (if (b.mood != "calm") 700 else 8_000) else if (b.mood != "calm" || b.jobs.any { it.stage == "Working" }) 350 else 1_000) { e.state.first { it.phase != was } }
             }
-        } finally { reads.cancel(); runCatching { s?.close() } }
+        } finally { e.lips.tell = null; talks.cancel(); reads.cancel(); runCatching { s?.close() } }
     }
 
     /** What the TV gets to see: how the jobs go, counts, and the talk with JARVIS. No message, no contact, no caller's name or number. */
@@ -157,7 +166,41 @@ class TvWall(private val e: Engine, private val context: Context, private val st
 
     /** When the TV is through with what it was given to say, as far as the phone can tell. */
     @Volatile var sayingUntil = 0L
-    fun speak(text: String) { val m = meeting ?: return; val now = android.os.SystemClock.elapsedRealtime(); sayingUntil = maxOf(now, sayingUntil) + 800 + text.length * 70L; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("say", text.take(1_500))) } } }
+    fun speak(text: String) { val m = meeting ?: return; val now = android.os.SystemClock.elapsedRealtime(); sayingUntil = maxOf(now, sayingUntil) + 800 + text.length * 70L
+        // 4.0.0: in JARVIS's own voice where this phone has one; else in the TV's.
+        if (four && e.voiceTo(text.take(1_500), { pcm, rate, words -> val b = ByteArray(pcm.size * 2); for (i in pcm.indices) { b[2 * i] = pcm[i].toByte(); b[2 * i + 1] = (pcm[i].toInt() shr 8).toByte() }; runCatching { m.pipe.send(TvMsg("sound", words.orEmpty(), data = TvLock.b64(b), n = rate.toLong())) } }, { left -> runCatching { m.pipe.send(TvMsg("say", left)) } })) return
+        scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("say", text.take(1_500))) } } }
+
+    // ---------- 4.0.0: the character on the TV ----------
+
+    /** The TV's app is 4.0 or newer. */ @Volatile private var four = false
+    val hasPerson get() = four
+    /** The command centre can be seen on the TV; else only the character stands there, and needs far less telling. */ @Volatile private var deck = true
+    /** What the TV says of its character, once when it joins and whenever it was moved there. */
+    private fun fromTv(p: TvPerson) {
+        val first = !four; four = true; val mine = e.settings.value.tvPerson
+        val now = if (p.turn > mine.turn) p.copy(who = if (p.who.isBlank()) mine.who else p.who) else mine.copy(may = p.may, moving = p.moving); e.settings.update { it.copy(tvPerson = now) }
+        Log.i(TAG, "the TV's character: ${if (now.on) "on" else "off"} at ${now.x}, ${now.y}, over apps ${now.over}/${now.may}"); if (first && p.turn < now.turn) tellPerson(now)
+    }
+    private fun tellPerson(p: TvPerson) { val m = meeting ?: return; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("person", person = p)) } } }
+    fun person(change: (TvPerson) -> TvPerson) { val was = e.settings.value.tvPerson; val now = change(was).copy(turn = was.turn + 1); e.settings.update { it.copy(tvPerson = now) }; tellPerson(now) }
+    /** The TV's own page for standing over other apps, opened there. */
+    fun askOver() { scope.launch { if (!linked) show(); person { it.copy(over = true) }; val m = meeting ?: return@launch; withContext(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("over")) } } } }
+    fun moveByRemote() { val m = meeting ?: return; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("move")) } } }
+
+    /** "Stand on the left on the TV", and the like. */
+    fun heed(a: PersonAsk): String {
+        if (store.get(KEY) == null) return "Join me to the TV first: open JARVIS on the TV and type its code on the TV page here."
+        if (linked && !four) return "The TV still has an older JARVIS. Install the new JARVIS TV there, and I'll stand on it."
+        val p = e.settings.value.tvPerson; val out = if (linked) "" else " The TV isn't joined right now, so you'll see it when it is."
+        return when (a) {
+            is PersonAsk.Show -> { person { it.copy(on = a.on) }; if (!linked && a.on) start(); (if (a.on) "I'm on the TV." else "I've stepped off the TV.") + out }
+            is PersonAsk.Go -> { person { it.at(it.spot.at(a.across, a.down, 16f / 9)) }; "Right here." + out }
+            is PersonAsk.Size -> { person { it.at(it.spot.grown(if (a.bigger) 1.3f else 0.77f, 16f / 9)) }; (if (a.bigger) "Bigger it is." else "Smaller it is.") + out }
+            is PersonAsk.Be -> { e.person.wear(a.who); "Nice to meet you like this." + out }
+            is PersonAsk.Do -> { val m = meeting; if (m != null) scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg("do", a.what)) } }; if (!p.on) "I'm not showing on the TV now. Say show yourself on the TV." else out.trim() }
+        }
+    }
     fun tell(kind: String) { val m = meeting ?: return; scope.launch(Dispatchers.IO) { runCatching { m.pipe.send(TvMsg(kind)) } } }
 
     companion object { const val TAG = "JarvisWall"; private const val KEY = "wall_key"; private const val TV = "wall_tv"; private const val NAME = "wall_name"; private const val AT = "wall_at"; private const val ME = "wall_me"; private const val OFF = "wall_off" }

@@ -61,6 +61,8 @@ data class WallFace(
     /** The code to type on the phone, when the two aren't paired yet. */ val code: String = "", val phone: String = "",
     /** The remote's microphone is open, and what it has caught. */ val listening: Boolean = false, val hearing: String = "", val level: Float = 0f, val speaking: Boolean = false, val problem: String = "",
     /** A few steps this way and that over the hours, so no line stays in one place on the screen. */ val drift: Int = 0,
+    /** 4.0.0: where the character stands on this screen, so the board makes room; whether the arrows move it now; and a question with two answers, the chosen one lit (-1: none). */
+    val person: com.jithish.jarvis.persona.Spot? = null, val moving: Boolean = false, val ask: Int = -1, val askLine: String = "",
 )
 
 private val leaf = Color(0xFF7BE3A4)
@@ -74,9 +76,16 @@ fun WallDeck(f: WallFace) {
         val tint by animateColorAsState(moodTint(mood), tween(700), label = "wall")
         Canvas(Modifier.fillMaxSize()) { roomLight(0f, tint, 0.55f) }
         val dx = listOf(0, 3, 5, 3, 0, -3, -5, -3)[f.drift % 8]; val dy = listOf(0, 2, 0, -2)[f.drift / 2 % 4]
-        Column(Modifier.fillMaxSize().offset(dx.dp, dy.dp).padding(horizontal = 46.dp, vertical = 26.dp)) {
+        // The character has the room it stands in: the board moves up beside it, unless it was put in the middle.
+        val wide = f.person?.takeIf { f.board != null && f.code.isBlank() }?.let { it.size * com.jithish.jarvis.persona.Spot.WIDE * 540f * 0.80f } ?: 0f; val x = f.person?.x ?: 0.5f
+        val left by androidx.compose.animation.core.animateFloatAsState(if (wide > 0f && x < 0.34f) wide else 0f, tween(500), label = "left"); val right by androidx.compose.animation.core.animateFloatAsState(if (wide > 0f && x > 0.66f) wide else 0f, tween(500), label = "right")
+        Column(Modifier.fillMaxSize().offset(dx.dp, dy.dp).padding(start = (46f + left).dp, end = (46f + right).dp, top = 26.dp, bottom = 26.dp)) {
             if (f.code.isNotBlank()) Pairing(f) else if (b == null) Waiting(f) else { Head(f, b); Spacer(Modifier.height(6.dp)); Middle(f, b, Modifier.weight(1f)); Spacer(Modifier.height(10.dp)); Voice(f, b, mood, tint) }
         }
+        if (f.moving) Text("The arrows move me. OK sets me down.", color = Color(0xFF04121C), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.align(Alignment.TopStart).padding(start = (206f + left).dp, top = 26.dp).background(J.cyan, RoundedCornerShape(20.dp)).padding(horizontal = 20.dp, vertical = 10.dp))
+        if (f.ask >= 0) Box(Modifier.fillMaxSize().background(Color(0xCC01030A)), contentAlignment = Alignment.Center) { Column(Modifier.width(560.dp).glass(RoundedCornerShape(26.dp), strong = true).padding(30.dp)) {
+            Text(f.askLine, color = J.text, fontSize = 21.sp, lineHeight = 30.sp, fontWeight = FontWeight.Light); Spacer(Modifier.height(24.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { listOf("Yes, show me", "Not now").forEachIndexed { i, t -> val on = f.ask == i; Text(t, color = if (on) Color(0xFF04121C) else J.text, fontSize = 17.sp, fontWeight = FontWeight.Medium, modifier = Modifier.background(if (on) J.cyan else Color(0x33FFFFFF), RoundedCornerShape(16.dp)).padding(horizontal = 24.dp, vertical = 12.dp)) } } } }
     }
 }
 
@@ -97,9 +106,11 @@ private fun Head(f: WallFace, b: TvBoard) = Row(Modifier.fillMaxWidth(), vertica
 private fun Middle(f: WallFace, b: TvBoard, modifier: Modifier) = BoxWithConstraints(modifier.fillMaxWidth()) {
     val all = b.jobs.map(TvBoard::mission); val open = all.filter { it.open }.sortedBy { it.id }; val past = all.filterNot { it.open }.sortedByDescending { it.end }; val colour = tints(open)
     val clock = workClock(open.any { it.running } && f.linked, saving = true); val high = maxHeight.value
+    // Beside the character there is less room across: a smaller ring, and fewer counts rather than cut ones.
+    val ring = ((high - 50f) / 0.86f).coerceIn(240f, 400f).coerceAtMost(if (maxWidth.value < 760f) maxWidth.value * 0.40f else 400f); val side = maxWidth.value - ring - 26f; val counts = ((side - 144f) / 88f).toInt().coerceIn(1, 4); val tiles = if (side < 420f) 2 else 3
     Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
         // The ring, as wide as the height allows with the brains' names under it.
-        Column(Modifier.width(((high - 50f) / 0.86f).coerceIn(240f, 400f).dp).fillMaxHeight(), verticalArrangement = Arrangement.Center) { Table(CommandFace(all, b.lanes.map(TvBoard::lane), f.now), open, colour, clock) }
+        Column(Modifier.width(ring.dp).fillMaxHeight(), verticalArrangement = Arrangement.Center) { Table(CommandFace(all, b.lanes.map(TvBoard::lane), f.now), open, colour, clock) }
         // The right side is filled from the top, and only with what there's room for.
         Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(GAP.dp)) {
             var left = high; fun fits(h: Float) = (left >= h).also { if (it) left -= h + GAP }
@@ -109,10 +120,10 @@ private fun Middle(f: WallFace, b: TvBoard, modifier: Modifier) = BoxWithConstra
             val each = if (show.isEmpty()) 0f else (forJobs - GAP * (show.size - 1)) / show.size; val most = ((each - 56f) / 42f).toInt().coerceIn(1, 7)
             show.forEach { m -> left -= 56f + 42f * minOf(m.steps.size, most) + GAP; Job(m, colour[m.id] ?: J.cyan, f.now, most) }
             if (open.size > show.size && fits(18f)) Text("and ${open.size - show.size} more ${if (open.size - show.size == 1) "job" else "jobs"}", color = J.text2, fontSize = 13.sp, modifier = Modifier.padding(start = 4.dp))
-            if (glance) { left -= 86f + GAP; Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP.dp)) { b.tiles.take(3).forEach { t -> Glance(t, Modifier.weight(1f)) } } }
+            if (glance) { left -= 86f + GAP; Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP.dp)) { b.tiles.take(tiles).forEach { t -> Glance(t, Modifier.weight(1f)) } } }
             if (open.isEmpty()) {
                 past.firstOrNull()?.takeIf { f.now - it.end < 12 * 3_600_000L && fits(72f) }?.let { m -> val c = if (m.stage == MissionStage.Done) J.ok else J.amber; Panel(c) { Text(if (m.stage == MissionStage.Done) "Finished. The work itself is on your phone." else word(m), color = c, fontSize = 13.sp); Text(m.title, color = J.text, fontSize = 18.sp, lineHeight = 23.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
-                b.tiles.take(3).forEach { t -> if (fits(66f)) Strip(t) }
+                b.tiles.take(3).forEach { t -> if (fits(66f)) Strip(t, counts) }
             }
             if (show.size < 2 && b.next.isNotEmpty() && left >= 60f) { Next(b.next.take(((left - 36f) / 24f).toInt().coerceIn(1, 4))) }
             if (open.isEmpty() && past.isEmpty() && b.tiles.isEmpty() && b.next.isEmpty()) Panel(J.cyan) { Text("Everything is quiet.", color = J.text, fontSize = 20.sp, fontWeight = FontWeight.Light); Text("Give me a big job and watch the parts being worked on here, side by side.", color = J.text2, fontSize = 14.sp, lineHeight = 20.sp) }
@@ -136,10 +147,10 @@ private fun Job(m: Mission, tint: Color, now: Long, most: Int) = Panel(tint) {
 
 /** One business in a line across. */
 @Composable
-private fun Strip(t: BoardTile) = Row(Modifier.fillMaxWidth().height(66.dp).glass(RoundedCornerShape(18.dp)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun Strip(t: BoardTile, counts: Int) = Row(Modifier.fillMaxWidth().height(66.dp).glass(RoundedCornerShape(18.dp)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
     Column(Modifier.width(112.dp)) { Row(verticalAlignment = Alignment.CenterVertically) { if (t.live) { Box(Modifier.size(8.dp).background(leaf, CircleShape)); Spacer(Modifier.width(6.dp)) }; Text(t.title, color = lerp(leaf, Color.White, 0.3f), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis) }; if (t.live) Text("On a call now", color = leaf, fontSize = 11.5.sp, maxLines = 1) }
     if (t.counts.isEmpty()) Text(t.line, color = J.text2, fontSize = 14.sp, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-    t.counts.take(4).forEach { c -> Column(Modifier.weight(1f)) { Text(c.value, color = J.text, fontSize = if (c.value.length > 8) 17.sp else 21.sp, lineHeight = 25.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false); Text(c.name, color = J.text2, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
+    t.counts.take(counts).forEach { c -> Column(Modifier.weight(1f)) { Text(c.value, color = J.text, fontSize = if (c.value.length > 8) 17.sp else 21.sp, lineHeight = 25.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false); Text(c.name, color = J.text2, fontSize = 11.sp, lineHeight = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
 }
 
 /** The one count that says most, while a job has the room. */

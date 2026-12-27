@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -98,7 +99,7 @@ data class HomeLook(
 @Composable
 fun HomeDeck(
     v: HomeLook, inset: Modifier, left: List<DockItem>, right: List<DockItem>, onTalk: () -> Unit, onSettings: () -> Unit, onHint: (String) -> Unit, onMission: () -> Unit,
-    onFile: () -> Unit = {}, onDismiss: () -> Unit = {}, dock: Boolean = true, touch: Modifier = Modifier, doors: List<DockItem> = emptyList(), extra: @Composable ColumnScope.() -> Unit = {},
+    onFile: () -> Unit = {}, onDismiss: () -> Unit = {}, dock: Boolean = true, touch: Modifier = Modifier, doors: List<DockItem> = emptyList(), /** 4.0.0: the character, in the middle of the rings. */ person: (@Composable (Modifier) -> Unit)? = null, extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val clock = frameClock(calm = v.mood == HoloMood.Calm); val model = remember { HoloModel(460, plates = true) }; val eye = remember { Eye() }; val pose = livePose(v.mood, v.level, v.tint)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020409)).then(touch)) {
@@ -109,6 +110,7 @@ fun HomeDeck(
             roomLight(t, p.tint, 0.8f); holoFloor(t, p.tint, c, r * 1.12f, p.energy); holoCore(model, eye, t, p, c, r, detail = true)
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99020409), Color(0xD9020409)), size.height * 0.60f, size.height), Offset(0f, size.height * 0.60f), Size(size.width, size.height * 0.40f))
         }
+        if (person != null) { val high = tall * (if (short) 0.34f else 0.375f); person(Modifier.align(Alignment.TopCenter).offset(y = tall * at - high * 0.49f).size(high * 0.8f, high)) }
         Column(Modifier.fillMaxSize().then(inset).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {

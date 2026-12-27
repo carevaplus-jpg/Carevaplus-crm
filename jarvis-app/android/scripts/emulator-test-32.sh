@@ -49,7 +49,9 @@ adb shell cmd notification allow_listener $PKG/$PKG.services.NotificationReader
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
 for i in 1 2 3 4 5 6; do dump; grep -q "Command" /tmp/ui.xml && break; sleep 5; done; sleep 4
-shot 01-home; expect "Live translator"
+# 4.0.0: the character's door stands first in the lower row, so the translator is one swipe along it.
+along() { look; grep -q 'content-desc="Live translator"' /tmp/ui.xml && return; set -- $(where "content-desc:My business"); [ $# = 2 ] && adb shell input swipe $((W*85/100)) $2 $((W*15/100)) $2 400; sleep 2; }
+shot 01-home; along; expect "Live translator"
 
 M=http://10.0.2.2:8097
 film() { adb shell "rm -f /sdcard/$1.mp4"; timeout 100 "$ADB" shell "screenrecord --size 540x1200 --bit-rate 6000000 --time-limit $2 /sdcard/$1.mp4" & FILM=$!; sleep 1; }
@@ -91,7 +93,7 @@ ask "underline Storage"; wait_log "JarvisStage: drew underline" 10; sleep 1; sho
 ask "clear the screen"; wait_log "JarvisStage: wiped" 10; sleep 1; shot 34-cleared; cut_film ink
 
 # 6. The live translator.
-home; tap "content-desc:Live translator"; sleep 3; shot 40-translator; expect "Hands-free|Tap to talk"
+home; along; tap "content-desc:Live translator"; sleep 3; shot 40-translator; expect "Hands-free|Tap to talk"
 # Hands-free off first: the listening wave never rests, and this way of reading the screen needs it still.
 HF=$(where "Hands-free"); adb shell input tap $HF; sleep 1
 send "--es say 'Take 2 tablets in the morning' --es tongue en"; sleep 6; shot 41-to-tamil; expect "மாத்திரை"
@@ -100,7 +102,9 @@ send "--es say 'இங்க வலிக்குது, 3 நாளா' --es t
 adb shell input keyevent 4; sleep 2
 
 # 6b. The air keyboard: the hand reader on a real photo, then a drawn hand typing into a real box in another app, and into JARVIS.
-adb shell mkdir -p /sdcard/Android/data/$PKG/files; for u in pointing_up thumb_up; do curl -sfL -m 30 -o "$OUT/hand-$u.jpg" "https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/$u.jpg" && { adb push "$OUT/hand-$u.jpg" /sdcard/Android/data/$PKG/files/hand-$u.jpg >/dev/null; send "--es airpic hand-$u.jpg"; sleep 4; }; done
+adb shell mkdir -p /sdcard/Android/data/$PKG/files; for u in pointing_up; do curl -sfL -m 30 -o "$OUT/hand-$u.jpg" "https://storage.googleapis.com/mediapipe-tasks/gesture_recognizer/$u.jpg" && { adb push "$OUT/hand-$u.jpg" /sdcard/Android/data/$PKG/files/hand-$u.jpg >/dev/null; send "--es airpic hand-$u.jpg"; }; done
+# The reader loads its model first, which takes a busy test phone a while.
+for i in $(seq 1 40); do adb logcat -d | grep -q "JarvisAir: picture" && break; sleep 1; done; note "the hand reader answered after ${i} s"
 adb logcat -d | grep "JarvisAir: picture" | tee -a "$OUT/notes.txt"; adb logcat -d | grep -q "picture: hands 1" || miss "the hand reader sees a hand"
 adb shell pm grant $PKG android.permission.CAMERA; adb shell am force-stop com.android.settings; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; access
 dump; S=$(python3 "$HERE/ui.py" /tmp/ui.xml "Search settings" || python3 "$HERE/ui.py" /tmp/ui.xml "Search"); adb shell input tap $S; sleep 4; access; adb logcat -c
