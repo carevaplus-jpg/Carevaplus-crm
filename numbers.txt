@@ -1,0 +1,6 @@
+12-27 19:56:06.777  3755  5703 I JarvisDesk: lines ready: 50 of 50
+12-27 19:58:10.628  3755  5703 I JarvisDesk: heard in 519 ms, sorted in 610 ms
+12-27 19:58:14.917  3755  5703 I JarvisDesk: heard in 525 ms, sorted in 615 ms
+12-27 19:58:18.563  3755  3869 I JarvisDesk: heard in 523 ms, sorted in 606 ms
+12-27 19:58:25.435  3755  3869 I JarvisDesk: heard in 686 ms, sorted in 709 ms
+12-27 19:58:31.039  3755  3869 I JarvisDesk: heard in 697 ms, sorted in 830 ms
