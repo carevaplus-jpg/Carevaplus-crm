@@ -1,0 +1,236 @@
+Cmdline: /system/bin/simpleperf record -p 6327 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 116
+Error Callchains: 53, 45.689655%
+Event count: 58000000
+
+Children  Self    Symbol
+16.38%    0.00%   asm_exc_page_fault
+       |
+       -- asm_exc_page_fault
+          |
+           -- exc_page_fault
+              do_user_addr_fault
+               |--5.26%-- [hit in function]
+               |
+               |--89.47%-- handle_mm_fault
+               |    |
+               |    |--94.12%-- do_wp_page
+               |    |           wp_page_copy
+               |    |           ptep_clear_flush
+               |    |           flush_tlb_mm_range
+               |    |           native_flush_tlb_multi
+               |    |           on_each_cpu_cond_mask
+               |    |           smp_call_function_many_cond
+               |    |    |--93.75%-- [hit in function]
+               |    |    |
+               |    |     --6.25%-- asm_sysvec_apic_timer_interrupt
+               |    |               sysvec_apic_timer_interrupt
+               |    |               irq_exit_rcu
+               |    |               __irq_exit_rcu
+               |    |               __do_softirq
+               |    |
+               |     --5.88%-- page_add_new_anon_rmap
+               |               __mod_lruvec_page_state
+               |               __mod_node_page_state
+               |               __this_cpu_preempt_check
+               |               check_preemption_disabled
+               |
+                --5.26%-- find_vma
+                          mt_find
+                          mas_state_walk
+16.38%    0.00%   entry_SYSCALL_64_after_hwframe
+       |
+       -- entry_SYSCALL_64_after_hwframe
+          |
+           -- do_syscall_64
+               |
+               |--63.16%-- __x64_sys_ioctl
+               |           __se_sys_ioctl
+               |           binder_ioctl
+               |           binder_ioctl_write_read
+               |    |
+               |    |--75.00%-- binder_transaction
+               |    |    |
+               |    |    |--44.44%-- binder_proc_transaction
+               |    |    |           binder_wakeup_thread_ilocked
+               |    |    |    |
+               |    |    |    |--75.00%-- __wake_up_sync
+               |    |    |    |           __wake_up_sync_key
+               |    |    |    |           _raw_spin_unlock_irqrestore
+               |    |    |    |
+               |    |    |     --25.00%-- __wake_up
+               |    |    |                _raw_spin_unlock_irqrestore
+               |    |    |
+               |    |    |--44.44%-- binder_translate_binder
+               |    |    |           binder_inc_ref_for_node
+               |    |    |           rb_next
+               |    |    |
+               |    |     --11.11%-- binder_alloc_copy_user_to_buffer
+               |    |
+               |    |--16.67%-- prepare_to_wait
+               |    |           _raw_spin_unlock_irqrestore
+               |    |
+               |     --8.33%-- memset_orig
+               |
+               |--15.79%-- __x64_sys_futex
+               |           __se_sys_futex
+               |           do_futex
+               |    |
+               |    |--66.67%-- futex_wait
+               |    |           schedule
+               |    |           __sched_text_start
+               |    |           finish_task_switch
+               |    |
+               |     --33.33%-- futex_wake
+               |                wake_up_q
+               |                try_to_wake_up
+               |                _raw_spin_unlock_irqrestore
+               |
+               |--15.79%-- __x64_sys_mmap
+               |           ksys_mmap_pgoff
+               |           vm_mmap_pgoff
+               |           do_mmap
+               |           mmap_region
+               |    |
+               |    |--66.67%-- do_mas_munmap
+               |    |           do_mas_align_munmap
+               |    |    |
+               |    |    |--50.00%-- userfaultfd_unmap_prep
+               |    |    |           mas_find
+               |    |    |           mas_walk
+               |    |    |           mas_state_walk
+               |    |    |
+               |    |     --50.00%-- unmap_region
+               |    |                unmap_vmas
+               |    |                unmap_page_range
+               |    |
+               |     --33.33%-- ashmem_mmap
+               |
+                --5.26%-- __x64_sys_epoll_pwait
+                          __se_sys_epoll_pwait
+                          do_epoll_wait
+                          _raw_write_unlock_irq
+16.38%    0.86%   do_user_addr_fault
+       [skipped in brief callgraph mode]
+16.38%    0.00%   do_syscall_64
+       [skipped in brief callgraph mode]
+16.38%    0.00%   exc_page_fault
+       [skipped in brief callgraph mode]
+14.66%    0.00%   handle_mm_fault
+       [skipped in brief callgraph mode]
+13.79%    12.93%  smp_call_function_many_cond
+       [skipped in brief callgraph mode]
+13.79%    0.00%   do_wp_page
+       [skipped in brief callgraph mode]
+13.79%    0.00%   flush_tlb_mm_range
+       [skipped in brief callgraph mode]
+13.79%    0.00%   native_flush_tlb_multi
+       [skipped in brief callgraph mode]
+13.79%    0.00%   on_each_cpu_cond_mask
+       [skipped in brief callgraph mode]
+13.79%    0.00%   ptep_clear_flush
+       [skipped in brief callgraph mode]
+13.79%    0.00%   wp_page_copy
+       [skipped in brief callgraph mode]
+10.34%    0.00%   __ioctl
+       |
+       -- __ioctl
+          |
+           -- entry_SYSCALL_64_after_hwframe
+              do_syscall_64
+              __x64_sys_ioctl
+              __se_sys_ioctl
+              binder_ioctl
+              binder_ioctl_write_read
+               |
+               |--75.00%-- binder_transaction
+               |    |
+               |    |--44.44%-- binder_proc_transaction
+               |    |           binder_wakeup_thread_ilocked
+               |    |    |
+               |    |    |--75.00%-- __wake_up_sync
+               |    |    |           __wake_up_sync_key
+               |    |    |           _raw_spin_unlock_irqrestore
+               |    |    |
+               |    |     --25.00%-- __wake_up
+               |    |                _raw_spin_unlock_irqrestore
+               |    |
+               |    |--44.44%-- binder_translate_binder
+               |    |           binder_inc_ref_for_node
+               |    |           rb_next
+               |    |
+               |     --11.11%-- binder_alloc_copy_user_to_buffer
+               |
+               |--16.67%-- prepare_to_wait
+               |           _raw_spin_unlock_irqrestore
+               |
+                --8.33%-- memset_orig
+10.34%    0.00%   __se_sys_ioctl
+       [skipped in brief callgraph mode]
+10.34%    0.00%   __x64_sys_ioctl
+       [skipped in brief callgraph mode]
+10.34%    0.00%   binder_ioctl
+       [skipped in brief callgraph mode]
+10.34%    0.00%   binder_ioctl_write_read
+       [skipped in brief callgraph mode]
+7.76%     0.00%   binder_transaction
+       [skipped in brief callgraph mode]
+6.03%     6.03%   _raw_spin_unlock_irqrestore
+5.17%     0.00%   art::ClassLinker::DoResolveString(art::dex::StringIndex, art::Handle<art::mirror::DexCache>)
+       |
+       -- art::ClassLinker::DoResolveString(art::dex::StringIndex, art::Handle<art::mirror::DexCache>)
+          |
+           -- asm_exc_page_fault
+              exc_page_fault
+              do_user_addr_fault
+              handle_mm_fault
+              do_wp_page
+              wp_page_copy
+              ptep_clear_flush
+              flush_tlb_mm_range
+              native_flush_tlb_multi
+              on_each_cpu_cond_mask
+              smp_call_function_many_cond
+4.31%     0.00%   art_quick_lock_object
+       |
+       -- art_quick_lock_object
+          |
+           -- asm_exc_page_fault
+              exc_page_fault
+              do_user_addr_fault
+              handle_mm_fault
+              do_wp_page
+              wp_page_copy
+              ptep_clear_flush
+              flush_tlb_mm_range
+              native_flush_tlb_multi
+              on_each_cpu_cond_mask
+              smp_call_function_many_cond
+               |--80.00%-- [hit in function]
+               |
+                --20.00%-- asm_sysvec_apic_timer_interrupt
+                           sysvec_apic_timer_interrupt
+                           irq_exit_rcu
+                           __irq_exit_rcu
+                           __do_softirq
+3.45%     3.45%   rb_next
+3.45%     2.59%   u_charType_72
+       |
+       -- u_charType_72
+          |
+           --25.00%-- asm_sysvec_reschedule_ipi
+                      sysvec_reschedule_ipi
+                      irqentry_exit
+                      irqentry_exit_to_user_mode
+                      exit_to_user_mode_prepare
+                      exit_to_user_mode_loop
+3.45%     0.00%   binder_inc_ref_for_node
+       [skipped in brief callgraph mode]
+3.45%     0.00%   binder_proc_transaction
+       [skipped in brief callgraph mode]
+3.45%     0.00%   binder_translate_binder
+       [skipped in brief callgraph mode]
+3.45%     0.00%   binder_wakeup_thread_ilocked
+       [skipped in brief callgraph mode]

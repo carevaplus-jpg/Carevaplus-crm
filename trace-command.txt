@@ -1,0 +1,90 @@
+Cmdline: /system/bin/simpleperf record -p 5856 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 56
+Error Callchains: 27, 48.214286%
+Event count: 28000000
+
+Children  Self   Symbol
+5.36%     0.00%  do_syscall_64
+5.36%     0.00%  entry_SYSCALL_64_after_hwframe
+3.57%     3.57%  art::ObjPtr<art::mirror::PrimitiveArray<long> > art::JNI<false>::DecodeAndCheckArrayType<_jlongArray*, long, art::mirror::PrimitiveArray<long> >(art::ScopedObjectAccess&, _jlongArray*, char const*, char const*)
+3.57%     3.57%  artQuickResolutionTrampoline
+3.57%     1.79%  exit_to_user_mode_loop
+3.57%     0.00%  __ioctl
+3.57%     0.00%  __se_sys_ioctl
+3.57%     0.00%  __x64_sys_ioctl
+3.57%     0.00%  asm_sysvec_reschedule_ipi
+3.57%     0.00%  exit_to_user_mode_prepare
+3.57%     0.00%  irqentry_exit
+3.57%     0.00%  irqentry_exit_to_user_mode
+3.57%     0.00%  sysvec_reschedule_ipi
+1.79%     1.79%  ExecuteNterpImpl
+1.79%     1.79%  NterpCommonInvokeStatic
+1.79%     1.79%  NterpGetShorty
+1.79%     1.79%  SkFont::getWidthsBounds(unsigned short const*, int, float*, SkRect*, SkPaint const*) const
+1.79%     1.79%  SkPath::moveTo(float, float)
+1.79%     1.79%  [DEDUPED]
+1.79%     1.79%  [DEDUPED] ?.equals
+1.79%     1.79%  __futex_wait_ex(void volatile*, bool, int, bool, timespec const*)
+1.79%     1.79%  __pow_finite
+1.79%     1.79%  _raw_spin_unlock_irqrestore
+1.79%     1.79%  android.app.ContextImpl.checkPermission
+1.79%     1.79%  android.graphics.FrameInfo.setVsync
+1.79%     1.79%  android.view.View.drawBackground
+1.79%     1.79%  android::nativeIsValid(_JNIEnv*, _jclass*, long)
+1.79%     1.79%  android::properties::PropertyInfoArea::CheckPrefixMatch(char const*, android::properties::TrieNode const&, unsigned int*, unsigned int*) const
+1.79%     1.79%  androidx.collection.MutableScatterSet.add
+1.79%     1.79%  androidx.compose.runtime.CompositionImpl.cleanUpDerivedStateObservations
+1.79%     1.79%  androidx.compose.runtime.Latch$await$2$2.invoke
+1.79%     1.79%  androidx.compose.runtime.LaunchedEffectImpl.get
+1.79%     1.79%  androidx.compose.runtime.snapshots.MutableSnapshot.getReadObserver
+1.79%     1.79%  androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.getStatesToReread
+1.79%     1.79%  androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.removeScopeIf
+1.79%     1.79%  androidx.compose.ui.graphics.ColorKt.Color
+1.79%     1.79%  androidx.compose.ui.node.InnerNodeCoordinator.measure-BRTryo0
+1.79%     1.79%  androidx.compose.ui.node.LookaheadAlignmentLines.onAlignmentsChanged
+1.79%     1.79%  androidx.compose.ui.node.MeasurePassDelegate.getChildDelegates$androidx_compose_ui_ui
+1.79%     1.79%  androidx.compose.ui.node.NodeCoordinator.onMeasured
+1.79%     1.79%  androidx.compose.ui.viewinterop.AndroidViewHolder.onDetachedFromWindow
+1.79%     1.79%  androidx.work.Configuration.flushAndDispatchAwaiters
+1.79%     1.79%  com.jithish.jarvis.JarvisApp$$ExternalSyntheticLambda0.invoke
+1.79%     1.79%  com.jithish.jarvis.ui.Eye.set
+1.79%     1.79%  com.jithish.jarvis.ui.HoloKitKt.HoloDock_hYmLsZ8$lambda$0$2$0$0
+1.79%     1.79%  icu_72::UnicodeString::doAppend(char16_t const*, int, int)
+1.79%     1.79%  ioctl_has_perm
+1.79%     1.79%  java.util.ArrayList.isEmpty
+1.79%     1.79%  java.util.Locale.equals
+1.79%     1.79%  java.util.Objects.equals
+1.79%     1.79%  kotlinx.coroutines.CoroutineDispatcher.get
+1.79%     1.79%  kotlinx.coroutines.DispatchedTask.run
+1.79%     1.79%  kotlinx.coroutines.JobSupport.get
+1.79%     1.79%  kotlinx.coroutines.flow.SharingConfig.getStrokeCap-KaPHkGw
+1.79%     1.79%  kotlinx.coroutines.internal.ThreadSafeHeap.addImpl
+1.79%     1.79%  memcpy
+1.79%     1.79%  mtree_load
+1.79%     1.79%  nterp_op_aget_object
+1.79%     1.79%  nterp_op_goto
+1.79%     1.79%  nterp_op_mul_int_2addr
+1.79%     1.79%  preempt_schedule_irq
+1.79%     1.79%  sin
+1.79%     1.79%  std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::append(char const*)
+1.79%     1.79%  sun.util.calendar.BaseCalendar.getGregorianYearFromFixedDate
+1.79%     0.00%  __epoll_pwait
+1.79%     0.00%  __se_sys_epoll_pwait
+1.79%     0.00%  __x64_sys_epoll_pwait
+1.79%     0.00%  androidx.compose.ui.graphics.SimpleGraphicsLayerModifier.measure-3p2s80s
+1.79%     0.00%  asm_common_interrupt
+1.79%     0.00%  binder_alloc_new_buf
+1.79%     0.00%  binder_ioctl
+1.79%     0.00%  binder_ioctl_write_read
+1.79%     0.00%  binder_transaction
+1.79%     0.00%  boot-framework.oat[+6f26bf]
+1.79%     0.00%  common_interrupt
+1.79%     0.00%  do_epoll_wait
+1.79%     0.00%  hrtimer_start_range_ns
+1.79%     0.00%  raw_irqentry_exit_cond_resched
+1.79%     0.00%  schedule_hrtimeout_range
+1.79%     0.00%  schedule_hrtimeout_range_clock
+1.79%     0.00%  security_file_ioctl
+1.79%     0.00%  selinux_file_ioctl

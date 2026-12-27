@@ -1,0 +1,17 @@
+simpleperf W dso.cpp:469] failed to read symbols from [virtio_pci]: File not found
+Cmdline: /system/bin/simpleperf record -p 5856 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 4394
+Event count: 2197000000
+
+Overhead  Command             Shared Object
+68.96%    RenderThread        /vendor/lib/modules/goldfish_pipe.ko
+18.57%    RenderThread        [kernel.kallsyms]
+2.41%     jarvis-person       /vendor/lib/modules/goldfish_pipe.ko
+2.28%     RenderThread        /system/lib64/libhwui.so
+1.21%     RenderThread        /apex/com.android.runtime/lib64/bionic/libc.so
+0.96%     com.jithish.jarvis  [kernel.kallsyms]
+0.86%     com.jithish.jarvis  /data/dalvik-cache/x86_64/data@app@~~ri4L2h6ypc0hQjCpcVVlKQ==@com.jithish.jarvis-UXSqzZCOH6pg51fZydrdlw==@base.apk@classes.dex
+0.68%     DefaultDispatch     [kernel.kallsyms]
+0.55%     com.jithish.jarvis  /apex/com.android.art/lib64/libart.so

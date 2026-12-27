@@ -1,0 +1,166 @@
+Cmdline: /system/bin/simpleperf record -p 6327 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 116
+Error Callchains: 53, 45.689655%
+Event count: 58000000
+
+Children  Self    Symbol
+16.38%    0.86%   do_user_addr_fault
+16.38%    0.00%   asm_exc_page_fault
+16.38%    0.00%   do_syscall_64
+16.38%    0.00%   entry_SYSCALL_64_after_hwframe
+16.38%    0.00%   exc_page_fault
+14.66%    0.00%   handle_mm_fault
+13.79%    12.93%  smp_call_function_many_cond
+13.79%    0.00%   do_wp_page
+13.79%    0.00%   flush_tlb_mm_range
+13.79%    0.00%   native_flush_tlb_multi
+13.79%    0.00%   on_each_cpu_cond_mask
+13.79%    0.00%   ptep_clear_flush
+13.79%    0.00%   wp_page_copy
+10.34%    0.00%   __ioctl
+10.34%    0.00%   __se_sys_ioctl
+10.34%    0.00%   __x64_sys_ioctl
+10.34%    0.00%   binder_ioctl
+10.34%    0.00%   binder_ioctl_write_read
+7.76%     0.00%   binder_transaction
+6.03%     6.03%   _raw_spin_unlock_irqrestore
+5.17%     0.00%   art::ClassLinker::DoResolveString(art::dex::StringIndex, art::Handle<art::mirror::DexCache>)
+4.31%     0.00%   art_quick_lock_object
+3.45%     3.45%   rb_next
+3.45%     2.59%   u_charType_72
+3.45%     0.00%   binder_inc_ref_for_node
+3.45%     0.00%   binder_proc_transaction
+3.45%     0.00%   binder_translate_binder
+3.45%     0.00%   binder_wakeup_thread_ilocked
+2.59%     2.59%   exit_to_user_mode_loop
+2.59%     0.86%   scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+2.59%     0.00%   __se_sys_futex
+2.59%     0.00%   __wake_up_sync
+2.59%     0.00%   __wake_up_sync_key
+2.59%     0.00%   __x64_sys_futex
+2.59%     0.00%   __x64_sys_mmap
+2.59%     0.00%   asm_sysvec_reschedule_ipi
+2.59%     0.00%   do_futex
+2.59%     0.00%   do_mmap
+2.59%     0.00%   exit_to_user_mode_prepare
+2.59%     0.00%   irqentry_exit
+2.59%     0.00%   irqentry_exit_to_user_mode
+2.59%     0.00%   kotlinx.coroutines.flow.FlowKt__LimitKt$dropWhile$1$1.emit
+2.59%     0.00%   ksys_mmap_pgoff
+2.59%     0.00%   mmap
+2.59%     0.00%   mmap_region
+2.59%     0.00%   syscall
+2.59%     0.00%   sysvec_reschedule_ipi
+2.59%     0.00%   vm_mmap_pgoff
+1.72%     1.72%   __do_softirq
+1.72%     1.72%   finish_task_switch
+1.72%     1.72%   icu_72::UnicodeSet::applyIntPropertyValue(UProperty, int, UErrorCode&)
+1.72%     1.72%   mas_state_walk
+1.72%     1.72%   pthread_mutex_lock
+1.72%     0.86%   art_quick_alloc_object_initialized_region_tlab
+1.72%     0.00%   __irq_exit_rcu
+1.72%     0.00%   __sched_text_start
+1.72%     0.00%   asm_sysvec_apic_timer_interrupt
+1.72%     0.00%   do_mas_align_munmap
+1.72%     0.00%   do_mas_munmap
+1.72%     0.00%   futex_wait
+1.72%     0.00%   irq_exit_rcu
+1.72%     0.00%   java.util.concurrent.atomic.AtomicInteger.getAndIncrement
+1.72%     0.00%   prepare_to_wait
+1.72%     0.00%   schedule
+1.72%     0.00%   sysvec_apic_timer_interrupt
+0.86%     0.86%   NterpGetMethod
+0.86%     0.86%   NterpGetObjectStaticField
+0.86%     0.86%   NterpGetShorty
+0.86%     0.86%   [DEDUPED]
+0.86%     0.86%   __kernel_cos
+0.86%     0.86%   __kernel_sin
+0.86%     0.86%   __pow_finite
+0.86%     0.86%   _raw_write_unlock_irq
+0.86%     0.86%   android.graphics.FrameInfo.markAnimationsStart
+0.86%     0.86%   android.view.DisplayEventReceiver$VsyncEventData.preferredFrameTimeline
+0.86%     0.86%   android.view.ThreadedRenderer.draw
+0.86%     0.86%   android.view.ViewRootImpl.doProcessInputEvents
+0.86%     0.86%   android.view.ViewRootImpl.pokeDrawLockIfNeeded
+0.86%     0.86%   android::Paint::getJavaFlags() const
+0.86%     0.86%   android::PaintGlue::setColorLong(long, long, long) (.__uniq.295321301672566532533700490907482056561)
+0.86%     0.86%   android::Parcel::markForBinder(android::sp<android::IBinder> const&)
+0.86%     0.86%   android::Parcel::writeInt32(int)
+0.86%     0.86%   android::android_os_MessageQueue_nativeWake(_JNIEnv*, _jclass*, long)
+0.86%     0.86%   androidx.compose.runtime.ComposerKt$$ExternalSyntheticOutline0.m$1
+0.86%     0.86%   androidx.compose.runtime.CompositionContext.getCollectingCallByInformation$androidx_compose_runtime_runtime
+0.86%     0.86%   androidx.compose.runtime.snapshots.SnapshotKt.overwritableRecord
+0.86%     0.86%   androidx.compose.runtime.snapshots.SnapshotKt.readable
+0.86%     0.86%   androidx.compose.ui.graphics.ColorKt.UncheckedColor
+0.86%     0.86%   androidx.compose.ui.graphics.ColorKt.lerp-jxsXWHM
+0.86%     0.86%   androidx.compose.ui.graphics.colorspace.Rgb$$ExternalSyntheticLambda1.invoke
+0.86%     0.86%   androidx.compose.ui.graphics.drawscope.CanvasDrawScope.configurePaint-2qPWKa0$default
+0.86%     0.86%   androidx.compose.ui.graphics.layer.GraphicsLayerV29.record
+0.86%     0.86%   androidx.compose.ui.node.NodeCoordinator.performDraw
+0.86%     0.86%   androidx.compose.ui.platform.AndroidComposeView$$ExternalSyntheticLambda5.invoke
+0.86%     0.86%   androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1.run
+0.86%     0.86%   androidx.compose.ui.spatial.RectManager.dispatchCallbacks
+0.86%     0.86%   androidx.work.Configuration.flushAndDispatchAwaiters
+0.86%     0.86%   androidx.work.CoroutineWorker$getForegroundInfoAsync$1.invokeSuspend
+0.86%     0.86%   art::CodeInfo::DecodeInlineInfoOnly(art::OatQuickMethodHeader const*)
+0.86%     0.86%   art::IndirectReferenceTable::Add(art::ObjPtr<art::mirror::Object>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >*)
+0.86%     0.86%   art::InternTable::Table::Find(art::InternTable::Utf8String const&, unsigned int)
+0.86%     0.86%   art::JavaVMExt::AddGlobalRef(art::Thread*, art::ObjPtr<art::mirror::Object>)
+0.86%     0.86%   art::TypeLookupTable::Lookup(char const*, unsigned int) const
+0.86%     0.86%   art::gc::Heap::IsNonDiscontinuousSpaceHeapAddress(void const*) const
+0.86%     0.86%   art::jni::LocalReferenceTable::Add(art::jni::LRTSegmentState, art::ObjPtr<art::mirror::Object>, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >*)
+0.86%     0.86%   art::mirror::Class::GetInterfaceTypeList()
+0.86%     0.86%   art::mirror::Object::Clone(art::Handle<art::mirror::Object>, art::Thread*)
+0.86%     0.86%   art_jni_trampoline
+0.86%     0.86%   art_quick_alloc_object_resolved_region_tlab
+0.86%     0.86%   art_quick_instance_of
+0.86%     0.86%   ashmem_mmap
+0.86%     0.86%   binder_alloc_copy_user_to_buffer
+0.86%     0.86%   check_preemption_disabled
+0.86%     0.86%   com.jithish.jarvis.JarvisApp$$ExternalSyntheticLambda0.invoke
+0.86%     0.86%   com.jithish.jarvis.ui.HoloCoreKt.holoCore-XfzWyG8
+0.86%     0.86%   com.jithish.jarvis.ui.VoiceFirstKt.VoiceHome$lambda$9$0
+0.86%     0.86%   icu_72::RegexMatcher::MatchChunkAt(int, signed char, UErrorCode&)
+0.86%     0.86%   icu_72::UnicodeSet::add(int const*, int, signed char)
+0.86%     0.86%   icu_72::UnicodeSet::getRangeEnd(int) const
+0.86%     0.86%   icu_72::UnicodeSet::getRangeStart(int) const
+0.86%     0.86%   icu_72::UnicodeString::copyFrom(icu_72::UnicodeString const&, signed char)
+0.86%     0.86%   java.lang.String.indexOf
+0.86%     0.86%   java.util.Arrays.fill
+0.86%     0.86%   java.util.HashMap.getNode
+0.86%     0.86%   java.util.concurrent.atomic.AtomicReferenceFieldUpdater$AtomicReferenceFieldUpdaterImpl.get
+0.86%     0.86%   kotlin.coroutines.CombinedContext$$ExternalSyntheticLambda0.invoke
+0.86%     0.86%   kotlin.text.StringsKt__StringsKt$$ExternalSyntheticLambda0.invoke
+0.86%     0.86%   kotlinx.coroutines.DispatchedTask.run
+0.86%     0.86%   kotlinx.coroutines.EventLoopImplBase$DelayedTask.scheduleTask
+0.86%     0.86%   memset_orig
+0.86%     0.86%   nterp_op_and_long_2addr
+0.86%     0.86%   nterp_op_if_eqz
+0.86%     0.86%   nterp_op_invoke_interface
+0.86%     0.86%   nterp_op_invoke_static
+0.86%     0.86%   nterp_to_nterp_static_non_range
+0.86%     0.86%   unmap_page_range
+0.86%     0.00%   __epoll_pwait
+0.86%     0.00%   __mod_lruvec_page_state
+0.86%     0.00%   __mod_node_page_state
+0.86%     0.00%   __se_sys_epoll_pwait
+0.86%     0.00%   __this_cpu_preempt_check
+0.86%     0.00%   __wake_up
+0.86%     0.00%   __x64_sys_epoll_pwait
+0.86%     0.00%   androidx.collection.MutableScatterSet.add
+0.86%     0.00%   androidx.compose.runtime.Recomposer.getHasSchedulingWork
+0.86%     0.00%   art::JNI<false>::SetIntField(_JNIEnv*, _jobject*, _jfieldID*, int)
+0.86%     0.00%   do_epoll_wait
+0.86%     0.00%   find_vma
+0.86%     0.00%   futex_wake
+0.86%     0.00%   mas_find
+0.86%     0.00%   mas_walk
+0.86%     0.00%   mt_find
+0.86%     0.00%   page_add_new_anon_rmap
+0.86%     0.00%   try_to_wake_up
+0.86%     0.00%   unmap_region
+0.86%     0.00%   unmap_vmas
+0.86%     0.00%   userfaultfd_unmap_prep
+0.86%     0.00%   wake_up_q

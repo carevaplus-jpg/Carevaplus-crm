@@ -1,0 +1,54 @@
+Cmdline: /system/bin/simpleperf record -p 5856 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 166
+Error Callchains: 69, 41.566265%
+Event count: 83000000
+
+Children  Self   Symbol
+6.63%     0.00%  do_syscall_64
+6.63%     0.00%  entry_SYSCALL_64_after_hwframe
+5.42%     2.41%  exit_to_user_mode_loop
+5.42%     0.00%  exit_to_user_mode_prepare
+5.42%     0.00%  irqentry_exit
+5.42%     0.00%  irqentry_exit_to_user_mode
+4.22%     0.00%  __ioctl
+4.22%     0.00%  __se_sys_ioctl
+4.22%     0.00%  __x64_sys_ioctl
+3.61%     0.00%  binder_ioctl
+3.01%     3.01%  _raw_spin_unlock_irqrestore
+3.01%     3.01%  finish_task_switch
+3.01%     0.60%  binder_ioctl_write_read
+3.01%     0.00%  __sched_text_start
+3.01%     0.00%  asm_sysvec_reschedule_ipi
+3.01%     0.00%  schedule
+3.01%     0.00%  sysvec_reschedule_ipi
+2.41%     2.41%  NterpGetShorty
+2.41%     0.00%  asm_common_interrupt
+2.41%     0.00%  common_interrupt
+1.81%     1.81%  sin
+1.81%     0.00%  __wake_up
+1.81%     0.00%  asm_exc_page_fault
+1.81%     0.00%  binder_proc_transaction
+1.81%     0.00%  binder_transaction
+1.81%     0.00%  binder_wakeup_thread_ilocked
+1.81%     0.00%  do_user_addr_fault
+1.81%     0.00%  exc_page_fault
+1.81%     0.00%  handle_mm_fault
+1.20%     1.20%  NterpCommonInvokeInstance
+1.20%     1.20%  OT::Layout::Common::Coverage::get_coverage(unsigned int) const
+1.20%     1.20%  __kernel_sin
+1.20%     1.20%  androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.recordInvalidation
+1.20%     1.20%  androidx.compose.ui.ComposedModifierKt$$ExternalSyntheticLambda0.invoke
+1.20%     1.20%  art::ArtMethod::GetOatQuickMethodHeader(unsigned long)
+1.20%     1.20%  art::ClassTable::Lookup(char const*, unsigned long)
+1.20%     1.20%  libcore.util.NativeAllocationRegistry.registerNativeAllocation
+1.20%     1.20%  nterp_op_and_long_2addr
+1.20%     0.60%  androidx.compose.runtime.snapshots.SnapshotIdSet.get
+1.20%     0.60%  icu_72::RuleBasedBreakIterator::handleNext()
+1.20%     0.00%  __epoll_pwait
+1.20%     0.00%  __se_sys_epoll_pwait
+1.20%     0.00%  __x64_sys_epoll_pwait
+1.20%     0.00%  do_epoll_wait
+1.20%     0.00%  schedule_hrtimeout_range
+1.20%     0.00%  schedule_hrtimeout_range_clock

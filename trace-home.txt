@@ -1,0 +1,20 @@
+Cmdline: /system/bin/simpleperf record -p 5856 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 12
+Error Callchains: 5, 41.666667%
+Event count: 6000000
+
+Children  Self   Symbol
+8.33%     8.33%  ExecuteNterpImpl
+8.33%     8.33%  NterpCommonInvokeStatic
+8.33%     8.33%  android.graphics.Paint.getStrokeCap
+8.33%     8.33%  androidx.compose.ui.graphics.AndroidCanvas.save
+8.33%     8.33%  androidx.compose.ui.graphics.colorspace.Connector.transformToColor-l2rxGTc$androidx_compose_ui_ui_graphics
+8.33%     8.33%  androidx.compose.ui.node.NodeCoordinator.performDraw
+8.33%     8.33%  art::ClassLinker::FindArrayClass(art::Thread*, art::ObjPtr<art::mirror::Class>)
+8.33%     8.33%  com.jithish.jarvis.ui.HoloCoreKt.holoCore-XfzWyG8
+8.33%     8.33%  kotlinx.coroutines.AwaitKt.delay
+8.33%     8.33%  kotlinx.coroutines.internal.ThreadSafeHeap.addImpl
+8.33%     8.33%  nterp_op_aget_wide
+8.33%     8.33%  rikka.sui.Sui.drawLayer

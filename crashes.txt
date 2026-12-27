@@ -1,0 +1,4 @@
+12-27 15:12:23.685  1044  1044 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 15:12:23.685  1044  1044 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 15:12:23.685  1044  1044 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 15:12:23.685  1044  1044 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.

@@ -1,0 +1,4 @@
+pid 6327
+simpleperf I cmd_record.cpp:798] Recorded for 2.99849 seconds. Start post processing.
+simpleperf W dso.cpp:469] failed to read symbols from [mac80211]: File not found
+simpleperf I cmd_record.cpp:891] Samples recorded: 7744. Samples lost: 0.
