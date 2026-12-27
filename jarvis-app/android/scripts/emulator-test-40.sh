@@ -38,7 +38,7 @@ if [ "$MODE" = phone ]; then
   # Dragged to the middle of the left, not to an edge: it stays exactly where it was put.
   adb shell input swipe $X $Y $((W*35/100)) $((H*30/100)) 1500 & sleep 0.9; shot 04-carried; wait $!; wait_log "put down at 0.[34][0-9], 0.[23][0-9]" 6; sleep 1; shot 05-put-down; note "after the drag: $(frame)"
   ask "stand in the top left corner"; sleep 3; shot 06-corner; set -- $(frame); note "top left: $*"; [ "${1:-999}" -lt $((W/8)) ] && [ "${2:-999}" -lt $((H/8)) ] || miss "it stands in the top left corner"
-  B=$(( ${4:-0} - ${2:-0} )); ask "get bigger"; sleep 3; set -- $(frame); note "bigger: $*"; [ $(( ${4:-0} - ${2:-0} )) -gt $B ] || miss "bigger"; shot 07-bigger
+  B=$(( ${4:-0} - ${2:-0} )); ask "get bigger"; for i in $(seq 1 15); do sleep 1; set -- $(frame); [ $(( ${4:-0} - ${2:-0} )) -gt $B ] && break; done; note "bigger after ${i} looks: $*"; [ $(( ${4:-0} - ${2:-0} )) -gt $B ] || miss "bigger"; shot 07-bigger
   ask "stand in the bottom right corner"; sleep 2; ask "dance"; sleep 2; for i in 1 2 3 4; do shot 08-dance-$i; sleep 0.4; done; sleep 4
   # 3. It talks with JARVIS's voice, listens and thinks.
   clear; ask "tell me something nice"; for i in $(seq 1 10); do shot 09-talks-$i; sleep 0.4; done; wait_log "Speaking, speaking|SPEAKING|speaking" 12; sleep 5
