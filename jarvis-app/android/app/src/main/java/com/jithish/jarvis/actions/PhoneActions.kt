@@ -145,9 +145,18 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
 
     // 3.2.0: reading every app's name takes a moment, so the list is kept for a few minutes.
     @Volatile private var known: Pair<Long, List<Pair<String, String>>> = 0L to emptyList()
-    private fun appList(): List<Pair<String, String>> { val now = android.os.SystemClock.elapsedRealtime(); known.let { if (it.second.isNotEmpty() && now - it.first < 5 * 60_000) return it.second }
+    private val reading = java.util.concurrent.atomic.AtomicBoolean(false)
+    // 4.1.0: an older list answers at once and the new one is read behind it; only the very first time is waited for.
+    private fun appList(): List<Pair<String, String>> {
+        val now = android.os.SystemClock.elapsedRealtime(); val have = known
+        if (have.second.isEmpty()) return readApps()
+        if (now - have.first > 5 * 60_000 && reading.compareAndSet(false, true)) Thread({ try { runCatching { readApps() } } finally { reading.set(false) } }, "app-names").start()
+        return have.second
+    }
+    private fun readApps(): List<Pair<String, String>> {
         val pm = context.packageManager
-        return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).map { it.loadLabel(pm).toString() to it.activityInfo.packageName }.filter { it.second != context.packageName }.also { known = now to it } }
+        return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).map { it.loadLabel(pm).toString() to it.activityInfo.packageName }.filter { it.second != context.packageName }.also { known = android.os.SystemClock.elapsedRealtime() to it }
+    }
     private fun best(n: String): Pair<Pair<String, String>, Int>? = appList().map { a -> a to score(n, normalize(a.first)) }.filter { it.second > 0 }.maxByOrNull { it.second }
     private fun appFor(n: String): Pair<String, String>? {
         val hit = best(n)

@@ -369,7 +369,7 @@ class Engine(private val context: Context) {
         listener.bothLanguages = s.listenBoth
         listener.quickTurns = s.quickTurns
         // 0.8.0: open the line to the brain while the owner is still talking.
-        scope.launch(Dispatchers.IO) { runCatching { brain.warm() }; runCatching { speaker.warmLine() }; runCatching { actions.people() } }
+        scope.launch(Dispatchers.IO) { runCatching { brain.warm() }; runCatching { speaker.warmLine() }; runCatching { actions.people() }; runCatching { actions.named("jarvis") } }
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
             override fun onLevel(level: Float) { _micLevel.value = level }
             override fun onPartial(text: String) {
