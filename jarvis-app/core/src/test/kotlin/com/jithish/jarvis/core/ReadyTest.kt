@@ -37,6 +37,16 @@ class ReadyTest {
         Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Send") }, { looks++; val top = if (currentTime < at + 400) 900 else 400; delay(300); ScreenView("a", listOf(b(1, "Send", top = top))) }, { currentTime }, moved = { if (currentTime >= at + 400) at + 400 else currentTime }).let { assertEquals(400, it.nodes[0].top) }
     }
 
+    @Test fun `where looking is slow, it waits for word that the page has come`() = runTest {
+        // The press at 0 changes the page from 400 to 700 ms. One look, once it's at rest, is all it takes.
+        Ready.cost = 300f; var looks = 0; val moved = { when { currentTime < 400 -> -1L; currentTime < 700 -> currentTime / 50 * 50; else -> 700L } }
+        val v = Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Screen timeout") }, { looks++; val now = if (currentTime < 700) home else page("Screen timeout"); delay(300); now }, { currentTime }, moved = moved, since = 0L)
+        assertEquals("Screen timeout", v.nodes[0].label); assertEquals(1, looks); assertTrue(currentTime < 1_250, "took $currentTime")
+        // A press that does nothing is still over soon.
+        val from = currentTime; Ready.wait(AgentStep.Tap(1), home, null, { delay(300); home }, { currentTime }, moved = { 700L }, since = from); assertTrue(currentTime - from < 1_900, "took ${currentTime - from}")
+        Ready.cost = 0f
+    }
+
     @Test fun `something still sliding in isn't pressed`() = runTest {
         val v = Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Send") }, { ScreenView("a", listOf(b(1, "Send", top = (900 - currentTime).toInt().coerceAtLeast(400)))) }, { currentTime })
         assertEquals(400, v.nodes[0].top); assertTrue(currentTime in 500..650, "took $currentTime")

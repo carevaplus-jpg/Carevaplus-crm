@@ -332,9 +332,9 @@ class Replay(
             val s = job.steps[i]
             onStep(i + 1, job.steps.size, s.line())
             when (s.act) {
-                "open" -> { val was = observe(); if (!open(s)) return lost(i); ready(AgentStep.OpenApp(s.text), was, i, there = true) }
-                "back" -> { val was = observe(); act(AgentStep.Back, was); ready(AgentStep.Back, was, i) }
-                "home" -> { val was = observe(); act(AgentStep.Home, was); ready(AgentStep.Home, was, i) }
+                "open" -> { val was = observe(); began = clock(); if (!open(s)) return lost(i); ready(AgentStep.OpenApp(s.text), was, i, there = true) }
+                "back" -> { val was = observe(); began = clock(); act(AgentStep.Back, was); ready(AgentStep.Back, was, i) }
+                "home" -> { val was = observe(); began = clock(); act(AgentStep.Home, was); ready(AgentStep.Home, was, i) }
                 "scroll" -> act(AgentStep.Scroll(s.text != "up"), observe())
                 "owner" -> return JobEnd.Yours(s.text, i + 1)
                 "see" -> Unit
@@ -346,7 +346,7 @@ class Replay(
                     val step = when (s.act) { "hold" -> AgentStep.LongPress(node.id); "type" -> AgentStep.Type(node.id, if (s.ask.isNotEmpty()) values[s.ask] ?: s.text else s.text); else -> AgentStep.Tap(node.id) }
                     AgentRisk.blocked(step, view)?.let { return JobEnd.Yours(it, i + 1) }
                     yes.question(step, view, owner)?.let { q -> if (!confirm(if (quiet.isEmpty()) q else "Nothing changed when I tapped ${quiet.takeLast(2).joinToString(" and ") { "\"$it\"" }}. $q")) return if (stopped) JobEnd.Stopped else JobEnd.Refused; if (stopped) return JobEnd.Stopped; yes.given(step, view) }
-                    if (Regex("didn't|there's no", RegexOption.IGNORE_CASE).containsMatchIn(act(step, view))) return lost(i)
+                    began = clock(); if (Regex("didn't|there's no", RegexOption.IGNORE_CASE).containsMatchIn(act(step, view))) return lost(i)
                     ready(step, view, i)
                     // Not pressed again: a second tap could undo the first. It's said at the end instead.
                     if (step is AgentStep.Tap && !stopped && !moved(view)) quiet += mark.label.ifBlank { s.line() }
@@ -358,9 +358,10 @@ class Replay(
     }
 
 /** 4.1.0: goes on the moment the next step's button is there and stands still, not when the whole page has gone quiet. */
+    private var began = 0L
     private suspend fun ready(step: AgentStep, before: ScreenView, at: Int, /** The page may already have come. */ there: Boolean = false) {
         val mark = job.steps.getOrNull(at + 1)?.takeIf { it.act in setOf("tap", "type", "hold") }?.mark; val (w, h) = size()
-        Ready.wait(step, if (there) ScreenView("", emptyList()) else before, mark?.let { m -> { v -> Finder.find(m, v, w, h) } }, glance, clock, { stopped }, moved = moved)
+        Ready.wait(step, if (there) ScreenView("", emptyList()) else before, mark?.let { m -> { v -> Finder.find(m, v, w, h) } }, glance, clock, { stopped }, moved = moved, since = began)
     }
 
     /** Whether the screen is any different from [before]; a slow page gets a moment. */

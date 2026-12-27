@@ -468,9 +468,9 @@ class LiveAgent(
         val queue = ArrayDeque<AgentMove>(); var planned = ScreenView("", emptyList()); var lastStep: AgentStep? = null
         if (opening != null && !stopped) {
             val first = AgentStep.OpenApp(opening); onStep(1, first.short())
-            val result = runCatching { act(first, planned) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; "That didn't work: ${it.message}" }
+            val began = clock(); val result = runCatching { act(first, planned) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; "That didn't work: ${it.message}" }
             history += "${first.short()} -> $result"; steps += "${first.short()}: $result"
-            if (Chain.failed(result)) plain?.leave() else { plain?.opened(opening); if (glance != null && !pictures) fresh = Ready.wait(first, planned, plain?.let { p -> p::aim }?.takeIf { plain.aims }, glance, clock, { stopped || handAt != 0L }, moved = moved) }
+            if (Chain.failed(result)) plain?.leave() else { plain?.opened(opening); if (glance != null && !pictures) fresh = Ready.wait(first, planned, plain?.let { p -> p::aim }?.takeIf { plain.aims }, glance, clock, { stopped || handAt != 0L }, moved = moved, since = began) }
         }
         var hidden = 0
         while (n < limit) {
@@ -589,7 +589,7 @@ class LiveAgent(
                 }
             }
             if (hands != handsBefore) { n--; continue }
-            val result = runCatching { act(move.step, view) }.getOrElse { "That didn't work: ${it.message}" }
+            val began = clock(); val result = runCatching { act(move.step, view) }.getOrElse { "That didn't work: ${it.message}" }
             lastStep = move.step
             if (Chain.failed(result)) { queue.clear(); plain?.leave() }
             history += "${move.step.short(view)} -> $result"
@@ -606,7 +606,7 @@ class LiveAgent(
                     plain != null && plain.aims -> plain::aim
                     else -> null
                 }
-                fresh = Ready.wait(move.step, view, aim, glance, clock, { stopped || paused || handAt != 0L || notes.isNotEmpty() }, moved = moved)
+                fresh = Ready.wait(move.step, view, aim, glance, clock, { stopped || paused || handAt != 0L || notes.isNotEmpty() }, moved = moved, since = began)
             }
         }
         return AgentOutcome.Failed("it took more than $limit steps", limit)

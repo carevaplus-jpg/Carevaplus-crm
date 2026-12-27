@@ -27,6 +27,11 @@ object Ready {
     const val STEADY = 170L
     /** Android gathers what changes on a page for a tenth of a second before it says so, and hands it on a moment later. */
     const val SAID = 150L
+    /** A look that takes longer than this is a slow one; [cost] is how long they have been taking. */
+    const val SLOW = 110f
+    @Volatile internal var cost = 0f
+    /** A page that has said nothing for this long has mostly come to rest. */
+    private const val REST = 120L
     /** What was planned for isn't there and the page stands still: it isn't coming. */
     const val GIVE_UP = 420L
 
@@ -34,17 +39,22 @@ object Ready {
      * Looks until it can go on, and brings back the last look. [aim] gives what's wanted next when it's on a screen,
      * null when it isn't; without it, any page that stands still will do. [cut]: the owner has stepped in.
      */
-    suspend fun wait(step: AgentStep?, before: ScreenView, aim: ((ScreenView) -> UiNode?)?, glance: suspend () -> ScreenView, clock: () -> Long, cut: () -> Boolean = { false }, gap: Long = 35, /** When the phone last said that something on the screen changed, by [clock]; null when nobody says so. */ moved: (() -> Long)? = null): ScreenView {
+    suspend fun wait(step: AgentStep?, before: ScreenView, aim: ((ScreenView) -> UiNode?)?, glance: suspend () -> ScreenView, clock: () -> Long, cut: () -> Boolean = { false }, gap: Long = 35, /** When the phone last said that something on the screen changed, by [clock]; null when nobody says so. */ moved: (() -> Long)? = null, /** When the step began, by [clock]. */ since: Long = clock()): ScreenView {
         val from = clock(); val lim = limits(step); val was = print(before)
         var last = 0; var stood = from; var where: String? = null; var v = before
         // Reading the page takes time from the app that is drawing it. On a phone where a look is slow, there are fewer of them and more patience.
         var dear = 0L; var read = from
+        // Where a look is slow, looking at a page that is still on its way only holds it up. So the first look waits for word that it has changed and come to rest.
+        if (moved != null && cost > SLOW) {
+            while (!cut() && moved() < since && clock() - from < lim.idle) kotlinx.coroutines.delay(20)
+            val at = clock(); while (!cut() && clock() - moved() < REST && clock() - at < 600) kotlinx.coroutines.delay(20)
+        }
         while (true) {
             val restless = moved == null || clock() - moved() < SAID
             kotlinx.coroutines.delay(if (restless) maxOf(gap, minOf(dear, 260)) else gap)
             val asked = clock(); val old = v
             if (cut()) return v
-            v = try { glance() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { ScreenView("", emptyList()) }; val now = clock(); val took = now - from; if (v !== old) read = asked
+            v = try { glance() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { ScreenView("", emptyList()) }; val now = clock(); val took = now - from; if (v !== old) { read = asked; cost += ((now - asked).coerceAtMost(2_000) - cost) * 0.3f }
             dear = maxOf(dear * 3 / 4, now - asked); val idle = minOf(lim.idle + dear * 3, lim.most + dear * 2); val most = (if (v.loading) lim.most * 2 else lim.most) + dear * 4
             // Between two screens there's a moment with nothing on it.
             if (v.nodes.isEmpty() || v.app.isBlank()) { last = 0; stood = now; where = null; if (took >= most) return v; continue }
