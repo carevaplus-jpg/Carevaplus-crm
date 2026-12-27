@@ -115,11 +115,14 @@ internal class HoloPose(
  * kept waiting behind the drawing. On an ordinary phone this never comes into it.
  */
 internal object Breath {
-    private var each = 16f; private var turn = 0
-    /** Milliseconds to leave free before the next picture; 0 on a phone that keeps up. Every ninth is timed anew, to see whether it does again. */
-    fun rest(): Long = if (each < HEAVY || ++turn % 9 == 0) 0L else each.toLong().coerceIn(40, 160)
-    fun took(ms: Float) { each += (ms.coerceAtMost(400f) - each) * 0.25f }
-    private const val HEAVY = 48f
+    private var each = 16f; private var turn = 0; private var late = 0; private var heavy = false
+    /** Milliseconds to leave free before the next picture; 0 on a phone that keeps up. Every sixth is timed anew, to see whether it does again. */
+    fun rest(): Long = if (!heavy || ++turn % 6 == 0) 0L else each.toLong().coerceIn(40, 160)
+    /** One slow picture, as when a page opens, says nothing; six in a row do. One quick one is enough to go back. */
+    fun took(ms: Float) {
+        if (ms > 500f) return
+        if (ms < 40f) { late = 0; heavy = false; each = 16f } else { late++; each = if (late == 1) ms else each + (ms - each) * 0.3f; if (late >= 6) heavy = true }
+    }
 }
 
 /** Seconds since this first drew, moving with the screen's own frames. */
