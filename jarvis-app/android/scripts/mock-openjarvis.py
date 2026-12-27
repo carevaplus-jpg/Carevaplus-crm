@@ -24,13 +24,14 @@ def agent_move(turn, ahead=False):
         def item(w): m = re.search(r'\[(\d+)\] [^\n]*"' + w, turn); return int(m.group(1)) if m else None
         end = {"action": "done", "summary": "The screen timeout page is open, sir.", "proof": "30 minutes"}
         if 'tapped "Screen timeout' in turn: return end
+        if item("Screen timeout") and "Brightness level" in turn: return {"action": "tap", "id": item("Screen timeout"), **({"then": [end]} if ahead else {})}
         if "App in front: com.android.settings" not in turn: return {"action": "open_app", "app": "Settings"}
         if 'tapped "Display' in turn: i = item("Screen timeout"); return {"action": "tap", "id": i} if i else {"action": "scroll", "direction": "down"}
         i = item("Display"); one = {"action": "tap", "id": i} if i else {"action": "scroll", "direction": "down"}
         return {**one, "then": [{"action": "tap", "target": "Screen timeout"}, end]} if ahead and i else one
-    if "Display settings" not in turn:
+    if "Display settings" not in turn and "open Display" not in turn:
         return {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
-    if 'tapped "Display' in turn:
+    if 'tapped "Display' in turn or "Brightness level" in turn:
         return {"action": "done", "summary": "The Display settings are open, sir.", "proof": "Brightness level"}
     if "App in front: com.android.settings" not in turn:
         return {"say": "Opening Settings", "action": "open_app", "app": "Settings"}

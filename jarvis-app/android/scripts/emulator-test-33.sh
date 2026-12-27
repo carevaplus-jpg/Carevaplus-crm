@@ -61,7 +61,7 @@ send "--es live 'tell Ravi I am running late'"; wait_log "JarvisLive: breath" 40
 
 # 3. The app named in the words is opened before the brain has said anything.
 adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; clear; : > "$OUT/mark.txt"; a=$(grep -c "plan model" "$OUT/openai.txt"); film job 45
-send "--es live 'open the Display settings'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-job-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
+send "--es live 'open Settings and open Display'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-job-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
 wait_log "JarvisLive: end: Finished" 40; adb logcat -d | grep -m1 "step 1: open Settings" || miss "opened Settings first"; b=$(grep -c "plan model" "$OUT/openai.txt"); note "thoughts for the Display job: $((b-a))"; [ $((b-a)) -le 4 ] || miss "at most four thoughts (it took $((b-a)))"; sleep 2; cut_film job
 
 # 4. A hand on the screen in the middle of a job: it gives way, then goes on. Then a word typed on the panel, and the speed.

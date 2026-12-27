@@ -74,7 +74,7 @@ for a in Canva Figma Adobe; do home; tap "content-desc:Connections"; sleep 2; fi
 
 # 3. A job in another app: purple light, black arrow, the last step, then the light goes.
 adb shell input keyevent 3; access; adb logcat -c; film job 40
-send "--es live 'open the Display settings'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-working-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
+send "--es live 'open Settings and open Display'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-working-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
 wait_log "JarvisStage: light on" 10; wait_log "JarvisStage: arrow at" 20; wait_log "JarvisLive: end: Finished" 50; wait_log "JarvisStage: light off" 15; sleep 3; shot 21-done; cut_film job
 adb logcat -d | grep -E "JarvisStage|JarvisLive" | tee -a "$OUT/notes.txt"; expect "Brightness|Dark theme|Lock screen"
 
@@ -121,7 +121,7 @@ curl -s http://127.0.0.1:8097/full; home; ask "tell me something nice about tea"
 # The buttons move while a long answer comes or goes, so the tap is made again if another page opened.
 for i in 1 2 3; do home; sleep 4; tap "content-desc:Connections"; sleep 3; dump; grep -q "of [0-9]* ready" /tmp/ui.xml && break; done
 find_tap "ChatGPT"; sleep 2; find_tap "Sign out"; wait_file "revoked" "$OUT/openai.txt" 15; sleep 2; shot 52-signed-out
-home; tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3\.[0-9]" /tmp/ui.xml && break; down; done; shot 53-settings; expect "Live translator"
+home; tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -qi "what I can do" /tmp/ui.xml && break; down; done; shot 53-settings; expect "Live translator"
 grep -q REFUSED "$OUT/openai.txt" && miss "a request OpenAI's plan use doesn't allow"
 
 adb logcat -d | grep -E "Jarvis(Stage|Live|Apps|Plan|Interpret|Brain|Send)" > "$OUT/log.txt"
