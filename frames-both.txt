@@ -1,0 +1,30 @@
+Applications Graphics Acceleration Info:
+Uptime: 175002 Realtime: 175002
+
+** Graphics info for pid 5003 [com.jithish.jarvis.tv] **
+
+Stats since: 73796295177ns
+Total frames rendered: 648
+Janky frames: 613 (94.60%)
+Janky frames (legacy): 571 (88.12%)
+50th percentile: 101ms
+90th percentile: 200ms
+95th percentile: 250ms
+99th percentile: 500ms
+Number Missed Vsync: 195
+Number High input latency: 49
+Number Slow UI thread: 220
+Number Slow bitmap uploads: 46
+Number Slow issue draw commands: 610
+Number Frame deadline missed: 613
+Number Frame deadline missed (legacy): 557
+HISTOGRAM: 5ms=0 6ms=0 7ms=3 8ms=0 9ms=4 10ms=3 11ms=2 12ms=2 13ms=4 14ms=3 15ms=5 16ms=33 17ms=3 18ms=4 19ms=4 20ms=1 21ms=4 22ms=0 23ms=1 24ms=2 25ms=3 26ms=4 27ms=3 28ms=1 29ms=3 30ms=5 31ms=3 32ms=9 34ms=4 36ms=4 38ms=3 40ms=4 42ms=2 44ms=5 46ms=2 48ms=8 53ms=7 57ms=4 61ms=2 65ms=12 69ms=8 73ms=5 77ms=12 81ms=31 85ms=23 89ms=15 93ms=18 97ms=22 101ms=28 105ms=16 109ms=6 113ms=18 117ms=24 121ms=13 125ms=10 129ms=15 133ms=13 150ms=114 200ms=36 250ms=27 300ms=9 350ms=7 400ms=4 450ms=1 500ms=2 550ms=0 600ms=1 650ms=0 700ms=0 750ms=1 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=1 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=1 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=1 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+GPU HISTOGRAM: 1ms=0 2ms=0 3ms=0 4ms=0 5ms=0 6ms=0 7ms=3 8ms=5 9ms=6 10ms=1 11ms=3 12ms=4 13ms=4 14ms=10 15ms=11 16ms=27 17ms=4 18ms=7 19ms=4 20ms=1 21ms=2 22ms=6 23ms=6 24ms=3 25ms=4 4950ms=537
+
+Pipeline=Skia (OpenGL)
+Memory policy:
+  Max surface area: 2073600
