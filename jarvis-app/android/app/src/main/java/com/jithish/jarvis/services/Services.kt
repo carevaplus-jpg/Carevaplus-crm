@@ -437,6 +437,8 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("kept") -> e.settings.value.let { k -> android.util.Log.i("JarvisStore", "kept: openai=${k.openaiKey.isNotBlank()} brain=${k.customBaseUrl.isNotBlank()} lessons=${e.learner.lessons.all.size} upgraded=${k.upgraded32}") }
             intent.hasExtra("say") -> e.interpreter.heard(intent.getStringExtra("say").orEmpty(), if (intent.getStringExtra("tongue") == "ta") com.jithish.jarvis.core.Tongue.TAMIL else com.jithish.jarvis.core.Tongue.ENGLISH)
             // 4.0.0 test hook: the character, or the orb in its place.
+            // 4.1.0 test hook: a stand-in voice server, for timing the first sound.
+            intent.hasExtra("voiceserver") -> e.settings.update { it.copy(voiceEngine = "server", voiceServer = intent.getStringExtra("voiceserver").orEmpty()) }
             intent.hasExtra("personon") -> e.settings.update { it.copy(personOn = intent.getBooleanExtra("personon", true)) }
             // 3.7.0 test hooks: the TV app on the same machine, its code, and something said into its remote.
             intent.hasExtra("wallpair") -> { e.wall.testHost = intent.getStringExtra("wallat").orEmpty(); e.go { android.util.Log.i("JarvisWall", "paired: " + e.wall.pair(intent.getStringExtra("wallpair").orEmpty())) } }
@@ -633,17 +635,20 @@ class JarvisAccessibility : AccessibilityService() {
 
     /** A numbered list of what's on screen now: visible items with text, or that can be tapped or typed in. */
     @Synchronized fun snapshot(): com.jithish.jarvis.core.ScreenView {
-        val root = appRoot() ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
+        // 4.1.0: Android hands the whole page over in a few big pieces, in the order it's read here, instead of one thing at a time.
+        val root = (if (Build.VERSION.SDK_INT >= 33) windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.getRoot(AHEAD) } else appRoot()) ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
         val out = mutableListOf<com.jithish.jarvis.core.UiNode>()
         val map = HashMap<Int, AccessibilityNodeInfo>()
         val r = android.graphics.Rect()
-        val ownPkg = packageName
+        val ownPkg = packageName; var wheel = false
         fun walk(n: AccessibilityNodeInfo?, depth: Int) {
             if (n == null || depth > 45 || out.size >= 220) return
             if (!n.isVisibleToUser) return
             val text = n.text?.toString()?.trim().orEmpty()
             val desc = n.contentDescription?.toString()?.trim().orEmpty()
             val hint = if (n.isEditable) n.hintText?.toString()?.trim().orEmpty() else ""
+            // A turning wheel: the page is still coming in. A bar that shows how far something is, or a slider, isn't one.
+            if (!wheel && n.rangeInfo == null && n.className?.endsWith("ProgressBar") == true) { n.getBoundsInScreen(r); wheel = r.width() > 24 && r.height() > 24 && r.width() < r.height() * 3 }
             val useful = n.isClickable || n.isLongClickable || n.isEditable || n.isScrollable || n.isCheckable || text.isNotEmpty() || desc.isNotEmpty()
             if (useful) {
                 n.getBoundsInScreen(r)
@@ -660,21 +665,22 @@ class JarvisAccessibility : AccessibilityService() {
                     map[id] = n
                 }
             }
-            for (i in 0 until n.childCount) walk(n.getChild(i), depth + 1)
+            for (i in 0 until n.childCount) walk(if (Build.VERSION.SDK_INT >= 33) n.getChild(i, AHEAD) else n.getChild(i), depth + 1)
         }
         walk(root, 0)
         lastNodes = map
         val pkg = root.packageName?.toString().orEmpty()
         val keyboard = windows.any { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-        return com.jithish.jarvis.core.ScreenView(if (pkg == ownPkg) "JARVIS" else pkg, out, keyboard)
+        return com.jithish.jarvis.core.ScreenView(if (pkg == ownPkg) "JARVIS" else pkg, out, keyboard, loading = wheel)
     }
 
-    /** Carries out one of the agent's steps. Returns what happened, in a few words. */
-    suspend fun agentAct(step: com.jithish.jarvis.core.AgentStep, view: com.jithish.jarvis.core.ScreenView): String {
+    /** Carries out one of the agent's steps. Returns what happened, in a few words. [settle]: waits for the page after it, unless whoever asked looks for itself. */
+    suspend fun agentAct(step: com.jithish.jarvis.core.AgentStep, view: com.jithish.jarvis.core.ScreenView, settle: Boolean = true): String {
+        suspend fun settle(least: Long, most: Long) { if (settle) this.settle(least = least, most = most) }
         return when (step) {
-            is com.jithish.jarvis.core.AgentStep.Tap -> pressNode(step.id, view, long = false)
-            is com.jithish.jarvis.core.AgentStep.LongPress -> pressNode(step.id, view, long = true)
-            is com.jithish.jarvis.core.AgentStep.TapAt -> pressAt(step)
+            is com.jithish.jarvis.core.AgentStep.Tap -> pressNode(step.id, view, long = false, settle)
+            is com.jithish.jarvis.core.AgentStep.LongPress -> pressNode(step.id, view, long = true, settle)
+            is com.jithish.jarvis.core.AgentStep.TapAt -> pressAt(step, settle)
             is com.jithish.jarvis.core.AgentStep.Type -> {
                 val node = step.id?.let { lastNodes[it] } ?: appRoot().let { r -> r?.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: findFirst(r) { it.isEditable && it.isVisibleToUser } }
                     ?: return "there's no text box"
@@ -703,14 +709,14 @@ class JarvisAccessibility : AccessibilityService() {
         }
     }
 
-    private suspend fun pressNode(id: Int, view: com.jithish.jarvis.core.ScreenView, long: Boolean): String {
+    private suspend fun pressNode(id: Int, view: com.jithish.jarvis.core.ScreenView, long: Boolean, settle: Boolean): String {
         val info = view.node(id) ?: return "there's no item $id on this screen"
         if (stillPicture(view)) {
             // Chrome opened again shows a still picture of the page, and nothing on it works until the real one is in.
             repeat(2) { if (stillPicture(look())) { swipe(down = false); for (i in 0 until 16) { delay(400); if (!stillPicture(look())) break } } }
             settle(least = 500, most = 2500)
             val now = look(); val same = now.nodes.firstOrNull { it.label.isNotBlank() && it.label == info.label && it.clickable == info.clickable } ?: now.nodes.firstOrNull { it.label.isNotBlank() && it.label == info.label }
-            if (same != null && !stillPicture(now)) return pressNode(same.id, now, long)
+            if (same != null && !stillPicture(now)) return pressNode(same.id, now, long, settle)
         }
         val node = lastNodes[id]
         pointAt(info); if (seen) stage.press(long)
@@ -720,18 +726,18 @@ class JarvisAccessibility : AccessibilityService() {
         while (target != null && !(if (long) target.isLongClickable else target.isClickable)) target = target.parent
         val ok = target?.performAction(if (long) AccessibilityNodeInfo.ACTION_LONG_CLICK else AccessibilityNodeInfo.ACTION_CLICK) == true ||
             gestureTap((info.left + info.right) / 2f, (info.top + info.bottom) / 2f, if (long) 700 else 60)
-        settle(least = quick(220), most = 1500)
+        if (settle) settle(least = quick(220), most = 1500)
         return if (ok) "${if (long) "held" else "tapped"} \"${info.label}\"" else "\"${info.label}\" didn't respond"
     }
 
     /** 3.4.0: a press by eye, on a page whose buttons can't be read. The picture was of the app's own window. */
-    private suspend fun pressAt(s: com.jithish.jarvis.core.AgentStep.TapAt): String {
+    private suspend fun pressAt(s: com.jithish.jarvis.core.AgentStep.TapAt, settle: Boolean): String {
         val m = resources.displayMetrics; val box = android.graphics.Rect(0, 0, m.widthPixels, m.heightPixels)
         if (Build.VERSION.SDK_INT >= 34) appWindow()?.getBoundsInScreen(box) else if (Build.VERSION.SDK_INT >= 30) box.set(getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds)
         val x = box.left + box.width() * s.x / 1000f; val y = box.top + box.height() * s.y / 1000f
         if (seen) { stage.glide(x, y, null, false, pace.travel); stage.press() }
         val ok = gestureTap(x, y, 60)
-        settle(least = quick(260), most = 1800)
+        if (settle) settle(least = quick(260), most = 1800)
         return if (ok) "tapped \"${s.what.ifBlank { "there" }}\" by eye" else "that spot didn't respond"
     }
 
@@ -739,7 +745,8 @@ class JarvisAccessibility : AccessibilityService() {
     suspend fun pointAt(n: AccessibilityNodeInfo) { if (!seen) return; val r = android.graphics.Rect().also { n.getBoundsInScreen(it) }; if (r.isEmpty) return; stage.work(true); stage.glide(r.exactCenterX(), r.top + r.height() * 0.6f, r, false, pace.travel); stage.press() }
 
     /** Waits for an app that's opening: until it's in front and its first page has stopped changing. */
-    suspend fun arrive(pkg: String?) {
+    suspend fun arrive(pkg: String?, /** Only until it's in front; whoever asked looks at the page itself. */ front: Boolean = false) {
+        if (front) { val from = android.os.SystemClock.uptimeMillis(); if (pkg != null) while (android.os.SystemClock.uptimeMillis() - from < 3_000 && frontApp() != pkg) delay(30) else delay(120); return }
         if (pkg == null) { settle(least = 220, most = 2200, quiet = 200); return }
         val from = android.os.SystemClock.uptimeMillis()
         while (android.os.SystemClock.uptimeMillis() - from < 3_000 && frontApp() != pkg) delay(40)
@@ -942,6 +949,8 @@ class JarvisAccessibility : AccessibilityService() {
         private const val MADE_BY_ACCESS = 0x800
         /** When Android restarts Screen access in the middle of a gesture, word that it's over never comes. JARVIS looks for itself then. */
         private const val LOST = 2_000L
+        /** FLAG_PREFETCH_DESCENDANTS_DEPTH_FIRST, without breaking off half way (Android 13 and later). */
+        private const val AHEAD = 0x8 or 0x20
         @Volatile var instance: JarvisAccessibility? = null
     }
 }

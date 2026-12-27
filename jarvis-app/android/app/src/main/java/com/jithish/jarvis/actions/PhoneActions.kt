@@ -159,6 +159,16 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
     /** The app a name means, for looking whether it's in front. Null for the phone's own camera, dialler and settings, which differ from phone to phone. */
     fun appPackage(name: String): String? = normalize(name).let { n -> if (n in setOf("camera", "settings", "phone settings", "dialer", "phone", "dial pad", "dialpad")) null else appFor(n)?.second }
 
+    /** 4.1.0: the names on this phone, favourites first, kept for ten minutes. Read off the main thread. */
+    @Volatile private var names: Pair<Long, List<String>> = 0L to emptyList()
+    fun people(): List<String> { val now = android.os.SystemClock.elapsedRealtime(); names.let { if (it.first != 0L && now - it.first < 10 * 60_000 || android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) return it.second }
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return emptyList()
+        val l = mutableListOf<String>()
+        runCatching { context.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY), null, null, "${ContactsContract.Contacts.STARRED} DESC")?.use { c -> while (c.moveToNext() && l.size < 5000) c.getString(0)?.takeIf { it.isNotBlank() }?.let(l::add) } }
+        names = now to l; return l }
+    fun knowsPerson(name: String): Boolean { val w = normalize(name); return w.length > 1 && names.second.any { val n = normalize(it); n == w || n.startsWith("$w ") } }
+    fun appNames(): List<String> = known.second.map { it.first }
+
     /** 3.1.0: whether this very name is saved, so putting one call right doesn't rename somebody else. */
     fun isContact(name: String): Boolean {
         if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return false

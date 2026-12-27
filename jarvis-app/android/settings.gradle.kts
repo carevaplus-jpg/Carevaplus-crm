@@ -18,3 +18,5 @@ dependencyResolutionManagement {
 }
 rootProject.name = "jarvis"
 include(":app", ":tv")
+// A stand-in recognizer for the timing tests; never part of a release.
+if (providers.gradleProperty("jarvis.ear").isPresent) include(":ear")

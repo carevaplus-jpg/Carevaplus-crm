@@ -7,6 +7,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 REPLY = "Good evening, sir. The OpenJarvis brain on your computer is answering, and the voice server is speaking."
 
+FIRST = float(os.environ.get("MOCK_FIRST", "0"))  # how long until a brain's first word
+VOICE = float(os.environ.get("MOCK_VOICE", "0"))  # how long until a voice service's first sound
+SLOW = float(os.environ.get("MOCK_STREAM", "0"))  # seconds for every 20 letters of a job's plan, as a real brain writes it
 THINK = float(os.environ.get("MOCK_THINK", "0"))  # how long a real brain would take for one step
 
 def agent_move(turn, ahead=False):
@@ -19,7 +22,7 @@ def agent_move(turn, ahead=False):
     if "Screen timeout page" in turn:
         # 3.3.0: a job of several steps; a brain that may plan ahead gives them in one go.
         def item(w): m = re.search(r'\[(\d+)\] [^\n]*"' + w, turn); return int(m.group(1)) if m else None
-        end = {"action": "done", "summary": "The screen timeout page is open, sir."}
+        end = {"action": "done", "summary": "The screen timeout page is open, sir.", "proof": "30 minutes"}
         if 'tapped "Screen timeout' in turn: return end
         if "App in front: com.android.settings" not in turn: return {"action": "open_app", "app": "Settings"}
         if 'tapped "Display' in turn: i = item("Screen timeout"); return {"action": "tap", "id": i} if i else {"action": "scroll", "direction": "down"}
@@ -28,7 +31,7 @@ def agent_move(turn, ahead=False):
     if "Display settings" not in turn:
         return {"thought": "keep looking", "say": "", "action": "scroll", "direction": "down"}
     if 'tapped "Display' in turn:
-        return {"action": "done", "summary": "The Display settings are open, sir."}
+        return {"action": "done", "summary": "The Display settings are open, sir.", "proof": "Brightness level"}
     if "App in front: com.android.settings" not in turn:
         return {"say": "Opening Settings", "action": "open_app", "app": "Settings"}
     m = re.search(r'\[(\d+)\] [^\n]*"Display', turn)
@@ -69,6 +72,8 @@ class H(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         sys.stdout.write("mock: " + (fmt % args) + "\n"); sys.stdout.flush()
 
+    def do_HEAD(self): self.send_response(200); self.send_header("Content-Length", "0"); self.end_headers()
+
     def do_GET(self):
         if self.path.rstrip("/") == "/v1/models":
             body = json.dumps({"object": "list", "data": [{"id": "qwen3:8b", "owned_by": "ollama"}, {"id": "llama3.2", "owned_by": "ollama"}]}).encode()
@@ -89,8 +94,9 @@ class H(BaseHTTPRequestHandler):
                 front = re.search(r"App in front: [^\n]*", last)
                 sys.stdout.write("mock: agent [%s] -> %s\n" % (front.group(0) if front else "?", reply)); sys.stdout.flush()
                 self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
-                chunk = {"choices": [{"index": 0, "delta": {"content": reply}, "finish_reason": None}]}
-                self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode())
+                for i in range(0, len(reply), 20 if SLOW else 100000):
+                    chunk = {"choices": [{"index": 0, "delta": {"content": reply[i:i + (20 if SLOW else 100000)]}, "finish_reason": None}]}
+                    self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode()); self.wfile.flush(); time.sleep(SLOW)
                 self.wfile.write(("data: " + json.dumps({"choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}]}) + "\n\ndata: [DONE]\n\n").encode()); self.wfile.flush()
                 return
             two = mission_move(msgs) or core_move(msgs, req.get("tools"))
@@ -103,6 +109,7 @@ class H(BaseHTTPRequestHandler):
                 self.wfile.write(("data: " + json.dumps({"choices": [{"index": 0, "delta": delta, "finish_reason": None}]}) + "\n\ndata: [DONE]\n\n").encode()); self.wfile.flush()
                 return
             self.send_response(200); self.send_header("Content-Type", "text/event-stream"); self.end_headers()
+            time.sleep(FIRST)
             for w in REPLY.split(" "):
                 chunk = {"choices": [{"index": 0, "delta": {"content": w + " "}, "finish_reason": None}]}
                 self.wfile.write(("data: " + json.dumps(chunk) + "\n\n").encode()); self.wfile.flush(); time.sleep(0.03)
@@ -122,6 +129,7 @@ class H(BaseHTTPRequestHandler):
             sys.stdout.write("mock: speech voice=%s format=%s text=%r\n" % (req.get("voice"), req.get("response_format"), req.get("input", "")[:40])); sys.stdout.flush()
             rate = 24000; secs = min(2.5, 0.06 * len(req.get("input", "")) + 0.3)
             pcm = b"".join(struct.pack("<h", int(6000 * math.sin(2 * math.pi * 220 * i / rate) * (0.5 + 0.5 * math.sin(2 * math.pi * 3 * i / rate)))) for i in range(int(rate * secs)))
+            time.sleep(VOICE)
             self.send_response(200); self.send_header("Content-Type", "audio/pcm"); self.end_headers()
             for i in range(0, len(pcm), 4800):
                 self.wfile.write(pcm[i:i + 4800]); self.wfile.flush()

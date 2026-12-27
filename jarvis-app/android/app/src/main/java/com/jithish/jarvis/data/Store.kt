@@ -180,6 +180,8 @@ data class AppSettings(
     /** The original "JARVIS (original)" voice the owner chose on Dec 21 (in their own ElevenLabs account). */
     val elevenVoiceId: String = "dWexhrC8H0N83L6zRhuQ",
     val elevenModel: String = "eleven_flash_v2_5",
+    /** 4.1.0: Tamil in the ElevenLabs voice too. It uses the plan's credits like English does, so it waits for the owner to switch it on. */
+    val elevenTamil: Boolean = false,
     /** An OpenAI-style speech server the owner runs, e.g. next to OpenJarvis. */
     val voiceServer: String = "",
     val voiceServerVoice: String = "bm_george",
@@ -303,7 +305,7 @@ class SettingsRepo(private val store: SecureStore) {
     val flow: StateFlow<AppSettings> = state.asStateFlow()
     val value: AppSettings get() = state.value
 
-    fun update(change: (AppSettings) -> AppSettings) {
+    @Synchronized fun update(change: (AppSettings) -> AppSettings) {
         val next = change(state.value)
         state.value = next
         store.put(KEY, JarvisJson.encodeToString(AppSettings.serializer(), next))

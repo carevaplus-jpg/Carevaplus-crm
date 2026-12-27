@@ -44,6 +44,14 @@ class CloudSpeaker(
 
     val isSpeaking: Boolean get() = pending.get() > 0
 
+    /** 4.1.0: opens the line to the voice service while the owner is still talking, so the first words don't wait for it. Nothing is asked and no key is sent. */
+    fun warm(like: SpeechRequest) {
+        val now = SystemClock.elapsedRealtime(); if (now - warmedAt < 20_000) return; warmedAt = now
+        val base = like.url.substringBefore('?').let { u -> u.substringBefore("://") + "://" + u.substringAfter("://").substringBefore('/') + "/" }
+        fetchers.execute { runCatching { http.newCall(Request.Builder().url(base).head().build()).execute().close() } }
+    }
+    @Volatile private var warmedAt = -60_000L
+
     private object End
     private class Failed(val why: String)
 
@@ -135,6 +143,8 @@ class CloudSpeaker(
             .setBufferSizeInBytes(maxOf(min, rate / 5 * 2))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
+        // 4.1.0: sound comes out from the first few hundredths of a second; by itself Android waits until the whole buffer is full.
+        if (android.os.Build.VERSION.SDK_INT >= 31) runCatching { t.startThresholdInFrames = rate / 20 }
         track = t; trackRate = rate; written = 0
         return t
     }

@@ -54,7 +54,7 @@ data class Meter(val tokensAMinute: Int? = null, val tokensLeft: Int? = null, va
 }
 
 /** Sends one chat request and streams the reply. Kept as an interface so tests can fake it. */
-interface Warms { fun warm(route: Route) }
+interface Warms { fun warm(route: Route); /** 4.1.0: lets go of connections that may be dead. */ fun fresh() {} }
 
 fun interface ChatTransport {
     suspend fun send(route: Route, body: JsonObject, onText: (String) -> Unit): TransportResult
@@ -141,6 +141,8 @@ class OkHttpTransport(
             })
         }
     }
+
+    override fun fresh() { runCatching { client.connectionPool.evictAll() } }
 
     override suspend fun send(route: Route, body: JsonObject, onText: (String) -> Unit): TransportResult {
         val request = Request.Builder()

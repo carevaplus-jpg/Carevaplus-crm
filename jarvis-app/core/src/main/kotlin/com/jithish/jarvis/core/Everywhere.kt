@@ -198,6 +198,16 @@ class PlainJob(private val plain: Plain, /** Whether this app (by name) is the p
     private fun on() { at++; stage = 0; scrolls = 0; asked = false; again = 0 }
     private fun go(s: AgentStep): AgentMove { steps++; return AgentMove(s) }
 
+    /** 4.1.0: whether there's a thing to look out for next, and that thing on [v] once it's there. */
+    val aims: Boolean get() = !over && when (plain.wishes.getOrNull(at)) { is Wish.Press, is Wish.Flip, is Wish.Find, is Wish.Write -> true; else -> false }
+    fun aim(v: ScreenView): UiNode? = when (val w = plain.wishes.getOrNull(at)) {
+        is Wish.Press -> OnPage.one(v, w.words)
+        is Wish.Flip -> OnPage.switch(v, w.words)
+        is Wish.Write -> v.nodes.filter { it.editable && !it.password }.singleOrNull()
+        is Wish.Find -> OnPage.searchBox(v) ?: if (stage == 0) OnPage.searchButton(v) else null
+        else -> null
+    }
+
     /** The next step on [v]; null once it's the brain's turn. [AgentStep.Done] when all of it is done. */
     fun next(v: ScreenView): AgentMove? {
         if (over) return null

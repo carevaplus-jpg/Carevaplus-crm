@@ -160,6 +160,18 @@ object SecondLook {
 
     fun ask(goal: String, claim: String, history: List<String>, view: ScreenView, said: String = "") = "Job: $goal\n${if (said.isBlank()) "" else "The owner's own words: \"$said\"\n"}It claims: ${claim.ifBlank { "done" }}\nIts steps:\n${history.takeLast(20).joinToString("\n") { "- $it" }}\n\nScreen now:\n${view.describe(80)}"
 
+    /**
+     * 4.1.0: whether the screen itself says it's done: the words the brain named are there, they weren't there when the
+     * job began, and it's a job of one part. Anything longer or less plain still gets the second look.
+     */
+    fun shows(proof: String, now: ScreenView, first: ScreenView?, said: String, history: List<String>): Boolean {
+        val p = proof.trim().trim('"', '.', ' ').lowercase(); if (p.length < 4 || first == null || now.loading) return false
+        if (said.trim().split(Regex("""\s+""")).size > 14 || many.containsMatchIn(said) || history.lastOrNull()?.let { Chain.failed(it) } == true) return false
+        fun ScreenView.has() = nodes.any { !it.editable && it.label.lowercase().let { l -> l == p || p.length >= 8 && p in l } }
+        return now.has() && !first.has()
+    }
+    private val many = Regex("""\b(?:and|then|also|every|all|each|both)\b|,""", RegexOption.IGNORE_CASE)
+
     /** Null when it's done, or when the answer can't be read; else what's missing. */
     fun missing(raw: String): String? {
         val t = ThinkFilter.strip(raw); val o = McpClient.obj(t.substring(t.indexOf('{').coerceAtLeast(0), (t.lastIndexOf('}') + 1).coerceAtLeast(t.indexOf('{').coerceAtLeast(0)))) ?: return null

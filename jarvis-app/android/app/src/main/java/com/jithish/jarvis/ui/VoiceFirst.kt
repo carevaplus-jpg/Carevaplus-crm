@@ -258,6 +258,7 @@ fun VoiceFirstSettings(engine: Engine) {
                     Field("ElevenLabs API key", s.elevenKey, { v -> engine.settings.update { it.copy(elevenKey = v.trim()) } }, secret = true, placeholder = "Paste key")
                     Field("Voice ID", s.elevenVoiceId, { v -> engine.settings.update { it.copy(elevenVoiceId = v.trim()) } }, placeholder = "e.g. a 20-letter ID from the voice's page")
                     Field("Model", s.elevenModel, { v -> engine.settings.update { it.copy(elevenModel = v.trim()) } }, placeholder = "eleven_flash_v2_5 (fastest)")
+                    ToggleRow("Speak Tamil in this voice too", "One voice for both languages, and for sentences that mix them. Tamil then uses your ElevenLabs credits as well. Off: the phone's own Tamil voice, free.", s.elevenTamil) { v -> engine.settings.update { it.copy(elevenTamil = v) } }
                 }
                 VoiceEngine.SERVER -> {
                     Text("Any speech server with the OpenAI-style /v1/audio/speech, for example Kokoro on the same computer as OpenJarvis. Home Wi-Fi or Tailscale addresses work without https.", color = J.text3, fontSize = 12.sp)

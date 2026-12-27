@@ -214,7 +214,8 @@ class NeuralSpeaker(
 
     fun speak(text: String, choice: NeuralChoice, rate: Float) {
         val e = epoch.get()
-        pending.incrementAndGet()
+        // 4.1.0: only when nothing is being said yet does the first piece have to be a short one.
+        val first = pending.getAndIncrement() == 0
         ready[readyKey(text, choice)]?.let { (samples, sr) ->
             val gain = choice.pack.gain
             player.execute { play(samples, sr, e, gain, text) }
@@ -229,7 +230,7 @@ class NeuralSpeaker(
                 player.execute { finish(e) }
                 return@execute
             }
-            for (piece in VoiceText.pieces(VoiceText.clean(text))) {
+            for (piece in if (first) VoiceText.paced(VoiceText.clean(text), speed.ratio) else VoiceText.pieces(VoiceText.clean(text))) {
                 if (epoch.get() != e) break
                 val t0 = SystemClock.elapsedRealtime()
                 val audio = runCatching { engine.generate(piece, choice.speaker.sid, rate.coerceIn(0.6f, 1.8f)) }.getOrNull()
@@ -301,6 +302,7 @@ class NeuralSpeaker(
             .setBufferSizeInBytes(maxOf(min, rate / 5 * 2))
             .setTransferMode(AudioTrack.MODE_STREAM)
             .build()
+        if (android.os.Build.VERSION.SDK_INT >= 31) runCatching { t.startThresholdInFrames = rate / 20 }
         track = t; trackRate = rate; written = 0
         return t
     }

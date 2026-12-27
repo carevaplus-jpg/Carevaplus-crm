@@ -33,7 +33,8 @@ class MemoryStore(initial: List<Fact> = emptyList(), dropped: Set<Int> = emptySe
         if (subject.isNotBlank()) facts.removeAll { it.subject == subject }
         val fact = Fact((facts.maxOfOrNull { it.id } ?: 0) + 1, clean.take(240), now(), kind, source, subject)
         facts += fact
-        while (facts.size > MAX) facts.removeAt(0)
+        // Room is made by letting go of what JARVIS only noticed, oldest first. What the owner said themselves goes last.
+        while (facts.size > MAX) facts.remove(facts.firstOrNull { it.source == "noticed" && it.id != fact.id } ?: facts.firstOrNull { it.kind != "way" } ?: facts[0])
         return fact
     }
 
@@ -66,11 +67,15 @@ class MemoryStore(initial: List<Fact> = emptyList(), dropped: Set<Int> = emptySe
 
     /** 3.0.0: only what matters for this question, how they like things first. */
     fun promptFor(question: String, max: Int = 16): String {
-        val w = Tokens.of(question).filter { it !in Tokens.stop }.toSet()
         val ways = facts.filter { it.kind == "way" }.takeLast(8)
-        val fit = facts.filter { it.kind != "way" }.map { f -> f to Tokens.of(f.text).count { it in w } }.sortedWith(compareByDescending<Pair<Fact, Int>> { it.second }.thenByDescending { it.first.savedAt }.thenByDescending { it.first.id }).take((max - ways.size).coerceAtLeast(4)).map { it.first }.sortedBy { it.id }
+        val rest = facts.filter { it.kind != "way" }; val fits = Kin.rank(question, rest.map(::page))
+        val fit = rest.indices.map { rest[it] to fits[it] }.sortedWith(compareByDescending<Pair<Fact, Double>> { it.second }.thenByDescending { it.first.savedAt }.thenByDescending { it.first.id }).take((max - ways.size).coerceAtLeast(4)).map { it.first }.sortedBy { it.id }
         return (ways + fit).joinToString("\n") { "- ${it.text}" + if (it.source == "noticed") " (noticed)" else "" }
     }
+
+    /** Each fact is only taken apart once. */
+    private val pages = java.util.concurrent.ConcurrentHashMap<String, Kin.Page>()
+    private fun page(f: Fact) = pages.getOrPut(f.text) { if (pages.size > MAX * 2) pages.clear(); Kin.Page(f.text) }
 
     fun clear() = facts.clear()
 
@@ -81,7 +86,7 @@ class MemoryStore(initial: List<Fact> = emptyList(), dropped: Set<Int> = emptySe
     fun goneJson(): String = gone.toList().takeLast(400).joinToString(",")
 
     companion object {
-        const val MAX = 300
+        const val MAX = 600
 
         fun fromJson(json: String?, gone: String? = null): MemoryStore =
             MemoryStore(runCatching { JarvisJson.decodeFromString(ListSerializer(Fact.serializer()), json ?: "[]") }.getOrDefault(emptyList()), gone.orEmpty().split(',').mapNotNull { it.toIntOrNull() }.toSet())

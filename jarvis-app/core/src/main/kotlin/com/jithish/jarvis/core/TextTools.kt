@@ -20,18 +20,23 @@ object Lang {
  */
 class PrivacyFilter(extraWords: List<String> = emptyList()) {
     private val words = (DEFAULT_WORDS + extraWords).map { it.trim().lowercase() }.filter { it.isNotEmpty() }.distinct()
-    private val longNumber = Regex("""(?<!\d)(?:\d[ -]?){12,19}(?!\d)""")
+    /** 4.1.0: made once, not for every sentence. */
+    private val each = words.map { w -> w to pattern(w) }
 
     /** Returns the reason the text is private, or null when it can go to the cloud. */
     fun reason(text: String): String? {
         val lower = text.lowercase()
-        words.firstOrNull { w -> Regex("""(^|[^\p{L}])${Regex.escape(w)}($|[^\p{L}])""").containsMatchIn(lower) || (w.any { it in '\u0B80'..'\u0BFF' } && lower.contains(w)) }
-            ?.let { return "mentions \"$it\"" }
+        words.indices.firstOrNull { i -> val w = words[i]; w in lower && each[i].second.containsMatchIn(lower) || (w.any { it in '\u0B80'..'\u0BFF' } && lower.contains(w)) }
+            ?.let { return "mentions \"${words[it]}\"" }
         if (longNumber.containsMatchIn(text)) return "has a long number like a card or account number"
         return null
     }
 
     companion object {
+        private val longNumber = Regex("""(?<!\d)(?:\d[ -]?){12,19}(?!\d)""")
+        private val made = java.util.concurrent.ConcurrentHashMap<String, Regex>()
+        private fun pattern(w: String) = made.getOrPut(w) { Regex("""(^|[^\p{L}])${Regex.escape(w)}($|[^\p{L}])""") }
+
         val DEFAULT_WORDS = listOf(
             "password", "passcode", "otp", "cvv", "pin number", "upi pin", "atm pin", "bank account",
             "account number", "ifsc", "aadhaar", "aadhar", "pan number", "credit card", "debit card",

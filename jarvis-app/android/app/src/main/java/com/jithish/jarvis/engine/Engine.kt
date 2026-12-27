@@ -175,7 +175,7 @@ class Engine(private val context: Context) {
     val memoryVersion: StateFlow<Int> = _memoryVersion.asStateFlow()
 
     /** 3.2.0: with the owner's ChatGPT plan when they've signed in; it rests at the ceiling they set for a week. */
-    val brain: Brain by lazy { Brain(com.jithish.jarvis.core.PlanTransport(OkHttpTransport(), { apps.plan }, api = { if (apps.planBase.isBlank()) com.jithish.jarvis.core.ChatGptPlan.API else "${apps.planBase}/v1" }, count = { apps.planUsed(it) }), { routes() }, planUnasked = { settings.value.planUnasked }) }
+    val brain: Brain by lazy { Brain(com.jithish.jarvis.core.PlanTransport(OkHttpTransport(), { apps.plan }, api = { if (apps.planBase.isBlank()) com.jithish.jarvis.core.ChatGptPlan.API else "${apps.planBase}/v1" }, count = { apps.planUsed(it) }), { routes() }, planUnasked = { settings.value.planUnasked }).also { it.restore(store.get(BRAINS_KEY)) } }
     private fun set() = settings.value.brain().let { if (it.plan != null && apps.planFull()) it.copy(plan = null) else it }
     private fun routes() = testLanes.ifEmpty { set().routes() }
     /** For the emulator test: several stand-in brains with limits of their own. */
@@ -262,7 +262,10 @@ class Engine(private val context: Context) {
     /** 0.7.0: the owner's computer. */
     fun pc() = settings.value.let { PcLink(it.pcAddress, it.pcCode) }
 
-    private val listener = Listener(context)
+    private val listener = Listener(context).also { l ->
+        l.hints = { onPhone -> com.jithish.jarvis.core.Hearing.hints(if (onPhone) actions.people() else emptyList(), actions.appNames(), listOf("Jarvis", "CarevaPlus", "Kojiba")) }
+        l.knows = { n -> actions.named(n) || actions.knowsPerson(n) }
+    }
     /** 0.4.0: JARVIS's neural voices, downloaded on request. */
     val voicePacks = VoiceManager(context, settings)
     private val speaker = Speaker(
@@ -271,6 +274,7 @@ class Engine(private val context: Context) {
         onSpeed = { voicePacks.setSpeed(it) },
         cloudRequest = { cloudVoice() },
         onCloudProblem = { why -> _voiceProblem.value = why },
+        cloudTamil = { settings.value.let { it.elevenTamil && VoiceEngine.of(it.voiceEngine) == VoiceEngine.ELEVENLABS } },
     )
     /** 4.0.0: the character, and the mouths it reads from JARVIS's voice. */
     val lips get() = speaker.lips
@@ -361,7 +365,7 @@ class Engine(private val context: Context) {
         listener.bothLanguages = s.listenBoth
         listener.quickTurns = s.quickTurns
         // 0.8.0: open the line to the brain while the owner is still talking.
-        scope.launch(Dispatchers.IO) { runCatching { brain.warm() } }
+        scope.launch(Dispatchers.IO) { runCatching { brain.warm() }; runCatching { speaker.warmLine() }; runCatching { actions.people() } }
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
             override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
             override fun onPartial(text: String) {
@@ -937,6 +941,7 @@ class Engine(private val context: Context) {
             followUp = s.followUpListening && !turn.failed &&
                 (listenAfter || tv.waitingCode || turn.reply.trimEnd().endsWith("?") || (s.conversationMode && conversational))
             turnJob = null
+            scope.launch(keeper) { val k = brain.keep(); if (k != kept) { kept = k; store.put(BRAINS_KEY, k) } }
             if (!spokeAny || !speaker.isSpeaking) onSpeakingDone()
         }
     }
@@ -1027,9 +1032,14 @@ class Engine(private val context: Context) {
     }
 
     fun saveLife() {
-        store.put(LIFE_KEY, life.toJson())
+        // 4.1.0: kept in the background; years of talk take a moment to write, and the screen shouldn't wait for it.
+        val now = life.data; lifeSave?.cancel()
+        lifeSave = scope.launch(keeper) { delay(150); store.put(LIFE_KEY, com.jithish.jarvis.core.LifeMemory(now).toJson()) }
         _memoryVersion.value++
     }
+    private var lifeSave: Job? = null
+    @Volatile private var kept = ""
+    private val keeper = Dispatchers.IO.limitedParallelism(1)
 
     fun rememberPerson(name: String, relation: String, note: String, birthday: String): String {
         val p = life.rememberPerson(name, relation, note, birthday) ?: return "Whose name should I remember?"
@@ -1337,8 +1347,8 @@ class Engine(private val context: Context) {
                 val from = android.os.SystemClock.elapsedRealtime(); last = null; firstMove("first step"); if (doneAt != 0L) gaps += from - doneAt
                 if (settings.value.workLight) eyesNow()?.stage?.say(with(com.jithish.jarvis.core.StepWords) { step.beside(view) }, busy = step is com.jithish.jarvis.core.AgentStep.OpenApp || step is com.jithish.jarvis.core.AgentStep.Wait)
                 when (step) {
-                    is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().arrive(if (step.name.equals("settings", true)) "com.android.settings" else actions.appPackage(step.name)) }
-                    else -> currentEyes().agentAct(step, view)
+                    is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().arrive(if (step.name.equals("settings", true)) "com.android.settings" else actions.appPackage(step.name), front = astra == null) }
+                    else -> currentEyes().agentAct(step, view, settle = astra != null)
                 }.also { doneAt = android.os.SystemClock.elapsedRealtime(); spent[2] += doneAt - from }
             },
             confirm = { question ->
@@ -1371,6 +1381,8 @@ class Engine(private val context: Context) {
             addressAs = who,
             maxSteps = s.liveMaxSteps.coerceIn(5, 90),
             pictures = astra != null,
+            // 4.1.0: looks for the next thing itself, and goes on the moment it's there. A screen nothing has happened on isn't read again.
+            glance = { val eyes = currentEyes(); val since = android.os.SystemClock.uptimeMillis(); last?.takeIf { lastEyes === eyes && eyes.sameSince(lookedAt) } ?: eyes.look().also { v -> spent[0] += android.os.SystemClock.uptimeMillis() - since; spent[1]++; lookedAt = since; last = v.takeIf { it.nodes.isNotEmpty() }; lastEyes = eyes } },
             // 3.0.0: one quick yes only for what the owner keeps it for; nothing a page says counts as their words.
             rules = s.askRules, owner = lastSaid.ifBlank { job },
             // 3.2.0: looks once more before it says "done", and asks in the middle of a job without dropping it.
@@ -1407,7 +1419,7 @@ class Engine(private val context: Context) {
             if (mineStill) { if (outcome is com.jithish.jarvis.core.AgentOutcome.Stopped) { rested(); if (!liveSessionOn) eyesNow()?.hideLiveBar() } else linger(outcome, line, job) }
             if (liveSessionOn) { touchSession(); if (mineStill) sessionBar() }
             android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
-            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms, ${agent.ahead} steps ahead, ${agent.byWords} by the words, between steps ${gaps.joinToString(" ")}")
+            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms, ${agent.ahead} steps ahead, ${agent.byWords} by the words, ${agent.early} begun early, ${agent.shown} shown, between steps ${gaps.joinToString(" ")}")
             if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
                 configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line)
             }
@@ -1597,6 +1609,12 @@ class Engine(private val context: Context) {
     /** Watches Wi-Fi: leaving marks the time, coming back to the home network gives the welcome. */
     private fun homeWatch() {
         val cm = context.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        // 4.1.0: from Wi-Fi to mobile data, or out of a lift: the brains are asked again at once, on a new line.
+        runCatching { cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+            private var first = true
+            override fun onAvailable(network: android.net.Network) { if (first) { first = false; return }; scope.launch(Dispatchers.IO) { brain.online() } }
+            override fun onLost(network: android.net.Network) { first = false }
+        }) }
         val req = android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build()
         runCatching {
             cm.registerNetworkCallback(req, object : android.net.ConnectivityManager.NetworkCallback() {
@@ -2430,6 +2448,8 @@ class Engine(private val context: Context) {
     companion object {
         private const val MEMORY_KEY = "memory_v1"
         private const val LIFE_KEY = "life_v1"
+        /** 4.1.0: how quick each brain is and which still rest: no words of the owner. */
+        private const val BRAINS_KEY = "brains_v1"
         private const val GONE_KEY = "memory_gone_v1"
         private const val LENGTH_KEY = "answer_length_v1"
         private const val LOOKBACK_KEY = "looked_back_at"
