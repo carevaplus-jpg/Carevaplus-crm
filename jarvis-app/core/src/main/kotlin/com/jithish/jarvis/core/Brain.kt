@@ -248,7 +248,7 @@ class Brain(
             put("stream", true)
             put("temperature", temperature)
             put("max_tokens", if (route.providerId == "gemini") maxOf(3000, (maxTokens ?: 0) * 2) else maxTokens ?: 1000)
-            route.reasoningEffort?.let { put("reasoning_effort", it) }
+            route.effort(tools.isNotEmpty())?.let { put("reasoning_effort", it) }
             put("messages", buildJsonArray { messages.forEach { add(it.toJson()) } })
             if (tools.isNotEmpty()) {
                 put("tools", buildJsonArray { tools.forEach { add(it) } })

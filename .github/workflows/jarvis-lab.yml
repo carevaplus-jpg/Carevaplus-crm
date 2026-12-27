@@ -39,17 +39,25 @@ jobs:
         if: matrix.which == 'old'
         id: kept
         with: { path: /tmp/apks, key: "lab-old-c98c945-${{ hashFiles('jarvis-app/android/scripts/lab/old.patch') }}" }
+      # The new one is built again only when the app itself has changed, not for a change in the tests.
+      - uses: actions/cache@v4
+        if: matrix.which == 'new'
+        id: same
+        with: { path: /tmp/apks, key: "lab-new-${{ hashFiles('jarvis-app/android/app/**', 'jarvis-app/core/src/main/**', 'jarvis-app/android/ear/**', 'jarvis-app/android/*.kts', 'jarvis-app/people/**') }}" }
       - name: The published version
         if: matrix.which == 'old'
         run: cp jarvis-app/android/scripts/lab/old.patch /tmp/ && git checkout -q $OLD && git apply /tmp/old.patch
+      - name: Which Gradle
+        run: |
+          echo "GRADLE_V=$(cat jarvis-app/android/gradle-version.txt 2>/dev/null || echo 8.14.3)" >> $GITHUB_ENV
       - uses: actions/setup-java@v4
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: steps.kept.outputs.cache-hit != 'true' && steps.same.outputs.cache-hit != 'true'
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
-        if: steps.kept.outputs.cache-hit != 'true'
-        with: { gradle-version: '8.14.3', cache-read-only: false }
+        if: steps.kept.outputs.cache-hit != 'true' && steps.same.outputs.cache-hit != 'true'
+        with: { gradle-version: '${{ env.GRADLE_V }}', cache-read-only: false }
       - name: Get the engines
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: steps.kept.outputs.cache-hit != 'true' && steps.same.outputs.cache-hit != 'true'
         run: |
           D=jarvis-app/android/third_party/llama.cpp
           mkdir -p $D && git -C $D init -q && git -C $D remote add origin https://github.com/ggml-org/llama.cpp
@@ -59,13 +67,13 @@ jobs:
           bash jarvis-app/android/scripts/fetch-sherpa.sh
           sudo apt-get install -y -q ccache >/dev/null
       - uses: actions/cache@v4
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: steps.kept.outputs.cache-hit != 'true' && steps.same.outputs.cache-hit != 'true'
         with:
           path: ~/.cache/ccache
           key: ccache-lab-${{ hashFiles('jarvis-app/android/app/src/main/cpp/**') }}
           restore-keys: ccache-
       - name: Build
-        if: steps.kept.outputs.cache-hit != 'true'
+        if: steps.kept.outputs.cache-hit != 'true' && steps.same.outputs.cache-hit != 'true'
         working-directory: jarvis-app/android
         run: |
           set -o pipefail
@@ -112,7 +120,7 @@ jobs:
       - name: Publish results
         if: always()
         run: |
-          B=claude/jarvis-app-41-lab-${{ matrix.part }}; mkdir -p test-out && cd test-out
+          B=claude/${GITHUB_REF_NAME##*/}-lab-${{ matrix.part }}; mkdir -p test-out && cd test-out
           echo "${GITHUB_SHA} run ${GITHUB_RUN_ID} ${{ job.status }}" > STATUS.txt
           git init -q -b $B; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           echo '{"git":{"deploymentEnabled":false}}' > vercel.json  # these branches hold test results, not a website

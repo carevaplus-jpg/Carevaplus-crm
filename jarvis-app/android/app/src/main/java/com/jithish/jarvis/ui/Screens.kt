@@ -241,7 +241,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         item {
             GlassCard {
                 Text(
-                    "JARVIS thinks with open models on fast free services. Make a free key on each site (no card needed) and paste it here. " +
+                    "JARVIS thinks with open models on fast free services. Make a free key on each site and paste it here; Groq and Gemini need no card, Cerebras now asks for one. " +
                         "Keys stay encrypted on this phone. When one service's free limit runs out, JARVIS moves to the next.",
                     color = J.text2, style = MaterialTheme.typography.bodyMedium,
                 )

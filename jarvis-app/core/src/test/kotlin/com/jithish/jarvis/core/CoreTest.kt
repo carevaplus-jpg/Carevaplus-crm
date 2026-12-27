@@ -81,7 +81,7 @@ class BrainTest {
 
     @Test fun routesFollowKeysAndModels() {
         val r = routes()
-        assertEquals(listOf("groq/a", "groq/b", "cerebras/gpt-oss-120b", "cerebras/llama-3.3-70b"), r.map { it.key })
+        assertEquals(listOf("groq/a", "groq/b", "cerebras/qwen-3.8-27b", "cerebras/gpt-oss-120b"), r.map { it.key })
         val withCustom = BrainSettings(keys = mapOf("groq" to "g"), customBaseUrl = "https://me--llm.modal.run/v1", customModel = "qwen", customFirst = true).routes()
         assertEquals("custom/qwen", withCustom.first().key)
         assertEquals(0, BrainSettings().routes().size)
@@ -124,7 +124,10 @@ class BrainTest {
         assertTrue(body.contains("\"stream\":true"))
         assertTrue(body.contains("\"name\":\"open_app\""))
         assertFalse(body.contains("screen_action"))
-        assertFalse(brain.body(r.copy(providerId = "cerebras"), emptyList(), emptyList(), 0.5).toString().contains("reasoning_effort"))
+        fun effort(p: String, m: String, tools: Boolean) = Regex("\"reasoning_effort\":\"(\\w+)\"").find(brain.body(r.copy(providerId = p, model = m), emptyList(), if (tools) Tools.specs(false) else emptyList(), 0.5).toString())?.groupValues?.get(1)
+        // 4.1.0: Qwen thinks at length unless it's told not to; the owner's own model is left as it is.
+        assertEquals("low", effort("cerebras", "gpt-oss-120b", false)); assertEquals("none", effort("groq", "qwen/qwen3.8-27b", false)); assertEquals("low", effort("groq", "qwen/qwen3.8-27b", true))
+        assertEquals(null, effort("custom", "qwen", true)); assertEquals(null, effort("openrouter", "openrouter/free", true))
     }
 }
 

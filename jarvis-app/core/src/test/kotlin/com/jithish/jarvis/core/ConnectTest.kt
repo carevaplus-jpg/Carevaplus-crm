@@ -140,7 +140,7 @@ class ConnectTest {
     }
 
     @Test fun geminiIsABrainToo() {
-        val r = BrainSettings(keys = mapOf("gemini" to "k", "groq" to "g")).routes(); assertTrue(r.any { it.providerId == "gemini" && it.model == "gemini-3.8-flash" && it.reasoningEffort == "low" })
+        val r = BrainSettings(keys = mapOf("gemini" to "k", "groq" to "g")).routes(); assertTrue(r.any { it.providerId == "gemini" && it.model == "gemini-3.8-flash" && it.effort(true) == "low" })
         assertTrue(BrainSettings(keys = mapOf("gemini" to "k")).visionRoutes().isNotEmpty())
     }
 }

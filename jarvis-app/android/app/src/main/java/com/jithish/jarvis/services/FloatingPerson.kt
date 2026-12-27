@@ -32,6 +32,8 @@ object FloatingPerson {
     private var spot = Spot(); private var aside = false; private var slide: android.animation.ValueAnimator? = null
     val isShown get() = view != null
     fun allowed(c: Context) = Settings.canDrawOverlays(c)
+    /** Where it stands now; null when it isn't there. */
+    fun bounds(): android.graphics.Rect? { val p = lp ?: return null; if (view == null) return null; return android.graphics.Rect(p.x, p.y, p.x + p.width, p.y + p.height) }
 
     /** The whole screen, bars and all, as it is turned now. */
     private fun screen(c: Context): Pair<Int, Int> { val w = c.getSystemService(WindowManager::class.java); return if (android.os.Build.VERSION.SDK_INT >= 30) w.maximumWindowMetrics.bounds.let { it.width() to it.height() } else android.util.DisplayMetrics().also { @Suppress("DEPRECATION") w.defaultDisplay.getRealMetrics(it) }.let { it.widthPixels to it.heightPixels } }

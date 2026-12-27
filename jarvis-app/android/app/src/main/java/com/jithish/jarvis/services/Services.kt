@@ -83,6 +83,7 @@ class WakeService : Service() {
         try {
             if (Build.VERSION.SDK_INT >= 29) startForeground(NOTE_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
             else startForeground(NOTE_ID, notification)
+            up = true
         } catch (e: Exception) {
             // Android refuses a microphone service started from the background; the app retries when opened.
             stopSelf(); return START_NOT_STICKY
@@ -106,6 +107,7 @@ class WakeService : Service() {
         }
         engine.wakeDebug.value = WakeDebug(running = true, threshold = engine.settings.value.wakeThreshold)
         android.util.Log.i("JarvisWake", "listening for Hey Jarvis")
+        val ear = com.jithish.jarvis.core.WakeEar(detector)
         var silent = 0L
         var peak = 0f
         var lastShown = 0L
@@ -136,7 +138,7 @@ class WakeService : Service() {
                 if (engine.wakePaused) {
                     close()
                     engine.wakeDebug.value = engine.wakeDebug.value.copy(micOpen = false, level = 0f)
-                    detector.reset()
+                    ear.reset()
                     delay(250); continue
                 }
                 if (reopen) { reopen = false; close(); silent = 0; triedThisRound = 0 }
@@ -199,13 +201,13 @@ class WakeService : Service() {
                 if (engine.settings.value.clapWake && claps.feed(buffer, n)) {
                     android.util.Log.i("JarvisClap", "heard a double clap")
                     close()
-                    detector.reset(); claps.reset()
+                    ear.reset(); claps.reset()
                     ringPos = 0; ringFull = false
                     withContext(Dispatchers.Main) { engine.onWake(null) }
                     delay(600)
                     continue
                 }
-                val score = detector.process(buffer, n) ?: continue
+                val score = ear.process(buffer, n) ?: continue
                 peak = maxOf(score, peak * 0.97f)
                 val nowMs = android.os.SystemClock.elapsedRealtime()
                 if (nowMs - lastShown > 120) {
@@ -220,7 +222,7 @@ class WakeService : Service() {
                     android.util.Log.i("JarvisWake", "heard Hey Jarvis (score $score)")
                     engine.wakeDebug.value = engine.wakeDebug.value.copy(heardAt = System.currentTimeMillis(), peak = maxOf(peak, score))
                     close()
-                    detector.reset()
+                    ear.reset()
                     val heard = clip()
                     ringPos = 0; ringFull = false
                     withContext(Dispatchers.Main) { engine.onWake(heard) }
@@ -249,7 +251,7 @@ class WakeService : Service() {
             @Suppress("MissingPermission")
             val r = AudioRecord(
                 input.source, OpenWakeWord.SAMPLE_RATE,
-                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, OpenWakeWord.CHUNK * 4),
+                AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(min, OpenWakeWord.CHUNK * 2 * 16), // over a second, so nothing is lost while the ear catches up
             )
             if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); null } else {
                 // Helps hear "Hey Jarvis" over JARVIS's own voice on phones that support it.
@@ -283,6 +285,7 @@ class WakeService : Service() {
     }
 
     override fun onDestroy() {
+        up = false
         scope.cancel()
         holdAwake(false)
         super.onDestroy()
@@ -294,6 +297,8 @@ class WakeService : Service() {
         private const val ACTION_STOP = "com.jithish.jarvis.STOP_WAKE"
         private const val ACTION_RESTART = "com.jithish.jarvis.RESTART_WAKE"
         @Volatile private var reopen = false
+        /** 4.0.1: Android lets JARVIS hear in the background, because this service is running. */
+        @Volatile var up = false; private set
 
         /** The microphone inputs to try, in order. Some phones give silence on one and sound on another. */
         val INPUTS = buildList {
@@ -439,6 +444,10 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             // 4.0.0 test hook: the character, or the orb in its place.
             // 4.1.0 test hook: a stand-in voice server, for timing the first sound.
             intent.hasExtra("voiceserver") -> e.settings.update { it.copy(voiceEngine = "server", voiceServer = intent.getStringExtra("voiceserver").orEmpty()) }
+            // 4.0.1 test hooks: Android refuses the microphone so many times; something that needs a yes; the glow switched off.
+            intent.hasExtra("deaf") -> { e.stopAll(); e.testDeaf = intent.getIntExtra("deaf", 0); e.wakeByHand(proof = true) }
+            intent.hasExtra("yesno") -> kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main).launch { android.util.Log.i("JarvisTalk", "answered: " + e.confirm(intent.getStringExtra("yesno").orEmpty(), "", "Delete")) }
+            intent.hasExtra("glowon") -> e.settings.update { it.copy(siriGlow = intent.getBooleanExtra("glowon", true)) }
             intent.hasExtra("personon") -> e.settings.update { it.copy(personOn = intent.getBooleanExtra("personon", true)) }
             // 3.7.0 test hooks: the TV app on the same machine, its code, and something said into its remote.
             intent.hasExtra("wallpair") -> { e.wall.testHost = intent.getStringExtra("wallat").orEmpty(); e.go { android.util.Log.i("JarvisWall", "paired: " + e.wall.pair(intent.getStringExtra("wallpair").orEmpty())) } }
@@ -556,10 +565,10 @@ class JarvisAccessibility : AccessibilityService() {
         if (Build.VERSION.SDK_INT < 30) return null
         // 3.2.0: Android 14 can picture just the app's own window, so JARVIS's light and arrow needn't blink out for it.
         if (Build.VERSION.SDK_INT >= 34) appWindow()?.let { w -> shoot { ex, cb -> takeScreenshotOfWindow(w.id, ex, cb) }?.let { return it } }
-        withContext(Dispatchers.Main) { stage.hidden(true); panel.visible(false); FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false) }
+        withContext(Dispatchers.Main) { stage.hidden(true); panel.visible(false); TalkCard.visible(false); FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false) }
         delay(90)
         return try { shoot { ex, cb -> takeScreenshot(android.view.Display.DEFAULT_DISPLAY, ex, cb) } }
-            finally { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { stage.hidden(false); panel.visible(true); FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true) } }
+            finally { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { stage.hidden(false); panel.visible(true); TalkCard.visible(true); FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true) } }
     }
 
     /** The app the owner sees: the top application window, never JARVIS's own bars and rings. */
@@ -761,8 +770,9 @@ class JarvisAccessibility : AccessibilityService() {
     private suspend fun gestureTap(x: Float, y: Float, ms: Long): Boolean {
         mineFrom = android.os.SystemClock.uptimeMillis(); mineUntil = mineFrom + ms + 3_000; android.util.Log.i("JarvisLive", "by gesture")
         val covered = withContext(Dispatchers.Main) { panel.covers(x, y).also { if (it) panel.through(true) } }
-        if (withContext(Dispatchers.Main) { FloatingPerson.stepAside(this@JarvisAccessibility, x, y) } || covered) delay(60)
-        return try { kotlinx.coroutines.withTimeoutOrNull(ms + LOST) { sendTap(x, y, ms) } ?: true.also { android.util.Log.i("JarvisLive", "tap: no word back") } } finally { mineUntil = android.os.SystemClock.uptimeMillis() + 60; if (covered) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { panel.through(false) } }
+        val under = withContext(Dispatchers.Main) { TalkCard.covers(x, y).also { if (it) TalkCard.through(true) } }
+        if (withContext(Dispatchers.Main) { FloatingPerson.stepAside(this@JarvisAccessibility, x, y) } || covered || under) delay(60)
+        return try { kotlinx.coroutines.withTimeoutOrNull(ms + LOST) { sendTap(x, y, ms) } ?: true.also { android.util.Log.i("JarvisLive", "tap: no word back") } } finally { mineUntil = android.os.SystemClock.uptimeMillis() + 60; if (covered || under) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { if (covered) panel.through(false); if (under) TalkCard.through(false) } }
     }
 
     private suspend fun sendTap(x: Float, y: Float, ms: Long): Boolean = kotlinx.coroutines.suspendCancellableCoroutine { cont ->
@@ -785,16 +795,17 @@ class JarvisAccessibility : AccessibilityService() {
         val m = resources.displayMetrics
         val x = m.widthPixels / 2f
         val (a, b) = if (down) m.heightPixels * 0.72f to m.heightPixels * 0.3f else m.heightPixels * 0.3f to m.heightPixels * 0.72f
-        if (withContext(Dispatchers.Main) { listOf(a, (a + b) / 2, b).any { FloatingPerson.stepAside(this@JarvisAccessibility, x, it) } }) delay(60)
+        val under = withContext(Dispatchers.Main) { TalkCard.covers(x, a).also { if (it) TalkCard.through(true) } }
+        if (withContext(Dispatchers.Main) { listOf(a, (a + b) / 2, b).any { FloatingPerson.stepAside(this@JarvisAccessibility, x, it) } } || under) delay(60)
         val path = android.graphics.Path().apply { moveTo(x, a); lineTo(x, b) }
-        val word = kotlinx.coroutines.withTimeoutOrNull(350 + LOST) { kotlinx.coroutines.suspendCancellableCoroutine<Unit> { cont ->
+        val word = try { kotlinx.coroutines.withTimeoutOrNull(350 + LOST) { kotlinx.coroutines.suspendCancellableCoroutine<Unit> { cont ->
             val sent = dispatchGesture(android.accessibilityservice.GestureDescription.Builder().addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 350)).build(),
                 object : GestureResultCallback() {
                     override fun onCompleted(d: android.accessibilityservice.GestureDescription?) { if (cont.isActive) cont.resumeWith(Result.success(Unit)) }
                     override fun onCancelled(d: android.accessibilityservice.GestureDescription?) { cutIn(); if (cont.isActive) cont.resumeWith(Result.success(Unit)) }
                 }, null)
             if (!sent && cont.isActive) cont.resumeWith(Result.success(Unit))
-        } }
+        } } } finally { if (under) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { TalkCard.through(false) } }
         if (word == null) android.util.Log.i("JarvisLive", "scroll: no word back")
         mineUntil = android.os.SystemClock.uptimeMillis() + 60
     }
@@ -1094,7 +1105,8 @@ class LiveTile : TileService() {
 
 class TalkTile : TileService() {
     override fun onClick() {
-        val intent = Intent(this, MainActivity::class.java)
+        // 4.0.1: with the phone open, he answers over the app that's there.
+        val intent = if (!isLocked && android.provider.Settings.canDrawOverlays(this) && !JarvisApp.engine.activityVisible) TalkDoor.talk(this) else Intent(this, MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_LISTEN, true)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         if (Build.VERSION.SDK_INT >= 34) {
