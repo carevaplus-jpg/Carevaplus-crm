@@ -94,7 +94,8 @@ expect "OpenJarvis brain on your computer"
 grep -q "mock: chat model=qwen3:8b" "$OUT/mock-server.txt" && echo "server brain was asked" || miss "server brain request"
 
 # 5. A message arrives: JARVIS says who it's from.
-sleep 8
+# He keeps back while he listens for a follow-up, so the message comes once that's over.
+for i in $(seq 1 20); do dump; grep -q 'text="LISTENING"' /tmp/ui.xml || break; sleep 1; done; echo "follow-up over after $i looks"
 send "--es announce Ravi"; sleep 4
 shot 10-announce
 wait_log "JarvisAnnounce" 10

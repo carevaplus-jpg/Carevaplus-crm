@@ -10,9 +10,9 @@ ADB=$(command -v adb); adb() { timeout 90 "$ADB" "$@"; }
 shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 miss() { echo "MISSING: $1" | tee -a "$OUT/problems.txt"; fail=1; }
 note() { echo "$1" | tee -a "$OUT/notes.txt"; }
-keep() { adb logcat -d -v time -s JarvisTalk JarvisPerson JarvisNeeds JarvisLive JarvisGlow:W AndroidRuntime ActivityTaskManager:W ActivityManager:W | grep -vE "a second|JarvisGlow.*draw" >> "$OUT/log.txt"; }
+keep() { adb logcat -d -v time -s JarvisTalk JarvisPerson JarvisNeeds JarvisLive JarvisMission JarvisPdf AndroidRuntime:E | grep -vE "a second|JarvisGlow.*draw" >> "$OUT/log.txt"; }
 clear() { keep; adb logcat -c; }
-wait_log() { for i in $(seq 1 $2); do adb logcat -d -s JarvisTalk JarvisPerson JarvisNeeds JarvisLive | grep -qE -- "$1" && { echo "log seen after ${i}: $1"; return 0; }; sleep 0.7; done; miss "${3:-log: $1}"; return 1; }
+wait_log() { for i in $(seq 1 $2); do adb logcat -d -s JarvisTalk JarvisPerson JarvisNeeds JarvisLive JarvisMission JarvisPdf | grep -qE -- "$1" && { echo "log seen after ${i}: $1"; return 0; }; sleep 0.7; done; miss "${3:-log: $1}"; return 1; }
 send() { adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1; }
 ask() { echo "ask: $1"; send "--es ask '$1'"; }
 front() { adb shell dumpsys activity activities | grep -m1 -E "topResumedActivity|mResumedActivity|ResumedActivity" | grep -oE "[a-zA-Z0-9_.]+/[a-zA-Z0-9_.]+" | head -1; }
@@ -30,7 +30,7 @@ adb shell pm grant com.google.android.contacts android.permission.POST_NOTIFICAT
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 14; send "--es brain 10.0.2.2:8000"; sleep 1
 # The morning's briefing isn't what's being tried here.
-ask "status report"; sleep 6
+ask "status report"; sleep 12
 contacts() { adb shell am start -a android.intent.action.VIEW -d content://com.android.contacts/contacts -t vnd.android.cursor.dir/contact >/dev/null 2>&1; }
 clock() { adb shell am start -a android.intent.action.SHOW_ALARMS >/dev/null 2>&1; }
 contacts; sleep 5; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; P=$(python3 "$HERE/ui.py" /tmp/ui.xml "Skip") && adb shell input tap $P
@@ -46,8 +46,8 @@ clear; sleep 5; ask "remind me in 10 minutes to call Ravi"; sleep 5; shot 03-con
 press Talk; wait_log "hearing|no microphone" 10 "Talk on the card listens"; sleep 1; ask "what can you do"; sleep 5
 clear; tap_him; sleep 1; tap_him; sleep 1.5; press Aa; wait_log "typing line open" 5; sleep 2; adb shell input text "tell%sme%sa%sjoke"; sleep 1; shot 04-contacts-typing; adb shell input keyevent 66; sleep 5; shot 05-contacts-typed-answer; still_in contacts "after typing"; wait_log "typing line shut" 5
 # 3. The quick yes, over the app.
-clear; send "--es yesno 'Delete\ the\ note\ milk?'"; sleep 3; shot 06-contacts-yes; press Delete; wait_log "answered: true" 8 "the yes is taken on the card"; still_in contacts "after a yes"
-clear; send "--es yesno 'Pay\ 500\ rupees?'"; sleep 3; press No; wait_log "answered: false" 8 "the no is taken on the card"
+clear; send "--es yesno 'Delete the note milk?'"; sleep 3; shot 06-contacts-yes; press Delete; wait_log "answered: true" 8 "the yes is taken on the card"; still_in contacts "after a yes"
+clear; send "--es yesno 'Pay 500 rupees?'"; sleep 3; press No; wait_log "answered: false" 8 "the no is taken on the card"
 # 4. Android refuses the microphone, once and for good: he never opens a page of his own for it.
 clear; sleep 2; send "--ei deaf 1"; wait_log "door: microphone allowed" 12 "the see-through step gets the microphone"; wait_log "hearing|no microphone \(code [0-9]+\), try 2" 10; sleep 1; shot 07-contacts-refused-once; still_in contacts "refused once"
 ask "stop"; sleep 2; clear; send "--ei deaf 2"; wait_log "try 2" 12; sleep 1.5; shot 08-contacts-refused-twice; card || miss "he says on the card that he can't hear"; still_in contacts "refused twice"
@@ -55,13 +55,15 @@ ask "stop"; sleep 2; clear; send "--ei deaf 2"; wait_log "try 2" 12; sleep 1.5; 
 clear; ask "call Ravi Kumar"; sleep 4; shot 09-permission; note "for contacts, in front is $(front)"; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; P=$(python3 "$HERE/ui.py" /tmp/ui.xml "Allow") && adb shell input tap $P || miss "Android's own question for the contacts"; wait_log "answer: allowed" 8; sleep 5; shot 10-after-permission; still_in contacts "after the permission"
 wait $FILM; adb pull /sdcard/film.mp4 "$OUT/film.mp4" >/dev/null 2>&1
 # 6. The second app, with the wake word, the glow off, and the orb in his place.
-clear; clock; sleep 5; tap_him; wait_log "over the app" 8 "a tap starts a talk over the clock"; ask "how is the job going"; sleep 4; shot 11-clock-answers; still_in deskclock "over the clock"; press Close; wait_log "closed by the owner" 6; sleep 1; card && miss "Close takes the card away"
+press Close; sleep 1; clear; clock; sleep 5; tap_him; wait_log "over the app" 8 "a tap starts a talk over the clock"; ask "how is the job going"; sleep 4; shot 11-clock-answers; still_in deskclock "over the clock"; press Close; wait_log "closed by the owner" 6; sleep 1; card && miss "Close takes the card away"
 clear; send ""; wait_log "over the app" 8 "the wake word starts a talk over the clock"; sleep 2; shot 12-clock-wake-word; still_in deskclock "after the wake word"; press "(Close|Stop)"; sleep 3; send "--ez glowon false"; press Close; sleep 1
 clear; tap_him; wait_log "over the app" 8 "with the glow off he stays too"; sleep 1.5; shot 13-clock-no-glow; still_in deskclock "with the glow off"; press Close; send "--ez glowon true"
 clear; send "--ez personon false"; sleep 4; set -- $(frame "JARVIS orb"); [ $# = 4 ] && adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)) || miss "the orb"; wait_log "over the app" 8 "a tap on the orb starts a talk"; sleep 1.5; shot 14-clock-orb; still_in deskclock "after a tap on the orb"; press "(Close|Stop)"; sleep 1; send "--ez personon true"; sleep 5
+# 6b. A big job, begun over the clock: he goes on with it while the owner does something else, and says there how it ended.
+clear; tap_him; sleep 1.5; ask "start a mission to work out the prices and write a quotation as a PDF"; sleep 5; shot 14b-big-job; press "(Close|Stop)"; wait_log "Done: Done, Done" 60 "the big job is done"; sleep 4; shot 14c-big-job-done; card || miss "the big job's end stands on the card"; still_in deskclock "after the big job"; press "(Close|Stop)"; sleep 1
 # 7. A real job in the phone's apps, begun with a tap: he opens Settings himself, and tells how it went on the card.
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; adb shell settings put secure accessibility_enabled 1; sleep 4; contacts; sleep 4; clear
-tap_him; sleep 1.5; ask "open the Display settings"; sleep 5; shot 15-job-working; wait_log "end|done|finished" 40 "the job ends"; sleep 4; shot 16-job-done; note "after the job, in front is $(front)"; card || miss "what came of the job stands on the card"
+tap_him; sleep 1.5; ask "open the Display settings"; sleep 5; shot 15-job-working; wait_log "end: " 40 "the job ends"; sleep 4; shot 16-job-done; note "after the job, in front is $(front)"; card || miss "what came of the job stands on the card"
 sleep 3; ask "what is on my screen"; sleep 6; shot 17-screen-read; adb shell input keyevent 3; sleep 4; shot 18-home
 # 8. He lets the microphone go when the talk is over.
 for i in $(seq 1 50); do adb shell dumpsys activity services $PKG | grep -qE "ServiceRecord.*TalkService" || break; sleep 1; done; [ "$i" = 50 ] && miss "the talk's service ends with the talk"; card && miss "the card goes away by itself"; note "talk over after ${i} looks"

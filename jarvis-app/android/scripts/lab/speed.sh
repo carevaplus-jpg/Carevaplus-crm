@@ -44,8 +44,10 @@ smooth() { local name=$1; small; front; sleep 9
   chat; sleep 2; phase again_chat; back; sleep 1.5; hold; sleep 2; phase again_settings; back; sleep 1.5; command; sleep 2.5; phase again_command; back; sleep 1; big
 }
 # Where the time goes when a page opens, for the new version only.
-trace() { local name=$1; case $name in new) ;; *) return;; esac; small; front; sleep 10; P=$(adb shell pidof $PKG | tr -d '\r')
-  one() { adb shell "simpleperf record -p $P -e cpu-clock -f 2000 --call-graph fp -o /data/local/tmp/p.data --duration 3 >/dev/null 2>&1 & sleep 0.7; $2; wait"; adb shell "simpleperf report -i /data/local/tmp/p.data --children --comms $(echo com.jithish.jarvis | tail -c 16) --sort symbol --percent-limit 0.8" > "$OUT/trace-$1.txt" 2>&1; adb shell "simpleperf report -i /data/local/tmp/p.data --sort comm,dso --percent-limit 0.5" > "$OUT/threads-$1.txt" 2>&1; }
+trace() { local name=$1; case $name in new) ;; *) return;; esac; small; front; sleep 10; P=$(adb shell pidof $PKG | tr -d '\r'); adb shell setprop security.perf_harden 0; adb shell 'echo -1 > /proc/sys/kernel/perf_event_paranoid; echo 0 > /proc/sys/kernel/kptr_restrict'; adb shell mkdir -p /data/local/tmp/sp
+  rec() { adb shell "cd /data/local/tmp/sp; rm -f p.data; simpleperf record -p $P -e $1 -c 500000 $2 -o p.data --duration 3 > rec.txt 2>&1 & sleep 0.9; $3; wait; cat /data/local/tmp/sp/rec.txt"; }
+  one() { echo "pid $P" > "$OUT/record-$1.txt"; rec task-clock "--call-graph fp" "$2" >> "$OUT/record-$1.txt" 2>&1; adb shell "ls /data/local/tmp/sp/p.data" >/dev/null 2>&1 || rec cpu-clock "" "true" >> "$OUT/record-$1.txt" 2>&1
+    adb shell "cd /data/local/tmp/sp; simpleperf report -i p.data --children --tids $P --sort symbol --percent-limit 0.7" > "$OUT/trace-$1.txt" 2>&1; adb shell "cd /data/local/tmp/sp; simpleperf report -i p.data --sort comm,dso --percent-limit 0.5" > "$OUT/threads-$1.txt" 2>&1; }
   one home "true"; one chat "cmd input tap 270 575; cmd input tap 270 575"; adb shell input keyevent 4; sleep 2; one settings "cmd input swipe 270 575 270 575 700"; adb shell input keyevent 4; sleep 2; one command "am start -n $PKG/.ui.MainActivity --ez missions true"; big
 }
 jobs() { local name=$1; small; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; adb shell settings put secure accessibility_enabled 1; sleep 3

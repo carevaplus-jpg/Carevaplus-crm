@@ -96,10 +96,10 @@ class Listener(private val context: Context) {
             if (!live) return
             // It heard words and then lost its thread: the words are what counts.
             if (watch.words.isNotBlank() && error != SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) { finish(watch.words); return }
-            val canOnDevice = Build.VERSION.SDK_INT >= 31 && runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
+            val canOnDevice = Build.VERSION.SDK_INT >= 31 && !lacks(language) && runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
             when {
                 // The phone's own recognizer may not have this language: try the normal one once.
-                onDevice && (error == ERROR_LANGUAGE_NOT_SUPPORTED || error == ERROR_LANGUAGE_UNAVAILABLE || error == SpeechRecognizer.ERROR_CLIENT) -> { onDevice = false; again(0); return }
+                onDevice && (error == ERROR_LANGUAGE_NOT_SUPPORTED || error == ERROR_LANGUAGE_UNAVAILABLE || error == SpeechRecognizer.ERROR_CLIENT) -> { if (error != SpeechRecognizer.ERROR_CLIENT) without(language); onDevice = false; again(0); return }
                 // No line to the listening service: this phone can listen by itself.
                 !onDevice && canOnDevice && tries < 2 && (error == SpeechRecognizer.ERROR_NETWORK || error == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || error == SpeechRecognizer.ERROR_SERVER) -> { onDevice = true; again(0); return }
                 // Busy with the last one, or its service has just been restarted: a moment later it works.
@@ -110,9 +110,14 @@ class Listener(private val context: Context) {
         }
     }
 
+    /** 4.1.0: that this phone's own listener doesn't have a language is remembered for some days, instead of losing half a second to asking it at every turn. */
+    private val own = context.getSharedPreferences("ear", Context.MODE_PRIVATE)
+    private fun lacks(language: String) = own.getLong("lacks_$language", 0L).let { it != 0L && System.currentTimeMillis() - it in 0..4 * 86_400_000L }
+    private fun without(language: String) { own.edit().putLong("lacks_$language", System.currentTimeMillis()).apply() }
+
     fun start(language: String, preferOnDevice: Boolean, callback: Callback, shortAnswer: Boolean = false) {
         stop()
-        val onDevice = preferOnDevice && Build.VERSION.SDK_INT >= 31 &&
+        val onDevice = preferOnDevice && Build.VERSION.SDK_INT >= 31 && !lacks(language) &&
             runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
         Round(language, onDevice, callback, shortAnswer).begin()
     }
