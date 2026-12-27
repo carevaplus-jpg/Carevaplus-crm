@@ -104,8 +104,8 @@ class VisionTest {
     @Test fun visionRoutesOnlyUseModelsThatSee() {
         val s = BrainSettings(keys = mapOf("groq" to "k1", "cerebras" to "k2"))
         val v = s.visionRoutes()
-        assertEquals(listOf("qwen/qwen3.8-27b"), v.map { it.model })
-        assertTrue(BrainSettings(keys = mapOf("cerebras" to "k")).visionRoutes().isEmpty())
+        assertEquals(listOf("qwen/qwen3.8-27b", "qwen-3.8-27b"), v.map { it.model })
+        assertTrue(BrainSettings(keys = mapOf("nvidia" to "k")).visionRoutes().isEmpty())
         val withOwn = BrainSettings(keys = mapOf("groq" to "k"), customBaseUrl = "https://me.modal.run/v1", customModel = "qwen-vl", customVision = true, customFirst = true)
         assertEquals("custom", withOwn.visionRoutes().first().providerId)
     }
