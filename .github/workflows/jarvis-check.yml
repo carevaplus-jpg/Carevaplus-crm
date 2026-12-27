@@ -1,0 +1,40 @@
+name: JARVIS check (does it compile)
+
+# The quickest answer there is: the apps' Kotlin through the compiler, nothing else.
+on:
+  push:
+    branches: ['claude/jarvis-lab-**']
+    paths: ['jarvis-app/**', '.github/workflows/jarvis-check.yml']
+
+concurrency:
+  group: jarvis-check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    strategy:
+      fail-fast: false
+      matrix: { what: [phone, tv] }
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - name: Which Gradle
+        run: echo "GRADLE_V=$(cat jarvis-app/android/gradle-version.txt 2>/dev/null || echo 8.14.3)" >> $GITHUB_ENV
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '${{ env.GRADLE_V }}', cache-read-only: false }
+      - run: bash jarvis-app/android/scripts/fetch-sherpa.sh
+        if: matrix.what == 'phone'
+      - name: Compile
+        working-directory: jarvis-app/android
+        run: |
+          set -o pipefail
+          T=":app:compileReleaseKotlin :app:compileReleaseJavaWithJavac"; [ ${{ matrix.what }} = tv ] && T=":tv:compileReleaseKotlin"
+          gradle $T --no-daemon -Pjarvis.allAbis=true 2>&1 | tee /tmp/build.log
+      - name: Show build errors
+        if: failure()
+        run: grep -nE "^e: |error:|What went wrong|Exception|^> |Could not" /tmp/build.log | head -60 | while IFS= read -r l; do echo "::error::${l:0:900}"; done

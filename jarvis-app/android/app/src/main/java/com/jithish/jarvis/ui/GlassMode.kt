@@ -306,7 +306,7 @@ fun GlassHome(
     val voice by engine.voiceLevel.collectAsState()
     val tel by engine.telemetry.collectAsState()
     val talking = voice > 0.015f
-    val level = if (talking) voice else state.level
+    val level = if (talking) voice else engine.loudness(state)
     var typing by rememberSaveable { mutableStateOf(false) }
     var typed by rememberSaveable { mutableStateOf("") }
     val idle = state.phase == Phase.Idle && !talking
@@ -446,7 +446,7 @@ fun GlassVoiceScreen(engine: Engine, onClose: () -> Unit, onOpenApp: () -> Unit)
     val state by engine.state.collectAsState()
     val voice by engine.voiceLevel.collectAsState()
     val talking = voice > 0.015f
-    val level = if (talking) voice else state.level
+    val level = if (talking) voice else engine.loudness(state)
     val tap: () -> Unit = { if (state.phase == Phase.Idle && !talking) engine.talk() else engine.stopAll() }
     var quietSince by remember { mutableStateOf(System.currentTimeMillis()) }
     var scanning by remember { mutableStateOf(true) }

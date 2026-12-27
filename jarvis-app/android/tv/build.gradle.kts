@@ -29,7 +29,7 @@ kotlin { compilerOptions { jvmTarget.set(JvmTarget.JVM_17) } }
 
 val shared = layout.buildDirectory.dir("shared")
 val share = tasks.register<Sync>("share") {
-    from("../app/src/main/java") { include(listOf("Theme", "HoloCore", "HoloKit", "CommandDeck", "WallDeck", "PersonaView").map { "com/jithish/jarvis/ui/$it.kt" }) }
+    from("../app/src/main/java") { include(listOf("Theme", "Strokes", "HoloCore", "HoloKit", "CommandDeck", "WallDeck", "PersonaView").map { "com/jithish/jarvis/ui/$it.kt" }) }
     from("../app/src/main/java") { include("com/jithish/jarvis/engine/PhoneLips.kt") }
     from("../../core/src/main/kotlin")
     into(shared)

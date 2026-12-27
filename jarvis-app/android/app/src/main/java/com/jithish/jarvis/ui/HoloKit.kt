@@ -61,6 +61,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
@@ -92,7 +93,7 @@ internal fun moodTint(m: HoloMood, calm: Color = J.cyan): Color = when (m) { Hol
 fun LiveCore(mood: HoloMood, level: Float, tint: Color, size: Dp, modifier: Modifier = Modifier, room: Boolean = false, points: Int = 420) {
     val clock = frameClock(calm = mood == HoloMood.Calm)
     val model = remember(points) { HoloModel(points, plates = true) }; val eye = remember { Eye() }
-    val pose = livePose(mood, level, tint)
+    val now = androidx.compose.runtime.rememberUpdatedState(level); val pose = livePose(mood, { now.value }, tint)
     Canvas(modifier.size(size)) {
         val c = center; val r = this.size.minDimension * (if (room) 0.20f else 0.205f)
         holoCore(model, eye, clock.value, pose(), c, r, detail = true)
@@ -100,14 +101,15 @@ fun LiveCore(mood: HoloMood, level: Float, tint: Color, size: Dp, modifier: Modi
 }
 
 @Composable
-internal fun livePose(mood: HoloMood, level: Float, tint: Color): () -> HoloPose {
-    val voice by animateFloatAsState(level.coerceIn(0f, 1f), tween(90), label = "voice")
+internal fun livePose(mood: HoloMood, level: () -> Float, tint: Color): () -> HoloPose {
+    // 4.1.0: the loudness is eased here, as it's drawn, so it moves nothing but the drawing.
+    val ease = remember { object { var v = 0f; var at = 0L; fun to(x: Float): Float { val t = System.nanoTime(); val dt = ((t - at) / 1e6f).coerceIn(0f, 100f); at = t; v += (x.coerceIn(0f, 1f) - v) * (1 - kotlin.math.exp(-dt / 45f)); return v } } }
     val listen by animateFloatAsState(if (mood == HoloMood.Listening) 1f else 0f, tween(420), label = "listen")
     val think by animateFloatAsState(if (mood == HoloMood.Thinking) 1f else 0f, tween(620), label = "think")
     val speak by animateFloatAsState(if (mood == HoloMood.Speaking) 1f else 0f, tween(420), label = "speak")
     val energy by animateFloatAsState(when (mood) { HoloMood.Calm -> 0.16f; HoloMood.Listening -> 0.45f; HoloMood.Thinking -> 0.95f; HoloMood.Speaking -> 0.6f }, tween(800), label = "energy")
     val color by animateColorAsState(tint, tween(600), label = "tint")
-    return { HoloPose(1f, 0f, 0.42f + 0.25f * speak, energy, 0f, 0f, 0f, 0f, -1f, -1f, color, voice, listen, think, speak) }
+    return { HoloPose(1f, 0f, 0.42f + 0.25f * speak, energy, 0f, 0f, 0f, 0f, -1f, -1f, color, ease.to(level()), listen, think, speak) }
 }
 
 /** The room every screen stands in: near-black blue, a faint floor running away, and motes of light. */
@@ -115,22 +117,36 @@ internal fun livePose(mood: HoloMood, level: Float, tint: Color): () -> HoloPose
 fun HoloRoom(tint: Color, modifier: Modifier = Modifier, quiet: Boolean = true, content: @Composable BoxScope.() -> Unit) {
     val clock = frameClock(calm = true); val color by animateColorAsState(tint, tween(900), label = "room")
     Box(modifier.fillMaxSize().background(Color(0xFF020409))) {
-        Canvas(Modifier.fillMaxSize()) { roomLight(clock.value, color, if (quiet) 0.55f else 1f) }
+        SlowLight { roomGlow(it, color, if (quiet) 0.55f else 1f) }
+        Canvas(Modifier.fillMaxSize()) { motes(clock.value, color) }
         content()
     }
 }
 
-internal fun DrawScope.roomLight(t: Float, tint: Color, k: Float) {
+/**
+ * 4.1.0: a room's light changes so slowly that ten times a second is plenty. It's painted on a sheet of its own, and in between
+ * the chip lays that sheet down as it is, instead of mixing the whole screen's light anew for every frame.
+ */
+@Composable
+internal fun SlowLight(modifier: Modifier = Modifier, moving: Boolean = true, draw: DrawScope.(Float) -> Unit) {
+    val t = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    if (moving) androidx.compose.runtime.LaunchedEffect(Unit) { val from = System.nanoTime(); while (true) { kotlinx.coroutines.delay(100); androidx.compose.runtime.withFrameNanos { }; t.floatValue = (System.nanoTime() - from) / 1_000_000_000f } }
+    Canvas(modifier.fillMaxSize().graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }) { draw(t.floatValue) }
+}
+
+internal fun DrawScope.roomLight(t: Float, tint: Color, k: Float) { roomGlow(t, tint, k); motes(t, tint) }
+
+internal fun DrawScope.roomGlow(t: Float, tint: Color, k: Float) {
     val w = size.width; val h = size.height
     drawRect(Brush.radialGradient(listOf(tint.copy(alpha = 0.16f * k), Color.Transparent), Offset(w * (0.5f + 0.18f * sin(t * 0.11f)), h * 0.05f), w * 1.05f))
     drawRect(Brush.radialGradient(listOf(Color(0xFF2747C8).copy(alpha = 0.20f * k), Color.Transparent), Offset(w * (0.95f + 0.05f * cos(t * 0.13f)), h * 0.55f), w * 0.95f))
     drawRect(Brush.radialGradient(listOf(J.teal.copy(alpha = 0.09f * k), Color.Transparent), Offset(0f, h * 0.92f), w * 0.9f))
     // A fine grid of light, brighter where a slow band passes over it.
     val step = w / 9f; val band = h * ((t * 0.045f) % 1.4f - 0.2f)
-    for (i in 1..8) drawLine(Brush.verticalGradient(listOf(Color.Transparent, tint.copy(alpha = 0.055f * k), Color.Transparent)), Offset(i * step, 0f), Offset(i * step, h), 1f)
+    val down = Brush.verticalGradient(listOf(Color.Transparent, tint, Color.Transparent)); val across = Brush.horizontalGradient(listOf(Color.Transparent, tint, Color.Transparent))
+    for (i in 1..8) drawLine(down, Offset(i * step, 0f), Offset(i * step, h), 1f, alpha = 0.055f * k)
     var y = step * 0.5f
-    while (y < h) { val near = (1 - kotlin.math.abs(y - band) / (h * 0.12f)).coerceIn(0f, 1f); drawLine(Brush.horizontalGradient(listOf(Color.Transparent, tint.copy(alpha = (0.045f + 0.13f * near) * k), Color.Transparent)), Offset(0f, y), Offset(w, y), 1f); y += step }
-    motes(t, tint)
+    while (y < h) { val near = (1 - kotlin.math.abs(y - band) / (h * 0.12f)).coerceIn(0f, 1f); drawLine(across, Offset(0f, y), Offset(w, y), 1f, alpha = (0.045f + 0.13f * near) * k); y += step }
 }
 
 /** A section's name: a lit mark, the words, and a line running off into the dark. */

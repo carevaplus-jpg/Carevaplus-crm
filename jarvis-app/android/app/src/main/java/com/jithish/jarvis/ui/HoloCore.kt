@@ -29,7 +29,7 @@ import kotlin.math.sqrt
 /*
  * 1.3.0: JARVIS's own look, drawn in code: a core of light points held in rings over a projector
  * floor. The home screen, the lock screen, the upgrade chamber, reminders and the hologram all draw
- * this one core. No Android classes here, so it can be drawn on any computer to check how it looks.
+ * this one core.
  */
 
 internal const val TAU = (2 * PI).toFloat()
@@ -46,6 +46,8 @@ internal class HoloModel(val n: Int, plates: Boolean) {
     val sx = FloatArray(n); val sy = FloatArray(n); val sz = FloatArray(n)
     /** When each point sets off, from the bottom of the sphere to the top. */
     val wait = FloatArray(n)
+    /** 4.1.0: where the drawing gathers its dots and lines before they're drawn. */
+    val dots = Strokes(12, lines = false); val lines = Strokes(8, lines = true)
     /** Each plate: centre direction, then three corners, already shrunk a little so the seams show. */
     val tri: Array<FloatArray> = if (plates) geodesic() else emptyArray()
 
@@ -112,26 +114,41 @@ internal class HoloPose(
 internal fun frameClock(calm: Boolean = false): State<Float> {
     val t = remember { mutableFloatStateOf(0f) }
     val slow by rememberUpdatedState(calm)
-    // At rest the picture moves at about 30 frames a second, which is plenty and saves battery.
-    LaunchedEffect(Unit) { var t0 = 0L; while (true) withFrameNanos { n -> if (t0 == 0L) t0 = n; val now = (n - t0) / 1_000_000_000f; if (!slow || now - t.floatValue > 0.030f) t.floatValue = now } }
+    // Busy, it moves with every frame of the screen. At rest it's 60 a second while it's being looked at, and 30 after a quarter of a minute,
+    // which saves battery; in between nothing wakes up for it.
+    LaunchedEffect(Unit) { var t0 = 0L; var calmFrom = -1f; while (true) {
+        val gap = if (!slow) { calmFrom = -1f; 0f } else { if (calmFrom < 0) calmFrom = t.floatValue; if (t.floatValue - calmFrom < 15f) 0.0140f else 0.030f }
+        if (gap > 0.02f) kotlinx.coroutines.delay(22)
+        withFrameNanos { n -> if (t0 == 0L) t0 = n; val now = (n - t0) / 1_000_000_000f; if (now - t.floatValue >= gap) t.floatValue = now }
+    } }
     return t
 }
 
 /** The projector floor: a grid running towards you, and the light that holds the core up. */
-internal fun DrawScope.holoFloor(t: Float, tint: Color, c: Offset, r: Float, energy: Float) {
+internal fun DrawScope.holoFloor(t: Float, tint: Color, c: Offset, r: Float, energy: Float) { stillFloor(tint, c, r, energy); movingFloor(t, tint, c, r, energy) }
+
+/** 4.1.0: the part of the floor that never moves. */
+internal fun DrawScope.stillFloor(tint: Color, c: Offset, r: Float, energy: Float) {
     val horizon = c.y + r * 1.55f; val deep = size.height - horizon
     if (deep <= 0) return
     val glow = tint.copy(alpha = 0.10f + 0.08f * energy)
     drawRect(Brush.verticalGradient(listOf(Color.Transparent, glow, Color.Transparent), horizon - r * 0.7f, horizon + deep * 0.8f), Offset(0f, horizon - r * 0.7f), Size(size.width, r * 0.7f + deep * 0.8f))
+    val fade = Brush.verticalGradient(listOf(Color.Transparent, tint.copy(alpha = 0.22f), Color.Transparent), horizon, size.height)
     for (k in -9..9) {
         val far = c.x + k * size.width * 0.055f; val near = c.x + k * size.width * 0.34f
-        drawLine(Brush.verticalGradient(listOf(Color.Transparent, tint.copy(alpha = 0.22f), Color.Transparent), horizon, size.height), Offset(far, horizon), Offset(near, size.height), 1.1f)
+        drawLine(fade, Offset(far, horizon), Offset(near, size.height), 1.1f)
     }
+}
+
+internal fun DrawScope.movingFloor(t: Float, tint: Color, c: Offset, r: Float, energy: Float) {
+    val horizon = c.y + r * 1.55f; val deep = size.height - horizon
+    if (deep <= 0) return
+    val across = Brush.horizontalGradient(listOf(Color.Transparent, tint, Color.Transparent))
     val rows = 11
     for (k in 0 until rows) {
         val z = ((k + (t * (0.35f + energy)) % 1f) / rows)
         val y = horizon + deep * z.pow(2.4f)
-        drawLine(Brush.horizontalGradient(listOf(Color.Transparent, tint.copy(alpha = 0.34f * sin(PI.toFloat() * z)), Color.Transparent)), Offset(0f, y), Offset(size.width, y), 1.2f)
+        drawLine(across, Offset(0f, y), Offset(size.width, y), 1.2f, alpha = (0.34f * sin(PI.toFloat() * z)).coerceIn(0f, 1f))
     }
     // The projector and its beam.
     val base = Offset(c.x, horizon + deep * 0.10f)
@@ -153,16 +170,17 @@ internal fun DrawScope.motes(t: Float, tint: Color) {
     }
 }
 
-internal fun DrawScope.ring3(e: Eye, c: Offset, radius: Float, tiltZ: Float, turn: Float, color: Color, width: Float, segs: Int, open: Float, alpha: Float) {
+internal fun DrawScope.ring3(out: Strokes, e: Eye, c: Offset, radius: Float, tiltZ: Float, turn: Float, color: Color, width: Float, segs: Int, open: Float, alpha: Float) {
     val steps = 96; val cz = cos(tiltZ); val sz = sin(tiltZ)
     var px = 0f; var py = 0f; var has = false
     for (k in 0..steps) {
         val f = k / steps.toFloat(); val on = (f * segs) % 1f < open
         val a = f * TAU + turn; val x0 = cos(a) * radius; val z0 = sin(a) * radius
         e.at(x0 * cz, x0 * sz, z0)
-        if (has && on) drawLine(color.copy(alpha = (alpha * (0.25f + 0.75f * ((e.z / radius + 1) / 2))).coerceIn(0f, 1f)), Offset(px, py), Offset(c.x + e.x, c.y + e.y), width * e.s, StrokeCap.Round)
+        if (has && on) out.line(((e.z / radius + 1) / 2).coerceIn(0f, 1f), width * e.s, px, py, c.x + e.x, c.y + e.y)
         px = c.x + e.x; py = c.y + e.y; has = true
     }
+    with(out) { flush { near -> color.copy(alpha = (alpha * (0.25f + 0.75f * near)).coerceIn(0f, 1f)) } }
 }
 
 internal fun DrawScope.holoCore(m: HoloModel, e: Eye, t: Float, p: HoloPose, c: Offset, r0: Float, detail: Boolean) {
@@ -204,9 +222,9 @@ internal fun DrawScope.holoCore(m: HoloModel, e: Eye, t: Float, p: HoloPose, c: 
     // Rings behind.
     val open = 0.62f + 0.2f * p.energy
     val shake = p.fail * 0.05f * sin(t * 31f)
-    ring3(e, c, 1.50f, 0.42f + shake, t * (0.5f + p.energy) , tint, 2.0f * u, 3, open, 0.75f)
-    ring3(e, c, 1.66f, -0.55f - shake, -t * (0.35f + 0.8f * p.energy), lerp(tint, J.violet, 0.45f), 1.5f * u, 5, open, 0.6f)
-    if (detail) ring3(e, c, 1.84f, 1.05f + shake, t * (0.25f + 0.5f * p.energy), lerp(tint, Color.White, 0.25f), 1.1f * u, 9, 0.5f, 0.5f)
+    ring3(m.lines, e, c, 1.50f, 0.42f + shake, t * (0.5f + p.energy) , tint, 2.0f * u, 3, open, 0.75f)
+    ring3(m.lines, e, c, 1.66f, -0.55f - shake, -t * (0.35f + 0.8f * p.energy), lerp(tint, J.violet, 0.45f), 1.5f * u, 5, open, 0.6f)
+    if (detail) ring3(m.lines, e, c, 1.84f, 1.05f + shake, t * (0.25f + 0.5f * p.energy), lerp(tint, Color.White, 0.25f), 1.1f * u, 9, 0.5f, 0.5f)
 
     // The file coming in: streaks falling in a funnel to where the core is being built.
     if (p.flow > 0.01f) for (k in 0 until (if (detail) 44 else 14)) {
@@ -220,6 +238,8 @@ internal fun DrawScope.holoCore(m: HoloModel, e: Eye, t: Float, p: HoloPose, c: 
     // The points: far half first, then the near half over it.
     val green = 1f - 2f * p.scan // the reading plane's height
     val spread = p.fail * 0.10f
+    // Built and at work, all points are one colour and only differ in how near they are, so they go to the chip together.
+    val plain = p.built >= 1f && p.scan <= 0f && lit == 0f
     for (pass in 0..1) {
         for (i in 0 until m.n) {
             val q = smooth((p.built - m.wait[i]) / 0.16f)
@@ -237,6 +257,7 @@ internal fun DrawScope.holoCore(m: HoloModel, e: Eye, t: Float, p: HoloPose, c: 
             e.at(x, y, z)
             if ((e.z >= 0) != (pass == 1)) continue
             val depth = ((e.z + 1.2f) / 2.4f).coerceIn(0f, 1f)
+            if (plain) { m.dots.dot(depth, 2 * (1.0f + 1.7f * depth) * min(e.s, 1.35f) * u, c.x + e.x, c.y + e.y); continue }
             val moving = q > 0.01f && q < 0.99f
             val passed = p.scan > 0 && m.hy[i] > green
             var col = if (passed) lerp(tint, J.ok, 0.75f * (1 - lit) * (if (p.shell > 0.3f) 0.35f else 1f)) else tint
@@ -247,6 +268,7 @@ internal fun DrawScope.holoCore(m: HoloModel, e: Eye, t: Float, p: HoloPose, c: 
             if (moving && detail) { val b = Offset(c.x + (e.x * 1.13f), c.y + (e.y * 1.13f)); drawLine(col.copy(alpha = a * 0.28f), b, o, size * 0.6f) }
             drawCircle(col.copy(alpha = a), size, o)
         }
+        if (plain) with(m.dots) { flush { near -> tint.copy(alpha = (0.20f + 0.75f * near).coerceAtMost(1f)) } }
         if (pass == 0) {
             // Glowing heart, growing with what has arrived.
             val h = r * (0.16f + 0.30f * p.built + 0.10f * lit + 0.22f * p.voice) * (1 + 0.07f * sin(t * 4.2f) * p.energy)
@@ -257,8 +279,9 @@ internal fun DrawScope.holoCore(m: HoloModel, e: Eye, t: Float, p: HoloPose, c: 
                 val y = k * 0.2f; if ((y + 1) / 2 > p.built) continue
                 val w = sqrt(1 - y * y); var lx = 0f; var ly = 0f
                 for (s in 0..40) { val a = s / 40f * TAU; e.at(cos(a) * w, y, sin(a) * w); val nx = c.x + e.x; val ny = c.y + e.y
-                    if (s > 0) drawLine(tint.copy(alpha = 0.06f + 0.16f * ((e.z + 1) / 2)), Offset(lx, ly), Offset(nx, ny), 0.9f * u); lx = nx; ly = ny }
+                    if (s > 0) m.lines.line((e.z + 1) / 2, 0.9f * u, lx, ly, nx, ny); lx = nx; ly = ny }
             }
+            with(m.lines) { flush { near -> tint.copy(alpha = 0.06f + 0.16f * near) } }
         }
     }
 
@@ -307,13 +330,14 @@ internal fun DrawScope.holoCore(m: HoloModel, e: Eye, t: Float, p: HoloPose, c: 
             if (dance) {
                 val beat = abs(sin(k * 0.71f + t * 6.1f) * sin(k * 0.23f - t * 3.3f)) * p.voice + 0.5f * p.think * (0.5f + 0.5f * sin(k * 0.157f - t * 5f)).pow(6)
                 val l = r0 * ((if (k % 10 == 0) 0.11f else 0.055f) + 0.42f * beat); val o = Offset(cos(a), sin(a))
-                drawLine(lerp(tint, Color.White, beat.coerceIn(0f, 0.8f)).copy(alpha = (0.30f + 0.10f * (k % 10 == 0).let { if (it) 2f else 0f } + 0.6f * beat).coerceAtMost(1f)), c + o * rr, c + o * (rr + l), (1.3f + 0.9f * beat) * u, StrokeCap.Round)
+                m.lines.line(((if (k % 10 == 0) 0.25f else 0f) + 0.75f * beat).coerceIn(0f, 1f), (1.3f + 0.9f * beat) * u, c.x + o.x * rr, c.y + o.y * rr, c.x + o.x * (rr + l), c.y + o.y * (rr + l))
                 continue
             }
             val len = r0 * ((if (k % 10 == 0) 0.115f else 0.07f) + 0.07f * near)
             val o = Offset(cos(a), sin(a)); val col = if (on) lerp(tint, Color.White, 0.8f * near) else Color.White
             drawLine(col.copy(alpha = (if (on) 0.85f else 0.13f) * flick), c + o * rr, c + o * (rr + len), (if (on) 2.1f else 1.2f) * u, StrokeCap.Round)
         }
+        if (dance) with(m.lines) { flush { b -> lerp(tint, Color.White, (b * 1.1f - 0.1f).coerceIn(0f, 0.8f)).copy(alpha = (0.30f + 0.75f * b).coerceAtMost(1f)) } }
         for (k in 0..1) { // two slim arcs turning against each other
             val turn = t * (if (k == 0) 24f else -15f); val w = r0 * (2.22f + 0.08f * k)
             for (j in 0..2) drawArc(tint.copy(alpha = 0.32f - 0.1f * k), turn + j * 120f, 46f - 14f * k, false, c - Offset(w, w), Size(w * 2, w * 2), style = Stroke(1.2f * u, cap = StrokeCap.Round))

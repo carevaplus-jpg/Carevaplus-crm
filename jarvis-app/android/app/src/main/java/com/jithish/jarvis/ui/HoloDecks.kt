@@ -92,7 +92,7 @@ import com.jithish.jarvis.core.StudioLook
 // ---------- home ----------
 
 data class HomeLook(
-    val mood: HoloMood, val level: Float, val tint: Color, val brain: String, val word: String, val caption: String, val hearing: Boolean, val clock: String, val day: String,
+    val mood: HoloMood, /** Asked for while drawing, not while laying out. */ val level: () -> Float, val tint: Color, val brain: String, val word: String, val caption: String, val hearing: Boolean, val clock: String, val day: String,
     val notice: String? = null, val hints: List<String> = emptyList(), val jobs: List<Mission> = emptyList(), val file: String? = null,
 )
 
@@ -105,9 +105,11 @@ fun HomeDeck(
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020409)).then(touch)) {
         val tall = maxHeight; val wide = maxWidth; val short = tall < 660.dp
         val radius = min(wide.value * 0.205f, tall.value * (if (short) 0.095f else 0.112f)); val at = if (short) 0.32f else 0.355f
+        val room by androidx.compose.animation.animateColorAsState(v.tint, tween(600), label = "room")
+        SlowLight { t -> roomGlow(t, room, 0.8f); stillFloor(room, Offset(size.width / 2, size.height * at), radius.dp.toPx() * 1.12f, 0.3f) }
         Canvas(Modifier.fillMaxSize()) {
             val t = clock.value; val p = pose(); val c = Offset(size.width / 2, size.height * at); val r = radius.dp.toPx()
-            roomLight(t, p.tint, 0.8f); holoFloor(t, p.tint, c, r * 1.12f, p.energy); holoCore(model, eye, t, p, c, r, detail = true)
+            motes(t, p.tint); movingFloor(t, p.tint, c, r * 1.12f, p.energy); holoCore(model, eye, t, p, c, r, detail = true)
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99020409), Color(0xD9020409)), size.height * 0.60f, size.height), Offset(0f, size.height * 0.60f), Size(size.width, size.height * 0.40f))
         }
         if (person != null) { val high = tall * (if (short) 0.34f else 0.375f); person(Modifier.align(Alignment.TopCenter).offset(y = tall * at - high * 0.49f).size(high * 0.8f, high)) }

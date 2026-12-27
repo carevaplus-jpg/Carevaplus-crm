@@ -307,6 +307,10 @@ class Engine(private val context: Context) {
     private val _voiceLevel = MutableStateFlow(0f)
     /** How loud JARVIS's voice is right now (0 to 1), so the HUD moves with the real sound. */
     val voiceLevel: StateFlow<Float> = _voiceLevel.asStateFlow()
+    /** 4.1.0: how loud the owner is, twenty times a second. It's kept apart from [state], so a page isn't laid out anew for every breath. */
+    private val _micLevel = MutableStateFlow(0f)
+    val micLevel: StateFlow<Float> = _micLevel.asStateFlow()
+    private val UiState.loud: Float get() = if (phase == Phase.Listening) _micLevel.value else level
     private var talk = com.jithish.jarvis.core.Talk.fromJson(store.get(TALK_KEY), System.currentTimeMillis())
     private var history = com.jithish.jarvis.core.Talk.history(talk).toMutableList()
     private fun forgetTalk() { talk = emptyList(); store.put(TALK_KEY, null) }
@@ -367,7 +371,7 @@ class Engine(private val context: Context) {
         // 0.8.0: open the line to the brain while the owner is still talking.
         scope.launch(Dispatchers.IO) { runCatching { brain.warm() }; runCatching { speaker.warmLine() }; runCatching { actions.people() } }
         listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
-            override fun onLevel(level: Float) { _state.update { it.copy(level = level) } }
+            override fun onLevel(level: Float) { _micLevel.value = level }
             override fun onPartial(text: String) {
                 _state.update { it.copy(heard = text) }
                 if (liveSessionOn && live == null) {
@@ -1142,7 +1146,7 @@ class Engine(private val context: Context) {
             val busy = active || now < glowUntil
             val want = settings.value.siriGlow && busy && !activityVisible && !voiceScreenVisible && !capturing && !((live != null || showcase.on) && settings.value.workLight)
             if (want || on) {
-                val level = if (speaker.isSpeaking) _voiceLevel.value else st.level
+                val level = if (speaker.isSpeaking) _voiceLevel.value else st.loud
                 val caption = when (st.phase) {
                     Phase.Listening -> st.heard
                     Phase.Speaking -> st.reply.takeLast(80)
@@ -2332,7 +2336,7 @@ class Engine(private val context: Context) {
                 if (FloatingOrb.isShown) {
                     val st = _state.value
                     val m = if (s.moods) _mood.value else Mood.Morning
-                    val level = if (speaker.isSpeaking) _voiceLevel.value else st.level
+                    val level = if (speaker.isSpeaking) _voiceLevel.value else st.loud
                     FloatingOrb.update(st.phase, level, m.color, m.accent, m.breathsPerMin, st.guarded)
                 }
             }.onFailure { android.util.Log.w("JarvisOrb", "orb update failed", it) }

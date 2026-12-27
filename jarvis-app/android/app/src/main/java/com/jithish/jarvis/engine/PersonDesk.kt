@@ -33,7 +33,7 @@ class PersonDesk(private val e: Engine, private val context: Context) {
     /** What JARVIS is doing right now, for the acting. Called often while something goes on, and once a second or so at rest. */
     fun tell(st: UiState, working: Boolean, cursor: FloatArray?) {
         actor.now(when (st.phase) { Phase.Listening -> Doing.Listening; Phase.Thinking -> if (working) Doing.Working else Doing.Thinking; Phase.Speaking -> Doing.Speaking; else -> if (working) Doing.Working else Doing.Calm })
-        actor.ear = if (st.phase == Phase.Listening) st.level else 0f
+        actor.ear = if (st.phase == Phase.Listening) e.micLevel.value else 0f
         if (st.phase == Phase.Thinking && phase != Phase.Thinking && st.heard.isNotBlank()) actor.heard(st.heard)
         phase = st.phase; if (FloatingPerson.isShown) FloatingPerson.look(cursor)
         val now = SystemClock.elapsedRealtime(); if (now - looked > 3_000) { looked = now; around(now) }

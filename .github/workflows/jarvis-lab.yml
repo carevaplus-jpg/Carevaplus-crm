@@ -4,7 +4,7 @@ name: JARVIS lab (speed)
 # the full set of tests is in jarvis.yml.
 on:
   push:
-    branches: ['claude/jarvis-app-41', 'claude/jarvis-lab-**']
+    branches: ['claude/jarvis-app-41', 'claude/jarvis-lab-speed-**']
     paths: ['jarvis-app/**', '.github/workflows/jarvis-lab.yml']
 
 concurrency:
