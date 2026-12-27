@@ -106,6 +106,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        window.attributes = window.attributes.also { Smooth.ask(this, it) }
         engine.activityVisible = true
         engine.wall.look()
         // A microphone service may only start while the app is open, so (re)start it here.

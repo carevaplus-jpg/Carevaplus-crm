@@ -247,7 +247,7 @@ object FloatingOrb {
         v.contentDescription = "JARVIS. Tap to talk."
         val gestures = GestureDetector(app, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean { actions.onTap(); return true }
+            override fun onSingleTapUp(e: MotionEvent): Boolean { actions.onTap(); return true }
             override fun onDoubleTap(e: MotionEvent): Boolean { actions.onDoubleTap(); return true }
             override fun onLongPress(e: MotionEvent) { if (!dragging) actions.onHide() }
         })

@@ -1,8 +1,25 @@
-# JARVIS 4.0.0
+# JARVIS 4.1.0
 
 A personal voice assistant for Android: wakes on "Hey Jarvis", talks in Tamil and English,
 thinks with big open models on free cloud services, acts on the phone, and remembers you
 privately. The code in this folder is under the MIT licence; see `NOTICE.md` for the parts that aren't.
+
+## New in 4.1.0: quick and smooth
+
+- **Jobs go on the moment the next thing is there** (`core/Ready.kt`). Before, every step waited for the whole screen to go quiet, which a
+  page with anything moving on it never does. JARVIS now looks for what it needs next and presses it once it's there and stands still. The
+  first step of an answer is taken while the rest is still arriving, and "done" is checked on the phone against what the page shows
+  instead of being asked of a brain a second time. Jobs the owner taught it work the same way.
+- **It hears the end of a sentence by itself** (`core/TurnEnd.kt`): a whole order ends almost at once, one that hangs on "and" or
+  "to" gets time, in Tamil too. The listener stays warm for a minute, tries again when Android's own one stumbles, and picks the name this phone has.
+- **The voice starts sooner**: the line to the voice is opened while the owner still talks, and the first piece is short.
+- **The brains** (`core/Brain.kt`): each one's usual pace is learnt, one that is nearly empty goes to the back, an answer that breaks off is
+  carried on by the next, and "no connection" is said when that's what it is. The free services' model lists are as they are in December 2026.
+- **Memory** (`core/Kin.kt`): things said before are found when they're asked for in other words, in Tamil and English and across spellings.
+- **Drawing**: the core's thousand marks go to the graphics chip in some thirty calls, slow light is painted ten times a second on a sheet of its
+  own, and how loud the owner talks no longer lays the page out anew. The character moves sixty times a second on a phone that can.
+- **Battery** (`WakeEar`): the "Hey Jarvis" detector rests while the room is quiet and hears the last second again when somebody starts to speak.
+- **Timing it**: `android/scripts/lab` times two versions side by side on one test phone, with a stand-in ear and brain.
 
 ## New in 4.0.0: somebody to talk to
 

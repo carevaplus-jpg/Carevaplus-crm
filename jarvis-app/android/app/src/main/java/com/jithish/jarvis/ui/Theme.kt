@@ -26,7 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.composed
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -94,11 +94,12 @@ fun JarvisTheme(content: @Composable () -> Unit) {
 fun Modifier.glass(shape: Shape = RoundedCornerShape(22.dp), strong: Boolean = false): Modifier =
     this.clip(shape)
         .background(Brush.verticalGradient(if (strong) listOf(Color(0xE6173450), Color(0xE60B1C2E)) else listOf(Color(0xC70F2236), Color(0xBF081420))))
-        .drawWithContent {
-            drawRect(Brush.radialGradient(listOf(J.cyan.copy(alpha = if (strong) 0.20f else 0.11f), Color.Transparent), Offset(size.width * 0.22f, 0f), maxOf(size.width * 0.8f, 1f)))
+        // 4.1.0: the light on it is mixed once for its size, not for every picture.
+        .drawWithCache {
+            val glow = Brush.radialGradient(listOf(J.cyan.copy(alpha = if (strong) 0.20f else 0.11f), Color.Transparent), Offset(size.width * 0.22f, 0f), maxOf(size.width * 0.8f, 1f))
             // The lit edge along the top.
-            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (strong) 0.55f else 0.32f), Color.Transparent), 0f, size.width * 0.75f), size = androidx.compose.ui.geometry.Size(size.width, 1.2.dp.toPx()))
-            drawContent()
+            val edge = Brush.horizontalGradient(listOf(Color.Transparent, Color.White.copy(alpha = if (strong) 0.55f else 0.32f), Color.Transparent), 0f, size.width * 0.75f); val thin = androidx.compose.ui.geometry.Size(size.width, 1.2.dp.toPx())
+            onDrawWithContent { drawRect(glow); drawRect(edge, size = thin); drawContent() }
         }
         .border(1.dp, Brush.linearGradient(listOf(J.cyan.copy(alpha = if (strong) 0.75f else 0.46f), J.cyan.copy(alpha = 0.12f), J.cyan.copy(alpha = 0.08f), J.blue.copy(alpha = 0.34f)), start = Offset.Zero, end = Offset.Infinite), shape)
 
