@@ -1,0 +1,26 @@
+wake service: 0
+after the tap: in front is com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity
+while he answers: in front is com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity
+the card's words weren't in the dump
+after a reminder: in front is com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity
+after typing: in front is com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity
+after a yes: in front is com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity
+refused once: in front is com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity
+refused twice: in front is com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity
+for contacts, in front is com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity
+after the permission: in front is com.google.android.contacts/com.google.android.apps.contacts.activities.OnboardingSignInActivity
+over the clock: in front is com.google.android.deskclock/com.android.deskclock.DeskClock
+after the wake word: in front is com.google.android.deskclock/com.android.deskclock.DeskClock
+with the glow off: in front is com.google.android.deskclock/com.android.deskclock.DeskClock
+after a tap on the orb: in front is com.google.android.deskclock/com.android.deskclock.DeskClock
+after the big job: in front is com.google.android.deskclock/com.android.deskclock.DeskClock
+after the job, in front is com.android.settings/.SubSettings
+talk over after 2 looks
+12-27 20:20:30.162   520  2159 I wm_set_resumed_activity: [0,com.jithish.jarvis/.services.TalkDoor,minimalResumeActivityLocked - onActivityStateChanged]
+12-27 20:20:30.481  4358  4358 I wm_on_resume_called: [175269385,com.jithish.jarvis.services.TalkDoor,RESUME_ACTIVITY,7]
+12-27 20:20:43.548   520   824 I wm_set_resumed_activity: [0,com.jithish.jarvis/.services.TalkDoor,minimalResumeActivityLocked - onActivityStateChanged]
+12-27 20:20:44.143  4358  4358 I wm_on_resume_called: [24312410,com.jithish.jarvis.services.TalkDoor,RESUME_ACTIVITY,63]
+12-27 20:20:53.055   520   618 I wm_set_resumed_activity: [0,com.jithish.jarvis/.services.TalkDoor,minimalResumeActivityLocked - onActivityStateChanged]
+12-27 20:20:54.223  4358  4358 I wm_on_resume_called: [255565391,com.jithish.jarvis.services.TalkDoor,RESUME_ACTIVITY,101]
+12-27 20:21:01.551   520  1773 I wm_set_resumed_activity: [0,com.jithish.jarvis/.services.TalkDoor,resumeTopActivity - onActivityStateChanged]
+12-27 20:21:01.964  4358  4358 I wm_on_resume_called: [255565391,com.jithish.jarvis.services.TalkDoor,RESUME_ACTIVITY,0]
