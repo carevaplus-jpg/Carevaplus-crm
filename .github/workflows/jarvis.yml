@@ -21,7 +21,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
           # Libraries fetched once are kept for this branch too, so a busy library server doesn't stop a build.
           cache-read-only: false
       - name: Get llama.cpp (offline brain engine, fixed commit)
@@ -122,7 +122,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
           # Libraries fetched once are kept for this branch too, so a busy library server doesn't stop a build.
           cache-read-only: false
       - name: Get llama.cpp (offline brain engine, fixed commit)
@@ -741,7 +741,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
       - name: Get the stand-in phone ready
         working-directory: jarvis-app/core
         run: gradle -q testClasses
@@ -877,7 +877,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
       - name: Get the stand-in phone ready
         working-directory: jarvis-app/core
         run: gradle -q testClasses
