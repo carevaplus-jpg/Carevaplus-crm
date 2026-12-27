@@ -1,0 +1,77 @@
+--------- beginning of main
+12-27 19:54:30.247  2728  2728 I JarvisWall: a code is showing
+12-27 19:54:30.268  2728  2728 I JarvisWall: waiting on 47370, not paired
+12-27 19:54:31.193  2728  2769 I JarvisWall: announced
+12-27 19:54:33.608  2728  2728 I JarvisWall: voice ready
+12-27 19:54:38.177  3136  3136 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 19:54:38.190  3136  3136 I AndroidRuntime: Using default boot image
+12-27 19:54:38.190  3136  3136 I AndroidRuntime: Leaving lock profiling enabled
+12-27 19:54:38.372  3136  3136 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 19:54:39.706  3136  3136 D AndroidRuntime: Shutting down VM
+12-27 19:54:43.861  2728  3361 I JarvisWall: joined to the phone, newly paired
+12-27 19:54:45.496  2728  3385 I JarvisWall: joined to the phone
+12-27 19:54:52.659  2728  3582 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 43 ms
+12-27 19:54:58.243  2728  3582 I JarvisPerson: 0 a second, 1262 ms each, 179x224, Calm
+12-27 19:54:59.023  3787  3787 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 19:54:59.028  3787  3787 I AndroidRuntime: Using default boot image
+12-27 19:54:59.028  3787  3787 I AndroidRuntime: Leaving lock profiling enabled
+12-27 19:54:59.198  3787  3787 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 19:55:00.313  3787  3787 D AndroidRuntime: Shutting down VM
+12-27 19:55:03.757  2728  3582 I JarvisPerson: 0 a second, 64 ms each, 179x224, Calm
+12-27 19:55:04.281  2728  2728 I JarvisWall: door opened
+12-27 19:55:09.131  2728  3582 I JarvisPerson: 1 a second, 151 ms each, 179x224, Calm
+12-27 19:55:14.041  2728  3582 I JarvisPerson: 2 a second, 39 ms each, 179x224, Calm
+12-27 19:55:15.783  2728  2728 I JarvisWall: picked up
+12-27 19:55:18.945  4393  4393 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 19:55:18.980  4393  4393 I AndroidRuntime: Using default boot image
+12-27 19:55:18.980  4393  4393 I AndroidRuntime: Leaving lock profiling enabled
+12-27 19:55:19.105  2728  3582 I JarvisPerson: 5 a second, 44 ms each, 179x224, Calm
+12-27 19:55:19.209  4393  4393 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 19:55:20.505  4393  4393 D AndroidRuntime: Shutting down VM
+12-27 19:55:21.406  2728  2728 I JarvisWall: put down at 0.75, 0.63
+--------- beginning of main
+12-27 19:55:24.251  2728  3582 I JarvisPerson: 6 a second, 36 ms each, 179x224, Calm
+12-27 19:55:25.145  2728  2728 I JarvisWall: standing over other apps
+12-27 19:55:25.859  2728  4489 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 370 ms
+12-27 19:55:31.590  2728  4489 I JarvisPerson: 0 a second, 1300 ms each, 179x224, Calm
+12-27 19:55:37.051  2728  4489 I JarvisPerson: 0 a second, 41 ms each, 179x224, Calm
+12-27 19:55:42.215  2728  4489 I JarvisPerson: 1 a second, 25 ms each, 179x224, Calm
+12-27 19:55:47.351  2728  4489 I JarvisPerson: 6 a second, 38 ms each, 207x259, Speaking, speaking
+12-27 19:55:52.433  2728  4489 I JarvisPerson: 6 a second, 29 ms each, 207x259, Calm
+12-27 19:55:57.495  2728  4489 I JarvisPerson: 7 a second, 35 ms each, 207x259, Speaking, speaking
+--------- beginning of main
+12-27 19:56:02.599  2728  4489 I JarvisPerson: 6 a second, 35 ms each, 207x259, Speaking, speaking
+12-27 19:56:07.615  2728  4489 I JarvisPerson: 9 a second, 24 ms each, 207x259, Speaking, speaking
+12-27 19:56:12.618  2728  4489 I JarvisPerson: 9 a second, 25 ms each, 207x259, Speaking
+12-27 19:56:17.635  2728  4489 I JarvisPerson: 9 a second, 25 ms each, 207x259, Speaking, speaking
+12-27 19:56:22.727  2728  4489 I JarvisPerson: 9 a second, 25 ms each, 207x259, Speaking, speaking
+12-27 19:56:27.767  2728  4489 I JarvisPerson: 9 a second, 25 ms each, 207x259, Calm
+12-27 19:56:32.808  2728  4489 I JarvisPerson: 10 a second, 24 ms each, 207x259, Speaking
+12-27 19:56:37.869  2728  4489 I JarvisPerson: 10 a second, 24 ms each, 207x259, Speaking, speaking
+12-27 19:56:42.913  2728  4489 I JarvisPerson: 9 a second, 25 ms each, 207x259, Calm
+12-27 19:56:46.502  2728  2728 I JarvisWall: picked up
+12-27 19:56:48.157  2728  4489 I JarvisPerson: 8 a second, 30 ms each, 207x259, Calm
+12-27 19:56:50.878  2728  2728 I JarvisWall: put down at 0.24, 0.62
+12-27 19:56:53.327  2728  4489 I JarvisPerson: 5 a second, 53 ms each, 207x259, Speaking, speaking
+12-27 19:56:58.328  2728  4489 I JarvisPerson: 5 a second, 35 ms each, 207x259, Speaking, speaking
+12-27 19:57:03.057  2728  2728 I JarvisWall: gone from over other apps
+12-27 19:57:03.153  2728  3582 I JarvisPerson: 0 a second, 56 ms each, 179x224, Calm
+12-27 19:57:08.261  2728  3582 I JarvisPerson: 4 a second, 58 ms each, 207x259, Calm
+12-27 19:57:13.223  2728  3582 I JarvisPerson: 7 a second, 32 ms each, 207x259, Calm
+12-27 19:57:18.355  2728  3582 I JarvisPerson: 7 a second, 31 ms each, 207x259, Calm
+12-27 19:57:23.476  2728  3582 I JarvisPerson: 7 a second, 34 ms each, 207x259, Calm
+12-27 19:57:28.488  2728  3582 I JarvisPerson: 7 a second, 29 ms each, 207x259, Calm
+12-27 19:57:33.518  2728  3582 I JarvisPerson: 8 a second, 29 ms each, 207x259, Calm
+12-27 19:57:38.602  2728  3582 I JarvisPerson: 8 a second, 29 ms each, 207x259, Calm
+12-27 19:57:43.719  2728  3582 I JarvisPerson: 7 a second, 32 ms each, 207x259, Calm
+--------- beginning of main
+12-27 19:58:03.424   320   320 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-27 19:58:03.427   320   320 I AndroidRuntime: Using default boot image
+12-27 19:58:03.427   320   320 I AndroidRuntime: Leaving lock profiling enabled
+12-27 19:58:08.777   722   722 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-27 19:58:21.615  2206  2206 I JarvisWall: the TV was started: on true, over true, paired true, allowed yes, trouble ''
+12-27 19:58:21.661  2206  2206 I JarvisWall: waiting on 47370, paired
+12-27 19:58:21.682  2206  2206 I JarvisWall: standing over other apps
+12-27 19:58:22.592  2206  2409 I JarvisWall: announced
+12-27 19:58:23.303  2206  2206 I JarvisWall: voice ready
+12-27 19:58:26.792  2206  2666 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 88 ms
