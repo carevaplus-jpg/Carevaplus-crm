@@ -1,0 +1,159 @@
+== job_words 1
+--------- beginning of main
+         1798406259.431  9400  9400 I JarvisLive: start: open the Display settings
+         1798406259.492  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406261.986  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406267.679  9400  9400 I JarvisLive: end: Finished: Done, sir.
+         1798406267.680  9400  9400 I JarvisLive: looked 2 times in 3433 ms, acted for 4200 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798406267.729  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_words 2
+--------- beginning of main
+         1798406272.295  9400  9400 I JarvisLive: start: open the Display settings
+         1798406272.471  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406273.427  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406276.851  9400  9400 I JarvisLive: end: Finished: Done, sir.
+         1798406276.851  9400  9400 I JarvisLive: looked 2 times in 763 ms, acted for 2858 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798406277.050  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_words 3
+--------- beginning of main
+         1798406281.020  9400  9400 I JarvisLive: start: open the Display settings
+         1798406281.360  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406282.364  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406285.448  9400  9400 I JarvisLive: end: Finished: Done, sir.
+         1798406285.448  9400  9400 I JarvisLive: looked 2 times in 641 ms, acted for 2654 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798406285.624  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_words 4
+--------- beginning of main
+         1798406289.261  9400  9400 I JarvisLive: start: open the Display settings
+         1798406289.484  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406290.456  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406294.003  9400  9400 I JarvisLive: end: Finished: Done, sir.
+         1798406294.003  9400  9400 I JarvisLive: looked 2 times in 621 ms, acted for 3100 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798406294.297  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_thought 1
+--------- beginning of main
+         1798406298.254  9400  9400 I JarvisLive: start: open the Display settings
+         1798406298.396  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406299.416  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406303.825  9400  9400 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+         1798406303.826  9400  9400 I JarvisLive: looked 2 times in 653 ms, acted for 3167 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798406303.868  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_thought 2
+--------- beginning of main
+         1798406308.039  9400  9400 I JarvisLive: start: open the Display settings
+         1798406308.284  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406309.063  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406314.259  9400  9400 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+         1798406314.259  9400  9400 I JarvisLive: looked 2 times in 629 ms, acted for 3840 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798406314.433  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_thought 3
+--------- beginning of main
+         1798406318.845  9400  9400 I JarvisLive: start: open the Display settings
+         1798406319.030  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406319.781  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406323.941  9400  9400 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+         1798406323.941  9400  9400 I JarvisLive: looked 2 times in 692 ms, acted for 2533 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798406324.123  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_thought 4
+--------- beginning of main
+         1798406328.022  9400  9400 I JarvisLive: start: open the Display settings
+         1798406328.275  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406329.000  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406333.421  9400  9400 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+         1798406333.421  9400  9400 I JarvisLive: looked 2 times in 760 ms, acted for 2683 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798406333.631  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_planned 1
+--------- beginning of main
+         1798406337.512  9400  9400 I JarvisLive: start: open the Screen timeout page in the Display settings
+         1798406337.637  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406338.466  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406342.886  9400  9400 I JarvisLive: step 1: tap "Screen timeout"
+         1798406343.552  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 155 ms ago
+         1798406344.525  9400  9400 I JarvisLive: step 2: checking the result
+         1798406345.435  9400  9400 I JarvisLive: end: Finished: Done, sir. The screen timeout page is open, sir.
+         1798406345.436  9400  9400 I JarvisLive: looked 4 times in 1493 ms, acted for 3493 ms, 1 steps ahead, 0 by the words, 1 begun early, 0 shown, between steps 2136
+== job_planned 2
+--------- beginning of main
+         1798406349.426  9400  9400 I JarvisLive: start: open the Screen timeout page in the Display settings
+         1798406349.621  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406350.093  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406354.669  9400  9400 I JarvisLive: step 1: tap "Screen timeout"
+         1798406355.422  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 260 ms ago
+         1798406356.458  9400  9400 I JarvisLive: step 2: checking the result
+         1798406357.358  9400  9400 I JarvisLive: end: Finished: Done, sir. The screen timeout page is open, sir.
+         1798406357.358  9400  9400 I JarvisLive: looked 5 times in 952 ms, acted for 3269 ms, 1 steps ahead, 0 by the words, 1 begun early, 0 shown, between steps 2162
+         1798406357.492  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_planned 3
+--------- beginning of main
+         1798406361.741  9400  9400 I JarvisLive: start: open the Screen timeout page in the Display settings
+         1798406362.108  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406363.521  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406367.296  9400  9400 I JarvisLive: step 1: tap "Screen timeout"
+         1798406367.842  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 106 ms ago
+         1798406369.039  9400  9400 I JarvisLive: step 2: checking the result
+         1798406369.945  9400  9400 I JarvisLive: end: Finished: Done, sir. The screen timeout page is open, sir.
+         1798406369.945  9400  9400 I JarvisLive: looked 5 times in 784 ms, acted for 3325 ms, 1 steps ahead, 0 by the words, 1 begun early, 0 shown, between steps 2193
+         1798406370.005  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_planned 4
+--------- beginning of main
+         1798406374.077  9400  9400 I JarvisLive: start: open the Screen timeout page in the Display settings
+         1798406374.241  9400  9400 I JarvisLive: step 1: open Display settings
+         1798406374.938  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406379.088  9400  9400 I JarvisLive: step 1: tap "Screen timeout"
+         1798406379.746  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 161 ms ago
+         1798406380.878  9400  9400 I JarvisLive: step 2: checking the result
+         1798406381.761  9400  9400 I JarvisLive: end: Finished: Done, sir. The screen timeout page is open, sir.
+         1798406381.761  9400  9400 I JarvisLive: looked 5 times in 1046 ms, acted for 3215 ms, 1 steps ahead, 0 by the words, 1 begun early, 0 shown, between steps 2030
+         1798406381.810  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_steps 1
+--------- beginning of main
+         1798406386.014  9400  9400 I JarvisLive: start: open Settings, tap Display, then tap Screen timeout
+         1798406386.250  9400  9400 I JarvisLive: step 1: open Settings
+         1798406386.894  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406390.920  9400  9400 I JarvisLive: step 1: scroll down
+         1798406392.057  9400  9400 I JarvisLive: step 2: tap "Display"
+         1798406392.294  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406393.934  9400  9400 I JarvisLive: step 3: tap "Screen timeout"
+         1798406394.518  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 304 ms ago
+         1798406395.407  9400  9400 I JarvisLive: end: Finished: Done, sir.
+         1798406395.407  9400  9400 I JarvisLive: looked 10 times in 3410 ms, acted for 2929 ms, 0 steps ahead, 3 by the words, 0 begun early, 0 shown, between steps 2189 1118 1645
+         1798406395.436  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_steps 2
+--------- beginning of main
+         1798406399.308  9400  9400 I JarvisLive: start: open Settings, tap Display, then tap Screen timeout
+         1798406399.676  9400  9400 I JarvisLive: step 1: open Settings
+         1798406400.590  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406403.980  9400  9400 I JarvisLive: step 1: scroll down
+         1798406405.121  9400  9400 I JarvisLive: step 2: tap "Display"
+         1798406405.395  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406406.720  9400  9400 I JarvisLive: step 3: tap "Screen timeout"
+         1798406407.028  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406408.213  9400  9400 I JarvisLive: end: Finished: Done, sir.
+         1798406408.213  9400  9400 I JarvisLive: looked 9 times in 3160 ms, acted for 2846 ms, 0 steps ahead, 3 by the words, 0 begun early, 0 shown, between steps 2094 1083 1327
+         1798406408.265  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_steps 3
+--------- beginning of main
+         1798406412.322  9400  9400 I JarvisLive: start: open Settings, tap Display, then tap Screen timeout
+         1798406412.587  9400  9400 I JarvisLive: step 1: open Settings
+         1798406413.324  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406417.121  9400  9400 I JarvisLive: step 1: scroll down
+         1798406418.123  9400  9400 I JarvisLive: step 2: tap "Display"
+         1798406418.335  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406419.476  9400  9400 I JarvisLive: step 3: tap "Screen timeout"
+         1798406419.718  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406421.216  9400  9400 I JarvisLive: end: Finished: Done, sir.
+         1798406421.216  9400  9400 I JarvisLive: looked 10 times in 2329 ms, acted for 2912 ms, 0 steps ahead, 3 by the words, 0 begun early, 0 shown, between steps 2102 972 1144
+         1798406421.252  9400  9400 I JarvisLive: panel: Close at 475 167
+== job_steps 4
+--------- beginning of main
+         1798406425.562  9400  9400 I JarvisLive: start: open Settings, tap Display, then tap Screen timeout
+         1798406425.733  9400  9400 I JarvisLive: step 1: open Settings
+         1798406426.446  9400  9400 I JarvisLive: panel: Aa at 395 167
+         1798406430.205  9400  9400 I JarvisLive: step 1: scroll down
+         1798406431.458  9400  9400 I JarvisLive: step 2: tap "Display"
+         1798406431.962  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 67 ms ago
+         1798406433.002  9400  9400 I JarvisLive: step 3: tap "Screen timeout"
+         1798406433.375  9400  9400 I JarvisLive: touch: mine, flags 0, tool 0, 128 ms ago
+         1798406434.424  9400  9400 I JarvisLive: end: Finished: Done, sir.
+         1798406434.424  9400  9400 I JarvisLive: looked 9 times in 3365 ms, acted for 3496 ms, 0 steps ahead, 3 by the words, 0 begun early, 0 shown, between steps 1638 1112 1241
+         1798406434.600  9400  9400 I JarvisLive: panel: Close at 475 167

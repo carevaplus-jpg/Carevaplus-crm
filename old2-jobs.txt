@@ -1,0 +1,265 @@
+== job_words 1
+--------- beginning of main
+         1798406466.613 12046 12046 I JarvisLive: start: open the Display settings
+         1798406466.637 12046 12046 I JarvisLive: step 1: open Settings
+         1798406468.193 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406474.040 12046 12046 I JarvisLive: look: 4267 ms, 27 things
+         1798406474.050 12046 12046 I JarvisLive: step 1: scroll down
+         1798406474.801 12046 12046 I JarvisLive: look: 143 ms, 31 things
+         1798406474.806 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406475.071 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406476.226 12046 12046 I JarvisLive: look: 72 ms, 28 things
+         1798406476.274 12046 12046 I JarvisLive: end: Finished: Done, sir.
+         1798406476.274 12046 12046 I JarvisLive: looked 3 times in 4482 ms, acted for 5039 ms, 0 steps ahead, 2 by the words, between steps 4329 150
+         1798406476.346 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_words 2
+--------- beginning of main
+         1798406480.230 12046 12046 I JarvisLive: start: open the Display settings
+         1798406480.371 12046 12046 I JarvisLive: step 1: open Settings
+         1798406481.184 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406484.167 12046 12046 I JarvisLive: look: 1387 ms, 27 things
+         1798406484.200 12046 12046 I JarvisLive: step 1: scroll down
+         1798406485.612 12046 12046 I JarvisLive: look: 431 ms, 31 things
+         1798406485.621 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406485.915 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 34 ms ago
+         1798406486.886 12046 12046 I JarvisLive: look: 365 ms, 28 things
+         1798406486.886 12046 12046 I JarvisLive: end: Finished: Done, sir.
+         1798406486.887 12046 12046 I JarvisLive: looked 3 times in 2183 ms, acted for 4288 ms, 0 steps ahead, 2 by the words, between steps 1421 440
+         1798406486.947 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_words 3
+--------- beginning of main
+         1798406490.957 12046 12046 I JarvisLive: start: open the Display settings
+         1798406491.216 12046 12046 I JarvisLive: step 1: open Settings
+         1798406491.910 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406495.109 12046 12046 I JarvisLive: look: 654 ms, 27 things
+         1798406495.119 12046 12046 I JarvisLive: step 1: scroll down
+         1798406496.345 12046 12046 I JarvisLive: look: 581 ms, 31 things
+         1798406496.353 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406496.999 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 161 ms ago
+         1798406497.770 12046 12046 I JarvisLive: look: 435 ms, 28 things
+         1798406497.771 12046 12046 I JarvisLive: end: Finished: Done, sir.
+         1798406497.771 12046 12046 I JarvisLive: looked 3 times in 1670 ms, acted for 4862 ms, 0 steps ahead, 2 by the words, between steps 667 590
+         1798406497.895 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_words 4
+--------- beginning of main
+         1798406502.071 12046 12046 I JarvisLive: start: open the Display settings
+         1798406502.234 12046 12046 I JarvisLive: step 1: open Settings
+         1798406502.954 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406505.876 12046 12046 I JarvisLive: look: 1130 ms, 27 things
+         1798406505.883 12046 12046 I JarvisLive: step 1: scroll down
+         1798406507.501 12046 12046 I JarvisLive: look: 470 ms, 31 things
+         1798406507.509 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406508.050 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 103 ms ago
+         1798406508.848 12046 12046 I JarvisLive: look: 477 ms, 28 things
+         1798406508.849 12046 12046 I JarvisLive: end: Finished: Done, sir.
+         1798406508.849 12046 12046 I JarvisLive: looked 3 times in 2077 ms, acted for 4522 ms, 0 steps ahead, 2 by the words, between steps 1137 478
+         1798406508.985 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_thought 1
+--------- beginning of main
+         1798406513.015 12046 12046 I JarvisLive: start: open the Display settings
+         1798406513.131 12046 12046 I JarvisLive: step 1: open Settings
+         1798406513.748 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406516.671 12046 12046 I JarvisLive: look: 1274 ms, 27 things
+         1798406517.577 12046 12046 I JarvisLive: step 1: scroll down
+         1798406518.410 12046 12046 I JarvisLive: look: 46 ms, 31 things
+         1798406519.197 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406519.577 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 38 ms ago
+         1798406520.300 12046 12046 I JarvisLive: look: 203 ms, 28 things
+         1798406521.272 12046 12046 I JarvisLive: step 3: checking the result
+         1798406521.285 12046 12046 I JarvisLive: look: 13 ms, 28 things
+         1798406522.155 12046 12046 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+         1798406522.155 12046 12046 I JarvisLive: looked 4 times in 1536 ms, acted for 3953 ms, 0 steps ahead, 0 by the words, between steps 2180 833
+         1798406522.250 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_thought 2
+--------- beginning of main
+         1798406526.337 12046 12046 I JarvisLive: start: open the Display settings
+         1798406526.518 12046 12046 I JarvisLive: step 1: open Settings
+         1798406527.370 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406530.635 12046 12046 I JarvisLive: look: 1019 ms, 27 things
+         1798406531.642 12046 12046 I JarvisLive: step 1: scroll down
+         1798406532.668 12046 12046 I JarvisLive: look: 65 ms, 31 things
+         1798406533.463 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406533.704 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406534.580 12046 12046 I JarvisLive: look: 339 ms, 28 things
+         1798406535.505 12046 12046 I JarvisLive: step 3: checking the result
+         1798406535.861 12046 12046 I JarvisLive: look: 356 ms, 28 things
+         1798406536.738 12046 12046 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+         1798406536.738 12046 12046 I JarvisLive: looked 4 times in 1779 ms, acted for 4836 ms, 0 steps ahead, 0 by the words, between steps 2026 860
+         1798406536.788 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_thought 3
+--------- beginning of main
+         1798406540.558 12046 12046 I JarvisLive: start: open the Display settings
+         1798406540.789 12046 12046 I JarvisLive: step 1: open Settings
+         1798406541.404 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406545.259 12046 12046 I JarvisLive: look: 820 ms, 27 things
+         1798406546.138 12046 12046 I JarvisLive: step 1: scroll down
+         1798406546.901 12046 12046 I JarvisLive: look: 235 ms, 31 things
+         1798406547.703 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406548.057 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 1 ms ago
+         1798406549.389 12046 12046 I JarvisLive: look: 31 ms, 28 things
+         1798406550.310 12046 12046 I JarvisLive: step 3: checking the result
+         1798406551.189 12046 12046 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+         1798406551.189 12046 12046 I JarvisLive: looked 3 times in 1086 ms, acted for 5829 ms, 0 steps ahead, 0 by the words, between steps 1700 1038
+         1798406551.254 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_thought 4
+--------- beginning of main
+         1798406554.979 12046 12046 I JarvisLive: start: open the Display settings
+         1798406555.516 12046 12046 I JarvisLive: step 1: open Settings
+         1798406555.749 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406559.062 12046 12046 I JarvisLive: look: 1152 ms, 27 things
+         1798406559.860 12046 12046 I JarvisLive: step 1: scroll down
+         1798406560.723 12046 12046 I JarvisLive: look: 57 ms, 31 things
+         1798406561.521 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406561.798 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406562.591 12046 12046 I JarvisLive: look: 214 ms, 28 things
+         1798406563.530 12046 12046 I JarvisLive: step 3: checking the result
+         1798406563.550 12046 12046 I JarvisLive: look: 20 ms, 28 things
+         1798406564.426 12046 12046 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+         1798406564.426 12046 12046 I JarvisLive: looked 4 times in 1443 ms, acted for 4055 ms, 0 steps ahead, 0 by the words, between steps 1950 856
+         1798406564.514 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_planned 1
+--------- beginning of main
+         1798406568.571 12046 12046 I JarvisLive: start: open the Screen timeout page in the Display settings
+         1798406569.337 12046 12046 I JarvisLive: look: 607 ms, 16 things
+         1798406569.339 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406570.234 12046 12046 I JarvisLive: step 1: open Settings
+         1798406573.733 12046 12046 I JarvisLive: look: 1216 ms, 27 things
+         1798406574.522 12046 12046 I JarvisLive: step 2: scroll down
+         1798406575.389 12046 12046 I JarvisLive: look: 573 ms, 31 things
+         1798406576.583 12046 12046 I JarvisLive: step 3: tap "Display"
+         1798406576.840 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406578.092 12046 12046 I JarvisLive: look: 26 ms, 28 things
+         1798406578.093 12046 12046 I JarvisLive: step 4: tap "Screen timeout"
+         1798406578.462 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 68 ms ago
+         1798406579.298 12046 12046 I JarvisLive: look: 445 ms, 24 things
+         1798406579.299 12046 12046 I JarvisLive: step 5: checking the result
+         1798406579.493 12046 12046 I JarvisLive: look: 194 ms, 24 things
+         1798406580.410 12046 12046 I JarvisLive: end: Finished: Done, sir. The screen timeout page is open, sir.
+         1798406580.410 12046 12046 I JarvisLive: looked 6 times in 3061 ms, acted for 4818 ms, 2 steps ahead, 0 by the words, between steps 2006 1767 27
+         1798406580.485 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_planned 2
+--------- beginning of main
+         1798406584.212 12046 12046 I JarvisLive: start: open the Screen timeout page in the Display settings
+         1798406585.001 12046 12046 I JarvisLive: look: 455 ms, 16 things
+         1798406585.209 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406586.047 12046 12046 I JarvisLive: step 1: open Settings
+         1798406588.738 12046 12046 I JarvisLive: look: 1179 ms, 27 things
+         1798406589.588 12046 12046 I JarvisLive: step 2: scroll down
+         1798406590.429 12046 12046 I JarvisLive: look: 420 ms, 31 things
+         1798406591.584 12046 12046 I JarvisLive: step 3: tap "Display"
+         1798406592.068 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 189 ms ago
+         1798406592.839 12046 12046 I JarvisLive: look: 49 ms, 28 things
+         1798406592.839 12046 12046 I JarvisLive: step 4: tap "Screen timeout"
+         1798406593.250 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406594.616 12046 12046 I JarvisLive: look: 362 ms, 24 things
+         1798406594.617 12046 12046 I JarvisLive: step 5: checking the result
+         1798406594.621 12046 12046 I JarvisLive: look: 4 ms, 24 things
+         1798406595.501 12046 12046 I JarvisLive: end: Finished: Done, sir. The screen timeout page is open, sir.
+         1798406595.501 12046 12046 I JarvisLive: looked 6 times in 2469 ms, acted for 4499 ms, 2 steps ahead, 0 by the words, between steps 2029 1575 103
+         1798406595.585 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_planned 3
+--------- beginning of main
+         1798406599.622 12046 12046 I JarvisLive: start: open the Screen timeout page in the Display settings
+         1798406600.245 12046 12046 I JarvisLive: look: 410 ms, 16 things
+         1798406600.246 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406601.208 12046 12046 I JarvisLive: step 1: open Settings
+         1798406604.411 12046 12046 I JarvisLive: look: 1114 ms, 27 things
+         1798406605.374 12046 12046 I JarvisLive: step 2: scroll down
+         1798406606.209 12046 12046 I JarvisLive: look: 508 ms, 31 things
+         1798406607.366 12046 12046 I JarvisLive: step 3: tap "Display"
+         1798406607.590 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406608.492 12046 12046 I JarvisLive: look: 254 ms, 28 things
+         1798406608.493 12046 12046 I JarvisLive: step 4: tap "Screen timeout"
+         1798406608.992 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406610.360 12046 12046 I JarvisLive: look: 614 ms, 24 things
+         1798406610.360 12046 12046 I JarvisLive: step 5: checking the result
+         1798406610.405 12046 12046 I JarvisLive: look: 45 ms, 24 things
+         1798406611.358 12046 12046 I JarvisLive: end: Finished: Done, sir. The screen timeout page is open, sir.
+         1798406611.358 12046 12046 I JarvisLive: looked 6 times in 2945 ms, acted for 4540 ms, 2 steps ahead, 0 by the words, between steps 2077 1665 255
+         1798406611.397 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_planned 4
+--------- beginning of main
+         1798406615.521 12046 12046 I JarvisLive: start: open the Screen timeout page in the Display settings
+         1798406616.118 12046 12046 I JarvisLive: look: 429 ms, 16 things
+         1798406616.119 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406617.267 12046 12046 I JarvisLive: step 1: open Settings
+         1798406620.604 12046 12046 I JarvisLive: look: 1106 ms, 27 things
+         1798406621.420 12046 12046 I JarvisLive: step 2: scroll down
+         1798406622.178 12046 12046 I JarvisLive: look: 84 ms, 31 things
+         1798406623.337 12046 12046 I JarvisLive: step 3: tap "Display"
+         1798406623.810 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 111 ms ago
+         1798406624.888 12046 12046 I JarvisLive: look: 239 ms, 28 things
+         1798406624.888 12046 12046 I JarvisLive: step 4: tap "Screen timeout"
+         1798406625.380 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 18 ms ago
+         1798406625.966 12046 12046 I JarvisLive: look: 325 ms, 24 things
+         1798406625.966 12046 12046 I JarvisLive: step 5: checking the result
+         1798406626.051 12046 12046 I JarvisLive: look: 85 ms, 24 things
+         1798406626.985 12046 12046 I JarvisLive: end: Finished: Done, sir. The screen timeout page is open, sir.
+         1798406626.985 12046 12046 I JarvisLive: looked 6 times in 2268 ms, acted for 4968 ms, 2 steps ahead, 0 by the words, between steps 1924 1243 239
+== job_steps 1
+--------- beginning of main
+         1798406630.824 12046 12046 I JarvisLive: start: open Settings, tap Display, then tap Screen timeout
+         1798406631.083 12046 12046 I JarvisLive: step 1: open Settings
+         1798406631.499 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406634.726 12046 12046 I JarvisLive: look: 1311 ms, 27 things
+         1798406634.741 12046 12046 I JarvisLive: step 1: scroll down
+         1798406636.280 12046 12046 I JarvisLive: look: 624 ms, 31 things
+         1798406636.293 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406636.604 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 56 ms ago
+         1798406637.351 12046 12046 I JarvisLive: look: 480 ms, 28 things
+         1798406637.359 12046 12046 I JarvisLive: step 3: tap "Screen timeout"
+         1798406637.854 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 44 ms ago
+         1798406639.031 12046 12046 I JarvisLive: look: 757 ms, 24 things
+         1798406639.031 12046 12046 I JarvisLive: end: Finished: Done, sir.
+         1798406639.032 12046 12046 I JarvisLive: looked 4 times in 3172 ms, acted for 4731 ms, 0 steps ahead, 3 by the words, between steps 1326 640 492
+         1798406639.154 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_steps 2
+--------- beginning of main
+         1798406642.851 12046 12046 I JarvisLive: start: open Settings, tap Display, then tap Screen timeout
+         1798406643.064 12046 12046 I JarvisLive: step 1: open Settings
+         1798406644.026 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406647.204 12046 12046 I JarvisLive: look: 982 ms, 27 things
+         1798406647.211 12046 12046 I JarvisLive: step 1: scroll down
+         1798406647.987 12046 12046 I JarvisLive: look: 93 ms, 31 things
+         1798406647.992 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406648.277 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406649.112 12046 12046 I JarvisLive: look: 470 ms, 28 things
+         1798406649.118 12046 12046 I JarvisLive: step 3: tap "Screen timeout"
+         1798406649.482 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406650.255 12046 12046 I JarvisLive: look: 249 ms, 24 things
+         1798406650.256 12046 12046 I JarvisLive: end: Finished: Done, sir.
+         1798406650.256 12046 12046 I JarvisLive: looked 4 times in 1794 ms, acted for 5378 ms, 0 steps ahead, 3 by the words, between steps 989 98 477
+         1798406650.429 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_steps 3
+--------- beginning of main
+         1798406654.262 12046 12046 I JarvisLive: start: open Settings, tap Display, then tap Screen timeout
+         1798406654.466 12046 12046 I JarvisLive: step 1: open Settings
+         1798406655.166 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406657.732 12046 12046 I JarvisLive: look: 705 ms, 27 things
+         1798406657.741 12046 12046 I JarvisLive: step 1: scroll down
+         1798406658.840 12046 12046 I JarvisLive: look: 250 ms, 31 things
+         1798406658.853 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406659.072 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406660.277 12046 12046 I JarvisLive: look: 128 ms, 28 things
+         1798406660.282 12046 12046 I JarvisLive: step 3: tap "Screen timeout"
+         1798406660.618 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 76 ms ago
+         1798406661.551 12046 12046 I JarvisLive: look: 10 ms, 24 things
+         1798406661.552 12046 12046 I JarvisLive: end: Finished: Done, sir.
+         1798406661.552 12046 12046 I JarvisLive: looked 4 times in 1093 ms, acted for 5961 ms, 0 steps ahead, 3 by the words, between steps 716 265 133
+         1798406661.624 12046 12046 I JarvisLive: panel: Close at 475 167
+== job_steps 4
+--------- beginning of main
+         1798406665.500 12046 12046 I JarvisLive: start: open Settings, tap Display, then tap Screen timeout
+         1798406665.720 12046 12046 I JarvisLive: step 1: open Settings
+         1798406666.729 12046 12046 I JarvisLive: panel: Aa at 395 167
+         1798406669.666 12046 12046 I JarvisLive: look: 984 ms, 27 things
+         1798406669.678 12046 12046 I JarvisLive: step 1: scroll down
+         1798406671.297 12046 12046 I JarvisLive: look: 521 ms, 31 things
+         1798406671.307 12046 12046 I JarvisLive: step 2: tap "Display"
+         1798406671.571 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 0 ms ago
+         1798406672.631 12046 12046 I JarvisLive: look: 442 ms, 28 things
+         1798406672.637 12046 12046 I JarvisLive: step 3: tap "Screen timeout"
+         1798406673.099 12046 12046 I JarvisLive: touch: mine, flags 0, tool 0, 13 ms ago
+         1798406673.687 12046 12046 I JarvisLive: look: 409 ms, 24 things
+         1798406673.687 12046 12046 I JarvisLive: end: Finished: Done, sir.
+         1798406673.687 12046 12046 I JarvisLive: looked 4 times in 2356 ms, acted for 5581 ms, 0 steps ahead, 3 by the words, between steps 996 533 448
