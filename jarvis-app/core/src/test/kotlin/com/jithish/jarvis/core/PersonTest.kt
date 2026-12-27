@@ -81,6 +81,14 @@ class PersonTest {
         a.wear(Looks.bright); a.frame(t); assertEquals("bright", a.rig.look.id)
     }
 
+    @Test fun itsPictureRestsUntilSomethingHappens() {
+        val a = Actor(Looks.future); var t = 1_000L; while (t < 40_000) { a.frame(t); t += 62 }
+        assertFalse(a.stirs(t)); a.on { rig.eyesOn = null; rig.night = false; rig.music = false }; assertFalse(a.stirs(t), "small news doesn't wake it")
+        a.lips.put(t + 500, Lips.of(tone(1_000, 750.0 to 1.0), rate), "Great news!"); assertFalse(a.stirs(t)); assertTrue(a.stirs(t + 600), "its voice does"); assertFalse(a.stirs(t + 9_000))
+        a.now(Doing.Listening); assertTrue(a.stirs(t + 9_000)); a.now(Doing.Calm); a.frame(t + 9_050); a.on { rig.play("wave", 1.8f) }; assertTrue(a.stirs(t + 9_100))
+        val r = Rig(Looks.future); repeat(400) { r.step(1f / 30) }; r.blink(); var shut = 1f; repeat(12) { r.step(0.04f); shut = minOf(shut, r.face[0]) }; assertTrue(shut < 0.4f, "it blinks when asked: $shut"); repeat(20) { r.step(0.04f) }; assertTrue(r.settled)
+    }
+
     @Test fun placesFitEveryScreen() {
         val phone = 1080f / 2412; for (s in listOf(Spot(-3f, 9f, 5f), Spot(0f, 0f, 0.1f), Spot(1f, 1f, 0.5f))) { val k = s.kept(phone); val b = k.box(1080, 2412); assertTrue(k.size in Spot.LEAST..Spot.MOST); assertTrue(b[0] + b[2] > b[2] * 0.6 && b[0] < 1080 - b[2] * 0.6, "can be caught again: ${b.toList()}"); assertTrue(b[1] > -b[3] * 0.2 && b[1] < 2412 - b[3] * 0.6) }
         val c = Spot(size = 0.5f).at(0f, 0f, 16f / 9).box(1920, 1080); assertTrue(c[0] in -60..60 && c[1] in -40..40, "top left: ${c.toList()}"); val d = Spot(size = 0.5f).at(1f, 1f, phone).box(1080, 2412); assertTrue(d[0] + d[2] in 1000..1140 && d[1] + d[3] in 2300..2470, "bottom right: ${d.toList()}")

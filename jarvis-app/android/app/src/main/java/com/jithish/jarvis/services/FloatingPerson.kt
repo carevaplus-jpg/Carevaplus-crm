@@ -42,7 +42,7 @@ object FloatingPerson {
         val app = context.applicationContext; val m = app.getSystemService(WindowManager::class.java); wm = m; val dp = app.resources.displayMetrics.density
         val p = WindowManager.LayoutParams(10, 10, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, FLAGS, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START; title = "JARVIS character"
             if (android.os.Build.VERSION.SDK_INT >= 28) layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
-        val v = PersonaView(app, who) { why -> acts.trouble(why) }; v.contentDescription = "JARVIS. Tap to talk, drag to move."
+        val v = PersonaView(app, who, rests = true) { why -> acts.trouble(why) }; v.contentDescription = "JARVIS. Tap to talk, drag to move."
         var carrying = false; var sizing = false; var downX = 0f; var downY = 0f; var fromX = 0; var fromY = 0; var lastX = 0f; var lastY = 0f; var lastT = 0L; var over = false
         fun settle() { val (w, h) = screen(app); spot = Spot((p.x + p.width / 2f) / w, (p.y + p.height / 2f) / h, spot.size).kept(w.toFloat() / h); slideTo(app, spot); acts.moved(spot) }
         val taps = GestureDetector(app, object : GestureDetector.SimpleOnGestureListener() {

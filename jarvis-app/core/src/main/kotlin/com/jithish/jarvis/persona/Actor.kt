@@ -22,6 +22,9 @@ class Actor(look: Look, val lips: LipTrack = LipTrack()) {
     /** A sentence as it begins to be heard. */
     private fun says(text: String) { val f = Heart.of(text, true); val g = Heart.gesture(text); val long = (0.9f + text.length * 0.062f).coerceIn(1.6f, 6f); if (f != Feeling.Calm) rig.feel(f, long); if (g.isNotEmpty()) rig.play(g, 1.7f) }
 
+    /** While its picture rests: whether something has happened that it should move for. */
+    @Synchronized fun stirs(now: Long): Boolean { while (true) (told.poll() ?: break)(this); return rig.lively || doing != Doing.Calm || rig.eyesOn != null || lips.at(now) != null }
+
     /** Moves everything on to [now] (thousandths of a second). True while it should be drawn often. */
     @Synchronized fun frame(now: Long): Boolean {
         while (true) (told.poll() ?: break)(this)

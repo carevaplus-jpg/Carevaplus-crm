@@ -57,7 +57,7 @@ class OverWindow(private val app: Context, private val room: WallRoom) {
         if (view != null) { place(at, 500); return }
         val door = OverDoor.now; val by: Context = if (Settings.canDrawOverlays(app)) app else door ?: return; val m = by.getSystemService(WindowManager::class.java); val (w, h) = screen(m); val b = at.kept(w.toFloat() / h).box(w, h)
         val p = WindowManager.LayoutParams(b[2], b[3], b[0], b[1], if (by === app) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY else WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, FLAGS, PixelFormat.TRANSLUCENT).apply { gravity = Gravity.TOP or Gravity.START; title = "JARVIS character" }
-        val v = PersonaView(app, room.actor, slow = true) { why -> room.failed(why) }; v.isFocusable = true; v.isFocusableInTouchMode = true; v.contentDescription = "JARVIS's character"
+        val v = PersonaView(app, room.actor, slow = true, rests = true) { why -> room.failed(why) }; v.isFocusable = true; v.isFocusableInTouchMode = true; v.contentDescription = "JARVIS's character"
         v.setOnKeyListener { _, _, e -> walker.key(e) }
         runCatching { m.addView(v, p); view = v; lp = p; wm = m; room.actor.on { rig.play("wave", 1.8f) }; Log.i(WallLink.TAG, "standing over other apps${if (by !== app) ", through the side door" else ""}") }.onFailure { Log.w(WallLink.TAG, "not over other apps: ${it.message}") }
     }

@@ -63,6 +63,8 @@ class Rig(val look: Look, seed: Int = 7) {
         if (was == Doing.Thinking && d == Doing.Speaking) { bob.kick(1.5f); f[0].kick(6f); f[1].kick(6f) } }
 
     /** Shows [what] for [seconds], then lets it go. */
+    /** A blink with the next step. */ fun blink() { nextBlink = 0f; twice = false }
+    /** Eyes open and nothing under way: a moment in which its picture may rest. */ val settled get() = !lively && shut < -0.45f
     fun feel(what: Feeling, seconds: Float = 3.2f) { if (what != feeling && what != Feeling.Calm) when (what) { Feeling.Surprised -> { bob.kick(3f); blinkL.jump(1.2f); blinkR.jump(1.2f) }; Feeling.Happy, Feeling.Excited, Feeling.Laugh -> bob.kick(2f); else -> {} }
         feeling = what; feltFor = seconds; feelUntil = time + seconds; if (what != Feeling.Calm) GESTURE[what]?.let { play(it, min(seconds, 2.6f)) } }
     /** A gesture by name: "wave", "thumb", "cheer", "heart", "shrug", "point", "hop", "clap", "bow", "no", "yes", "dance". */
