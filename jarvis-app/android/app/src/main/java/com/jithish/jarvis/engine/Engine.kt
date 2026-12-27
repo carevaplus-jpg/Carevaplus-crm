@@ -1150,8 +1150,8 @@ class Engine(private val context: Context) {
      */
     private suspend fun ear(again: Boolean = false) {
         if (!again && mayHear()) return
-        val talk = com.jithish.jarvis.services.TalkService; suspend fun wait(ms: Int) { var t = 0; while (!talk.settled && t < ms) { delay(30); t += 30 } }
-        if (!again) { talk.start(context); wait(900); if (talk.up) return }
+        val talk = com.jithish.jarvis.services.TalkService
+        if (!again) { talk.start(context); var t = 0; while (!talk.settled && t < 900) { delay(30); t += 30 }; if (talk.up) return }
         // Not in the middle of a job: that would put the see-through step in front of the app being worked in.
         if (!overTalk.value || live != null || !com.jithish.jarvis.services.SiriGlow.allowed(context)) return
         val was = doors; if (com.jithish.jarvis.services.TalkDoor.open(context)) { var t = 0; while (doors == was && t < 1_800) { delay(30); t += 30 }; delay(80) }

@@ -54,7 +54,8 @@ object TalkCard {
         else android.util.DisplayMetrics().also { @Suppress("DEPRECATION") m.defaultDisplay.getRealMetrics(it) }.let { it.widthPixels to it.heightPixels }
 
     private fun pill(c: Context, label: String, say: String, main: Boolean, stop: Boolean, click: () -> Unit) = TextView(c).apply {
-        val dp = c.resources.displayMetrics.density; fun px(v: Float) = (v * dp).toInt()
+        val dp = c.resources.displayMetrics.density
+        fun px(v: Float) = (v * dp).toInt()
         text = label; contentDescription = say; setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f); gravity = Gravity.CENTER; minHeight = px(42f); minWidth = px(58f); setPadding(px(16f), px(8f), px(16f), px(8f))
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL); maxLines = 1; ellipsize = TextUtils.TruncateAt.END
         background = GradientDrawable().apply { cornerRadius = 21 * dp; setColor(if (stop) Color.rgb(200, 60, 60) else if (main) Color.rgb(24, 120, 176) else Color.argb(52, 255, 255, 255)); if (!main && !stop) setStroke(px(1f), Color.argb(70, 255, 255, 255)) }
@@ -76,7 +77,9 @@ object TalkCard {
     }
 
     private fun build(c: Context, own: Boolean): Boolean {
-        val dp = c.resources.displayMetrics.density; fun px(v: Float) = (v * dp).toInt(); val m = c.getSystemService(WindowManager::class.java)
+        val dp = c.resources.displayMetrics.density
+        fun px(v: Float) = (v * dp).toInt()
+        val m = c.getSystemService(WindowManager::class.java)
         val box = Box(c) { if (writing) { write(false); true } else false }.apply { orientation = LinearLayout.VERTICAL; setPadding(px(16f), px(14f), px(16f), px(12f)); background = HoloPanel(dp, 24f) }
         val h = TextView(c).apply { setTextColor(Color.argb(190, 190, 226, 246)); setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f); maxLines = 2; ellipsize = TextUtils.TruncateAt.START; visibility = View.GONE; setPadding(0, 0, 0, px(5f)) }
         val t = TextView(c).apply { setTextColor(Color.WHITE); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); setLineSpacing(0f, 1.12f) }
