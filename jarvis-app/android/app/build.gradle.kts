@@ -8,7 +8,7 @@ plugins {
 
 android {
     namespace = "com.jithish.jarvis"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "com.jithish.jarvis"

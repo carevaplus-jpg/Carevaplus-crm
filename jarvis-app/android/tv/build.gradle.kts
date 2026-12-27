@@ -10,7 +10,7 @@ plugins {
 
 android {
     namespace = "com.jithish.jarvis.tv"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
     defaultConfig {
         applicationId = "com.jithish.jarvis.tv"
         minSdk = 26
