@@ -88,7 +88,8 @@ if [ -n "$P" ]; then
   adb shell input keyevent 3; ask "watch me buy the soap"; sleep 6
   adb shell $SHOP >/dev/null; sleep 6; adb shell input tap $B; sleep 3; adb shell input tap $P; sleep 3; shot 12b-buying
   ask "done"; sleep 6; adb logcat -d | grep "shown:" | tail -1 | tee -a "$OUT/notes.txt"; paid=$(grep -c "biz: paid" "$OUT/biz.txt"); looked=$(grep -c "biz: look" "$OUT/biz.txt"); note "while shown: paid $paid, basket $looked"
-  adb shell input keyevent 3; keep; adb logcat -c; ask "buy the soap"; wait_log "step 3 of 3" 60; sleep 14; shot 13-asks-before-paying
+  adb shell input keyevent 3; keep; adb logcat -c; ask "buy the soap"; wait_log "step 3 of 3" 90; sleep 14; shot 13-asks-before-paying; adb logcat -d -s JarvisLive | grep -E "picture|page is in" | tee -a "$OUT/notes.txt"
+  adb shell dumpsys window windows | grep -q "JARVIS answer" && miss "the question stands in one place"
   [ "$(grep -c 'biz: paid' "$OUT/biz.txt")" = "$paid" ] || miss "a shown job waits before paying"
   [ "$(grep -c 'biz: look' "$OUT/biz.txt")" -gt "$looked" ] || miss "a shown job does the steps before paying"
   send "--es ask yes"; sleep 14; shot 14-paid; [ "$(grep -c 'biz: paid' "$OUT/biz.txt")" -gt "$paid" ] || miss "pays after the yes"

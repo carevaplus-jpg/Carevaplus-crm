@@ -715,9 +715,15 @@ class JarvisAccessibility : AccessibilityService() {
         val info = view.node(id) ?: return "there's no item $id on this screen"
         if (stillPicture(view)) {
             // Chrome opened again shows a still picture of the page, and nothing on it works until the real one is in.
-            repeat(2) { if (stillPicture(look())) { swipe(down = false); for (i in 0 until 16) { delay(400); if (!stillPicture(look())) break } } }
+            val from = android.os.SystemClock.uptimeMillis(); android.util.Log.i("JarvisLive", "only a picture of the page yet")
+            // The first two waits begin with a small push, which wakes the page. A slow phone gets the time it needs after that.
+            var tries = 0
+            while (stillPicture(look()) && android.os.SystemClock.uptimeMillis() - from < 40_000) { if (tries++ < 2) swipe(down = false); for (i in 0 until 16) { delay(400); if (!stillPicture(look())) break } }
             settle(least = 500, most = 2500)
-            val now = look(); val same = now.nodes.firstOrNull { it.label.isNotBlank() && it.label == info.label && it.clickable == info.clickable } ?: now.nodes.firstOrNull { it.label.isNotBlank() && it.label == info.label }
+            val now = look(); android.util.Log.i("JarvisLive", "${if (stillPicture(now)) "still a picture" else "the page is in"} after ${(android.os.SystemClock.uptimeMillis() - from) / 1000} s")
+            // A press on a picture does nothing, so it isn't told as one that worked.
+            if (stillPicture(now)) return "\"${info.label}\" didn't respond: the page hasn't come in yet"
+            val same = now.nodes.firstOrNull { it.label.isNotBlank() && it.label == info.label && it.clickable == info.clickable } ?: now.nodes.firstOrNull { it.label.isNotBlank() && it.label == info.label }
             if (same != null && !stillPicture(now)) return pressNode(same.id, now, long)
         }
         val node = lastNodes[id]

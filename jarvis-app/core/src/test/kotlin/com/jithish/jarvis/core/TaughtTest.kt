@@ -120,6 +120,14 @@ class TaughtTest {
         for (live in listOf(true, false)) { taps = 0; val r = Replay(job, emptyMap(), { page(live) }, { 1080 to 2400 }, { s, _ -> if (s is AgentStep.Tap) taps++; "Tapped" }, { true }, { true }, tick = 1); assertEquals(JobEnd.Done, r.run()); assertEquals(1, taps); assertEquals(if (live) emptyList() else listOf("Open basket"), r.quiet) }
     }
 
+    @Test fun beforePayingItSaysWhatDidNothing() = runTest {
+        // The basket never opened, so the yes to pay is asked with that said first.
+        fun page(open: Boolean) = ScreenView("com.shop", listOf(UiNode(1, if (open) "Basket opened" else "1 soap", "", "", 0, 100, 900, 160), UiNode(2, "Open basket", "", "button", 0, 200, 900, 300, true), UiNode(3, "Pay now", "", "button", 0, 400, 900, 500, true)))
+        val job = Watcher().run { screen("com.shop", "Shop", listOf("1 soap", "Open basket", "Pay now")); tap("com.shop", Mark("", "Open basket", "button")); tap("com.shop", Mark("", "Pay now", "button")); finish("the soap", 1)!! }
+        for (works in listOf(true, false)) { var open = false; val asked = mutableListOf<String>(); val end = Replay(job, emptyMap(), { page(open) }, { 1080 to 2400 }, { s, _ -> if (works && s is AgentStep.Tap) open = true; "Tapped" }, { true }, { q -> asked += q; false }, tick = 1).run()
+            assertEquals(JobEnd.Refused, end); assertEquals(1, asked.size); assertEquals(!works, asked[0].startsWith("Nothing changed when I tapped \"Open basket\".")) }
+    }
+
     @Test fun aPageThatMissesTheFirstPushIsPushedAgain() = runTest {
         // The phone was busy and the first scroll did nothing; the words are just below.
         var pushes = 0; var taps = 0
