@@ -43,16 +43,17 @@ object Ready {
         val from = clock(); val lim = limits(step); val was = print(before)
         var last = 0; var stood = from; var where: String? = null; var v = before
         // Reading the page takes time from the app that is drawing it. On a phone where a look is slow, there are fewer of them and more patience.
-        var dear = 0L; var read = from
-        // Where a look is slow, looking at a page that is still on its way only holds it up. So the first look waits for word that it has changed and come to rest.
-        if (moved != null && cost > SLOW) {
-            while (!cut() && moved() < since && clock() - from < lim.idle) kotlinx.coroutines.delay(20)
-            val at = clock(); while (!cut() && clock() - moved() < REST && clock() - at < 600) kotlinx.coroutines.delay(20)
-        }
+        var dear = 0L; var read = from; var first = true
+        // Where a look is slow, looking at a page that is still on its way only holds it up. So a look waits for word that the page has changed and come to rest.
+        val costly = moved != null && cost > SLOW
+        if (costly) while (!cut() && moved!!() < since && clock() - from < lim.idle) kotlinx.coroutines.delay(20)
         while (true) {
+            if (costly) { val at = clock(); while (!cut() && clock() - moved!!() < REST && clock() - at < 600) kotlinx.coroutines.delay(20) }
             val restless = moved == null || clock() - moved() < SAID
-            kotlinx.coroutines.delay(if (restless) maxOf(gap, minOf(dear, 260)) else gap)
-            val asked = clock(); val old = v
+            if (!costly || !first) kotlinx.coroutines.delay(if (restless) maxOf(gap, minOf(dear, 260)) else gap)
+            first = false; val asked = clock(); val old = v; val said = moved?.invoke() ?: 0L
+            // The page had changed and was at rest before this look began. Where looks are slow, that has to do.
+            val rested = costly && said >= since && asked - said >= REST
             if (cut()) return v
             v = try { glance() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { ScreenView("", emptyList()) }; val now = clock(); val took = now - from; if (v !== old) { read = asked; cost += ((now - asked).coerceAtMost(2_000) - cost) * 0.3f }
             dear = maxOf(dear * 3 / 4, now - asked); val idle = minOf(lim.idle + dear * 3, lim.most + dear * 2); val most = (if (v.loading) lim.most * 2 else lim.most) + dear * 4
@@ -60,8 +61,8 @@ object Ready {
             if (v.nodes.isEmpty() || v.app.isBlank()) { last = 0; stood = now; where = null; if (took >= most) return v; continue }
             val p = print(v); if (p != last) { stood = now; last = p }
             // Nothing has changed since this page was read, and the phone would have said so by now: it stands still, and once is enough.
-            val calm = moved != null && moved() < read && now - read >= SAID
-            val changed = p != was; val still = if (calm) maxOf(now - stood, now - maxOf(moved!!(), from)) else now - stood
+            val calm = rested || moved != null && moved() < read && now - read >= SAID
+            val changed = p != was; val still = if (calm) maxOf(now - stood, now - maxOf(if (rested) said else moved!!(), from)) else now - stood
             val spot = aim?.invoke(v)?.let(::spot)
             if (took >= most || !changed && took >= idle) return v
             // The thing itself, in the same place twice, on a page that has moved on since the last step.

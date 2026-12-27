@@ -42,6 +42,9 @@ class ReadyTest {
         Ready.cost = 300f; var looks = 0; val moved = { when { currentTime < 400 -> -1L; currentTime < 700 -> currentTime / 50 * 50; else -> 700L } }
         val v = Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Screen timeout") }, { looks++; val now = if (currentTime < 700) home else page("Screen timeout"); delay(300); now }, { currentTime }, moved = moved, since = 0L)
         assertEquals("Screen timeout", v.nodes[0].label); assertEquals(1, looks); assertTrue(currentTime < 1_250, "took $currentTime")
+        // Something small still stirs while the page is being read: where looks are slow, the one look has to do.
+        looks = 0; val at = currentTime; Ready.cost = 300f
+        Ready.wait(AgentStep.Tap(1), home, { s -> OnPage.one(s, "Screen timeout") }, { looks++; delay(300); page("Screen timeout") }, { currentTime }, moved = { if (currentTime < at + 330) at + 100 else at + 330 }, since = at); assertEquals(1, looks)
         // A press that does nothing is still over soon.
         val from = currentTime; Ready.wait(AgentStep.Tap(1), home, null, { delay(300); home }, { currentTime }, moved = { 700L }, since = from); assertTrue(currentTime - from < 1_900, "took ${currentTime - from}")
         Ready.cost = 0f
