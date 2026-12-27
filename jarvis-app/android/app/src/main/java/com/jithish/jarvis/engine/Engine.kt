@@ -1221,7 +1221,7 @@ class Engine(private val context: Context) {
         val card = com.jithish.jarvis.services.TalkCard; val talk = com.jithish.jarvis.services.TalkService
         while (true) {
             val st = _state.value; val now = android.os.SystemClock.elapsedRealtime(); val there = (overTalk.value || st.confirm != null) && canStayOver()
-            val busy = st.phase != Phase.Idle || speaker.isSpeaking || ackSpeaking || turnJob?.isActive == true || live != null || st.confirm != null || card.writing
+            val busy = st.phase != Phase.Idle || speaker.isSpeaking || ackSpeaking || turnJob?.isActive == true || live != null || learner.repeating || st.confirm != null || card.writing
             if (overTalk.value) {
                 // A long answer stays long enough to be read.
                 if (busy) cardUntil = maxOf(cardUntil, now + (7_000 + st.reply.length * 45L).coerceAtMost(40_000))
@@ -1229,8 +1229,9 @@ class Engine(private val context: Context) {
             }
             if (talk.up && !overTalk.value && !busy && !liveSessionOn) talk.stop(context)
             // A job in the owner's apps has its own panel at the top, with its own yes.
-            val ask = st.confirm?.takeIf { !(live != null && it.detail == LIVE_ASK) }
-            val want = there && (ask != null || overTalk.value && live == null && !liveSessionOn) && !airKeys.open
+            // One question stands in one place, and the card never lies over what JARVIS is about to press.
+            val ask = st.confirm?.takeIf { !(live != null && it.detail == LIVE_ASK) && !(learner.repeating && it.detail.endsWith(Learner.SHOWN_ASK)) }
+            val want = there && (ask != null || overTalk.value && live == null && !learner.repeating && !liveSessionOn) && !airKeys.open
             runCatching {
                 if (capturing) card.visible(false)
                 else if (want) card.show(context, com.jithish.jarvis.services.TalkCard.Face(st.phase, st.heard, listOf(st.reply, st.notice.orEmpty()).filter { it.isNotBlank() }.distinct().joinToString("\n"), when {

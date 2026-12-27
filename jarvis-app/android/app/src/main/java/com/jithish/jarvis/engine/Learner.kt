@@ -338,7 +338,7 @@ class Learner(private val e: Engine, private val context: Context, private val s
         val r = Replay(
             job, values, observe = { look() }, size = { m.widthPixels to m.heightPixels }, act = { s: AgentStep, v -> eyes().agentAct(s, v, settle = s is AgentStep.Scroll) }, glance = { glance() },
             open = { s -> e.openPackage(s.pkg) && run { var t = 0; while (t < 9000 && glance().app != s.pkg) { delay(60); t += 60 }; look().app == s.pkg } },
-            confirm = { q -> eyes().showLiveBar(q, true, onStop = {}, onYes = { e.answerConfirm(true) }, onNo = { e.answerConfirm(false) }); val yes = e.confirm(q, "Doing \"${job.name}\", as you showed me.", "Yes"); eyes().hideLiveBar(); yes },
+            confirm = { q -> eyes().showLiveBar(q, true, onStop = {}, onYes = { e.answerConfirm(true) }, onNo = { e.answerConfirm(false) }); val yes = e.confirm(q, "Doing \"${job.name}\"$SHOWN_ASK", "Yes"); eyes().hideLiveBar(); yes },
             onStep = { n, of, line -> log("step $n of $of"); bar("$n of $of · $line") }, rules = e.settings.value.askRules,
         )
         running = r; bar(job.name)
@@ -558,6 +558,8 @@ class Learner(private val e: Engine, private val context: Context, private val s
         private const val FOLLOW = "follow_v1"
         private const val QUIET = "follow_quiet_v1"
         const val HERE = "learner"
+        /** Ends the question of a shown job, which its own panel asks. */
+        const val SHOWN_ASK = ", as you showed me."
         const val LOCKED = "Unlock your phone first, then ask me again."
     }
 }

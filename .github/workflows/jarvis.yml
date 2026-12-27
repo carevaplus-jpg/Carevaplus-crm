@@ -218,6 +218,7 @@ jobs:
   emulator-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -258,6 +259,7 @@ jobs:
   upgrade-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -299,6 +301,7 @@ jobs:
   studio-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -340,6 +343,7 @@ jobs:
   desk-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -381,6 +385,7 @@ jobs:
   core-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -422,6 +427,7 @@ jobs:
   learn-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -463,6 +469,7 @@ jobs:
   connect-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -504,6 +511,7 @@ jobs:
   flow-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -545,6 +553,7 @@ jobs:
   every-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -586,6 +595,7 @@ jobs:
   tv-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -627,6 +637,7 @@ jobs:
   calls-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -673,6 +684,7 @@ jobs:
   wall-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -714,6 +726,7 @@ jobs:
   wall-tv-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -765,6 +778,7 @@ jobs:
   person-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -806,6 +820,7 @@ jobs:
   over-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -847,6 +862,7 @@ jobs:
   person-tv-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -898,6 +914,7 @@ jobs:
   jobs-test:
     needs: test-apks
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -939,6 +956,7 @@ jobs:
   stays-test:
     needs: [test-apks, before-apk]
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
@@ -984,6 +1002,7 @@ jobs:
   measure:
     needs: [test-apks, before-apk]
     runs-on: ubuntu-latest
+    timeout-minutes: 75  # a test phone that shuts down is let go
     permissions:
       contents: write
     steps:
