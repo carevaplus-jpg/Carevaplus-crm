@@ -13,7 +13,8 @@ adb install -r "$3" >/dev/null; adb shell pm grant com.jithish.ear android.permi
 # Three in the afternoon, so no morning report comes in between.
 adb shell cmd alarm set-timezone Etc/GMT$(python3 -c "import time;h=(time.gmtime().tm_hour-15)%24;h=h-24 if h>12 else h;print('%+d'%h)") >/dev/null 2>&1
 
-talk() { local name=$1; small; front; sleep 6; : > "$OUT/$name-talk.txt"
+# Without the character: this phone paints it in software, half a second a picture, and everything else would wait for that.
+talk() { local name=$1; send "--ez personon false"; small; front; sleep 6; : > "$OUT/$name-talk.txt"
   while IFS= read -r said; do
     adb shell settings put global jarvis_ear "'$said'"; adb logcat -c
     adb shell 'log -t LabTap down; cmd input tap 270 575'
@@ -28,7 +29,7 @@ why is the sky blue in the morning
 who wrote the epic Silappathikaram
 turn off the torch
 S
-  big
+  big; send "--ez personon true"
 }
 # The test phone paints in software, so its screen is made four times smaller: the time per picture is then the app's, not the painter's.
 small() { adb shell wm size 540x1200; adb shell wm density 210; sleep 2; }

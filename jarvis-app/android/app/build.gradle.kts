@@ -86,7 +86,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    // Stays at 1.28: from 1.29 on the library reports how it is used to its maker, and nothing here does that.
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     // 0.4.0: neural voices on the phone (sherpa-onnx), and unpacking their downloads.
     implementation(files("sherpa/sherpa-onnx.jar"))
     implementation("org.apache.commons:commons-compress:1.28.0")

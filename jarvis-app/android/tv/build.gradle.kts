@@ -49,6 +49,6 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     // The core's other parts need these to compile; what the TV doesn't use is left out of the finished app.
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
-    compileOnly("com.microsoft.onnxruntime:onnxruntime-android:1.32.0")
+    compileOnly("com.microsoft.onnxruntime:onnxruntime-android:1.28.0")
     compileOnly("org.apache.commons:commons-compress:1.28.0")
 }

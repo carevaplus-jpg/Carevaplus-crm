@@ -11,12 +11,13 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     // On the phone the app brings onnxruntime-android; here the desktop build runs the tests.
-    compileOnly("com.microsoft.onnxruntime:onnxruntime:1.32.0")
+    // Stays at 1.28: from 1.29 on the library reports how it is used to its maker, and nothing here does that.
+    compileOnly("com.microsoft.onnxruntime:onnxruntime:1.28.0")
 
     testImplementation(kotlin("test"))
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
     testImplementation("com.squareup.okhttp3:mockwebserver:5.5.1")
-    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.32.0")
+    testImplementation("com.microsoft.onnxruntime:onnxruntime:1.28.0")
 }
 
 tasks.test {
