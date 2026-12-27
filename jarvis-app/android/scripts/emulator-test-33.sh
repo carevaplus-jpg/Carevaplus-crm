@@ -37,6 +37,8 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $P
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12
+# A test phone that has only just started can put its home screen over the app. What happened is written down, and the app is opened again.
+front | grep -q "$PKG" || { note "in front after the first opening: $(front)"; adb logcat -d | grep -E "ActivityTaskManager|ActivityManager: (Start proc|Process|Killing)" | tail -40 >> "$OUT/first-opening.txt"; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 6; front | grep -q "$PKG" || miss "JARVIS opens"; }
 clear() { adb logcat -d | grep -E 'Jarvis(Stage|Live|Brain|Needs)|AndroidRuntime' >> "$OUT/log.txt"; adb logcat -c; }
 M=http://10.0.2.2:8097
 film() { adb shell "rm -f /sdcard/$1.mp4"; timeout 100 "$ADB" shell "screenrecord --size 540x1200 --bit-rate 8000000 --time-limit $2 /sdcard/$1.mp4" & FILM=$!; sleep 1; }
