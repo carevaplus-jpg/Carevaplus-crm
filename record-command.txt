@@ -1,0 +1,4 @@
+pid 5816
+Starting: Intent { cmp=com.jithish.jarvis/.ui.MainActivity (has extras) }
+simpleperf I cmd_record.cpp:798] Recorded for 2.9886 seconds. Start post processing.
+simpleperf I cmd_record.cpp:891] Samples recorded: 3678. Samples lost: 0.

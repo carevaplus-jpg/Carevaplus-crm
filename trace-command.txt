@@ -1,0 +1,113 @@
+Cmdline: /system/bin/simpleperf record -p 5816 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 228
+Error Callchains: 103, 45.175439%
+Event count: 114000000
+
+Children  Self   Symbol
+17.11%    0.44%  do_syscall_64
+17.11%    0.00%  entry_SYSCALL_64_after_hwframe
+10.09%    0.44%  __ioctl
+9.21%     0.00%  __se_sys_ioctl
+9.21%     0.00%  __x64_sys_ioctl
+8.77%     0.00%  binder_ioctl
+8.77%     0.00%  binder_ioctl_write_read
+6.14%     3.07%  exit_to_user_mode_loop
+6.14%     0.00%  asm_sysvec_reschedule_ipi
+6.14%     0.00%  exit_to_user_mode_prepare
+6.14%     0.00%  irqentry_exit
+6.14%     0.00%  irqentry_exit_to_user_mode
+6.14%     0.00%  sysvec_reschedule_ipi
+5.70%     5.26%  _raw_spin_unlock_irqrestore
+5.70%     0.44%  binder_transaction
+4.82%     0.00%  asm_sysvec_apic_timer_interrupt
+4.82%     0.00%  sysvec_apic_timer_interrupt
+3.95%     3.51%  finish_task_switch
+3.95%     0.00%  __sched_text_start
+3.51%     1.75%  [DEDUPED]
+3.51%     0.00%  asm_exc_page_fault
+3.51%     0.00%  do_user_addr_fault
+3.51%     0.00%  exc_page_fault
+3.07%     2.19%  preempt_schedule_irq
+3.07%     0.00%  do_mas_align_munmap
+3.07%     0.00%  do_mas_munmap
+3.07%     0.00%  raw_irqentry_exit_cond_resched
+3.07%     0.00%  unmap_region
+2.63%     2.19%  smp_call_function_many_cond
+2.63%     0.44%  handle_mm_fault
+2.63%     0.00%  __vm_munmap
+2.63%     0.00%  __x64_sys_munmap
+2.63%     0.00%  flush_tlb_mm_range
+2.63%     0.00%  munmap
+2.63%     0.00%  native_flush_tlb_multi
+2.63%     0.00%  on_each_cpu_cond_mask
+2.63%     0.00%  schedule
+2.63%     0.00%  tlb_finish_mmu
+2.63%     0.00%  tlb_flush_mmu
+2.19%     1.32%  __do_softirq
+2.19%     1.32%  scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+2.19%     0.00%  __irq_exit_rcu
+2.19%     0.00%  binder_proc_transaction
+2.19%     0.00%  irq_exit_rcu
+1.75%     1.32%  art::Signature::Compare(art::Signature const&) const
+1.75%     0.88%  rb_next
+1.75%     0.00%  binder_inc_ref_for_node
+1.75%     0.00%  binder_translate_binder
+1.75%     0.00%  writev
+1.32%     1.32%  ExecuteNterpImpl
+1.32%     1.32%  artInstanceOfFromCode
+1.32%     0.44%  art_quick_alloc_object_resolved_region_tlab
+1.32%     0.44%  get_page_from_freelist
+1.32%     0.00%  __alloc_pages
+1.32%     0.00%  __android_log_bwrite
+1.32%     0.00%  __folio_alloc
+1.32%     0.00%  __se_sys_futex
+1.32%     0.00%  __wake_up_sync_key
+1.32%     0.00%  __x64_sys_futex
+1.32%     0.00%  __x64_sys_writev
+1.32%     0.00%  binder_wakeup_thread_ilocked
+1.32%     0.00%  do_futex
+1.32%     0.00%  do_iter_write
+1.32%     0.00%  do_writev
+1.32%     0.00%  syscall
+1.32%     0.00%  vfs_writev
+0.88%     0.88%  NterpGetMethod
+0.88%     0.88%  NterpGetShorty
+0.88%     0.88%  NterpGetStaticField
+0.88%     0.88%  QuickImtConflictTrampoline
+0.88%     0.88%  SkEdgeBuilder::buildEdges(SkPath const&, SkIRect const*)
+0.88%     0.88%  TT_Vary_Apply_Glyph_Deltas
+0.88%     0.88%  __pow_finite
+0.88%     0.88%  _raw_spin_lock
+0.88%     0.88%  androidx.compose.runtime.composer.gapbuffer.SlotTableKt.search
+0.88%     0.88%  androidx.compose.runtime.composer.gapbuffer.SlotWriter.endGroup
+0.88%     0.88%  androidx.compose.ui.node.NodeCoordinator.setMeasureResult$androidx_compose_ui_ui
+0.88%     0.88%  art::mirror::Class::FindClassMethod(art::ObjPtr<art::mirror::DexCache>, unsigned int, art::PointerSize)
+0.88%     0.88%  art_quick_imt_conflict_trampoline
+0.88%     0.88%  clear_page_rep
+0.88%     0.88%  copy_user_generic_string
+0.88%     0.88%  icu_72::RegexCompile::compile(UText*, UParseError&, UErrorCode&)
+0.88%     0.88%  mas_state_walk
+0.88%     0.88%  scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::quarantineOrDeallocateChunk(scudo::Options, void*, scudo::Chunk::UnpackedHeader*, unsigned long)
+0.88%     0.88%  scudo::HybridMutex::unlock()
+0.88%     0.88%  syscall_enter_from_user_mode
+0.88%     0.44%  art_jni_trampoline
+0.88%     0.44%  com.jithish.jarvis.ui.AppActs$$ExternalSyntheticLambda0.invoke
+0.88%     0.00%  __wake_up_sync
+0.88%     0.00%  binder_alloc_new_buf
+0.88%     0.00%  binder_do_set_priority
+0.88%     0.00%  binder_transaction_priority
+0.88%     0.00%  find_vma
+0.88%     0.00%  futex_wait
+0.88%     0.00%  java.util.Objects.hashCode
+0.88%     0.00%  minikin::LayoutCacheKey::operator==(minikin::LayoutCacheKey const&) const
+0.88%     0.00%  mt_find
+0.88%     0.00%  prepare_to_wait
+0.88%     0.00%  rcu_core
+0.88%     0.00%  rcu_core_si
+0.88%     0.00%  rcu_report_qs_rnp
+0.88%     0.00%  set_user_nice
+0.88%     0.00%  sock_def_readable
+0.88%     0.00%  sock_write_iter
+0.88%     0.00%  unix_dgram_sendmsg

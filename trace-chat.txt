@@ -1,0 +1,66 @@
+Cmdline: /system/bin/simpleperf record -p 5816 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 156
+Error Callchains: 68, 43.589744%
+Event count: 78000000
+
+Children  Self   Symbol
+10.26%    0.00%  do_syscall_64
+10.26%    0.00%  entry_SYSCALL_64_after_hwframe
+6.41%     0.00%  __ioctl
+5.77%     0.00%  __se_sys_ioctl
+5.77%     0.00%  __x64_sys_ioctl
+5.77%     0.00%  binder_ioctl
+5.77%     0.00%  binder_ioctl_write_read
+4.49%     1.28%  binder_transaction
+4.49%     1.28%  do_user_addr_fault
+4.49%     0.00%  asm_exc_page_fault
+4.49%     0.00%  exc_page_fault
+3.21%     3.21%  finish_task_switch
+3.21%     3.21%  smp_call_function_many_cond
+3.21%     0.00%  __sched_text_start
+3.21%     0.00%  do_wp_page
+3.21%     0.00%  flush_tlb_mm_range
+3.21%     0.00%  handle_mm_fault
+3.21%     0.00%  native_flush_tlb_multi
+3.21%     0.00%  on_each_cpu_cond_mask
+3.21%     0.00%  ptep_clear_flush
+3.21%     0.00%  schedule
+3.21%     0.00%  wp_page_copy
+2.56%     2.56%  NterpGetShorty
+2.56%     1.92%  nterp_op_aget_wide
+1.92%     1.92%  android.os.Looper.loopOnce
+1.92%     1.92%  android::Looper::pollOnce(int, int*, int*, void**)
+1.92%     1.92%  rb_next
+1.92%     0.00%  __epoll_pwait
+1.92%     0.00%  __se_sys_epoll_pwait
+1.92%     0.00%  __x64_sys_epoll_pwait
+1.92%     0.00%  binder_inc_ref_for_node
+1.92%     0.00%  binder_translate_binder
+1.92%     0.00%  do_epoll_wait
+1.92%     0.00%  java.util.concurrent.atomic.AtomicInteger.getAndIncrement
+1.92%     0.00%  recvfrom
+1.28%     1.28%  NterpCommonInvokeInstance
+1.28%     1.28%  NterpGetObjectStaticField
+1.28%     1.28%  QuickImtConflictTrampoline
+1.28%     1.28%  SkPaint::setColor(unsigned int)
+1.28%     1.28%  __pow_finite
+1.28%     1.28%  _raw_spin_unlock_irqrestore
+1.28%     1.28%  android::uirenderer::skiapipeline::SkiaRecordingCanvas::drawRenderNode(android::uirenderer::RenderNode*)
+1.28%     1.28%  androidx.compose.runtime.GapComposer.rememberedValue
+1.28%     1.28%  art::CodeInfo::DecodeInlineInfoOnly(art::OatQuickMethodHeader const*)
+1.28%     1.28%  art::InternTable::Table::Find(art::InternTable::Utf8String const&, unsigned int)
+1.28%     1.28%  art::gc::Heap::IsNonDiscontinuousSpaceHeapAddress(void const*) const
+1.28%     1.28%  artInstanceOfFromCode
+1.28%     1.28%  art_quick_imt_conflict_trampoline
+1.28%     1.28%  java.lang.ThreadLocal.get
+1.28%     1.28%  kotlinx.coroutines.flow.StateFlowImpl.collect
+1.28%     1.28%  scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+1.28%     0.64%  syscall_enter_from_user_mode
+1.28%     0.00%  __x64_sys_recvfrom
+1.28%     0.00%  android.view.MotionEvent.recycle
+1.28%     0.00%  binder_proc_transaction
+1.28%     0.00%  binder_wakeup_thread_ilocked
+1.28%     0.00%  schedule_hrtimeout_range
+1.28%     0.00%  schedule_hrtimeout_range_clock

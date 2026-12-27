@@ -1,0 +1,3 @@
+pid 5816
+simpleperf I cmd_record.cpp:798] Recorded for 2.99912 seconds. Start post processing.
+simpleperf I cmd_record.cpp:891] Samples recorded: 5901. Samples lost: 0.

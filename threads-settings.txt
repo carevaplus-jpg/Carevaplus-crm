@@ -1,0 +1,16 @@
+Cmdline: /system/bin/simpleperf record -p 5816 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 5901
+Event count: 2950500000
+
+Overhead  Command             Shared Object
+57.72%    RenderThread        /vendor/lib/modules/goldfish_pipe.ko
+15.74%    RenderThread        [kernel.kallsyms]
+13.46%    jarvis-person       /vendor/lib/modules/goldfish_pipe.ko
+3.02%     jarvis-person       [kernel.kallsyms]
+2.46%     RenderThread        /system/lib64/libhwui.so
+2.39%     RenderThread        /apex/com.android.runtime/lib64/bionic/libc.so
+0.61%     RenderThread        /vendor/lib64/libOpenglSystemCommon.so
+0.54%     com.jithish.jarvis  [kernel.kallsyms]
+0.51%     com.jithish.jarvis  /data/dalvik-cache/x86_64/data@app@~~HGw_8QCNk70rnsb1Fs2KRw==@com.jithish.jarvis-WM3G1tV43yVpla1cij39Vw==@base.apk@classes.dex

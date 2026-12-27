@@ -1,0 +1,263 @@
+Cmdline: /system/bin/simpleperf record -p 6608 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 155
+Error Callchains: 74, 47.741935%
+Event count: 77500000
+
+Children  Self   Symbol
+9.68%     0.00%  entry_SYSCALL_64_after_hwframe
+       |
+       -- entry_SYSCALL_64_after_hwframe
+          |
+           -- do_syscall_64
+               |
+               |--93.33%-- __x64_sys_ioctl
+               |           __se_sys_ioctl
+               |           binder_ioctl
+               |    |
+               |    |--85.71%-- binder_ioctl_write_read
+               |    |    |
+               |    |    |--66.67%-- binder_transaction
+               |    |    |    |
+               |    |    |    |--75.00%-- binder_translate_binder
+               |    |    |    |    |
+               |    |    |    |    |--83.33%-- binder_inc_ref_for_node
+               |    |    |    |    |           rb_next
+               |    |    |    |    |    |--80.00%-- [hit in function]
+               |    |    |    |    |    |
+               |    |    |    |    |     --20.00%-- asm_sysvec_apic_timer_interrupt
+               |    |    |    |    |                sysvec_apic_timer_interrupt
+               |    |    |    |    |                irq_exit_rcu
+               |    |    |    |    |                __irq_exit_rcu
+               |    |    |    |    |                __do_softirq
+               |    |    |    |    |
+               |    |    |    |     --16.67%-- binder_get_node
+               |    |    |    |
+               |    |    |     --25.00%-- binder_proc_transaction
+               |    |    |                binder_wakeup_thread_ilocked
+               |    |    |         |
+               |    |    |         |--50.00%-- __wake_up
+               |    |    |         |           _raw_spin_unlock_irqrestore
+               |    |    |         |
+               |    |    |          --50.00%-- __wake_up_sync
+               |    |    |                     __wake_up_sync_key
+               |    |    |                     _raw_spin_unlock_irqrestore
+               |    |    |
+               |    |    |--16.67%-- schedule
+               |    |    |           __sched_text_start
+               |    |    |           finish_task_switch
+               |    |    |
+               |    |     --16.67%-- prepare_to_wait
+               |    |                _raw_spin_unlock_irqrestore
+               |    |
+               |    |--7.14%-- __put_user_nocheck_4
+               |    |
+               |     --7.14%-- prepare_to_wait
+               |
+                --6.67%-- syscall_enter_from_user_mode
+                          __secure_computing
+                          __seccomp_filter
+9.68%     0.00%  do_syscall_64
+       [skipped in brief callgraph mode]
+9.03%     0.00%  __ioctl
+       |
+       -- __ioctl
+          |
+           -- entry_SYSCALL_64_after_hwframe
+              do_syscall_64
+              __x64_sys_ioctl
+              __se_sys_ioctl
+              binder_ioctl
+               |
+               |--85.71%-- binder_ioctl_write_read
+               |    |
+               |    |--66.67%-- binder_transaction
+               |    |    |
+               |    |    |--75.00%-- binder_translate_binder
+               |    |    |    |
+               |    |    |    |--83.33%-- binder_inc_ref_for_node
+               |    |    |    |           rb_next
+               |    |    |    |    |--80.00%-- [hit in function]
+               |    |    |    |    |
+               |    |    |    |     --20.00%-- asm_sysvec_apic_timer_interrupt
+               |    |    |    |                sysvec_apic_timer_interrupt
+               |    |    |    |                irq_exit_rcu
+               |    |    |    |                __irq_exit_rcu
+               |    |    |    |                __do_softirq
+               |    |    |    |
+               |    |    |     --16.67%-- binder_get_node
+               |    |    |
+               |    |     --25.00%-- binder_proc_transaction
+               |    |                binder_wakeup_thread_ilocked
+               |    |         |
+               |    |         |--50.00%-- __wake_up
+               |    |         |           _raw_spin_unlock_irqrestore
+               |    |         |
+               |    |          --50.00%-- __wake_up_sync
+               |    |                     __wake_up_sync_key
+               |    |                     _raw_spin_unlock_irqrestore
+               |    |
+               |    |--16.67%-- schedule
+               |    |           __sched_text_start
+               |    |           finish_task_switch
+               |    |
+               |     --16.67%-- prepare_to_wait
+               |                _raw_spin_unlock_irqrestore
+               |
+               |--7.14%-- __put_user_nocheck_4
+               |
+                --7.14%-- prepare_to_wait
+9.03%     0.00%  __se_sys_ioctl
+       [skipped in brief callgraph mode]
+9.03%     0.00%  __x64_sys_ioctl
+       [skipped in brief callgraph mode]
+9.03%     0.00%  binder_ioctl
+       [skipped in brief callgraph mode]
+7.74%     0.00%  asm_exc_page_fault
+       |
+       -- asm_exc_page_fault
+          |
+           -- exc_page_fault
+              do_user_addr_fault
+               |
+               |--91.67%-- handle_mm_fault
+               |    |
+               |    |--90.91%-- do_wp_page
+               |    |           wp_page_copy
+               |    |           ptep_clear_flush
+               |    |           flush_tlb_mm_range
+               |    |           native_flush_tlb_multi
+               |    |           on_each_cpu_cond_mask
+               |    |           smp_call_function_many_cond
+               |    |
+               |     --9.09%-- _raw_spin_lock
+               |
+                --8.33%-- __rcu_read_unlock
+7.74%     0.00%  binder_ioctl_write_read
+       [skipped in brief callgraph mode]
+7.74%     0.00%  do_user_addr_fault
+       [skipped in brief callgraph mode]
+7.74%     0.00%  exc_page_fault
+       [skipped in brief callgraph mode]
+7.10%     0.00%  handle_mm_fault
+       [skipped in brief callgraph mode]
+6.45%     6.45%  smp_call_function_many_cond
+6.45%     0.00%  do_wp_page
+       [skipped in brief callgraph mode]
+6.45%     0.00%  flush_tlb_mm_range
+       [skipped in brief callgraph mode]
+6.45%     0.00%  native_flush_tlb_multi
+       [skipped in brief callgraph mode]
+6.45%     0.00%  on_each_cpu_cond_mask
+       [skipped in brief callgraph mode]
+6.45%     0.00%  ptep_clear_flush
+       [skipped in brief callgraph mode]
+6.45%     0.00%  wp_page_copy
+       [skipped in brief callgraph mode]
+5.81%     0.00%  irqentry_exit
+       |
+       -- irqentry_exit
+          |
+           -- irqentry_exit_to_user_mode
+              exit_to_user_mode_prepare
+              exit_to_user_mode_loop
+               |--44.44%-- [hit in function]
+               |
+               |--22.22%-- schedule
+               |           __sched_text_start
+               |           finish_task_switch
+               |
+               |--11.11%-- asm_sysvec_reschedule_ipi
+               |           sysvec_reschedule_ipi
+               |           irqentry_exit
+               |           raw_irqentry_exit_cond_resched
+               |           preempt_schedule_irq
+               |
+               |--11.11%-- asm_sysvec_call_function_single
+               |           sysvec_call_function_single
+               |           irqentry_exit
+               |           raw_irqentry_exit_cond_resched
+               |           preempt_schedule_irq
+               |
+                --11.11%-- asm_sysvec_apic_timer_interrupt
+                           sysvec_apic_timer_interrupt
+                           irq_exit_rcu
+                           __irq_exit_rcu
+                           __do_softirq
+5.81%     2.58%  exit_to_user_mode_loop
+       [skipped in brief callgraph mode]
+5.81%     0.00%  exit_to_user_mode_prepare
+       [skipped in brief callgraph mode]
+5.81%     0.00%  irqentry_exit_to_user_mode
+       [skipped in brief callgraph mode]
+5.16%     0.00%  binder_transaction
+       [skipped in brief callgraph mode]
+3.87%     0.00%  art::ClassLinker::DoResolveString(art::dex::StringIndex, art::Handle<art::mirror::DexCache>)
+       |
+       -- art::ClassLinker::DoResolveString(art::dex::StringIndex, art::Handle<art::mirror::DexCache>)
+          |
+           -- asm_exc_page_fault
+              exc_page_fault
+              do_user_addr_fault
+              handle_mm_fault
+              do_wp_page
+              wp_page_copy
+              ptep_clear_flush
+              flush_tlb_mm_range
+              native_flush_tlb_multi
+              on_each_cpu_cond_mask
+              smp_call_function_many_cond
+3.87%     0.00%  asm_common_interrupt
+       |
+       -- asm_common_interrupt
+          |
+           -- common_interrupt
+              irqentry_exit
+              irqentry_exit_to_user_mode
+              exit_to_user_mode_prepare
+              exit_to_user_mode_loop
+               |--50.00%-- [hit in function]
+               |
+               |--16.67%-- schedule
+               |           __sched_text_start
+               |           finish_task_switch
+               |
+               |--16.67%-- asm_sysvec_reschedule_ipi
+               |           sysvec_reschedule_ipi
+               |           irqentry_exit
+               |           raw_irqentry_exit_cond_resched
+               |           preempt_schedule_irq
+               |
+                --16.67%-- asm_sysvec_apic_timer_interrupt
+                           sysvec_apic_timer_interrupt
+                           irq_exit_rcu
+                           __irq_exit_rcu
+                           __do_softirq
+3.87%     0.00%  binder_translate_binder
+       [skipped in brief callgraph mode]
+3.87%     0.00%  common_interrupt
+       [skipped in brief callgraph mode]
+3.23%     0.00%  irq_exit_rcu
+       |
+       -- irq_exit_rcu
+          |
+           -- __irq_exit_rcu
+              __do_softirq
+               |--80.00%-- [hit in function]
+               |
+                --20.00%-- net_rx_action
+                           napi_consume_skb
+                           skb_release_data
+                           kfree
+                           __kmem_cache_free
+                           __slab_free
+                           put_cpu_partial
+3.23%     2.58%  __do_softirq
+       [skipped in brief callgraph mode]
+3.23%     2.58%  rb_next
+       [skipped in brief callgraph mode]
+3.23%     0.00%  __irq_exit_rcu
+       [skipped in brief callgraph mode]
+3.23%     0.00%  binder_inc_ref_for_node
+       [skipped in brief callgraph mode]

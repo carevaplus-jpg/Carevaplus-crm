@@ -1,0 +1,131 @@
+Cmdline: /system/bin/simpleperf record -p 5816 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 98
+Error Callchains: 42, 42.857143%
+Event count: 49000000
+
+Children  Self   Symbol
+9.18%     0.00%  do_syscall_64
+9.18%     0.00%  entry_SYSCALL_64_after_hwframe
+6.12%     2.04%  __ioctl
+5.10%     2.04%  androidx.compose.material3.ThumbNode$onAttach$1$1.emit
+4.08%     4.08%  com.jithish.jarvis.ui.HoloCoreKt.holoCore-XfzWyG8
+4.08%     1.02%  __sched_text_start
+4.08%     1.02%  binder_ioctl_write_read
+4.08%     0.00%  __se_sys_ioctl
+4.08%     0.00%  __x64_sys_ioctl
+4.08%     0.00%  asm_exc_page_fault
+4.08%     0.00%  binder_ioctl
+4.08%     0.00%  do_user_addr_fault
+4.08%     0.00%  exc_page_fault
+4.08%     0.00%  handle_mm_fault
+4.08%     0.00%  schedule
+3.06%     3.06%  NterpGetShorty
+3.06%     3.06%  _raw_spin_unlock_irqrestore
+3.06%     3.06%  androidx.work.Configuration.flushAndDispatchAwaiters
+3.06%     3.06%  finish_task_switch
+3.06%     3.06%  smp_call_function_many_cond
+3.06%     0.00%  binder_proc_transaction
+3.06%     0.00%  binder_transaction
+3.06%     0.00%  binder_wakeup_thread_ilocked
+3.06%     0.00%  do_wp_page
+3.06%     0.00%  flush_tlb_mm_range
+3.06%     0.00%  native_flush_tlb_multi
+3.06%     0.00%  on_each_cpu_cond_mask
+3.06%     0.00%  ptep_clear_flush
+3.06%     0.00%  wp_page_copy
+2.04%     2.04%  @plt
+2.04%     2.04%  [DEDUPED]
+2.04%     2.04%  android::NativeDisplayEventReceiver::dispatchVsync(long, android::PhysicalDisplayId, unsigned int, android::gui::VsyncEventData)
+2.04%     2.04%  android::uirenderer::RecordingCanvas::onDrawPoints(SkCanvas::PointMode, unsigned long, SkPoint const*, SkPaint const&)
+2.04%     2.04%  androidx.compose.ui.graphics.colorspace.Rgb$$ExternalSyntheticLambda1.invoke
+2.04%     2.04%  art::ResolveFieldWithAccessChecks(art::Thread*, art::ClassLinker*, unsigned short, art::ArtMethod*, bool, bool, unsigned long)
+2.04%     2.04%  art::ThreadList::SuspendThreadByThreadId(unsigned int, art::SuspendReason, bool*)
+2.04%     1.02%  art::Monitor::MonitorEnter(art::Thread*, art::ObjPtr<art::mirror::Object>, bool)
+2.04%     0.00%  __epoll_pwait
+2.04%     0.00%  __se_sys_epoll_pwait
+2.04%     0.00%  __se_sys_futex
+2.04%     0.00%  __wake_up
+2.04%     0.00%  __x64_sys_epoll_pwait
+2.04%     0.00%  __x64_sys_futex
+2.04%     0.00%  do_futex
+2.04%     0.00%  futex_wait
+2.04%     0.00%  syscall
+1.02%     1.02%  ExecuteNterpImpl
+1.02%     1.02%  NterpGetInstanceField
+1.02%     1.02%  NterpGetMethod
+1.02%     1.02%  PaletteTraceEnabled
+1.02%     1.02%  SkMatrix::postScale(float, float)
+1.02%     1.02%  SkPath::moveTo(float, float)
+1.02%     1.02%  __pow_finite
+1.02%     1.02%  __put_user_nocheck_4
+1.02%     1.02%  android.graphics.Canvas.translate
+1.02%     1.02%  android.graphics.Paint.getNativeInstance
+1.02%     1.02%  android.graphics.Paint.getStrokeCap
+1.02%     1.02%  android.os.MessageQueue.enqueueMessage
+1.02%     1.02%  android.view.Choreographer.doCallbacks
+1.02%     1.02%  android.view.View.draw
+1.02%     1.02%  android.view.ViewGroup.invalidateChild
+1.02%     1.02%  android.view.ViewRootImpl.getRunQueue
+1.02%     1.02%  android.view.ViewRootImpl.performTraversals
+1.02%     1.02%  android.view.ViewRootImpl.updateContentDrawBounds
+1.02%     1.02%  android::CanvasJNI::drawLine(_JNIEnv*, _jobject*, long, float, float, float, float, long) (.__uniq.217368827436880524487899401922132398377)
+1.02%     1.02%  android::IPCThreadState::clearCallingIdentity()
+1.02%     1.02%  android::Looper::wake()
+1.02%     1.02%  android::Paint::getJavaFlags() const
+1.02%     1.02%  android::Parcel::read(void*, unsigned long) const
+1.02%     1.02%  android::gui::BpDisplayEventConnection::requestNextVsync()
+1.02%     1.02%  android::nativeScheduleVsync(_JNIEnv*, _jclass*, long)
+1.02%     1.02%  android::uirenderer::renderthread::RenderProxy::notifyFramePending()
+1.02%     1.02%  androidx.compose.runtime.snapshots.SnapshotKt.advanceGlobalSnapshot
+1.02%     1.02%  androidx.compose.runtime.snapshots.SnapshotKt.current
+1.02%     1.02%  androidx.compose.runtime.snapshots.TransparentObserverMutableSnapshot.dispose
+1.02%     1.02%  androidx.compose.ui.graphics.AndroidCanvas.drawRect
+1.02%     1.02%  androidx.compose.ui.graphics.Color.getGreen-impl
+1.02%     1.02%  androidx.compose.ui.graphics.ColorKt.UncheckedColor
+1.02%     1.02%  androidx.compose.ui.graphics.ColorKt.lerp-jxsXWHM
+1.02%     1.02%  androidx.compose.ui.graphics.ShaderBrush.applyTo-Pq9zytI
+1.02%     1.02%  androidx.compose.ui.node.LayoutNodeDrawScope.drawCircle-VaOC9Bg
+1.02%     1.02%  androidx.compose.ui.node.LayoutNodeDrawScope.drawContent
+1.02%     1.02%  androidx.compose.ui.platform.AndroidComposeView.measureAndLayout
+1.02%     1.02%  androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1.run
+1.02%     1.02%  androidx.work.CoroutineWorker$getForegroundInfoAsync$1.invokeSuspend
+1.02%     1.02%  art::ArtMethod::GetOatQuickMethodHeader(unsigned long)
+1.02%     1.02%  art::JNI<false>::GetObjectArrayElement(_JNIEnv*, _jobjectArray*, int)
+1.02%     1.02%  art::gc::Heap::CheckGCForNative(art::Thread*)
+1.02%     1.02%  art::gc::Heap::IsMovableObject(art::ObjPtr<art::mirror::Object>) const
+1.02%     1.02%  art_quick_alloc_object_resolved_region_tlab
+1.02%     1.02%  art_quick_imt_conflict_trampoline
+1.02%     1.02%  art_quick_lock_object
+1.02%     1.02%  atrace_get_enabled_tags
+1.02%     1.02%  com.jithish.jarvis.engine.Engine$orbLoop$1.invokeSuspend
+1.02%     1.02%  com.jithish.jarvis.ui.HoloCoreKt$frameClock$1$1.invokeSuspend
+1.02%     1.02%  kotlinx.coroutines.flow.StateFlowImpl.collect
+1.02%     1.02%  kotlinx.coroutines.flow.StateFlowImpl.updateState
+1.02%     1.02%  nterp_get_instance_field_offset
+1.02%     1.02%  nterp_op_invoke_virtual
+1.02%     1.02%  preempt_schedule_irq
+1.02%     1.02%  queued_spin_lock_slowpath
+1.02%     1.02%  scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+1.02%     1.02%  scudo::HybridMutex::tryLock()
+1.02%     1.02%  sin
+1.02%     0.00%  NterpCommonInvokeStaticRange
+1.02%     0.00%  __wake_up_sync
+1.02%     0.00%  __wake_up_sync_key
+1.02%     0.00%  __x64_sys_sched_yield
+1.02%     0.00%  _raw_spin_lock
+1.02%     0.00%  asm_sysvec_call_function_single
+1.02%     0.00%  asm_sysvec_reschedule_ipi
+1.02%     0.00%  do_epoll_wait
+1.02%     0.00%  do_sched_yield
+1.02%     0.00%  exit_to_user_mode_loop
+1.02%     0.00%  exit_to_user_mode_prepare
+1.02%     0.00%  irqentry_exit
+1.02%     0.00%  irqentry_exit_to_user_mode
+1.02%     0.00%  raw_irqentry_exit_cond_resched
+1.02%     0.00%  sched_yield
+1.02%     0.00%  schedule_hrtimeout_range
+1.02%     0.00%  schedule_hrtimeout_range_clock
+1.02%     0.00%  sysvec_call_function_single
+1.02%     0.00%  sysvec_reschedule_ipi

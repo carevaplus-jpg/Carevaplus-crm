@@ -1,0 +1,5 @@
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
