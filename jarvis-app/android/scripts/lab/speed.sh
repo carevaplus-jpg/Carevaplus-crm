@@ -54,7 +54,9 @@ trace() { local name=$1; case $name in new) ;; *) return;; esac; small; front; s
 jobs() { local name=$1; small; adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; adb shell settings put secure accessibility_enabled 1; sleep 3
   one() { : > /tmp/j.txt; for i in 1 2 3 4; do adb shell input keyevent 3; adb shell am force-stop com.android.settings; sleep 1.5; adb logcat -c; send "$2"; for k in $(seq 1 100); do adb logcat -d -s JarvisLive | grep -q "JarvisLive: end: " && break; sleep 0.3; done
       adb logcat -d -v epoch -s JarvisLive > /tmp/l.txt; { echo "== $1 $i"; cat /tmp/l.txt; } >> "$OUT/$name-jobs.txt"; grep -q "end: Finished" /tmp/l.txt || { put "$name $1 run $i DID NOT FINISH"; adb logcat -d -v epoch -s JarvisLive:W AndroidRuntime | tail -40 >> "$OUT/$name-broke.txt"; }; awk '/JarvisLive: start/ {s=$1} /JarvisLive: end: / {print int(($1-s)*1000); exit}' /tmp/l.txt >> /tmp/j.txt; sleep 1.5; done; put "$name $1 $(sort -n /tmp/j.txt | awk '{a[NR]=$1} END {print int((a[int((NR+1)/2)]+a[int((NR+2)/2)])/2)}') ($(tr '\n' ' ' < /tmp/j.txt))"; }
-  one job_words "--es live 'open the Display settings' --ez words true"; one job_thought "--es live 'open the Display settings'"; one job_planned "--es live 'open the Screen timeout page in the Display settings'"; big
+  one job_words "--es live 'open the Display settings' --ez words true"; one job_thought "--es live 'open the Display settings'"; one job_planned "--es live 'open the Screen timeout page in the Display settings'"
+  # The same kind of job with no door of its own: every step has to be found and pressed, as in any app.
+  one job_steps "--es live 'open Settings, tap Display, then tap Screen timeout' --ez words true"; big
 }
 round() { local name=$1; adb uninstall $PKG >/dev/null 2>&1; adb install "$2" >/dev/null || { put "$name: install failed"; return; }
   for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
