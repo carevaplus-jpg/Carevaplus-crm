@@ -1,0 +1,34 @@
+name: Scratch, JARVIS 4.0 side by side
+on: { push: { branches: ['claude/jarvis-40-scratch'] } }
+permissions: { contents: read, actions: read }
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ['51966986583', '52106371527']
+        kind: [visits, connect]
+        go: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: test-apks, path: /tmp/apks, run-id: '${{ matrix.build }}', github-token: '${{ github.token }}' }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; nohup bash s/watch.sh > /tmp/host.txt 2>&1 &
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: false
+          ram-size: 4096M
+          disk-size: 6000M
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: if [ ${{ matrix.kind }} = visits ]; then bash s/visits.sh /tmp/apks/jarvis-test.apk; else timeout 1100 bash s/emulator-test-32.sh /tmp/apks/jarvis-test.apk out; fi
+      - if: always()
+        run: |
+          awk 'NR%6==1' /tmp/host.txt; tail -4 /tmp/host.txt; sudo dmesg | grep -iE "oom|killed|segfault|trap" | tail -5 || true
