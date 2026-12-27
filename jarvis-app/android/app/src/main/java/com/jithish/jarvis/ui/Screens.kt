@@ -187,7 +187,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         item { Header("Settings", "JARVIS ${engine.updater.installedName}", onBack) }
 
         // ---------- 3.0.0 and 3.1.0: the new pages ----------
-        item { SectionTitle("JARVIS 3.2") }
+        item { SectionTitle("What I can do") }
         item {
             GlassCard {
                 @Composable fun door(title: String, sub: String, icon: androidx.compose.ui.graphics.vector.ImageVector, to: com.jithish.jarvis.engine.UiEvent) = Row(Modifier.fillMaxWidth().plainClick { engine.show(to) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
