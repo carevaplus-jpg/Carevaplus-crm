@@ -1,0 +1,44 @@
+12-28 01:23:40.783  4773  4773 I JarvisNeeds: screen access went off
+12-28 01:24:24.492  4773  4773 I JarvisLearn: patterns: all 9 fine
+12-28 01:24:26.726  4773  4827 I JarvisLive: shown 1448 ms after the words
+12-28 01:24:32.069  4773  4928 I JarvisLive: shown 559 ms after the words
+12-28 01:24:41.604  4773  4773 I JarvisLearn: told words/
+12-28 01:24:57.437  4773  4827 I JarvisLive: shown 369 ms after the words
+12-28 01:25:02.989  4773  4827 I JarvisLive: shown 317 ms after the words
+12-28 01:25:09.546  4773  4827 I JarvisLive: shown 381 ms after the words
+12-28 01:25:20.975  4773  4928 I JarvisLive: shown 305 ms after the words
+12-28 01:25:21.472  4773  4773 I JarvisLearn: learnt name/who
+12-28 01:25:50.270  4773  4827 I JarvisLearn: used lesson 2
+12-28 01:25:50.328  4773  4827 I JarvisLive: shown 855 ms after the words
+12-28 01:26:54.937  4773  4773 I JarvisLearn: watching
+12-28 01:27:21.700  4773  4773 I JarvisLearn: shown: 3 steps, hid=false
+12-28 01:27:35.921  4773  4928 I JarvisLearn: step 1 of 3
+12-28 01:27:40.664  4773  4928 I JarvisLearn: step 2 of 3
+12-28 01:27:48.244  4773  4928 I JarvisLearn: step 3 of 3
+12-28 01:27:50.490  4773  4773 I JarvisLearn: end Done
+12-28 01:27:59.206  4773  4928 I JarvisLearn: step 1 of 3
+12-28 01:28:03.796  4773  4928 I JarvisLearn: step 2 of 3
+12-28 01:28:11.630  4773  4928 I JarvisLearn: step 3 of 3
+12-28 01:28:13.662  4773  4773 I JarvisLearn: end Done
+12-28 01:28:29.818  4773  4773 I JarvisLearn: watching
+12-28 01:28:39.033  4773  4773 I JarvisLearn: afresh
+12-28 01:28:48.314  4773  4773 I JarvisLearn: shown: 2 steps, hid=false
+12-28 01:28:56.933  4773  4827 I JarvisLearn: step 1 of 2
+12-28 01:29:00.630  4773  4827 I JarvisLearn: step 2 of 2
+12-28 01:29:01.613  4773  4827 I JarvisLive: by gesture
+12-28 01:29:05.839  4773  4773 I JarvisLearn: end Done
+12-28 01:29:32.506  4773  4773 I JarvisLearn: watching
+12-28 01:29:51.908  4773  4773 I JarvisLearn: shown: 3 steps, hid=false
+12-28 01:30:03.065  4773  4827 I JarvisLearn: step 1 of 3
+12-28 01:30:08.742  4773  4827 I JarvisLearn: step 2 of 3
+12-28 01:30:08.756  4773  4827 I JarvisLive: only a picture of the page yet
+12-28 01:30:22.236  4773  4827 I JarvisLive: the page is in after 13 s
+12-28 01:30:23.473  4773  4827 I JarvisLearn: step 3 of 3
+12-28 01:30:24.887  4773  4773 I JarvisLive: panel: No at 791 336
+12-28 01:30:39.822  4773  4773 I JarvisLearn: end Done
+12-28 01:31:22.273  4773  4773 I JarvisLearn: business kojiba connected
+12-28 01:31:25.873  4773  4773 I JarvisLearn: business careva connected
+12-28 01:32:58.958  4773  4773 I JarvisLearn: someone wrote
+12-28 01:33:03.005  4773  4773 I JarvisLearn: someone wrote
+12-28 01:35:17.915  4773  8746 I JarvisLearn: reply sent
+12-28 01:36:48.414  9736  9736 I JarvisNeeds: screen access went off

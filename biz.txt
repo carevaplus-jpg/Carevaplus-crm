@@ -1,0 +1,21 @@
+biz: get /shop
+biz: get /favicon.ico
+biz: get /shop
+biz: get /favicon.ico
+biz: look
+biz: paid
+biz: get /favicon.ico
+biz: look
+biz: paid
+biz: kojiba hello key=False
+biz: kojiba signin
+biz: kojiba connect key=False
+biz: kojiba signout
+biz: kojiba numbers key=True
+biz: careva hello key=False
+biz: careva signin
+biz: careva connect key=False
+biz: careva signout
+biz: careva numbers key=True
+biz: kojiba numbers key=True
+biz: careva numbers key=True
