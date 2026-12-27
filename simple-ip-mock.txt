@@ -1,0 +1,7 @@
+got *SEPOWR################
+got *SEMADReth0############
+got *SEMADRwlan0###########
+got *SEVOLU################
+got *SCVOLU0000000000000023
+got *SEPOWR################
+got *SCIRCC0000000000000006
