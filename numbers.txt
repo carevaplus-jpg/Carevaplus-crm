@@ -1,0 +1,1 @@
+fresh-old-2: in front every 5 s: .ui.MainActivity .ui.MainActivity .NexusLauncherActivity .NexusLauncherActivity .NexusLauncherActivity .NexusLauncherActivity .NexusLauncherActivity .NexusLauncherActivity; said not to answer 1 times; held up 8650 ms; load 17.06 6.00 2.14 2/2879 5964
