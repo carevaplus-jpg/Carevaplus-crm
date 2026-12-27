@@ -65,7 +65,7 @@ clear; send "--ez personon false"; sleep 4; set -- $(frame "JARVIS orb"); [ $# =
 clear; tap_him; sleep 1.5; ask "start a mission to work out the prices and write a quotation as a PDF"; sleep 5; shot 14b-big-job; press "(Close|Stop)"; wait_log "Done: Done, Done" 60 "the big job is done"; sleep 4; shot 14c-big-job-done; card || miss "the big job's end stands on the card"; still_in deskclock "after the big job"; press "(Close|Stop)"; sleep 1
 # 7. A real job in the phone's apps, begun with a tap: he opens Settings himself, and tells how it went on the card.
 adb shell settings put secure enabled_accessibility_services $PKG/$PKG.services.JarvisAccessibility; adb shell settings put secure accessibility_enabled 1; sleep 4; contacts; sleep 4; clear
-tap_him; sleep 1.5; ask "open the Display settings"; sleep 5; shot 15-job-working; wait_log "end: " 40 "the job ends"; sleep 4; shot 16-job-done; note "after the job, in front is $(front)"; card || miss "what came of the job stands on the card"
+tap_him; sleep 1.5; ask "open Settings and open Display"; sleep 5; shot 15-job-working; wait_log "end: " 40 "the job ends"; sleep 4; shot 16-job-done; note "after the job, in front is $(front)"; card || miss "what came of the job stands on the card"
 sleep 3; ask "what is on my screen"; sleep 6; shot 17-screen-read; adb shell input keyevent 3; sleep 4; shot 18-home
 # 8. He lets the microphone go when the talk is over.
 for i in $(seq 1 50); do adb shell dumpsys activity services $PKG | grep -qE "ServiceRecord.*TalkService" || break; sleep 1; done; [ "$i" = 50 ] && miss "the talk's service ends with the talk"; card && miss "the card goes away by itself"; note "talk over after ${i} looks"

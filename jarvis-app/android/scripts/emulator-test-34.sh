@@ -52,13 +52,16 @@ shortcut "set an alarm for 6 30 am" 11-alarm
 shortcut "volume 40" 12-volume
 shortcut "open my notifications" 13-notifications; adb shell input keyevent 4
 cut_film shortcuts
+# 4.1.0: a page of the phone's Settings is opened by its own door, with no job at all.
+shortcut "open the display settings" 15-display; front | grep -qi "Display" || miss "the Display page is open at once ($(front))"
+shortcut "battery settings open pannu" 16-battery; front | grep -qi "PowerUsage\|battery" || miss "the Battery page is open at once ($(front))"
 shortcut "turn on airplane mode" 14-switch; wait_log "airplane mode on: (Done|Already)" 5; [ "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 1 ] || miss "airplane mode is on"
 adb logcat -d | grep -E "JarvisStage: arrow at" | head -5 >> "$OUT/notes.txt"
 ask "turn off airplane mode"; sleep 9; [ "$(adb shell settings get global airplane_mode_on | tr -d '\r')" = 0 ] || miss "airplane mode is off again"
 
 # 2. Jobs done from their own words, with not one thought.
 job() { clear; start_home; adb shell am force-stop com.android.settings; sleep 1; a=$(thoughts); ask "$1"; for i in 1 2 3 4 5 6 7 8; do shot $2-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done; wait_log "JarvisLive: straight" 2; wait_log "JarvisLive: end: Finished" 30; note "$1: thoughts $(( $(thoughts) - a )), $(adb logcat -d | grep -oE 'first step [0-9]+ ms' | head -1), $(adb logcat -d | grep -oE 'looked .*' | tail -1)"; [ "$(thoughts)" = "$a" ] || miss "no thought for: $1"; }
-film words 60; job "open the Display settings" 20-display; sleep 1; dump; cp /tmp/ui.xml "$OUT/display.xml"; grep -q "Screen timeout" /tmp/ui.xml || miss "the Display page is open"; access
+film words 60; job "open Settings and open Display" 20-display; sleep 1; dump; cp /tmp/ui.xml "$OUT/display.xml"; grep -q "Screen timeout" /tmp/ui.xml || miss "the Display page is open"; access
 adb shell cmd uimode night no >/dev/null; job "open Settings, open Display and turn on Dark theme" 21-dark; adb shell cmd uimode night | tee -a "$OUT/notes.txt" | grep -qi "yes" || miss "the dark theme is on"; cut_film words; adb shell cmd uimode night no >/dev/null
 # The words lead as far as they can, and the brain goes on from there.
 clear; start_home; a=$(thoughts); ask "open Settings and tap Moon landing"; wait_log "JarvisLive: step 4" 30; sleep 2; [ "$(thoughts)" -gt "$a" ] || miss "the brain goes on when the words aren't enough"; ask "stop"; wait_log "light off" 6
@@ -72,7 +75,7 @@ clear; adb shell settings put secure enabled_accessibility_services '""'; adb sh
 adb shell dumpsys notification --noredact | grep -q "switched off my Screen access" || miss "the note about Screen access"
 shortcut "open Contacts" 40-no-access; front | grep -qi "contacts" || miss "Contacts is open"
 adb shell input tap $((W/2)) $((H/2)); sleep 1; shot 41-touch-through
-access; clear; start_home; ask "open the Display settings"; wait_log "JarvisLive: end: Finished" 30; shot 42-back
+access; clear; start_home; ask "open Settings and open Display"; wait_log "JarvisLive: end: Finished" 30; shot 42-back
 
 # What this phone's quick settings hold, so a tile that wasn't found can be told from one that isn't there.
 { adb shell settings get secure sysui_qs_tiles; adb shell cmd statusbar expand-settings; sleep 4; adb exec-out screencap -p > "$OUT/50-panel.png"; dump; python3 - <<'PY'

@@ -74,7 +74,7 @@ for a in Canva Figma Adobe; do home; tap "content-desc:Connections"; sleep 2; fi
 
 # 3. A job in another app: purple light, black arrow, the last step, then the light goes.
 adb shell input keyevent 3; access; adb logcat -c; film job 40
-send "--es live 'open the Display settings'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-working-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
+send "--es live 'open Settings and open Display'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-working-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
 wait_log "JarvisStage: light on" 10; wait_log "JarvisStage: arrow at" 20; wait_log "JarvisLive: end: Finished" 50; wait_log "JarvisStage: light off" 15; sleep 3; shot 21-done; cut_film job
 adb logcat -d | grep -E "JarvisStage|JarvisLive" | tee -a "$OUT/notes.txt"; expect "Brightness|Dark theme|Lock screen"
 

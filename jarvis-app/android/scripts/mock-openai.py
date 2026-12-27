@@ -29,7 +29,7 @@ def move(turn):
     if "com.android.settings" not in screen and "open Settings" not in did: return {"say": "Opening Settings", "action": "open_app", "app": "Settings"}
     if "name" in job and "asked the owner" not in did: return {"action": "ask", "question": "What should I look for?"}
     if "display" in job:
-        if 'tapped "Display' in did: return {"action": "done", "summary": "The Display settings are open, sir."}
+        if 'tapped "Display' in did or "Brightness level" in screen: return {"action": "done", "summary": "The Display settings are open, sir."}
         i = item("Display"); return {"say": "Here we are", "action": "tap", "id": i} if i else {"action": "scroll", "direction": "down"}
     m = re.search(r"they said: ([^\n]*)", did)
     if m or "battery" in job:
