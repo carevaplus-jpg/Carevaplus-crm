@@ -1,0 +1,101 @@
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Flashlight off.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Flashlight on.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Flashlight off.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Flashlight on.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Flashlight off.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Flashlight on.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: chat model=qwen3:8b stream=True
+mock: "POST /v1/chat/completions HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Good evening, sir.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='The OpenJarvis brain on your computer is'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -
+mock: "HEAD / HTTP/1.1" 200 -
+mock: "GET /v1/models HTTP/1.1" 200 -
+mock: speech voice=bm_george format=pcm text='Flashlight off.'
+mock: "POST /v1/audio/speech HTTP/1.1" 200 -

@@ -1,0 +1,166 @@
+--------- beginning of main
+12-27 15:17:17.932 I/LabTap  ( 9147): down
+12-27 15:17:17.946 D/TaplEvents( 1178): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=270.0, y[0]=575.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=329877, downTime=329877, deviceId=-1, source=0x1002, displayId=0, eventId=-326239730 }
+12-27 15:17:17.957 D/TaplEvents( 1178): TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=270.0, y[0]=575.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=329877, downTime=329877, deviceId=-1, source=0x1002, displayId=0, eventId=-896824691 }
+--------- beginning of kernel
+12-27 15:17:18.164 I/logd    (    0): logdr: UID=0 GID=0 PID=9151 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:18.054 D/EGL_emulation( 9050): app_time_stats: avg=103.18ms min=89.24ms max=123.13ms count=10
+12-27 15:17:18.463 I/logd    (    0): logdr: UID=0 GID=0 PID=9154 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:18.406 D/TrafficStats( 9050): tagSocket(131) with statsTag=0xffffffff, statsUid=-1
+12-27 15:17:18.486 I/AiAi    ( 1816): AiAiSpeechRecognitionService#onStartListening
+12-27 15:17:18.493 I/RecognitionServiceInten( 1816): Trigger application overridden to com.jithish.jarvis
+12-27 15:17:18.493 I/RecognitionServiceImpl( 1816): RecognitionService#onStartListening
+12-27 15:17:18.494 I/RecognitionServiceInten( 1816): Trigger application overridden to com.jithish.jarvis
+12-27 15:17:18.494 I/IntentParsingUtil( 1816): Using language specified in RecognizerIntent: en-IN
+12-27 15:17:18.494 W/Bundle  ( 1816): Key android.speech.extras.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS expected Integer but value was a java.lang.Long.  The default value 0 was returned.
+12-27 15:17:18.494 W/Bundle  ( 1816): Attempt to cast generated internal exception:
+12-27 15:17:18.494 W/Bundle  ( 1816): java.lang.ClassCastException: java.lang.Long cannot be cast to java.lang.Integer
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.os.BaseBundle.getInt(BaseBundle.java:1296)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.content.Intent.getIntExtra(Intent.java:9043)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at jlf.c(PG:1)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at jlf.a(PG:127)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at ifq.d(PG:12)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at cfs.accept(PG:57)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at j$.util.Optional.ifPresent(Unknown Source:4)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at com.google.android.apps.miphone.aiai.app.AiAiSpeechRecognitionService.onStartListening(Unknown Source:35)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.speech.RecognitionService.dispatchStartListening(RecognitionService.java:151)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.speech.RecognitionService.-$$Nest$mdispatchStartListening(Unknown Source:0)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.speech.RecognitionService$1.handleMessage(RecognitionService.java:100)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.os.Looper.loopOnce(Looper.java:205)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.os.Looper.loop(Looper.java:294)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at java.lang.reflect.Method.invoke(Native Method)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-27 15:17:18.494 W/Bundle  ( 1816): 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-27 15:17:18.494 I/AiAiSpeechRecognition( 1816): [AiAi RecognitionService] session start logged
+12-27 15:17:18.494 I/AiAiSpeechRecognition( 1816): [AiAi RecognitionService] prefer offline logged
+12-27 15:17:18.494 I/SodaSpeechRecognizer( 1816): Offline recognizer - start listening
+12-27 15:17:18.495 I/SodaSpeechRecognizer( 1816): Initialize Soda [locale: en-IN]
+12-27 15:17:18.495 I/DefaultLPManager( 1816): #getAvailablePackages
+12-27 15:17:18.495 I/lpi     ( 1816): #getDownloadableLanguagePacks
+12-27 15:17:18.496 W/SystemLPSourceImpl( 1816): #getAvailablePackages: Note there is not reason to call this method, as getInstalledPackages() returns the same LanguagePacks for this impl.
+12-27 15:17:18.497 I/DefaultLPManager( 1816): #getInstalledPackages
+12-27 15:17:18.497 I/lpi     ( 1816): #getInstalledPackages
+12-27 15:17:18.498 I/AiAiAudio( 1816): #startListening
+12-27 15:17:18.527 I/AudioFlinger(  410): AudioFlinger's thread 0x7d6acd7bcbb0 tid=9161 ready to run
+12-27 15:17:18.530 I/AiAiAudio( 1816): run(): Tee read loop starting
+12-27 15:17:18.532 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:18.532 D/audioserver(  410): -129
+12-27 15:17:18.532 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:18.532 D/audioserver(  410): -129
+12-27 15:17:18.532 E/android.hardware.audio@7.1-impl.ranchu(  362): updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-27 15:17:18.533 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:18.533 D/audioserver(  410): -129
+12-27 15:17:18.551 I/SodaLPDirGenerator( 1816): Found matching installed packs: 
+12-27 15:17:18.552 I/DefaultLPManager( 1816): #getAvailablePackages
+12-27 15:17:18.552 I/lpi     ( 1816): #getDownloadableLanguagePacks
+12-27 15:17:18.553 W/SystemLPSourceImpl( 1816): #getAvailablePackages: Note there is not reason to call this method, as getInstalledPackages() returns the same LanguagePacks for this impl.
+12-27 15:17:18.555 W/SodaLPDirGenerator( 1816): Returning no LP, as MDD does not support this locale.
+12-27 15:17:18.555 E/SodaSpeechRecognizer( 1816): Failed to get language pack of required locale: error 12
+12-27 15:17:18.556 W/RecognitionClient( 1816): #onError space agsa_transcription_LANGUAGE_PACK_ERROR code 12!
+12-27 15:17:18.560 I/AiAiSpeechRecognition( 1816): [AiAi RecognitionService] mic close logged
+12-27 15:17:18.560 I/AiAiAudio( 1816): #stopListeningAndCleanUpSession
+12-27 15:17:18.560 I/AiAiAudio( 1816): stop(): Stopping AudioTee
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): [AiAi RecognitionService] session end logged
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): jjo: Locale not supported
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at khw.a(PG:31)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at odx.a(PG:4)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at odj.e(PG:2)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at odl.run(PG:9)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at juh.run(PG:1)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at jed.run(PG:10)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at java.lang.Thread.run(Thread.java:1012)
+12-27 15:17:18.561 I/AiAiSpeechRecognition( 1816): 	at juk.run(PG:6)
+12-27 15:17:18.564 D/AudioFlinger(  410): Client defaulted notificationFrames to 3500 for frameCount 7000
+12-27 15:17:18.567 D/AF::TrackHandle(  410): OpPlayAudio: track:71 usage:10 not muted
+12-27 15:17:18.573 I/AudioPlayer( 1816): Playing beep com.google.android.as:raw/failure (size 14000 bytes)
+12-27 15:17:18.575 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:18.575 D/audioserver(  410): -129
+12-27 15:17:18.758 I/logd    (    0): logdr: UID=0 GID=0 PID=9165 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:18.591 D/android.hardware.audio@7.1-impl.ranchu(  362): TinyalsaSource::read:143 pcm_readi was late delivering frames, inserting 16000 us of silence
+12-27 15:17:18.623 I/AiAiSpeechRecognition( 1816): [AiAi RecognitionService] mic open logged
+12-27 15:17:18.623 I/AiAiAudio( 1816): run(): Pipe closed
+12-27 15:17:18.636 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:18.637 D/audioserver(  410): -129
+12-27 15:17:18.637 E/android.hardware.audio@7.1-impl.ranchu(  362): updateSinkMetadata:364 failure: Result::NOT_SUPPORTED
+12-27 15:17:18.645 D/AudioFlinger(  410): mixer(0x7d6ad0fc9930) throttle end: throttle time(37)
+12-27 15:17:18.648 I/AiAiAudio( 1816): run(): Tee read loop finishing
+12-27 15:17:18.658 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:18.659 D/audioserver(  410): -129
+12-27 15:17:18.697 D/EGL_emulation(  910): app_time_stats: avg=2656.43ms min=2656.43ms max=2656.43ms count=1
+--------- beginning of system
+12-27 15:17:18.735 D/ActivityManager(  544): sync unfroze 6962 com.jithish.ear for 6
+12-27 15:17:19.053 I/logd    (    0): logdr: UID=0 GID=0 PID=9171 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:18.979 I/AudioPlayer( 1816): Audio track end of file reached
+12-27 15:17:18.979 D/AudioTrack( 1816): stop(39): called with 7000 frames delivered
+12-27 15:17:19.069 D/EGL_emulation( 9050): app_time_stats: avg=142.88ms min=97.17ms max=349.62ms count=7
+12-27 15:17:19.073 E/SpeechRecognizer( 9050): not connected to the recognition service
+12-27 15:17:19.081 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:19.081 D/audioserver(  410): -129
+12-27 15:17:19.093 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:19.093 D/audioserver(  410): -129
+12-27 15:17:19.390 I/logd    (    0): logdr: UID=0 GID=0 PID=9174 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:19.263 I/Ear     ( 6962): start, silence 900, 6 words
+12-27 15:17:19.434 I/keystore2(  179): system/security/keystore2/src/watchdog.rs:319 - Watchdog thread idle -> terminating. Have a great day.
+12-27 15:17:19.729 I/logd    (    0): logdr: UID=0 GID=0 PID=9177 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:19.727 D/ActivityManager(  544): sync unfroze 6149 com.google.android.gms for 6
+12-27 15:17:20.072 I/logd    (    0): logdr: UID=0 GID=0 PID=9186 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:19.949 D/StatusBarIconController(  910): ignoring old pipeline callback because the new wifi icon is enabled
+12-27 15:17:20.336 D/EGL_emulation( 9050): app_time_stats: avg=140.07ms min=97.69ms max=286.96ms count=9
+12-27 15:17:20.551 I/logd    (    0): logdr: UID=0 GID=0 PID=9189 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:20.860 I/logd    (    0): logdr: UID=0 GID=0 PID=9192 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:21.154 I/logd    (    0): logdr: UID=0 GID=0 PID=9195 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:21.125 I/Ear     ( 6962): last word
+12-27 15:17:21.530 I/logd    (    0): logdr: UID=0 GID=0 PID=9198 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:21.411 D/EGL_emulation( 9050): app_time_stats: avg=105.76ms min=67.16ms max=221.58ms count=10
+12-27 15:17:21.825 I/logd    (    0): logdr: UID=0 GID=0 PID=9201 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:21.846 W/ActivityTaskManager(  544): Launch timeout has expired, giving up wake lock!
+12-27 15:17:21.934 D/OomAdjuster(  544): Not killing cached processes
+12-27 15:17:22.114 I/logd    (    0): logdr: UID=0 GID=0 PID=9204 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:21.979 D/android.hardware.audio@7.1-impl.ranchu(  362): threadLoop: entering standby, frames: 2352256
+12-27 15:17:22.001 D/BtGatt.ScanManager( 1104): uid 10124 isForeground true scanMode -1
+12-27 15:17:22.002 D/BtGatt.ScanManager( 1104): uid 10124 isForeground true scanMode -1
+12-27 15:17:22.205 I/Ear     ( 6962): results
+12-27 15:17:22.241 D/EGL_emulation(  910): app_time_stats: avg=282.50ms min=6.40ms max=2747.45ms count=12
+12-27 15:17:22.435 I/logd    (    0): logdr: UID=0 GID=0 PID=9207 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:22.368 D/EGL_emulation(  910): app_time_stats: avg=5984.63ms min=25.61ms max=11943.66ms count=2
+12-27 15:17:22.438 W/RecognitionService( 6962): #cancel received for a listener which has not started a session - ignoring this call.
+12-27 15:17:22.438 I/RemoteSpeechRecognitionService(  544): Connection to speech recognition service lost, but no #startListening has been invoked yet.
+12-27 15:17:22.438 W/ServiceConnector.Impl(  544): mayInterruptIfRunning not supported - ignoring
+12-27 15:17:22.513 D/EGL_emulation( 9050): app_time_stats: avg=109.47ms min=87.88ms max=162.26ms count=10
+12-27 15:17:22.770 I/logd    (    0): logdr: UID=0 GID=0 PID=9210 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:23.080 I/logd    (    0): logdr: UID=0 GID=0 PID=9213 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:23.356 I/logd    (    0): logdr: UID=0 GID=0 PID=9216 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:23.199 I/Choreographer( 9050): Skipped 56 frames!  The application may be doing too much work on its main thread.
+12-27 15:17:23.203 E/SpeechRecognizer( 9050): not connected to the recognition service
+12-27 15:17:23.398 W/BatteryExternalStatsWorker(  544): error reading Bluetooth stats: 11
+12-27 15:17:23.400 I/OpenGLRenderer( 9050): Davey! duration=1036ms; Flags=0, FrameTimelineVsyncId=48802, IntendedVsync=334186289841, Vsync=335119623137, InputEventId=0, HandleInputStart=335131627708, AnimationStart=335131628420, PerformTraversalsStart=335132963550, DrawStart=335133007111, FrameDeadline=334486289829, FrameInterval=335131403108, FrameStartTime=16666666, SyncQueued=335134822698, SyncStart=335134910961, IssueDrawCommandsStart=335135007662, SwapBuffers=335144039549, FrameCompleted=335223176564, DequeueBufferDuration=3176, QueueBufferDuration=161060, GpuCompleted=335223176564, SwapBuffersCompleted=335218377512, DisplayPresentTime=1151051235353, CommandSubmissionCompleted=335144039549, 
+12-27 15:17:23.407 D/TelephonyManager(  544): requestModemActivityInfo: Sending result to app: ModemActivityInfo{ mTimestamp=335336 mSleepTimeMs=0 mIdleTimeMs=335331 mActivityStatsTechSpecificInfo=[{mRat=UNKNOWN,mFrequencyRange=UNKNOWN,mTxTimeMs[]=[0, 0, 0, 0, 0],mRxTimeMs=0}]}
+12-27 15:17:23.409 W/KernelCpuProcStringReader(  544): File not found. It's normal if not implemented: /proc/uid_concurrent_policy_time
+12-27 15:17:23.446 I/netd    (  356): tetherGetStats() -> {[]} <0.34ms>
+12-27 15:17:23.676 I/logd    (    0): logdr: UID=0 GID=0 PID=9219 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:23.553 D/EGL_emulation( 9050): app_time_stats: avg=345.71ms min=111.15ms max=772.72ms count=3
+12-27 15:17:23.827 D/TrafficStats( 9050): tagSocket(97) with statsTag=0xffffffff, statsUid=-1
+12-27 15:17:24.002 I/logd    (    0): logdr: UID=0 GID=0 PID=9222 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:24.289 I/logd    (    0): logdr: UID=0 GID=0 PID=9225 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:24.339 D/TrafficStats( 9050): tagSocket(84) with statsTag=0xffffffff, statsUid=-1
+12-27 15:17:24.590 I/logd    (    0): logdr: UID=0 GID=0 PID=9231 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:24.551 D/EGL_emulation(  910): app_time_stats: avg=727.70ms min=20.12ms max=2019.56ms count=3
+12-27 15:17:24.620 I/JarvisVoice( 9050): cloud voice first sound in 283 ms
+12-27 15:17:24.648 D/AudioFlinger(  410): Client defaulted notificationFrames to 2400 for frameCount 4800
+12-27 15:17:24.649 D/AF::TrackHandle(  410): OpPlayAudio: track:72 usage:16 not muted
+12-27 15:17:24.662 D/EGL_emulation( 9050): app_time_stats: avg=109.10ms min=68.22ms max=137.11ms count=10
+12-27 15:17:24.675 D/audioserver(  410): FGS Logger Transaction failed
+12-27 15:17:24.675 D/audioserver(  410): -129
+12-27 15:17:24.692 D/TrafficStats( 9050): tagSocket(84) with statsTag=0xffffffff, statsUid=-1
+12-27 15:17:24.916 I/logd    (    0): logdr: UID=0 GID=0 PID=9239 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 15:17:24.748 D/AudioFlinger(  410): mixer(0x7d6ad0fc9930) throttle end: throttle time(33)
+12-27 15:17:24.940 W/BpBinder( 9244): Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-27 15:17:24.940 W/ProcessState( 9244): Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-27 15:17:25.155 I/servicemanager(    0): Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-27 15:17:24.982 I/hwservicemanager(  161): getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-27 15:17:24.982 I/Gralloc4( 9244): mapper 4.x is not supported
+12-27 15:17:25.350 I/Choreographer( 9050): Skipped 30 frames!  The application may be doing too much work on its main thread.

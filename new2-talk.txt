@@ -1,0 +1,64 @@
+--------- beginning of main
+         1798406352.753 10426 10426 I LabTap  : down
+         1798406353.693 10324 10324 E SpeechRecognizer: not connected to the recognition service
+         1798406353.945  6962  6962 I Ear     : start, silence 1700, 6 words
+         1798406355.811  6962  6962 I Ear     : last word
+         1798406357.402 10324 10324 I JarvisTurn: heard the end: LIKELY
+         1798406357.403  6962  6962 I Ear     : stop
+         1798406357.466 10324 10324 I JarvisTurn: words in 516 ms
+         1798406357.525  6962  6962 I Ear     : results
+         1798406357.856  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406357.856  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406359.239 10324 10499 I JarvisVoice: cloud voice first sound in 289 ms
+         1798406360.607 10324 10499 I JarvisVoice: cloud voice first sound in 1304 ms
+== what is the capital of France
+--------- beginning of main
+         1798406368.913 10601 10601 I LabTap  : down
+         1798406369.271  6962  6962 I Ear     : start, silence 1700, 4 words
+         1798406370.613  6962  6962 I Ear     : last word
+         1798406372.070 10541 10541 I JarvisTurn: heard the end: WHOLE
+         1798406372.073  6962  6962 I Ear     : stop
+         1798406372.143 10541 10541 I JarvisTurn: words in 364 ms
+         1798406372.270  6962  6962 I Ear     : results
+         1798406372.484  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406372.484  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406374.897 10541 10667 I JarvisVoice: cloud voice first sound in 518 ms
+== turn on the torch
+--------- beginning of main
+         1798406383.904 10763 10763 I LabTap  : down
+         1798406384.218  6962  6962 I Ear     : start, silence 1700, 8 words
+         1798406386.602  6962  6962 I Ear     : last word
+         1798406387.986 10703 10703 I JarvisTurn: heard the end: LIKELY
+         1798406388.015  6962  6962 I Ear     : stop
+         1798406388.111 10703 10703 I JarvisTurn: words in 497 ms
+         1798406388.136  6962  6962 I Ear     : results
+         1798406388.577  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406388.577  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406389.978 10703 10827 I JarvisVoice: cloud voice first sound in 323 ms
+         1798406391.359 10703 10827 I JarvisVoice: cloud voice first sound in 1353 ms
+== why is the sky blue in the morning
+--------- beginning of main
+         1798406398.725 10922 10922 I LabTap  : down
+         1798406398.993  6962  6962 I Ear     : start, silence 1700, 5 words
+         1798406400.594  6962  6962 I Ear     : last word
+         1798406401.836 10861 10861 I JarvisTurn: heard the end: LIKELY
+         1798406401.839  6962  6962 I Ear     : stop
+         1798406401.903 10861 10861 I JarvisTurn: words in 396 ms
+         1798406401.977  6962  6962 I Ear     : results
+         1798406402.254  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406402.254  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406403.882 10861 10977 I JarvisVoice: cloud voice first sound in 321 ms
+         1798406405.305 10861 10977 I JarvisVoice: cloud voice first sound in 1382 ms
+== who wrote the epic Silappathikaram
+--------- beginning of main
+         1798406412.886 11072 11072 I LabTap  : down
+         1798406413.223  6962  6962 I Ear     : start, silence 1700, 4 words
+         1798406414.578  6962  6962 I Ear     : last word
+         1798406415.952 11011 11011 I JarvisTurn: heard the end: WHOLE
+         1798406415.953  6962  6962 I Ear     : stop
+         1798406416.026 11011 11011 I JarvisTurn: words in 425 ms
+         1798406416.077  6962  6962 I Ear     : results
+         1798406416.355  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406416.355  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406418.742 11011 11135 I JarvisVoice: cloud voice first sound in 552 ms
+== turn off the torch

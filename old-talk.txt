@@ -1,0 +1,30 @@
+--------- beginning of main
+         1798405985.530  5105  5105 I LabTap  : down
+== what is the capital of France
+--------- beginning of main
+         1798406007.884  5765  5765 I LabTap  : down
+== turn on the torch
+--------- beginning of main
+         1798406031.771  6547  6547 I LabTap  : down
+== why is the sky blue in the morning
+--------- beginning of main
+         1798406054.712  6925  6925 I LabTap  : down
+         1798406056.612  6832  6832 E SpeechRecognizer: not connected to the recognition service
+         1798406057.064  6962  6962 I Ear     : start, silence 900, 5 words
+         1798406058.669  6962  6962 I Ear     : last word
+         1798406059.750  6962  6962 I Ear     : results
+         1798406059.974  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406061.223  6832  6832 E SpeechRecognizer: not connected to the recognition service
+         1798406064.037  6832  7111 I JarvisVoice: cloud voice first sound in 324 ms
+         1798406065.461  6832  7111 I JarvisVoice: cloud voice first sound in 1387 ms
+== who wrote the epic Silappathikaram
+--------- beginning of main
+         1798406073.440  7235  7235 I LabTap  : down
+         1798406075.135  7163  7163 E SpeechRecognizer: not connected to the recognition service
+         1798406075.298  6962  6962 I Ear     : start, silence 900, 4 words
+         1798406076.642  6962  6962 I Ear     : last word
+         1798406077.722  6962  6962 I Ear     : results
+         1798406077.920  6962  6962 W RecognitionService: #cancel received for a listener which has not started a session - ignoring this call.
+         1798406079.053  7163  7163 E SpeechRecognizer: not connected to the recognition service
+         1798406081.565  7163  7350 I JarvisVoice: cloud voice first sound in 538 ms
+== turn off the torch

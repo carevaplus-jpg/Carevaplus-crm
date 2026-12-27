@@ -1,0 +1,32 @@
+old said 'what is the capital of France': tap to listening ? ms, end heard after ?, first sound after ?
+old said 'turn on the torch': tap to listening ? ms, end heard after ?, first sound after ?
+old said 'why is the sky blue in the morning': tap to listening ? ms, end heard after ?, first sound after ?
+old said 'who wrote the epic Silappathikaram': tap to listening 2351 ms, end heard after 1081, first sound after 5368
+old said 'turn off the torch': tap to listening 1858 ms, end heard after 1079, first sound after 4923
+old tap_to_listening_ms 2105
+old end_heard_ms 1080
+old first_sound_ms 5145
+new said 'what is the capital of France': tap to listening 1131 ms, end heard after 1899, first sound after 3653
+new said 'turn on the torch': tap to listening 219 ms, end heard after 1858, first sound after 4269
+new said 'why is the sky blue in the morning': tap to listening 297 ms, end heard after 1279, first sound after 3424
+new said 'who wrote the epic Silappathikaram': tap to listening 270 ms, end heard after 1379, first sound after 2973
+new said 'turn off the torch': tap to listening 217 ms, end heard after 1533, first sound after 4122
+new tap_to_listening_ms 270
+new end_heard_ms 1533
+new first_sound_ms 3653
+old2 said 'what is the capital of France': tap to listening 1331 ms, end heard after 1079, first sound after 3494
+old2 said 'turn on the torch': tap to listening 1376 ms, end heard after 1084, first sound after 4184
+old2 said 'why is the sky blue in the morning': tap to listening 1342 ms, end heard after 1077, first sound after 3364
+old2 said 'who wrote the epic Silappathikaram': tap to listening 1441 ms, end heard after 1058, first sound after 3591
+old2 said 'turn off the torch': tap to listening 1346 ms, end heard after 1078, first sound after 4019
+old2 tap_to_listening_ms 1346
+old2 end_heard_ms 1078
+old2 first_sound_ms 3591
+new2 said 'what is the capital of France': tap to listening 1191 ms, end heard after 1713, first sound after 3427
+new2 said 'turn on the torch': tap to listening 357 ms, end heard after 1657, first sound after 4284
+new2 said 'why is the sky blue in the morning': tap to listening 313 ms, end heard after 1533, first sound after 3375
+new2 said 'who wrote the epic Silappathikaram': tap to listening 268 ms, end heard after 1382, first sound after 3287
+new2 said 'turn off the torch': tap to listening 337 ms, end heard after 1498, first sound after 4164
+new2 tap_to_listening_ms 337
+new2 end_heard_ms 1533
+new2 first_sound_ms 3427
