@@ -1,0 +1,16 @@
+old-one-press: light stayed 12129 ms, job took 9482 ms, after the end 2923 ms, hands seen 0, listening glow 15116 ms. Finished: Done, sir.
+old-open-app: light stayed 14025 ms, job took never, after the end -, hands seen 0, listening glow 1476 ms. 
+old-display: light stayed 17652 ms, job took 14580 ms, after the end 3238 ms, hands seen 0, listening glow 18024 ms. Finished: Done, sir.
+    topResumedActivity=ActivityRecord{6e1744c u0 com.android.settings/.SubSettings t11}
+old-brain-lost: light stayed 8894 ms, job took 1598 ms, after the end 7316 ms, hands seen 0, listening glow 5202 ms. Failed: I couldn't finish that: the brain's answers did
+old-done-at-once: light stayed 5348 ms, job took 2945 ms, after the end 2813 ms, hands seen 0, listening glow 3425 ms. Finished: It was done already, sir.
+old-whole-job: light stayed 16778 ms, job took 12786 ms, after the end 4110 ms, hands seen 0, listening glow 5044 ms. Finished: Done, sir. The Display settings are open, sir
+old-restart: steps after it 3, light again 1
+new-one-press: light stayed 8256 ms, job took 5491 ms, after the end 2878 ms, hands seen 0, listening glow 8437 ms. Finished: Done, sir.
+new-open-app: light stayed 6054 ms, job took never, after the end -, hands seen 0, listening glow 7024 ms. 
+new-display: light stayed 7479 ms, job took never, after the end -, hands seen 0, listening glow 8609 ms. 
+    topResumedActivity=ActivityRecord{1e34a2f u0 com.android.settings/.Settings$DisplaySettingsActivity t18}
+new-brain-lost: light stayed 9302 ms, job took 2011 ms, after the end 7300 ms, hands seen 0, listening glow 5426 ms. Failed: I couldn't finish that: the brain's answers did
+new-done-at-once: light stayed 3767 ms, job took 735 ms, after the end 3056 ms, hands seen 0, listening glow 3887 ms. Finished: It was done already, sir.
+new-whole-job: light stayed 14058 ms, job took 9642 ms, after the end 4730 ms, hands seen 0, listening glow 5457 ms. Finished: Done, sir. The Display settings are open, sir
+new-restart: steps after it 4, light again 1

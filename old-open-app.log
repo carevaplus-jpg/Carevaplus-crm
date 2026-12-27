@@ -1,0 +1,26 @@
+--------- beginning of main
+         1798402732.518  3895  3895 I JarvisGlow: draw shown=0.7143354 target=0.0 size=1080x2337 hw=true
+         1798402733.737  3895  3895 I JarvisGlow: draw shown=0.62861514 target=0.0 size=1080x2337 hw=true
+         1798402737.888  3895  3895 I JarvisLive: panel: Stop at 957 207
+         1798402737.925  3895  4336 I JarvisLive: shown 4146 ms after the words
+         1798402737.928  3895  3895 I JarvisStage: arrow at 540,1016 in 120 ms
+         1798402738.171  3895  3895 I JarvisGlow: draw shown=0.55318135 target=0.0 size=1080x2337 hw=true
+         1798402738.173  3895  3895 I JarvisStage: light off
+         1798402738.391  3895  3895 I JarvisStage: light on
+         1798402739.968  3895  3895 I JarvisGlow: draw shown=0.4867996 target=0.0 size=1080x2337 hw=true
+         1798402740.103  3895  4336 I JarvisLive: shown 6342 ms after the words
+         1798402740.767  3895  3895 I JarvisLive: panel: Stop at 957 207
+         1798402740.768  3895  3895 I JarvisStage: light on
+         1798402741.159  3895  3895 I JarvisStage: arrow at 540,1016 in 0 ms
+         1798402741.523  3895  3895 I JarvisGlow: draw shown=0.37697762 target=0.0 size=1080x2337 hw=true
+         1798402743.444  3895  3895 I JarvisGlow: draw shown=0.29193148 target=0.0 size=1080x2337 hw=true
+         1798402744.898  3895  3895 I JarvisGlow: draw shown=0.2568997 target=0.0 size=1080x2337 hw=true
+         1798402750.955  3895  3895 I JarvisGlow: draw shown=0.19894314 target=0.0 size=1080x2337 hw=true
+         1798402752.210  3895  3895 I JarvisGlow: draw shown=0.10498863 target=0.0 size=1080x2337 hw=true
+         1798402752.416  3895  3895 I JarvisGlow: show
+         1798402752.416  3895  3895 I JarvisStage: light off
+         1798402753.464  3895  3895 I JarvisGlow: draw shown=0.2971468 target=1.0 size=1080x2337 hw=true
+         1798402753.892  3895  3895 I JarvisGlow: hide
+         1798402754.499  3895  3895 I JarvisGlow: draw shown=0.18623775 target=0.0 size=1080x2337 hw=true
+         1798402755.616  3895  3895 I JarvisGlow: draw shown=0.051867403 target=0.0 size=1080x2337 hw=true
+         1798402756.766  3895  3895 I JarvisGlow: draw shown=0.0111863045 target=0.0 size=1080x2337 hw=true
