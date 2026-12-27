@@ -6,11 +6,14 @@ import android.net.Uri
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
@@ -24,10 +27,20 @@ import com.jithish.jarvis.engine.UiEvent
 import com.jithish.jarvis.engine.UiState
 import com.jithish.jarvis.persona.Feeling
 import com.jithish.jarvis.services.FloatingPerson
+import kotlinx.coroutines.delay
 
 /** The character, alive, inside one of JARVIS's own screens. */
 @Composable
 fun LivePerson(engine: Engine, modifier: Modifier) = AndroidView({ c -> PersonaView(c, engine.person.actor) { why -> engine.person.failed(why) } }, modifier)
+
+/** The same on the home screen: when JARVIS has only just been started, its own page is up and moving first, so it opens as quickly as before. */
+@Composable
+fun HomePerson(engine: Engine, modifier: Modifier) {
+    var up by remember { mutableStateOf(opened) }
+    LaunchedEffect(Unit) { if (!up) { repeat(6) { withFrameNanos { } }; delay(200); opened = true; up = true } }
+    if (up) LivePerson(engine, modifier)
+}
+private var opened = false
 
 /** A still picture of one of JARVIS's people. */
 @Composable
