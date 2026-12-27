@@ -178,7 +178,7 @@ class Engine(private val context: Context) {
     val memoryVersion: StateFlow<Int> = _memoryVersion.asStateFlow()
 
     /** 3.2.0: with the owner's ChatGPT plan when they've signed in; it rests at the ceiling they set for a week. */
-    val brain: Brain by lazy { Brain(com.jithish.jarvis.core.PlanTransport(OkHttpTransport(), { apps.plan }, api = { if (apps.planBase.isBlank()) com.jithish.jarvis.core.ChatGptPlan.API else "${apps.planBase}/v1" }, count = { apps.planUsed(it) }), { routes() }, planUnasked = { settings.value.planUnasked }) }
+    val brain: Brain by lazy { Brain(com.jithish.jarvis.core.PlanTransport(OkHttpTransport(), { apps.plan }, api = { if (apps.planBase.isBlank()) com.jithish.jarvis.core.ChatGptPlan.API else "${apps.planBase}/v1" }, count = { apps.planUsed(it) }), { routes() }, planUnasked = { settings.value.planUnasked }).also { it.restore(store.get(BRAINS_KEY)) } }
     private fun set() = settings.value.brain().let { if (it.plan != null && apps.planFull()) it.copy(plan = null) else it }
     private fun routes() = testLanes.ifEmpty { set().routes() }
     /** For the emulator test: several stand-in brains with limits of their own. */
@@ -265,7 +265,10 @@ class Engine(private val context: Context) {
     /** 0.7.0: the owner's computer. */
     fun pc() = settings.value.let { PcLink(it.pcAddress, it.pcCode) }
 
-    private val listener = Listener(context)
+    private val listener = Listener(context).also { l ->
+        l.hints = { onPhone -> com.jithish.jarvis.core.Hearing.hints(if (onPhone) actions.people() else emptyList(), actions.appNames(), listOf("Jarvis", "CarevaPlus", "Kojiba")) }
+        l.knows = { n -> actions.named(n) || actions.knowsPerson(n) }
+    }
     /** 0.4.0: JARVIS's neural voices, downloaded on request. */
     val voicePacks = VoiceManager(context, settings)
     private val speaker = Speaker(
@@ -274,6 +277,7 @@ class Engine(private val context: Context) {
         onSpeed = { voicePacks.setSpeed(it) },
         cloudRequest = { cloudVoice() },
         onCloudProblem = { why -> _voiceProblem.value = why },
+        cloudTamil = { settings.value.let { it.elevenTamil && VoiceEngine.of(it.voiceEngine) == VoiceEngine.ELEVENLABS } },
     )
     /** 4.0.0: the character, and the mouths it reads from JARVIS's voice. */
     val lips get() = speaker.lips
@@ -306,6 +310,10 @@ class Engine(private val context: Context) {
     private val _voiceLevel = MutableStateFlow(0f)
     /** How loud JARVIS's voice is right now (0 to 1), so the HUD moves with the real sound. */
     val voiceLevel: StateFlow<Float> = _voiceLevel.asStateFlow()
+    /** 4.1.0: how loud the owner is, twenty times a second. It's kept apart from [state], so a page isn't laid out anew for every breath. */
+    private val _micLevel = MutableStateFlow(0f)
+    val micLevel: StateFlow<Float> = _micLevel.asStateFlow()
+    private val UiState.loud: Float get() = if (phase == Phase.Listening) _micLevel.value else level
     private var talk = com.jithish.jarvis.core.Talk.fromJson(store.get(TALK_KEY), System.currentTimeMillis())
     private var history = com.jithish.jarvis.core.Talk.history(talk).toMutableList()
     private fun forgetTalk() { talk = emptyList(); store.put(TALK_KEY, null) }
@@ -368,10 +376,10 @@ class Engine(private val context: Context) {
         listener.bothLanguages = s.listenBoth
         listener.quickTurns = s.quickTurns
         // 0.8.0: open the line to the brain while the owner is still talking.
-        scope.launch(Dispatchers.IO) { runCatching { brain.warm() } }
+        scope.launch(Dispatchers.IO) { runCatching { brain.warm() }; runCatching { speaker.warmLine() }; runCatching { actions.people() }; runCatching { actions.named("jarvis") } }
         val hears = object : Listener.Callback {
             override fun onReady() { earAt = android.os.SystemClock.elapsedRealtime(); android.util.Log.i("JarvisTalk", "hearing") }
-            override fun onLevel(level: Float) { earAt = android.os.SystemClock.elapsedRealtime(); _state.update { it.copy(level = level) } }
+            override fun onLevel(level: Float) { earAt = android.os.SystemClock.elapsedRealtime(); _micLevel.value = level }
             override fun onPartial(text: String) {
                 earAt = android.os.SystemClock.elapsedRealtime()
                 _state.update { it.copy(heard = text) }
@@ -963,6 +971,7 @@ class Engine(private val context: Context) {
             followUp = s.followUpListening && !turn.failed &&
                 (listenAfter || tv.waitingCode || turn.reply.trimEnd().endsWith("?") || (s.conversationMode && conversational))
             turnJob = null
+            scope.launch(keeper) { val k = brain.keep(); if (k != kept) { kept = k; store.put(BRAINS_KEY, k) } }
             if (!spokeAny || !speaker.isSpeaking) onSpeakingDone()
         }
     }
@@ -1053,9 +1062,14 @@ class Engine(private val context: Context) {
     }
 
     fun saveLife() {
-        store.put(LIFE_KEY, life.toJson())
+        // 4.1.0: kept in the background; years of talk take a moment to write, and the screen shouldn't wait for it.
+        val now = life.data; lifeSave?.cancel()
+        lifeSave = scope.launch(keeper) { delay(150); store.put(LIFE_KEY, com.jithish.jarvis.core.LifeMemory(now).toJson()) }
         _memoryVersion.value++
     }
+    private var lifeSave: Job? = null
+    @Volatile private var kept = ""
+    private val keeper = Dispatchers.IO.limitedParallelism(1)
 
     fun rememberPerson(name: String, relation: String, note: String, birthday: String): String {
         val p = life.rememberPerson(name, relation, note, birthday) ?: return "Whose name should I remember?"
@@ -1260,7 +1274,7 @@ class Engine(private val context: Context) {
             val busy = active || now < glowUntil
             val want = settings.value.siriGlow && busy && !activityVisible && !voiceScreenVisible && !capturing && !((live != null || showcase.on) && settings.value.workLight)
             if (want || on) {
-                val level = if (speaker.isSpeaking) _voiceLevel.value else st.level
+                val level = if (speaker.isSpeaking) _voiceLevel.value else st.loud
                 val caption = when (st.phase) {
                     Phase.Listening -> st.heard
                     Phase.Speaking -> st.reply.takeLast(80)
@@ -1432,7 +1446,7 @@ class Engine(private val context: Context) {
         fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null, onWords = { submitTyped(it) }, onWriting = { on -> if (on) live?.pause() else live?.resume() }) }
         // The app the owner named, unless it's the one in front already.
         val opener = (com.jithish.jarvis.core.HeadStart.app(lastSaid, actions::named) ?: com.jithish.jarvis.core.HeadStart.app(job, actions::named))
-            ?.takeIf { name -> val front = eyesNow()?.frontApp(); front == null || front != (if (name.equals("settings", true)) "com.android.settings" else actions.appPackage(name)) }
+            ?.takeIf { name -> val front = eyesNow()?.frontApp(); front == null || com.jithish.jarvis.core.SettingsPages.of(name) != null || front != (if (name.equals("settings", true)) "com.android.settings" else actions.appPackage(name)) }
         /** How long it was between one step's end and the next one's start. */
         val gaps = mutableListOf<Long>(); var doneAt = 0L
         /** Looking (ms, times) and acting (ms), so a slow job can be told from a slow brain. */
@@ -1464,8 +1478,8 @@ class Engine(private val context: Context) {
                 val from = android.os.SystemClock.elapsedRealtime(); last = null; firstMove("first step"); if (doneAt != 0L) gaps += from - doneAt
                 if (settings.value.workLight) eyesNow()?.stage?.say(with(com.jithish.jarvis.core.StepWords) { step.beside(view) }, busy = step is com.jithish.jarvis.core.AgentStep.OpenApp || step is com.jithish.jarvis.core.AgentStep.Wait)
                 when (step) {
-                    is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().arrive(if (step.name.equals("settings", true)) "com.android.settings" else actions.appPackage(step.name)) }
-                    else -> currentEyes().agentAct(step, view)
+                    is com.jithish.jarvis.core.AgentStep.OpenApp -> actions.run(ToolCall("live", Tools.OPEN_APP, "{\"name\":" + kotlinx.serialization.json.JsonPrimitive(step.name).toString() + "}")).also { currentEyes().arrive(if (step.name.equals("settings", true)) "com.android.settings" else actions.appPackage(step.name), front = astra == null) }
+                    else -> currentEyes().agentAct(step, view, settle = astra != null)
                 }.also { doneAt = android.os.SystemClock.elapsedRealtime(); spent[2] += doneAt - from }
             },
             confirm = { question ->
@@ -1494,10 +1508,13 @@ class Engine(private val context: Context) {
             },
             onHand = { on -> android.util.Log.i("JarvisLive", if (on) "yours" else "mine again"); if (on) bar("Yours. I'll go on when you let go."); if (settings.value.workLight) eyesNow()?.stage?.yours(on) },
             onNext = { t -> eyesNow()?.let { e -> e.panel.next(t); if (t.isEmpty() && settings.value.workLight) e.stage.say("Thinking", busy = true) } },
-            plain = plain?.let { p -> com.jithish.jarvis.core.PlainJob(p) { name, pkg -> if (name.equals("settings", true)) pkg == "com.android.settings" else actions.appPackage(name)?.let { it == pkg } } },
+            plain = plain?.let { p -> com.jithish.jarvis.core.PlainJob(p) { name, pkg -> if (name.equals("settings", true)) pkg == "com.android.settings" else if (com.jithish.jarvis.core.SettingsPages.of(name) != null) null /* Which of its pages is in front can't be told from the app. */ else actions.appPackage(name)?.let { it == pkg } } },
             addressAs = who,
             maxSteps = s.liveMaxSteps.coerceIn(5, 90),
             pictures = astra != null,
+            // 4.1.0: looks for the next thing itself, and goes on the moment it's there. A screen nothing has happened on isn't read again.
+            clock = { android.os.SystemClock.uptimeMillis() }, moved = { eyesNow()?.movedAt ?: android.os.SystemClock.uptimeMillis() },
+            glance = { val eyes = currentEyes(); val since = android.os.SystemClock.uptimeMillis(); last?.takeIf { lastEyes === eyes && eyes.sameSince(lookedAt) } ?: eyes.look().also { v -> spent[0] += android.os.SystemClock.uptimeMillis() - since; spent[1]++; lookedAt = since; last = v.takeIf { it.nodes.isNotEmpty() }; lastEyes = eyes } },
             // 3.0.0: one quick yes only for what the owner keeps it for; nothing a page says counts as their words.
             rules = s.askRules, owner = lastSaid.ifBlank { job },
             // 3.2.0: looks once more before it says "done", and asks in the middle of a job without dropping it.
@@ -1525,7 +1542,7 @@ class Engine(private val context: Context) {
             // Step out of JARVIS's own voice screen so the agent sees the owner's apps.
             val covered = withContext(Dispatchers.Main) { com.jithish.jarvis.ui.VoiceActivity.current?.let { it.finish(); true } ?: false }
             if (covered) delay(220)
-            val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) }
+            val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else { android.util.Log.w("JarvisLive", "the job broke off", it); com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) } }
             astra?.let { a -> val spent = (a.dollars() * 1_000_000).toLong(); if (spent > 0) settings.update { it.copy(astraSpentMicros = it.astraSpentMicros + spent) } }
             val line = outcome.spoken(who); val mineStill = live === agent
             if (mineStill) { live = null; liveJob = null; asked = null; jobFlag(false) }
@@ -1534,7 +1551,7 @@ class Engine(private val context: Context) {
             if (mineStill) { if (outcome is com.jithish.jarvis.core.AgentOutcome.Stopped) { rested(); if (!liveSessionOn) eyesNow()?.hideLiveBar() } else linger(outcome, line, job) }
             if (liveSessionOn) { touchSession(); if (mineStill) sessionBar() }
             android.util.Log.i("JarvisLive", "end: ${outcome::class.simpleName}: $line")
-            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms, ${agent.ahead} steps ahead, ${agent.byWords} by the words, between steps ${gaps.joinToString(" ")}")
+            android.util.Log.i("JarvisLive", "looked ${spent[1]} times in ${spent[0]} ms, acted for ${spent[2]} ms, ${agent.ahead} steps ahead, ${agent.byWords} by the words, ${agent.early} begun early, ${agent.shown} shown, between steps ${gaps.joinToString(" ")}")
             if (outcome !is com.jithish.jarvis.core.AgentOutcome.Stopped || !agent.stopped) {
                 configureVoice(); _state.update { it.copy(reply = line, phase = Phase.Idle) }; speaker.speak(line)
             }
@@ -1724,6 +1741,12 @@ class Engine(private val context: Context) {
     /** Watches Wi-Fi: leaving marks the time, coming back to the home network gives the welcome. */
     private fun homeWatch() {
         val cm = context.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+        // 4.1.0: from Wi-Fi to mobile data, or out of a lift: the brains are asked again at once, on a new line.
+        runCatching { cm.registerDefaultNetworkCallback(object : android.net.ConnectivityManager.NetworkCallback() {
+            private var first = true
+            override fun onAvailable(network: android.net.Network) { if (first) { first = false; return }; scope.launch(Dispatchers.IO) { brain.online() } }
+            override fun onLost(network: android.net.Network) { first = false }
+        }) }
         val req = android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build()
         runCatching {
             cm.registerNetworkCallback(req, object : android.net.ConnectivityManager.NetworkCallback() {
@@ -2413,6 +2436,7 @@ class Engine(private val context: Context) {
 
     /** Two taps on the orb or the character: "what's this?" about the screen. */
     fun whatsThis() {
+        if (_state.value.phase == Phase.Listening) stopAll()
         voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
         if (JarvisAccessibility.instance != null) screenSense("what's this")
         else if (!activityVisible && stayOver()) tell("I can't see this app yet, because my Screen access is off. Ask me \"what's on my screen\" and I'll take you to Android's switch for it.")
@@ -2448,7 +2472,7 @@ class Engine(private val context: Context) {
                 if (FloatingOrb.isShown) {
                     val st = _state.value
                     val m = if (s.moods) _mood.value else Mood.Morning
-                    val level = if (speaker.isSpeaking) _voiceLevel.value else st.level
+                    val level = if (speaker.isSpeaking) _voiceLevel.value else st.loud
                     FloatingOrb.update(st.phase, level, m.color, m.accent, m.breathsPerMin, st.guarded)
                 }
             }.onFailure { android.util.Log.w("JarvisOrb", "orb update failed", it) }
@@ -2565,6 +2589,8 @@ class Engine(private val context: Context) {
     companion object {
         private const val MEMORY_KEY = "memory_v1"
         private const val LIFE_KEY = "life_v1"
+        /** 4.1.0: how quick each brain is and which still rest: no words of the owner. */
+        private const val BRAINS_KEY = "brains_v1"
         private const val GONE_KEY = "memory_gone_v1"
         private const val LENGTH_KEY = "answer_length_v1"
         private const val LOOKBACK_KEY = "looked_back_at"

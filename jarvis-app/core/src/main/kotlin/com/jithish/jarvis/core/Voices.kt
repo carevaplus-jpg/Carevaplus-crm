@@ -121,6 +121,32 @@ object VoiceText {
         if (rest.isNotEmpty()) out += rest
         return out
     }
+
+    private val joints = Regex(""" (?=(?:and|but|because|so|which|who|that|when|while|if|with|for|from|to|in|on|at|by|then|or) )""", RegexOption.IGNORE_CASE)
+
+    /**
+     * 4.1.0: [sentence] in pieces for a voice made on the phone. [ratio] is how long this phone takes to make a second of speech.
+     * The first piece is as short as it must be for the voice to start in about a third of a second, and each one after it is as
+     * long as can be made while the one before is still being said. A quick phone, or a short sentence, gets it whole.
+     */
+    fun paced(sentence: String, ratio: Float, max: Int = 140): List<String> {
+        val s = sentence.trim(); if (s.isEmpty()) return emptyList()
+        if (ratio <= 0f || s.length * CHAR_MS * ratio <= 420) return pieces(s, max)
+        val out = mutableListOf<String>(); var rest = s; var size = (340 / (CHAR_MS * ratio)).toInt().coerceIn(26, max)
+        while (rest.length > size + 14) {
+            // A little past the size is fine when it's the end of a phrase; a cut in the middle of one is heard.
+            val w = rest.substring(0, minOf(rest.length, size + size / 3))
+            val cut = listOf(", ", "; ", ": ", " - ", " — ").mapNotNull { sep -> w.lastIndexOf(sep).takeIf { it >= 14 }?.let { it + sep.trimEnd().length } }.maxOrNull()
+                ?: joints.findAll(w).map { it.range.first }.lastOrNull { it >= 16 }
+                ?: rest.substring(0, size).lastIndexOf(' ').takeIf { it >= 14 } ?: break
+            out += rest.substring(0, cut).trim(); rest = rest.substring(cut).trim()
+            size = minOf(max, (out.last().length * 0.85 / ratio.coerceAtLeast(0.2f)).toInt()).coerceAtLeast(26)
+        }
+        if (rest.length > max) out += pieces(rest, max) else if (rest.isNotEmpty()) out += rest
+        return out
+    }
+    /** About how long one letter takes to say. */
+    private const val CHAR_MS = 66
 }
 
 /**

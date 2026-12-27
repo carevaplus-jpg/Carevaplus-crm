@@ -2,7 +2,13 @@
 # are, and everything reached from native code or by name is kept whole.
 -dontobfuscate
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions,SourceFile,LineNumberTable
--keep class com.jithish.jarvis.** { *; }
+-keep class com.jithish.jarvis.* { *; }
+-keep class !com.jithish.jarvis.ui.**,!com.jithish.jarvis.core.**,!com.jithish.jarvis.persona.**,com.jithish.jarvis.** { *; }
+# 4.1.0: the pages, the thinking and the character are nobody's from outside, so their code may be tightened too. The engine stays
+# as it is: the voices' native code calls back into it by name.
+-keep,allowoptimization class com.jithish.jarvis.ui.** { *; }
+-keep,allowoptimization class com.jithish.jarvis.core.** { *; }
+-keep,allowoptimization class com.jithish.jarvis.persona.** { *; }
 -keep class com.k2fsa.** { *; }
 -keep class ai.onnxruntime.** { *; }
 -keep class com.google.mediapipe.** { *; }

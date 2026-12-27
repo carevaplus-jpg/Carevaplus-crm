@@ -1,5 +1,8 @@
 package com.jithish.jarvis.core
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -43,15 +46,40 @@ data class UiNode(
 /** One look at the screen: the app in front, what's on it, and optionally a picture. */
 data class ScreenView(val app: String, val nodes: List<UiNode>, val keyboard: Boolean = false, val image: String? = null,
     /** 3.4.0: nothing can be read, and Android gives no picture either: the app hides its screen. */
-    val hidden: Boolean = false) {
+    val hidden: Boolean = false,
+    /** 4.1.0: a wheel is turning: the page is still coming in. */
+    val loading: Boolean = false) {
     fun node(id: Int?) = nodes.firstOrNull { it.id == id }
+
+    /**
+     * 4.1.0: which items the brain needs to read. A row that only holds its words is one thing with them, words said
+     * twice are said once, and a thing with no words and no name can't be meant. Half the text, so the free limits last longer.
+     */
+    private fun items(): List<Pair<UiNode, Boolean>> {
+        val out = mutableListOf<Pair<UiNode, Boolean>>(); var row: UiNode? = null; var open = false
+        for (n in nodes) {
+            val inside = row?.let { r -> n.left >= r.left && n.top >= r.top && n.right <= r.right && n.bottom <= r.bottom } == true
+            if (!inside) { if (open) row?.let { r -> if (r.viewId.isNotEmpty()) out += r to true }; row = null; open = false }
+            if (n.label.isBlank() && n.clickable && !n.editable && !n.scrollable && n.checked == null) { row = n; open = true; continue }
+            if (n.label.isBlank() && !n.clickable && !n.editable && !n.scrollable && n.checked == null) continue
+            // The words of a row that's pressed as one.
+            if (open && n.label.isNotBlank()) { open = false; if (!n.clickable) { out += n to true; continue } }
+            if (inside && !n.clickable && !n.editable && n.checked == null && out.lastOrNull()?.first?.label == n.label) continue
+            out += n to n.clickable
+            if (n.clickable && n.label.isNotBlank() && !n.scrollable) { row = n; open = false }
+        }
+        if (open) row?.let { r -> if (r.viewId.isNotEmpty()) out += r to true }
+        return out
+    }
 
     /** A compact text form of the screen for the brain: one line per item. */
     fun describe(max: Int = 140): String = buildString {
         appendLine("App in front: ${app.ifBlank { "unknown" }}${if (keyboard) " (keyboard open)" else ""}")
-        nodes.take(max).forEach { n ->
+        if (loading) appendLine("(still loading)")
+        val lines = items()
+        lines.take(max).forEach { (n, tap) ->
             val what = buildList {
-                if (n.clickable) add("tap")
+                if (tap) add("tap")
                 if (n.editable) add(if (n.password) "password box" else "text box")
                 if (n.scrollable) add("scrolls")
                 n.checked?.let { add(if (it) "on" else "off") }
@@ -59,10 +87,12 @@ data class ScreenView(val app: String, val nodes: List<UiNode>, val keyboard: Bo
             append("[${n.id}] ")
             if (n.kind.isNotBlank()) append(n.kind).append(' ')
             append('"').append(n.label.take(80)).append('"')
+            // An icon with no words still has the app's own name for it.
+            if (n.label.isBlank() && n.viewId.isNotBlank()) append(" named ").append(n.viewId.substringAfterLast('/').replace('_', ' ').take(40))
             if (what.isNotEmpty()) append(" (").append(what.joinToString(", ")).append(')')
             appendLine()
         }
-        if (nodes.size > max) appendLine("...and ${nodes.size - max} more; scroll to see them.")
+        if (lines.size > max) appendLine("...and ${lines.size - max} more; scroll to see them.")
     }.trim()
 
     /** A rough fingerprint, to notice when a step changed nothing. */
@@ -82,7 +112,7 @@ sealed class AgentStep {
     data class Wait(val seconds: Int) : AgentStep()
     /** The job needs something only the owner knows. */
     data class Ask(val question: String) : AgentStep()
-    data class Done(val summary: String) : AgentStep()
+    data class Done(val summary: String, /** 4.1.0: words on the last screen that show it's done. */ val proof: String = "") : AgentStep()
 
     fun short(view: ScreenView? = null): String = when (this) {
         is Tap -> "tap ${view?.node(id)?.label?.let { "\"$it\"" } ?: "#$id"}"
@@ -98,6 +128,9 @@ sealed class AgentStep {
         is Done -> "done"
     }
 }
+
+/** The number of the thing a step touches. */
+internal val AgentStep.thing: Int? get() = when (this) { is AgentStep.Tap -> id; is AgentStep.LongPress -> id; is AgentStep.Type -> id; else -> null }
 
 /** A planned step in a few words, before its thing has been found. */
 internal fun AgentMove.short(): String = if (target.isBlank()) step.short().replace(Regex(" #-?\\d+"), "") else step.short().replace("#-1", "\"$target\"")
@@ -124,6 +157,26 @@ object AgentParser {
         return if (move.step is AgentStep.Done || move.step is AgentStep.Ask) move else move.copy(then = then)
     }
 
+    /**
+     * 4.1.0: the first step, as soon as it's whole, while the brain is still writing the ones after it: everything
+     * before "then". Null until then, and for an end or a question, which are only taken complete.
+     */
+    fun head(soFar: String): AgentMove? {
+        val start = soFar.indexOf('{'); if (start < 0 || '<' in soFar.substring(0, start)) return null
+        var depth = 0; var text = false; var skip = false; var i = start; var word = -1
+        while (i < soFar.length) {
+            val c = soFar[i]
+            if (skip) skip = false else if (text) { if (c == '\\') skip = true else if (c == '"') { text = false
+                if (depth == 1 && soFar.substring(word, i) == "then" && soFar.drop(i + 1).trimStart().startsWith(":")) {
+                    val o = runCatching { JarvisJson.parseToJsonElement(soFar.substring(start, word - 1).trimEnd().trimEnd(',') + "}") as? JsonObject }.getOrNull() ?: return null
+                    return read(o, ahead = false)?.takeIf { it.step !is AgentStep.Done && it.step !is AgentStep.Ask }
+                } } }
+            else when (c) { '"' -> { text = true; word = i + 1 }; '{', '[' -> depth++; '}', ']' -> depth-- }
+            i++
+        }
+        return null
+    }
+
     private fun read(o: JsonObject, ahead: Boolean): AgentMove? {
         fun s(k: String) = (o[k] as? JsonPrimitive)?.contentOrNull?.trim().orEmpty()
         fun i(k: String) = (o[k] as? JsonPrimitive)?.intOrNull ?: s(k).removePrefix("#").toIntOrNull()
@@ -142,7 +195,7 @@ object AgentParser {
             "home" -> AgentStep.Home
             "wait" -> AgentStep.Wait((i("seconds") ?: 2).coerceIn(1, 8))
             "ask", "ask_user" -> AgentStep.Ask(s("question").ifEmpty { s("say") }.ifEmpty { return null })
-            "done", "finish", "stop" -> AgentStep.Done(s("summary").ifEmpty { s("say") })
+            "done", "finish", "stop" -> AgentStep.Done(s("summary").ifEmpty { s("say") }, s("proof"))
             else -> return null
         }
         return AgentMove(step, s("say"), s("thought"), target)
@@ -169,7 +222,7 @@ object AgentPrompt {
         You are JARVIS, operating the owner's Android phone for them, live, one step at a time, like a skilled human assistant would.
         Each turn you get the job, what you've done so far, and the current screen as a numbered list (and sometimes a picture).
         Reply with ONE JSON object and nothing else:
-        {"thought": "<a few words on your plan>", "say": "<optional very short spoken update for the owner, at most 8 words, or empty>", "action": "<tap|long_press|type|scroll|open_app|back|home|wait|ask|done>", "id": <item number for tap, long_press, type or scroll>, "text": "<for type>", "enter": <true to press enter after typing>, "direction": "<down|up>", "app": "<for open_app>", "seconds": <for wait>, "question": "<for ask>", "summary": "<for done: one spoken sentence on what you did>", "then": [<optional: the next steps you're already sure of, in order, up to 6, same format, but naming the thing by "target": "<its exact words on that screen>" instead of id>]}
+        {"thought": "<a few words on your plan>", "say": "<optional very short spoken update for the owner, at most 8 words, or empty>", "action": "<tap|long_press|type|scroll|open_app|back|home|wait|ask|done>", "id": <item number for tap, long_press, type or scroll>, "text": "<for type>", "enter": <true to press enter after typing>, "direction": "<down|up>", "app": "<for open_app>", "seconds": <for wait>, "question": "<for ask>", "summary": "<for done: one spoken sentence on what you did>", "proof": "<for done: the exact words on that last screen that show it worked, like the page's title or the sent message>", "then": [<optional: the next steps you're already sure of, in order, up to 6, same format, but naming the thing by "target": "<its exact words on that screen>" instead of id>]}
         Rules:
         - Use only item numbers from the current screen.
         - Go as far as you can in one reply: when you know what comes next (tap the search box, type, tap the result), put those steps in then. The phone holds each one against the real screen and comes back to you as soon as something looks different. Leave then out when you have to see the next screen first, and before anything that pays or deletes.
@@ -204,6 +257,8 @@ object AgentPrompt {
 /** Picks the next step. Returns the brain's raw reply (JSON), or throws with a short reason. */
 fun interface AgentPlanner {
     suspend fun next(system: String, turn: String, image: String?): String
+    /** 4.1.0: the same, with the words as they come. */
+    suspend fun next(system: String, turn: String, image: String?, onText: (String) -> Unit): String = next(system, turn, image)
 }
 
 class AgentProblem(message: String) : Exception(message)
@@ -213,10 +268,11 @@ class AgentProblem(message: String) : Exception(message)
  * comes with a picture goes to [seeing] routes (free vision models) when there are any.
  */
 class BrainPlanner(private val brain: Brain, /** 3.2.0: which brains to ask for this job, best first; empty means the usual ones. */ private val first: () -> List<Route> = { emptyList() }, private val seeing: () -> List<Route> = { emptyList() }) : AgentPlanner {
-    override suspend fun next(system: String, turn: String, image: String?): String {
+    override suspend fun next(system: String, turn: String, image: String?): String = next(system, turn, image) {}
+    override suspend fun next(system: String, turn: String, image: String?, onText: (String) -> Unit): String {
         val vision = if (image != null) seeing().takeIf { it.isNotEmpty() } else null
         val msgs = listOf(Msg.system(system), Msg("user", turn, images = if (vision != null) listOf(image!!) else emptyList()))
-        return when (val r = brain.complete(msgs, emptyList(), {}, temperature = 0.2, only = vision ?: first().takeIf { it.isNotEmpty() })) {
+        return when (val r = brain.complete(msgs, emptyList(), onText, temperature = 0.2, only = vision ?: first().takeIf { it.isNotEmpty() })) {
             is BrainResult.Ok -> r.text
             is BrainResult.AllBusy -> throw AgentProblem("every free brain is busy just now")
             BrainResult.NoKeys -> throw AgentProblem("no brain key is set up")
@@ -349,7 +405,11 @@ class LiveAgent(
     private val onNext: (String) -> Unit = {},
     /** 3.4.0: the part of the job that the words alone say how to do. */
     private val plain: PlainJob? = null,
+    /** 4.1.0: a quick look at the screen as it is this moment. With it, the job goes on as soon as the next thing can be pressed. */
+    private val glance: (suspend () -> ScreenView)? = null,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
+    /** 4.1.0: when something on the screen last changed, by [clock]. */
+    private val moved: (() -> Long)? = null,
 ) {
     /** The owner's words, when they say more than the job line. */
     private fun words(goal: String) = owner.trim().take(400).takeIf { it.length >= 12 && !it.equals(goal.trim(), true) }.orEmpty()
@@ -385,7 +445,15 @@ class LiveAgent(
     private val notes = java.util.concurrent.ConcurrentLinkedQueue<String>()
     fun tell(words: String) { if (words.isNotBlank()) notes += words }
 
-    suspend fun run(goal: String): AgentOutcome {
+    /** Checks before "done" that the words on the screen settled, with no second thought. */
+    var shown = 0; private set
+    /** Steps begun while the brain was still writing the rest. */
+    var early = 0; private set
+
+    suspend fun run(goal: String): AgentOutcome = kotlinx.coroutines.coroutineScope { try { work(goal, this) } finally { coroutineContext[kotlinx.coroutines.Job]?.let { j -> j.children.forEach { it.cancel() } } } }
+
+    private suspend fun work(goal: String, scope: kotlinx.coroutines.CoroutineScope): AgentOutcome {
+        var fresh: ScreenView? = null; var rest: kotlinx.coroutines.Deferred<String>? = null; var firstLook: ScreenView? = null
         val history = mutableListOf<String>()
         var badReplies = 0
         var sameCount = 0
@@ -400,9 +468,9 @@ class LiveAgent(
         val queue = ArrayDeque<AgentMove>(); var planned = ScreenView("", emptyList()); var lastStep: AgentStep? = null
         if (opening != null && !stopped) {
             val first = AgentStep.OpenApp(opening); onStep(1, first.short())
-            val result = runCatching { act(first, planned) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; "That didn't work: ${it.message}" }
+            val began = clock(); val result = runCatching { act(first, planned) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it; "That didn't work: ${it.message}" }
             history += "${first.short()} -> $result"; steps += "${first.short()}: $result"
-            if (Chain.failed(result)) plain?.leave() else plain?.opened(opening)
+            if (Chain.failed(result)) plain?.leave() else { plain?.opened(opening); if (glance != null && !pictures) fresh = Ready.wait(first, planned, plain?.let { p -> p::aim }?.takeIf { plain.aims }, glance, clock, { stopped || handAt != 0L }, moved = moved, since = began) }
         }
         var hidden = 0
         while (n < limit) {
@@ -420,8 +488,10 @@ class LiveAgent(
             if (stopped) return AgentOutcome.Stopped(n - 1)
             // 3.2.0: in an app that doesn't let others work inside it, JARVIS sees nothing and may only leave.
             val off: String?
-            val view = observe(pictures).let { v -> off = HandsOff.name(v.app); if (off == null) v else ScreenView(v.app, emptyList()) }
+            val ready = fresh?.takeIf { f -> !pictures && f.app.isNotBlank() && f.nodes.count { it.label.isNotBlank() } >= 4 }; fresh = null
+            val view = (ready ?: observe(pictures)).let { v -> off = HandsOff.name(v.app); if (off == null) v else ScreenView(v.app, emptyList()) }
             if (off != null) note = (note + " $off is in front. You can't see it or do anything in it: open another app, go home or finish.").trim()
+            if (firstLook == null) firstLook = view
             hidden = if (view.hidden) hidden + 1 else 0
             if (hidden >= 3) return AgentOutcome.Failed("this app hides its screen from other apps, so that part is yours", n - 1)
             if (view.hidden) note = (note + " This app hides its screen, so you can't see or press anything in it. If the job is done once it's open, finish. Otherwise leave it.").trim()
@@ -438,7 +508,10 @@ class LiveAgent(
             if (move != null) ahead++ else if (off == null && sameCount < 4) move = plain?.next(view)?.also { if (it.step is AgentStep.Done) return AgentOutcome.Finished("", n - 1); planned = view }
             if (move == null) {
             queue.clear(); onNext("")
-            val raw = try { planner.next(system, AgentPrompt.turn(goal, view, history, note, said), view.image) }
+            val begun = kotlinx.coroutines.CompletableDeferred<AgentMove>(); val words = StringBuilder()
+            val writing = scope.async(kotlinx.coroutines.SupervisorJob(scope.coroutineContext[kotlinx.coroutines.Job])) { planner.next(system, AgentPrompt.turn(goal, view, history, note, said), view.image) { piece -> words.append(piece); if (!begun.isCompleted) AgentParser.head(words.toString())?.let(begun::complete) } }
+            // 4.1.0: the first step starts as soon as it's written; the ones after it are still coming.
+            val raw = try { kotlinx.coroutines.selects.select<String?> { begun.onAwait { null }; writing.onAwait { it } } }
                 catch (e: AgentProblem) {
                     // A busy brain is usually back in a moment: wait for it instead of dropping the job.
                     if (++slips > 3 || e.message?.contains("busy") != true) return AgentOutcome.Failed(e.message ?: "the brain didn't answer", n - 1)
@@ -451,14 +524,15 @@ class LiveAgent(
                     onStep(n, "asking the brain again"); kotlinx.coroutines.delay(minOf(busyWaitMs, 1_200L) * slips); continue
                 }
             if (stopped) return AgentOutcome.Stopped(n - 1)
-            move = AgentParser.parse(raw)
+            move = if (raw == null) begun.await() else AgentParser.parse(raw)
+            if (raw == null) { rest = writing; early++ }
             if (move == null) {
                 if (++badReplies >= 3) return AgentOutcome.Failed("the brain's answers didn't make sense", n - 1)
                 note = "Your last reply wasn't one valid JSON object. Reply with JSON only."
                 continue
             }
             // The owner touched or spoke while it was thinking: look again before doing anything.
-            if (hands != handsBefore || notes.isNotEmpty()) { n--; continue }
+            if (hands != handsBefore || notes.isNotEmpty()) { rest?.cancel(); rest = null; n--; continue }
             queue += move.then; planned = view
             }
             onNext(queue.take(3).joinToString(", then ") { it.short() })
@@ -468,6 +542,8 @@ class LiveAgent(
                     val claim = step.summary.ifBlank { move.say }
                     // An honest "I couldn't" needs no second look.
                     if (!prove || off != null || n == 1 || Wants.refused(claim)) return AgentOutcome.Finished(claim, n - 1)
+                    // 4.1.0: what the brain said would be there is there, and it wasn't before: that's the check, with no second thought.
+                    if (SecondLook.shows(step.proof, view, firstLook, owner.ifBlank { goal }, history)) { shown++; proven = true; return AgentOutcome.Finished(claim, n - 1) }
                     onStep(n, "checking the result")
                     val missing = try { val v = observe(pictures); if (HandsOff.name(v.app) != null) null else SecondLook.missing(planner.next(SecondLook.SYSTEM, SecondLook.ask(goal, claim, history, v, said), v.image)) }
                         catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { return AgentOutcome.Finished(claim, n - 1) }
@@ -513,11 +589,25 @@ class LiveAgent(
                 }
             }
             if (hands != handsBefore) { n--; continue }
-            val result = runCatching { act(move.step, view) }.getOrElse { "That didn't work: ${it.message}" }
+            val began = clock(); val result = runCatching { act(move.step, view) }.getOrElse { "That didn't work: ${it.message}" }
             lastStep = move.step
             if (Chain.failed(result)) { queue.clear(); plain?.leave() }
             history += "${move.step.short(view)} -> $result"
             steps += "${move.step.short(view)}: $result"
+            // The rest of the plan, which was still being written while the first step was done.
+            rest?.let { r -> rest = null
+                val more = try { AgentParser.parse(r.await())?.then.orEmpty() } catch (e: kotlinx.coroutines.CancellationException) { if (stopped) return AgentOutcome.Stopped(n); currentCoroutineContext().ensureActive(); emptyList() } catch (e: Exception) { emptyList() }
+                if (queue.isEmpty() && !Chain.failed(result)) queue += more }
+            if (stopped) return AgentOutcome.Stopped(n)
+            if (glance != null && !pictures && move.step !is AgentStep.Wait && handAt == 0L) {
+                val coming = queue.firstOrNull(); val from = planned
+                val aim: ((ScreenView) -> UiNode?)? = when {
+                    coming != null -> if (Chain.named(coming)) ({ v -> Chain.resolve(coming, from, v)?.let { m -> v.node(m.step.thing) } }) else null
+                    plain != null && plain.aims -> plain::aim
+                    else -> null
+                }
+                fresh = Ready.wait(move.step, view, aim, glance, clock, { stopped || paused || handAt != 0L || notes.isNotEmpty() }, moved = moved, since = began)
+            }
         }
         return AgentOutcome.Failed("it took more than $limit steps", limit)
     }

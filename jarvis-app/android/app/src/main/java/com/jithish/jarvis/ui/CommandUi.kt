@@ -74,7 +74,7 @@ fun CommandScreen(engine: Engine, state: UiState, talk: () -> Unit, onTv: () -> 
         val line = if (state.phase == Phase.Listening && asking.isNotBlank()) state.heard.ifBlank { asking } else state.notice
         if (line != null) Box(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), contentAlignment = Alignment.BottomCenter) {
             Row(Modifier.fillMaxWidth().glass(RoundedCornerShape(22.dp), strong = true).plainClick { engine.dismissNotice() }.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (state.phase == Phase.Listening) { HoloRing(state.level, J.cyan, 34.dp, spinning = true); Spacer(Modifier.width(12.dp)) }
+                if (state.phase == Phase.Listening) { HoloRing(engine.loudness(state), J.cyan, 34.dp, spinning = true); Spacer(Modifier.width(12.dp)) }
                 Text(line, color = J.text, fontSize = 15.sp)
             }
         }

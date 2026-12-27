@@ -44,7 +44,9 @@ adb shell cmd package resolve-activity -c android.intent.category.LAUNCHER $PKG 
 for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS CALL_PHONE READ_CALENDAR WRITE_CALENDAR; do adb shell pm grant $PKG android.permission.$p || true; done
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true; adb shell appops set $PKG WRITE_SETTINGS allow || true
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
-adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 9
+adb shell am start -n $PKG/.ui.MainActivity > /tmp/start.txt 2>&1; sleep 9
+# If it isn't in front after its very first opening, everything that says why is kept.
+adb shell dumpsys activity activities | grep -m1 ResumedActivity | grep -q "$PKG" || { cat /tmp/start.txt; adb shell dumpsys activity exit-info $PKG | head -60; adb logcat -d -b main,system,events,crash | grep -E "jithish|jarvis|am_anr|ANR in|am_kill|am_low_memory" | tail -300; } > "$OUT/first-opening.txt" 2>&1
 for i in 1 2 3 4 5 6; do dump; grep -q "Command" /tmp/ui.xml && break; sleep 5; done; sleep 4
 shot 01-home; expect "Your TV"; expect "Connections"; expect "Check-up"
 
@@ -108,7 +110,7 @@ adb shell input keyevent 4; sleep 2; adb shell am force-stop $PKG; sleep 1; adb 
 tap "content-desc:What I know about you"; sleep 3; expect "filter coffee"; tap "Forget: "; sleep 2; shot 23-forgotten; adb shell input keyevent 4; sleep 2
 
 # 8. Settings with the new doors, then the icon among the phone's own.
-tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3\.[0-9]" /tmp/ui.xml && break; down; done; shot 24-settings; adb shell input keyevent 4; sleep 1
+tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -qi "what I can do" /tmp/ui.xml && break; down; done; shot 24-settings; adb shell input keyevent 4; sleep 1
 adb shell input keyevent 3; sleep 2; adb shell input swipe $((W/2)) $((H*85/100)) $((W/2)) $((H*20/100)) 300; sleep 3; shot 25-app-drawer
 
 adb logcat -d | grep -E "Jarvis(Tv|Later|Apps|Know|Send|Needs|Live|Brain|Switch|Apps)" > "$OUT/log.txt"

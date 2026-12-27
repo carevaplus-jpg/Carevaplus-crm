@@ -300,6 +300,7 @@ class PlanTransport(
     private val leaveOut = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
     override fun warm(route: Route) { if (route.providerId != ChatGptPlan.PROVIDER) (other as? Warms)?.warm(route) }
+    override fun fresh() { (other as? Warms)?.fresh(); runCatching { http.connectionPool.evictAll() } }
 
     override suspend fun send(route: Route, body: JsonObject, onText: (String) -> Unit): TransportResult {
         if (route.providerId != ChatGptPlan.PROVIDER) return other.send(route, body, onText)

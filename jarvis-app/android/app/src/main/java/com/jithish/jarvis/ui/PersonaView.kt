@@ -90,14 +90,14 @@ class PersonaView(context: Context, private val actor: Actor, private val low: F
                 if (!EGL14.eglSwapBuffers(d, f)) { Log.i(TAG, "picture lost: ${EGL14.eglGetError()}"); return }
                 pictures++; val took = SystemClock.uptimeMillis() - now; spent += took; count++; drawn++; slowly += (took - slowly) * 0.15f; if (drawn > 25 && slowly > 34f && fine > 0.55f && !plain) { fine -= 0.22f; drawn = 0; Log.i(TAG, "a slower chip: ${(fine * 100).toInt()}% as fine") }
                 if (now - since > 5_000) { Log.i(TAG, "${count * 1000L / (now - since)} a second, ${spent / count} ms each, ${w}x$h, ${actor.rig.doing}${if (actor.speaking) ", speaking" else ""}"); since = now; spent = 0; count = 0 }
-                // Thirty a second while something happens; standing about needs fewer.
+                // 4.1.0: sixty a second while something happens on a chip that does it with ease, thirty on others; standing about needs fewer.
                 if (rests) { if (lively) { calm = now; until = now + 10_000; naps = 0 } else if (now > until && actor.rig.settled) {
-                    val long = now - calm > 120_000; val end = SystemClock.uptimeMillis() + if (long) 9_000 else 5_000; var up = false
-                    while (!turn.over && shown && wide == w0 && high == h0 && SystemClock.uptimeMillis() < end) { if (actor.stirs(SystemClock.uptimeMillis())) { up = true; break }; synchronized(door) { if (!turn.over) door.wait(70) } }
+                    val long = now - calm > 120_000; val end = SystemClock.uptimeMillis() + if (long) 20_000 else 5_000; var up = false
+                    while (!turn.over && shown && wide == w0 && high == h0 && SystemClock.uptimeMillis() < end) { if (actor.stirs(SystemClock.uptimeMillis())) { up = true; break }; synchronized(door) { if (!turn.over) door.wait(if (long) 160L else 70L) } }
                     if (up || wide != w0 || high != h0) { until = SystemClock.uptimeMillis() + 10_000; naps = 0 } else { naps++; actor.on { rig.blink() }; until = SystemClock.uptimeMillis() + if (naps % 4 == 0 && !long) 3_000 else 550 }
                     continue
                 } }
-                val gap = (if (lively || naps % 4 != 0) (if (slow) 40L else 30L) else if (frugal) 125L else if (slow) 80L else 62L).coerceAtLeast((slowly * (if (plain) 4f else 2f)).toLong())
+                val gap = (if (lively || naps % 4 != 0) (if (slow) 40L else if (lively && !frugal && drawn > 25 && slowly < 6f) 14L else 30L) else if (frugal) 125L else if (slow) 80L else 62L).coerceAtLeast((slowly * (if (plain) 4f else 2f)).toLong())
                 val rest = gap - (SystemClock.uptimeMillis() - now); if (rest > 1) synchronized(door) { if (!turn.over) door.wait(rest) }
             }
         } catch (x: Throwable) { if (turn.over) Log.i(TAG, "stopped: ${x.message}") else { Log.w(TAG, "can't draw the character: ${x.message}"); post { trouble(x.message.orEmpty()) } } }

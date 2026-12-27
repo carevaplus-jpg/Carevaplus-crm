@@ -58,6 +58,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -92,7 +93,7 @@ import com.jithish.jarvis.core.StudioLook
 // ---------- home ----------
 
 data class HomeLook(
-    val mood: HoloMood, val level: Float, val tint: Color, val brain: String, val word: String, val caption: String, val hearing: Boolean, val clock: String, val day: String,
+    val mood: HoloMood, /** Asked for while drawing, not while laying out. */ val level: () -> Float, val tint: Color, val brain: String, val word: String, val caption: String, val hearing: Boolean, val clock: String, val day: String,
     val notice: String? = null, val hints: List<String> = emptyList(), val jobs: List<Mission> = emptyList(), val file: String? = null,
 )
 
@@ -102,15 +103,19 @@ fun HomeDeck(
     onFile: () -> Unit = {}, onDismiss: () -> Unit = {}, dock: Boolean = true, touch: Modifier = Modifier, doors: List<DockItem> = emptyList(), /** 4.0.0: the character, in the middle of the rings. */ person: (@Composable (Modifier) -> Unit)? = null, extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val clock = frameClock(calm = v.mood == HoloMood.Calm); val model = remember { HoloModel(460, plates = true) }; val eye = remember { Eye() }; val pose = livePose(v.mood, v.level, v.tint)
+    androidx.compose.runtime.LaunchedEffect(Unit) { Opening.come() }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020409)).then(touch)) {
         val tall = maxHeight; val wide = maxWidth; val short = tall < 660.dp
         val radius = min(wide.value * 0.205f, tall.value * (if (short) 0.095f else 0.112f)); val at = if (short) 0.32f else 0.355f
-        Canvas(Modifier.fillMaxSize()) {
+        val room by androidx.compose.animation.animateColorAsState(v.tint, tween(600), label = "room")
+        SlowLight(Modifier.from(Opening.LIGHT)) { t -> roomGlow(t, room, 0.8f); if (Opening.layer >= Opening.GROUND) stillFloor(room, Offset(size.width / 2, size.height * at), radius.dp.toPx() * 1.12f, 0.3f) }
+        // On a layer of its own, so a new picture of the core doesn't have the whole page put down again.
+        Canvas(Modifier.from(Opening.FLOOR).fillMaxSize().graphicsLayer()) {
             val t = clock.value; val p = pose(); val c = Offset(size.width / 2, size.height * at); val r = radius.dp.toPx()
-            roomLight(t, p.tint, 0.8f); holoFloor(t, p.tint, c, r * 1.12f, p.energy); holoCore(model, eye, t, p, c, r, detail = true)
+            motes(t, p.tint); movingFloor(t, p.tint, c, r * 1.12f, p.energy); if (Opening.layer >= Opening.CORE) holoCore(model, eye, t, p, c, r, detail = true)
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99020409), Color(0xD9020409)), size.height * 0.60f, size.height), Offset(0f, size.height * 0.60f), Size(size.width, size.height * 0.40f))
         }
-        if (person != null) { val high = tall * (if (short) 0.34f else 0.375f); person(Modifier.align(Alignment.TopCenter).offset(y = tall * at - high * 0.49f).size(high * 0.8f, high)) }
+        if (person != null) { val high = tall * (if (short) 0.34f else 0.375f); person(Modifier.from(Opening.PERSON).align(Alignment.TopCenter).offset(y = tall * at - high * 0.49f).size(high * 0.8f, high)) }
         Column(Modifier.fillMaxSize().then(inset).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -125,7 +130,7 @@ fun HomeDeck(
                     Text(v.clock, color = J.text.copy(alpha = 0.9f), fontSize = 15.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
                     Text(v.day, color = J.text2, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
                 }
-                if (dock) { Spacer(Modifier.width(12.dp)); HoloIconButton(JIcons.Tune, "Settings", onSettings) }
+                if (dock) { Spacer(Modifier.width(12.dp)); Box(Modifier.from(Opening.CHIPS)) { HoloIconButton(JIcons.Tune, "Settings", onSettings) } }
             }
             // The core is drawn in this space.
             Spacer(Modifier.height(tall * (if (short) 0.455f else 0.50f) - 30.dp))
@@ -138,7 +143,7 @@ fun HomeDeck(
                 val need = if (last.length > 120) 112.dp else if (last.length > 70) 68.dp else 56.dp; val tight = need > space; val small = short || last.length > 90
                 Text(if (v.hearing) "\u201C$last\u201D" else last, color = if (v.hearing) lerp(v.tint, Color.White, 0.6f) else J.text, fontSize = if (tight) 15.sp else if (small) 16.5.sp else 20.sp, lineHeight = if (tight) 19.sp else if (small) 22.sp else 27.sp, textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light, modifier = Modifier.alpha(shown))
-                if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(Modifier.from(Opening.CHIPS), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Tap to talk, or try", color = J.text2, fontSize = 13.sp)
                     Spacer(Modifier.height(10.dp))
                     v.hints.chunked(2).take(if (space < 126.dp) 1 else 2).forEach { pair -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { pair.forEach { h -> HoloChip(h, tint = v.tint) { onHint(h) } } } }
@@ -155,12 +160,12 @@ fun HomeDeck(
                 Text(n, color = J.amber, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
                 Box(Modifier.size(44.dp).springClick(onDismiss).semantics { contentDescription = "Dismiss" }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) } }
                 Spacer(Modifier.height(10.dp)) }
-            extra()
+            Column(Modifier.from(Opening.DOCK), horizontalAlignment = Alignment.CenterHorizontally) { extra() }
             // 3.1.0: a second row, where the screen is tall enough for both; the same pages are under Settings.
-            if (dock && doors.isNotEmpty()) { (if (full > 1 || full == 1 && (low || v.caption.length > 70)) emptyList() else if (full == 1 || low && above > 0 || tall < 720.dp || v.caption.length > 70) listOf(doors.take(4)) else listOf(doors.take(4), doors.drop(4))).filter { it.isNotEmpty() }.forEach { row -> if (row.size <= 4) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }
+            if (dock && doors.isNotEmpty()) { (if (full > 1 || full == 1 && (low || v.caption.length > 70)) emptyList() else if (full == 1 || low && above > 0 || tall < 720.dp || v.caption.length > 70) listOf(doors.take(4)) else listOf(doors.take(4), doors.drop(4))).filter { it.isNotEmpty() }.forEach { row -> if (row.size <= 4) Row(Modifier.from(Opening.CHIPS).fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }
                 // More than four slide sideways, with the next one peeping in.
-                else androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 8.dp)) { val one = (maxWidth - 24.dp) / 4.35f; Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.width(one)) } } } }; Spacer(Modifier.height(4.dp)) }
-            if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk)
+                else androidx.compose.foundation.layout.BoxWithConstraints(Modifier.from(Opening.CHIPS).fillMaxWidth().padding(bottom = 8.dp)) { val one = (maxWidth - 24.dp) / 4.35f; Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.width(one)) } } } }; Spacer(Modifier.height(4.dp)) }
+            if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk, Modifier.from(Opening.DOCK))
             Spacer(Modifier.height(if (short) 8.dp else 14.dp))
         }
     }
@@ -214,7 +219,7 @@ fun StudioDeck(f: StudioFace, a: StudioActs, inset: Modifier, thumb: @Composable
     val clock = frameClock(calm = f.busy == null); val holo = Color(0xFF52FFC8)
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF02060A))) {
         val short = maxHeight < 660.dp; val showing = f.kind != null && f.busy == null && f.problem == null
-        Canvas(Modifier.fillMaxSize()) { val c = Offset(size.width / 2, size.height * 0.42f); roomLight(clock.value, holo, 0.6f); if (!f.walking) holoFloor(clock.value, holo, c, size.width * 0.27f, if (f.busy != null) 0.8f else 0.2f) }
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) { val c = Offset(size.width / 2, size.height * 0.42f); roomLight(clock.value, holo, 0.6f); if (!f.walking) holoFloor(clock.value, holo, c, size.width * 0.27f, if (f.busy != null) 0.8f else 0.2f) }
         if (showing) stage()
         Column(Modifier.fillMaxSize().then(inset).padding(horizontal = 18.dp)) {
             HoloTop(if (showing) f.name else "3D studio", if (showing) f.about else "Pictures into solid 3D", a.close, tint = holo) {
@@ -238,7 +243,7 @@ fun StudioDeck(f: StudioFace, a: StudioActs, inset: Modifier, thumb: @Composable
 private fun ColumnScope.StudioBusy(f: StudioFace, holo: Color) {
     Column(Modifier.fillMaxWidth().weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
         val clock = frameClock(); val p by animateFloatAsState(f.progress, tween(500), label = "p")
-        Canvas(Modifier.size(210.dp)) { cubeOfLight(clock.value, p, holo) }
+        Canvas(Modifier.size(210.dp).graphicsLayer()) { cubeOfLight(clock.value, p, holo) }
         Spacer(Modifier.height(26.dp)); Text(f.busy.orEmpty(), color = J.text, fontSize = 20.sp, fontWeight = FontWeight.Light, textAlign = TextAlign.Center)
         Spacer(Modifier.height(16.dp)); Box(Modifier.width(210.dp).height(3.dp).background(Color.White.copy(alpha = 0.12f), CircleShape)) { Box(Modifier.fillMaxWidth(p.coerceIn(0.02f, 1f)).fillMaxHeight().background(holo, CircleShape)) }
         Spacer(Modifier.height(80.dp))
@@ -272,7 +277,7 @@ private fun ColumnScope.StudioTrouble(f: StudioFace, a: StudioActs, holo: Color)
 private fun ColumnScope.StudioDoor(f: StudioFace, a: StudioActs, thumb: @Composable (String, Modifier) -> Unit, holo: Color, short: Boolean) {
     val clock = frameClock(calm = true)
     Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
-        Canvas(Modifier.size(if (short) 150.dp else 230.dp)) { cubeOfLight(clock.value, 0.62f + 0.2f * sin(clock.value * 0.5f), holo) }
+        Canvas(Modifier.size(if (short) 150.dp else 230.dp).graphicsLayer()) { cubeOfLight(clock.value, 0.62f + 0.2f * sin(clock.value * 0.5f), holo) }
         Text("Turn a picture into 3D", color = J.text, fontSize = 24.sp, fontWeight = FontWeight.Light); Spacer(Modifier.height(6.dp))
         Text("A photo, a floor plan or a logo. It works on the phone, with no internet.", color = J.text2, fontSize = 14.sp, lineHeight = 20.sp, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 12.dp))
         Spacer(Modifier.height(20.dp)); HoloButton("Choose a picture", Modifier.fillMaxWidth(), holo, icon = JIcons.Picture, onClick = a.pick)

@@ -83,9 +83,11 @@ import kotlin.math.sin
 @Composable
 fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: () -> Unit, onStudio: (() -> Unit)? = null, onMissions: () -> Unit = {}, onLook: () -> Unit = {}) {
     val context = LocalContext.current
-    val voice by engine.voiceLevel.collectAsState(); val mood by engine.mood.collectAsState(); val s by engine.settings.flow.collectAsState(); val packs by engine.voicePacks.state.collectAsState()
+    val voiceNow = engine.voiceLevel.collectAsState(); val micNow = engine.micLevel.collectAsState(); val mood by engine.mood.collectAsState(); val s by engine.settings.flow.collectAsState(); val packs by engine.voicePacks.state.collectAsState()
     val missions by engine.missions.list.collectAsState(); val file by engine.file.collectAsState()
-    val talking = voice > 0.015f
+    val talking by remember { androidx.compose.runtime.derivedStateOf { voiceNow.value > 0.015f } }
+    val hears = androidx.compose.runtime.rememberUpdatedState(state.phase == Phase.Listening)
+    val loud = remember { { if (voiceNow.value > 0.015f) voiceNow.value else if (hears.value) micNow.value else 0f } }
     val tap: () -> Unit = {
         when {
             state.confirm != null -> {}
@@ -108,7 +110,7 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
     val now by androidx.compose.runtime.produceState(java.util.Date()) { while (true) { value = java.util.Date(); delay(10_000) } }
     val hearing = state.phase == Phase.Listening && state.heard.isNotBlank()
     val look = HomeLook(
-        mood = holo, level = if (talking) voice else state.level,
+        mood = holo, level = loud,
         tint = if (state.guarded) J.amber else moodTint(holo, androidx.compose.ui.graphics.lerp(J.cyan, Color(0xFF000000 or mood.accent.toLong()), 0.35f)),
         brain = brainLabel(s), caption = if (hearing) state.heard else shownReply, hearing = hearing,
         word = when { state.confirm != null -> ""; state.phase == Phase.Listening -> "Listening"; state.phase == Phase.Thinking -> state.status.ifBlank { "Thinking" }; talking -> ""; else -> state.status },
@@ -125,7 +127,10 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
             onHint = { h -> if (h == "Give me a big job") onMissions() else engine.submitTyped(h) }, onMission = onMissions,
             onFile = { file?.let { f -> com.jithish.jarvis.engine.Shelf.open(context, f); engine.made(null) } }, onDismiss = { engine.dismissNotice() }, dock = onStudio != null, doors = if (onStudio == null) emptyList() else homeDoors(engine) + moreDoors(engine),
             person = if (s.personOn && s.personHome && engine.person.trouble.isEmpty()) { m -> HomePerson(engine, m) } else null,
-            touch = Modifier.pointerInput(Unit) { detectTapGestures(onTap = { tapNow() }, onDoubleTap = { chatNow() }, onLongPress = { settingsNow() }) },
+            touch = Modifier.pointerInput(Unit) {
+                // 4.1.0: a tap is heard at once. Waiting to see whether a second one follows cost a third of a second every time; now a second one takes the first back.
+                var last = 0L; detectTapGestures(onTap = { val now = android.os.SystemClock.uptimeMillis(); if (now - last < 320) { last = 0; engine.stopAll(); chatNow() } else { last = now; tapNow() } }, onLongPress = { settingsNow() })
+             },
         ) {
             // 3.0.0: what was just learnt, and the way out when the voice check got it wrong.
             val learnt by engine.learnt.collectAsState()
@@ -148,13 +153,17 @@ fun VoiceHome(engine: Engine, state: UiState, onChat: () -> Unit, onSettings: ()
 @Composable
 fun VoiceLockScreen(engine: Engine, onClose: () -> Unit, onOpenApp: () -> Unit) {
     val state by engine.state.collectAsState()
-    val voice by engine.voiceLevel.collectAsState()
-    val talking = voice > 0.015f
+    val voiceNow = engine.voiceLevel.collectAsState()
+    val talking by remember { androidx.compose.runtime.derivedStateOf { voiceNow.value > 0.015f } }
     LaunchedEffect(state.phase, talking, state.confirm) {
         if (state.phase == Phase.Idle && !talking && state.confirm == null) { delay(7000); onClose() }
     }
     VoiceHome(engine, state, onChat = onOpenApp, onSettings = onOpenApp)
 }
+
+/** How loud the owner is right now, for the older looks that lay it out. */
+@Composable
+internal fun Engine.loudness(state: UiState): Float { val m by micLevel.collectAsState(); return if (state.phase == Phase.Listening) m else state.level }
 
 private fun brainLabel(s: com.jithish.jarvis.data.AppSettings): String = when {
     s.customFirst && s.customBaseUrl.isNotBlank() -> "OPENJARVIS"
@@ -258,6 +267,7 @@ fun VoiceFirstSettings(engine: Engine) {
                     Field("ElevenLabs API key", s.elevenKey, { v -> engine.settings.update { it.copy(elevenKey = v.trim()) } }, secret = true, placeholder = "Paste key")
                     Field("Voice ID", s.elevenVoiceId, { v -> engine.settings.update { it.copy(elevenVoiceId = v.trim()) } }, placeholder = "e.g. a 20-letter ID from the voice's page")
                     Field("Model", s.elevenModel, { v -> engine.settings.update { it.copy(elevenModel = v.trim()) } }, placeholder = "eleven_flash_v2_5 (fastest)")
+                    ToggleRow("Speak Tamil in this voice too", "One voice for both languages, and for sentences that mix them. Tamil then uses your ElevenLabs credits as well. Off: the phone's own Tamil voice, free.", s.elevenTamil) { v -> engine.settings.update { it.copy(elevenTamil = v) } }
                 }
                 VoiceEngine.SERVER -> {
                     Text("Any speech server with the OpenAI-style /v1/audio/speech, for example Kokoro on the same computer as OpenJarvis. Home Wi-Fi or Tailscale addresses work without https.", color = J.text3, fontSize = 12.sp)

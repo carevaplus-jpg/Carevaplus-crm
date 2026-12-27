@@ -8,7 +8,7 @@ package com.jithish.jarvis.core
 
 /** How quickly JARVIS works: how long the arrow travels, and how long it holds a message back before sending. */
 enum class Pace(val travel: Float, val breathMs: Long, val word: String) {
-    CALM(1.4f, 3_500, "Calm"), STEADY(0.8f, 2_000, "Steady"), FAST(0.5f, 1_000, "Fast");
+    CALM(1.2f, 3_500, "Calm"), STEADY(0.55f, 2_000, "Steady"), FAST(0.32f, 1_000, "Fast");
     fun quicker() = entries[(ordinal + 1).coerceAtMost(entries.size - 1)]
     fun slower() = entries[(ordinal - 1).coerceAtLeast(0)]
     companion object { fun of(name: String) = entries.firstOrNull { it.name.equals(name, true) } ?: STEADY }
@@ -18,6 +18,9 @@ enum class Pace(val travel: Float, val breathMs: Long, val word: String) {
 object Chain {
     const val MOST = 6
     private fun same(a: String, b: String) = a.trim().trimEnd('.', '…').equals(b.trim().trimEnd('.', '…'), ignoreCase = true)
+
+    /** Whether a step ahead needs one thing on the screen before it can be done. */
+    fun named(m: AgentMove) = m.step is AgentStep.Tap || m.step is AgentStep.LongPress || m.step is AgentStep.Type
 
     /** [move] with its number set for [now], or null when it isn't plain which thing is meant. [then] is the screen it was planned on. */
     fun resolve(move: AgentMove, then: ScreenView, now: ScreenView): AgentMove? {

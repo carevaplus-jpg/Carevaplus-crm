@@ -31,15 +31,18 @@ object Providers {
     )
     val CEREBRAS = Provider(
         "cerebras", "Cerebras", "https://api.cerebras.ai/v1", "https://cloud.cerebras.ai",
-        listOf("gpt-oss-120b", "llama-3.3-70b"),
+        // Their models page (Dec 2026): Llama 3.3 is gone, and Qwen 3.8 has no daily cap and can see. New accounts need a card on file there.
+        listOf("qwen-3.8-27b", "gpt-oss-120b"),
+        visionModels = listOf("qwen-3.8-27b"),
     )
     val OPENROUTER = Provider(
         "openrouter", "OpenRouter", "https://openrouter.ai/api/v1", "https://openrouter.ai/keys",
-        listOf("openai/gpt-oss-120b:free", "meta-llama/llama-3.3-70b-instruct:free"),
+        // Their own router takes whichever free model is up and can use tools.
+        listOf("openai/gpt-oss-120b:free", "openrouter/free"),
     )
     val NVIDIA = Provider(
         "nvidia", "NVIDIA", "https://integrate.api.nvidia.com/v1", "https://build.nvidia.com",
-        listOf("openai/gpt-oss-120b", "meta/llama-3.3-70b-instruct"),
+        listOf("openai/gpt-oss-120b", "openai/gpt-oss-20b"),
     )
     /** The owner's own model, for example on Modal. Off until a web address is set. */
     val CUSTOM = Provider("custom", "Your own model", "", "https://modal.com", emptyList())
@@ -65,8 +68,16 @@ data class Route(
     /** How many times longer than a quick cloud this one may stay silent before the next is asked too. */
     val patience: Int get() = if (own) 6 else if (providerId == ChatGptPlan.PROVIDER) 3 else 1
 
-    /** gpt-oss models answer faster with little hidden reasoning; only Groq takes this setting. */
-    val reasoningEffort: String? get() = if (providerId == "groq" && model.contains("gpt-oss") || providerId == "gemini") "low" else null
+    /**
+     * How much hidden thinking to ask for: little, so the first word comes soon. 4.1.0: Qwen thinks at length unless it's told not to,
+     * which ate the answer's own room; it gets a little for jobs with tools and none for plain talk. The owner's own model is left alone.
+     */
+    fun effort(tools: Boolean): String? = when {
+        own || providerId == Providers.CUSTOM.id || providerId == ChatGptPlan.PROVIDER -> null
+        providerId == "gemini" || model.contains("gpt-oss") -> "low"
+        model.contains("qwen") && providerId in setOf("groq", "cerebras") -> if (tools) "low" else "none"
+        else -> null
+    }
 }
 
 /** What the owner has set up: keys, model lists and the optional own model. */

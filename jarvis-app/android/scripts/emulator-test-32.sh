@@ -62,7 +62,7 @@ send "--es planbase $M"; send "--es elevenbase $M/v1/mcp"; sleep 1
 # 1. Continue with ChatGPT, in the browser and back.
 tap "content-desc:Connections"; sleep 3; shot 02-connections; for a in Calendar ChatGPT Claude Gemini; do expect "$a"; done
 find_tap "ChatGPT"; sleep 2; shot 03-chatgpt-card; expect "terms for using your plan"
-find_tap "Continue with ChatGPT"; for i in 1 2 3 4 5 6; do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && [ "$w" != JARVIS ] && { adb shell input tap $q; sleep 2; dump; }; done; done; shot 04-browser
+find_tap "Continue with ChatGPT"; for i in $(seq 1 14); do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && [ "$w" != JARVIS ] && { adb shell input tap $q; sleep 2; dump; }; done; done; shot 04-browser
 wait_file "authorize client=dynamic_agent_client name=JARVIS" "$OUT/openai.txt" 20; wait_file "token authorization_code app_test1" "$OUT/openai.txt" 25; wait_log "plan sign-in: true" 20
 sleep 3; for i in 1 2 3; do dump; grep -q "using your ChatGPT plan" /tmp/ui.xml && break; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 3; done; shot 05-signed-in; expect "You.re using your ChatGPT plan"; find_tap "Got it"; sleep 1; expect "Using ChatGPT plan"; down; shot 06-plan-card; expect "Manage usage"; expect "of 500 you allow"
 home; ask "tell me something nice about the sea"; wait_file "plan model=" "$OUT/openai.txt" 30; said "through your ChatGPT plan"; shot 07-answer
@@ -74,7 +74,7 @@ for a in Canva Figma Adobe; do home; tap "content-desc:Connections"; sleep 2; fi
 
 # 3. A job in another app: purple light, black arrow, the last step, then the light goes.
 adb shell input keyevent 3; access; adb logcat -c; film job 40
-send "--es live 'open the Display settings'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-working-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
+send "--es live 'open Settings and open Display'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-working-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
 wait_log "JarvisStage: light on" 10; wait_log "JarvisStage: arrow at" 20; wait_log "JarvisLive: end: Finished" 50; wait_log "JarvisStage: light off" 15; sleep 3; shot 21-done; cut_film job
 adb logcat -d | grep -E "JarvisStage|JarvisLive" | tee -a "$OUT/notes.txt"; expect "Brightness|Dark theme|Lock screen"
 
@@ -121,7 +121,7 @@ curl -s http://127.0.0.1:8097/full; home; ask "tell me something nice about tea"
 # The buttons move while a long answer comes or goes, so the tap is made again if another page opened.
 for i in 1 2 3; do home; sleep 4; tap "content-desc:Connections"; sleep 3; dump; grep -q "of [0-9]* ready" /tmp/ui.xml && break; done
 find_tap "ChatGPT"; sleep 2; find_tap "Sign out"; wait_file "revoked" "$OUT/openai.txt" 15; sleep 2; shot 52-signed-out
-home; tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -q "JARVIS 3\.[0-9]" /tmp/ui.xml && break; down; done; shot 53-settings; expect "Live translator"
+home; tap "content-desc:Settings"; sleep 3; for i in 1 2 3 4 5 6 7 8; do dump; grep -qi "what I can do" /tmp/ui.xml && break; down; done; shot 53-settings; expect "Live translator"
 grep -q REFUSED "$OUT/openai.txt" && miss "a request OpenAI's plan use doesn't allow"
 
 adb logcat -d | grep -E "Jarvis(Stage|Live|Apps|Plan|Interpret|Brain|Send)" > "$OUT/log.txt"

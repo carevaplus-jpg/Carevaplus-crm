@@ -1,0 +1,13 @@
+diff --git a/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt b/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt
+index cbc43e7..05b2bbe 100644
+--- a/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt
++++ b/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt
+@@ -437,6 +437,8 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
+             intent.hasExtra("kept") -> e.settings.value.let { k -> android.util.Log.i("JarvisStore", "kept: openai=${k.openaiKey.isNotBlank()} brain=${k.customBaseUrl.isNotBlank()} lessons=${e.learner.lessons.all.size} upgraded=${k.upgraded32}") }
+             intent.hasExtra("say") -> e.interpreter.heard(intent.getStringExtra("say").orEmpty(), if (intent.getStringExtra("tongue") == "ta") com.jithish.jarvis.core.Tongue.TAMIL else com.jithish.jarvis.core.Tongue.ENGLISH)
+             // 4.0.0 test hook: the character, or the orb in its place.
++            // 4.1.0 test hook: a stand-in voice server, for timing the first sound.
++            intent.hasExtra("voiceserver") -> e.settings.update { it.copy(voiceEngine = "server", voiceServer = intent.getStringExtra("voiceserver").orEmpty()) }
+             intent.hasExtra("personon") -> e.settings.update { it.copy(personOn = intent.getBooleanExtra("personon", true)) }
+             // 3.7.0 test hooks: the TV app on the same machine, its code, and something said into its remote.
+             intent.hasExtra("wallpair") -> { e.wall.testHost = intent.getStringExtra("wallat").orEmpty(); e.go { android.util.Log.i("JarvisWall", "paired: " + e.wall.pair(intent.getStringExtra("wallpair").orEmpty())) } }

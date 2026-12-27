@@ -187,7 +187,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         item { Header("Settings", "JARVIS ${engine.updater.installedName}", onBack) }
 
         // ---------- 3.0.0 and 3.1.0: the new pages ----------
-        item { SectionTitle("JARVIS 3.2") }
+        item { SectionTitle("What I can do") }
         item {
             GlassCard {
                 @Composable fun door(title: String, sub: String, icon: androidx.compose.ui.graphics.vector.ImageVector, to: com.jithish.jarvis.engine.UiEvent) = Row(Modifier.fillMaxWidth().plainClick { engine.show(to) }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -241,7 +241,7 @@ fun SettingsScreen(engine: Engine, onBack: () -> Unit, onMemory: () -> Unit) {
         item {
             GlassCard {
                 Text(
-                    "JARVIS thinks with open models on fast free services. Make a free key on each site (no card needed) and paste it here. " +
+                    "JARVIS thinks with open models on fast free services. Make a free key on each site and paste it here; Groq and Gemini need no card, Cerebras now asks for one. " +
                         "Keys stay encrypted on this phone. When one service's free limit runs out, JARVIS moves to the next.",
                     color = J.text2, style = MaterialTheme.typography.bodyMedium,
                 )

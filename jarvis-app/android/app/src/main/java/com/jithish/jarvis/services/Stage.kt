@@ -215,6 +215,7 @@ class Stage(private val eyes: Context, private val over: Boolean = false, privat
             if (Build.VERSION.SDK_INT >= 30) setFitInsetsTypes(0)
             // Android lets touches through to the app below only when what's over it is see-through enough.
             if (over) alpha = 0.78f
+            com.jithish.jarvis.ui.Smooth.ask(eyes, this)
         }
         if (runCatching { wm.addView(p, lp) }.isFailure) return false
         val all = FrameLayout.LayoutParams.MATCH_PARENT

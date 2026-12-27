@@ -80,9 +80,9 @@ class LifeMemory(initial: LifeData = LifeData(), private val now: () -> Long = S
     /** People named in [text], by their name or relation ("Amma", "my sister"). */
     fun peopleIn(text: String): List<PersonNote> {
         val words = Tokens.of(text).toSet()
-        val lower = text.lowercase()
+        val lower = text.lowercase(); val roots = Kin.roots(text); val sounds = Translit.keys(text).filter { it.length >= 3 }.toSet()
         return data.people.filter { p ->
-            Tokens.of(p.name).any { it in words } ||
+            Tokens.of(p.name).any { it in words || it.length >= 4 && Translit.key(it).let { k -> k.length >= 3 && k in sounds } } || p.relation.isNotBlank() && Kin.roots(p.relation).let { r -> r.isNotEmpty() && r.all { it in roots } } ||
                 (p.relation.isNotBlank() && Regex("""(^|\s)(my\s+)?${Regex.escape(p.relation.lowercase())}($|\W)""").containsMatchIn(lower))
         }
     }
@@ -116,22 +116,16 @@ class LifeMemory(initial: LifeData = LifeData(), private val now: () -> Long = S
      * they're already in the conversation.
      */
     fun recall(query: String, limit: Int = 3, skipNewerThanMs: Long = 10 * 60_000L): List<Episode> {
-        val q = Tokens.of(query).filter { it !in Tokens.stop }.toSet()
-        if (q.isEmpty()) return emptyList()
-        val cutoff = now() - skipNewerThanMs
-        val pool = data.episodes.filter { it.at < cutoff }
+        val cutoff = now() - skipNewerThanMs; val eps = data.episodes
+        // The last few are in the talk already; anything before them isn't, however short a time ago it was.
+        val pool = eps.filterIndexed { i, e -> e.at < cutoff || skipNewerThanMs > 0 && i < eps.size - IN_TALK }
         if (pool.isEmpty()) return emptyList()
-        val df = HashMap<String, Int>()
-        val tokens = pool.map { e -> Tokens.of(e.user + " " + e.reply).toSet().also { s -> s.forEach { df[it] = (df[it] ?: 0) + 1 } } }
-        val n = pool.size.toDouble()
-        return pool.indices.mapNotNull { i ->
-            val shared = q.filter { it in tokens[i] }
-            if (shared.isEmpty()) return@mapNotNull null
-            val score = shared.sumOf { ln(1.0 + n / (df[it] ?: 1)) } + i * 1e-6
-            // One common word alone isn't a match.
-            if (shared.size == 1 && (df[shared[0]] ?: 0) > maxOf(3.0, n / 4)) null else i to score
-        }.sortedByDescending { it.second }.take(limit).map { pool[it.first] }.sortedBy { it.at }
+        val score = Kin.rank(query, pool.map { e -> pages.getOrPut(e.at) { if (pages.size > MAX_EPISODES * 2) pages.clear(); Kin.Page(e.user + " " + e.reply) } })
+        // One common word alone isn't a match.
+        val least = if (pool.size > 12) kotlin.math.ln(1.0 + pool.size.toDouble() / maxOf(3.0, pool.size / 4.0)) * 0.6 else 0.01
+        return pool.indices.filter { score[it] >= least }.sortedByDescending { score[it] + it * 1e-6 }.take(limit).map { pool[it] }.sortedBy { it.at }
     }
+    private val pages = java.util.concurrent.ConcurrentHashMap<Long, Kin.Page>()
 
     fun forgetConversations() { data = data.copy(episodes = emptyList()) }
 
@@ -232,6 +226,8 @@ class LifeMemory(initial: LifeData = LifeData(), private val now: () -> Long = S
     fun clear() { data = LifeData() }
 
     companion object {
+        /** How many exchanges a brain still sees as they were said. */
+        const val IN_TALK = 6
         const val MAX_PEOPLE = 120
         const val MAX_EPISODES = 600
         const val MAX_HABIT_HITS = 800

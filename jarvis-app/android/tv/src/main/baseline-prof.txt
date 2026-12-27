@@ -1,0 +1,9 @@
+# 4.1.0: as on the phone, what Android prepares ahead of time after installing.
+HSPLcom/jithish/jarvis/**->**(**)**
+Lcom/jithish/jarvis/**;
+HSPLandroidx/compose/animation/**->**(**)**
+HSPLandroidx/compose/foundation/**->**(**)**
+HSPLandroidx/compose/runtime/**->**(**)**
+HSPLandroidx/compose/ui/**->**(**)**
+HSPLkotlinx/coroutines/**->**(**)**
+HSPLkotlinx/serialization/json/**->**(**)**

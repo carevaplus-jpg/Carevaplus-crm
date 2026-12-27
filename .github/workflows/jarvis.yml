@@ -2,7 +2,7 @@ name: JARVIS app (jarvis-app)
 
 on:
   push:
-    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32', 'claude/jarvis-app-35', 'claude/jarvis-app-36', 'claude/jarvis-app-37', 'claude/jarvis-app-40']
+    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32', 'claude/jarvis-app-35', 'claude/jarvis-app-36', 'claude/jarvis-app-37', 'claude/jarvis-app-40', 'claude/jarvis-full-**']
     paths: ['jarvis-app/**', '.github/workflows/jarvis.yml']
   workflow_dispatch:
 
@@ -21,7 +21,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
           # Libraries fetched once are kept for this branch too, so a busy library server doesn't stop a build.
           cache-read-only: false
       - name: Get llama.cpp (offline brain engine, fixed commit)
@@ -59,6 +59,9 @@ jobs:
           grep -q "lib/arm64-v8a/libonnxruntime.so" ../../out/native-libs.txt
           grep -q "lib/arm64-v8a/libsherpa-ort.so" ../../out/native-libs.txt
           grep -q "lib/arm64-v8a/libsherpa-onnx-jni.so" ../../out/native-libs.txt
+          # Nothing in the app may report to a library's maker.
+          mkdir -p /tmp/look && unzip -qo app/build/outputs/apk/release/app-release-unsigned.apk -d /tmp/look
+          if grep -arlE "events\.data\.microsoft\.com|app-measurement\.com|crashlytics\.com" /tmp/look; then echo "::error::a library in the app reports to its maker"; exit 1; fi
       - name: Show build errors
         if: failure()
         run: |
@@ -122,7 +125,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
           # Libraries fetched once are kept for this branch too, so a busy library server doesn't stop a build.
           cache-read-only: false
       - name: Get llama.cpp (offline brain engine, fixed commit)
@@ -171,7 +174,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5dd7f0845b693f574cc96178b6ca2ef2c633d9d9
+          ref: b7741722c1647c7c293c4a4470ac6320010e3ddc
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -741,7 +744,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
       - name: Get the stand-in phone ready
         working-directory: jarvis-app/core
         run: gradle -q testClasses
@@ -877,7 +880,7 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
       - name: Get the stand-in phone ready
         working-directory: jarvis-app/core
         run: gradle -q testClasses

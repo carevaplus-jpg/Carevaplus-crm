@@ -112,7 +112,7 @@ object PlainWords {
             // "open Instagram reels": the app, and a place in it. An app's own settings are somewhere different in each.
             if (!Regex("""\bsettings?\b""", RegexOption.IGNORE_CASE).containsMatchIn(what)) HeadStart.starts(what, isApp)?.let { (a, next) -> if (next != null && next != "," && !a.equals("settings", true)) return button(name(what).drop(a.length).trim().removePrefix("app ").trim())?.let { within(a) + Wish.Press(it) } }
             if (isApp("Settings")) {
-                inPage.matchEntire(what)?.let { m -> val a = button(m.groupValues[1]); val b = button(m.groupValues[2]); return if (a == null || b == null) null else if (b.equals("phone", true)) within("Settings") + Wish.Press(a) else within("Settings") + Wish.Press(b) + Wish.Press(a) }
+                inPage.matchEntire(what)?.let { m -> val a = button(m.groupValues[1]); val b = button(m.groupValues[2]); return if (a == null || b == null) null else if (isApp("$b settings")) within("$b settings") + Wish.Press(a) else if (b.equals("phone", true)) within("Settings") + Wish.Press(a) else within("Settings") + Wish.Press(b) + Wish.Press(a) }
                 page.matchEntire(what)?.let { m -> if (app(m.groupValues[1], isApp) != null) return null; return button(m.groupValues[1])?.let { if (opened != null && !opened.equals("settings", true)) null else within("Settings") + Wish.Press(it) } }
             }
             return if (before.isEmpty()) null else button(what)?.let { listOf(Wish.Press(it)) }
@@ -196,7 +196,17 @@ class PlainJob(private val plain: Plain, /** Whether this app (by name) is the p
     /** The app was opened already, before the first look. */
     fun opened(app: String) { if ((plain.wishes.getOrNull(at) as? Wish.Open)?.app.equals(app, true)) asked = true }
     private fun on() { at++; stage = 0; scrolls = 0; asked = false; again = 0 }
-    private fun go(s: AgentStep): AgentMove { steps++; return AgentMove(s) }
+    private fun go(s: AgentStep): AgentMove { steps++; again = 0; return AgentMove(s) }
+
+    /** 4.1.0: whether there's a thing to look out for next, and that thing on [v] once it's there. */
+    val aims: Boolean get() = !over && when (plain.wishes.getOrNull(at)) { is Wish.Press, is Wish.Flip, is Wish.Find, is Wish.Write -> true; else -> false }
+    fun aim(v: ScreenView): UiNode? = when (val w = plain.wishes.getOrNull(at)) {
+        is Wish.Press -> OnPage.one(v, w.words)
+        is Wish.Flip -> OnPage.switch(v, w.words)
+        is Wish.Write -> v.nodes.filter { it.editable && !it.password }.singleOrNull()
+        is Wish.Find -> OnPage.searchBox(v) ?: if (stage == 0) OnPage.searchButton(v) else null
+        else -> null
+    }
 
     /** The next step on [v]; null once it's the brain's turn. [AgentStep.Done] when all of it is done. */
     fun next(v: ScreenView): AgentMove? {
@@ -212,11 +222,11 @@ class PlainJob(private val plain: Plain, /** Whether this app (by name) is the p
             }
             when (w) {
                 is Wish.Open -> { val there = front(w.app, v.app); if (there == true || there == null && asked) { on(); before = null; continue }
-                    if (asked) return stop(); asked = true; return go(AgentStep.OpenApp(w.app)) }
+                    if (asked) return wait(v) ?: stop(); asked = true; return go(AgentStep.OpenApp(w.app)) }
                 is Wish.Press -> { OnPage.one(v, w.words)?.let { n -> on(); before = v.fingerprint(); return go(AgentStep.Tap(n.id)) }; return further(v) }
                 is Wish.Flip -> { val s = OnPage.switch(v, w.words) ?: return further(v)
                     if (s.checked == w.on) { on(); before = null; continue }
-                    if (asked) return stop(); asked = true; return go(AgentStep.Tap(s.id)) }
+                    if (asked) return wait(v) ?: stop(); asked = true; return go(AgentStep.Tap(s.id)) }
                 is Wish.Scroll -> { on(); before = null; return go(AgentStep.Scroll(w.down)) }
                 Wish.Back -> { on(); before = null; return go(AgentStep.Back) }
                 Wish.Home -> { on(); before = null; return go(AgentStep.Home) }
@@ -240,7 +250,9 @@ class PlainJob(private val plain: Plain, /** Whether this app (by name) is the p
     private var seen = 0
     private fun further(v: ScreenView): AgentMove? {
         val print = v.nodes.joinToString("|") { "${it.label}${it.top}" }.hashCode()
-        if (scrolls > 0 && print == seen || scrolls >= 6 || v.nodes.none { it.scrollable }) return if (scrolls == 0) wait(v) ?: stop() else stop()
+        // 4.1.0: a slow phone may still show the page from before the press or the scroll. It's looked at once more before it's taken for the end.
+        if (before != null && before == v.fingerprint() || scrolls > 0 && print == seen || v.nodes.none { it.scrollable }) wait(v)?.let { return it }
+        if (scrolls > 0 && print == seen || scrolls >= 6 || v.nodes.none { it.scrollable }) return stop()
         seen = print; scrolls++; return go(AgentStep.Scroll(true))
     }
 }

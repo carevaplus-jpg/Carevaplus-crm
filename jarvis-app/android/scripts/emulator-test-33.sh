@@ -37,6 +37,8 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $P
 adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
 adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12
+# A test phone that has only just started can put its home screen over the app. What happened is written down, and the app is opened again.
+front | grep -q "$PKG" || { note "in front after the first opening: $(front)"; adb logcat -d | grep -E "ActivityTaskManager|ActivityManager: (Start proc|Process|Killing)" | tail -40 >> "$OUT/first-opening.txt"; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 6; front | grep -q "$PKG" || miss "JARVIS opens"; }
 clear() { adb logcat -d | grep -E 'Jarvis(Stage|Live|Brain|Needs)|AndroidRuntime' >> "$OUT/log.txt"; adb logcat -c; }
 M=http://10.0.2.2:8097
 film() { adb shell "rm -f /sdcard/$1.mp4"; timeout 100 "$ADB" shell "screenrecord --size 540x1200 --bit-rate 8000000 --time-limit $2 /sdcard/$1.mp4" & FILM=$!; sleep 1; }
@@ -45,7 +47,8 @@ access() { adb shell settings put secure enabled_accessibility_services $PKG/$PK
 access; send "--es planbase $M"
 # The plan's sign-in, as in the test for 3.2, so there's a brain.
 tap "content-desc:Connections"; sleep 3; find_tap "ChatGPT"; sleep 2; find_tap "Continue with ChatGPT"
-for i in 1 2 3 4 5 6; do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now" "JARVIS"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 2; break; }; done; done
+# A test phone that has only just started can take most of a minute to bring Chrome's first page.
+for i in $(seq 1 14); do sleep 3; grep -q "authorize" "$OUT/openai.txt" && break; dump; [ $i = 12 ] && shot 05-browser; for w in "Use without an account" "Accept & continue" "No thanks" "No, thanks" "Not now"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 2; break; }; done; done
 wait_log "plan sign-in: true" 30; sleep 2
 chat() { adb shell am start -a android.intent.action.VIEW -d "$M/chat?$1" com.android.chrome >/dev/null; sleep 7; dump; cp /tmp/ui.xml "$OUT/chat.xml"; grep -q "start at six" /tmp/ui.xml || { for w in "Use without an account" "Accept & continue" "No thanks" "Not now" "Got it"; do q=$(python3 "$HERE/ui.py" /tmp/ui.xml "$w") && { adb shell input tap $q; sleep 3; }; done; }; access; clear; }
 
@@ -61,7 +64,7 @@ send "--es live 'tell Ravi I am running late'"; wait_log "JarvisLive: breath" 40
 
 # 3. The app named in the words is opened before the brain has said anything.
 adb shell input keyevent 3; adb shell am force-stop com.android.settings; access; clear; : > "$OUT/mark.txt"; a=$(grep -c "plan model" "$OUT/openai.txt"); film job 45
-send "--es live 'open the Display settings'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-job-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
+send "--es live 'open Settings and open Display'"; for i in 1 2 3 4 5 6 7 8 9 10; do shot 20-job-$i; adb logcat -d | grep -q "JarvisLive: end" && break; done
 wait_log "JarvisLive: end: Finished" 40; adb logcat -d | grep -m1 "step 1: open Settings" || miss "opened Settings first"; b=$(grep -c "plan model" "$OUT/openai.txt"); note "thoughts for the Display job: $((b-a))"; [ $((b-a)) -le 4 ] || miss "at most four thoughts (it took $((b-a)))"; sleep 2; cut_film job
 
 # 4. A hand on the screen in the middle of a job: it gives way, then goes on. Then a word typed on the panel, and the speed.

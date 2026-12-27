@@ -106,6 +106,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        window.attributes = window.attributes.also { Smooth.ask(this, it) }
         engine.activityVisible = true
         engine.wall.look()
         // A microphone service may only start while the app is open, so (re)start it here.
@@ -232,8 +233,8 @@ fun JarvisRoot(engine: Engine, listenRequest: Int, workbenchRequest: Int = 0, up
         AnimatedContent(
             targetState = screen,
             transitionSpec = {
-                (fadeIn(tween(320)) + scaleIn(tween(380), initialScale = 0.97f)) togetherWith
-                    (fadeOut(tween(220)) + scaleOut(tween(260), targetScale = 1.02f))
+                // 4.1.0: quicker, and only the new page grows: the old one just goes, so two full pages aren't moved at once.
+                (fadeIn(tween(170)) + scaleIn(tween(230, easing = androidx.compose.animation.core.FastOutSlowInEasing), initialScale = 0.975f)) togetherWith fadeOut(tween(90))
             },
             label = "screen",
         ) { s ->
@@ -377,7 +378,7 @@ fun HologramMode(engine: Engine, state: UiState, onExit: () -> Unit, talk: () ->
     val view = androidx.compose.ui.platform.LocalView.current
     androidx.compose.runtime.DisposableEffect(Unit) { view.keepScreenOn = true; onDispose { view.keepScreenOn = false } }
     Box(Modifier.fillMaxSize().plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() }) {
-        HologramScreen(state.phase, state.level, pyramid, if (pyramid) "" else state.reply.takeLast(160))
+        HologramScreen(state.phase, engine.loudness(state), pyramid, if (pyramid) "" else state.reply.takeLast(160))
         Row(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Pill(if (pyramid) "Single view" else "Pyramid view") { pyramid = !pyramid }
             Pill("Close") { onExit() }
@@ -422,7 +423,7 @@ fun HomeScreen(
             val orbClick = Modifier.semantics { contentDescription = "JARVIS orb" }.plainClick { if (state.phase == Phase.Idle) talk() else engine.stopAll() }
             // 0.4.0: the core moves with JARVIS's real voice as well as yours.
             val voice by engine.voiceLevel.collectAsState()
-            val lvl = maxOf(state.level, voice)
+            val lvl = maxOf(engine.loudness(state), voice)
             when (settings.homeLook) {
                 "orb" -> Orb(state.phase, lvl, orbClick, size = 290.dp)
                 "hologram" -> HoloCore(state.phase, lvl, orbClick, size = 320.dp)

@@ -167,9 +167,12 @@ class CallDesk(private val e: Engine, private val context: Context, private val 
         runCatching { @Suppress("DEPRECATION") telecom.acceptRingingCall() }.onFailure { Log.w(TAG, "pick up: ${it.message}") }
         if (picked(2_500)) return true
         if (testLine == null && shellLine.connect()?.let { shellLine.answer() } == true && picked(2_500)) return true
-        return false
+        // 4.1.0: a slow phone picks up a moment later. Giving up then would leave the caller on a line with nobody on it.
+        return picked(3_500)
     }
-    private suspend fun picked(ms: Int): Boolean { var w = 0; while (w < ms) { if (state == "OFFHOOK") return true; if (over) return false; delay(50); w += 50 }; return state == "OFFHOOK" }
+    /** Whether the call has been picked up. The phone is asked itself: its word that the state changed can come seconds later. */
+    private suspend fun picked(ms: Int): Boolean { var w = 0; while (w < ms) { if (offHook()) return true; if (over) return false; delay(50); w += 50 }; return offHook() }
+    @Suppress("DEPRECATION") private fun offHook() = state == "OFFHOOK" || runCatching { context.getSystemService(TelephonyManager::class.java).callState == TelephonyManager.CALL_STATE_OFFHOOK }.getOrDefault(false)
     private suspend fun hangUp(line: CallLine?) { if (over) return; val ok = runCatching { @Suppress("DEPRECATION") telecom.endCall() }.getOrDefault(false); var w = 0; while (!over && w < 1_500) { delay(50); w += 50 }; if (!over) line?.hangUp(); Log.i(TAG, "hung up: $ok") }
 
     private fun known(n: String): Boolean = n.isNotBlank() && may(Manifest.permission.READ_CONTACTS) && runCatching {

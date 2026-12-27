@@ -141,6 +141,7 @@ object QuickCommands {
             if (seconds !in 1..86_400) return null
             return tool(Tools.TIMER, """{"seconds":$seconds}""")
         }
+        open.matchEntire(text)?.groupValues?.get(1)?.trim()?.let { if (SettingsPages.of(it) != null) return tool(Tools.OPEN_APP, """{"name":${quote(it)}}""") }
         if (notSimple.containsMatchIn(text)) return null
         call.matchEntire(text)?.let { m ->
             val who = m.groupValues[1].trim()

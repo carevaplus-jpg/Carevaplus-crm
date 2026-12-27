@@ -41,6 +41,7 @@ class Lanes(
         r.providerId == ChatGptPlan.PROVIDER -> Room(20, Int.MAX_VALUE, 3)
         r.providerId == "groq" -> Room(8, 7200, 2)
         r.providerId == "gemini" -> Room(5, 200_000, 2)
+        r.providerId == "cerebras" && r.model.contains("qwen") -> Room(60, 140_000, 3)
         r.providerId == "cerebras" -> Room(4, 27_000, 2)
         r.providerId == "openrouter" -> Room(12, Int.MAX_VALUE, 2)
         r.providerId == "nvidia" -> Room(20, Int.MAX_VALUE, 3)

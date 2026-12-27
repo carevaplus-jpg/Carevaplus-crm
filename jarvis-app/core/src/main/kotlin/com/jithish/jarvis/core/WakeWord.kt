@@ -134,6 +134,36 @@ class OpenWakeWord(
 }
 
 /**
+ * 4.1.0: rests the "Hey Jarvis" detector while the room is quiet, which is most of the day and all of the night, and
+ * saves most of what listening costs the battery. The last second of sound is kept, so when somebody starts to speak
+ * the detector hears it with everything that came just before, as if it had never rested.
+ */
+class WakeEar(private val detector: OpenWakeWord) {
+    private val kept = ArrayDeque<ShortArray>(); private var floor = -1f; private var open = 0
+    /** Chunks heard, and those the detector could rest through. */
+    var heard = 0L; private set
+    var rested = 0L; private set
+
+    fun reset() { kept.clear(); open = 0; detector.reset() }
+
+    /** Like [OpenWakeWord.process] for sound that comes in whole chunks; 0 while it rests. */
+    fun process(samples: ShortArray, length: Int = samples.size): Float? {
+        if (length != OpenWakeWord.CHUNK) { open = HOLD; while (kept.isNotEmpty()) detector.process(kept.removeFirst()); return detector.process(samples, length) }
+        heard++
+        var sum = 0.0; for (i in 0 until length) { val v = samples[i].toDouble(); sum += v * v }
+        val loud = kotlin.math.sqrt(sum / length).toFloat()
+        // The room's own sound is learnt: quickly when it gets quieter, slowly when it gets louder.
+        floor = if (floor < 0) loud else floor + (loud - floor) * (if (loud < floor) 0.25f else 0.015f)
+        if (loud > floor * RISE + 3f) open = HOLD
+        if (open > 0) { open--; while (kept.isNotEmpty()) detector.process(kept.removeFirst()); return detector.process(samples, length) }
+        rested++; kept.addLast(samples.copyOf(length)); while (kept.size > KEEP) kept.removeFirst()
+        return 0f
+    }
+
+    private companion object { const val HOLD = 25; const val KEEP = 14; const val RISE = 1.12f }
+}
+
+/**
  * Turns raw scores into wake events: the score must stay above the threshold for two chunks
  * in a row, and after a wake it ignores the next two seconds.
  */
