@@ -20,6 +20,8 @@ privately. The code in this folder is under the MIT licence; see `NOTICE.md` for
 - **Memory** (`core/Kin.kt`): things said before are found when they're asked for in other words, in Tamil and English and across spellings.
 - **Drawing**: the core's thousand marks go to the graphics chip in some thirty calls, slow light is painted ten times a second on a sheet of its
   own, and how loud the owner talks no longer lays the page out anew. The character moves sixty times a second on a phone that can.
+- **The first opening** (`ui/Opening.kt`): the home page's first picture comes in layers, one a frame, so a slow phone never holds the app up
+  long enough for Android to close it.
 - **Battery** (`WakeEar`): the "Hey Jarvis" detector rests while the room is quiet and hears the last second again when somebody starts to speak.
 - **Underneath**: Kotlin 2.5, Gradle 9.9, Android's build tools 9.5, Compose of December 2026 and the other libraries at their newest stable versions, built for Android 16.
 - **Timing it**: `android/scripts/lab` times two versions side by side on one test phone, with a stand-in ear and brain.
