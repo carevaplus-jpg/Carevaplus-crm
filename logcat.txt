@@ -1,0 +1,151 @@
+--------- beginning of main
+12-27 23:28:20.197   520  2628 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+--------- beginning of system
+12-27 23:28:20.197   520  2628 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-27 23:28:20.232   520   540 I ActivityManager: Broadcast completed: result=0
+12-27 23:28:20.258  3880  8888 D TrafficStats: tagSocket(110) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:20.260  3880  7578 D TrafficStats: tagSocket(130) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:20.294  3880  7578 D TrafficStats: tagSocket(99) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:20.321  3880  7578 D TrafficStats: tagSocket(102) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:20.395   842   842 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-27 23:28:20.670  3880  8923 D EGL_emulation: app_time_stats: avg=899.81ms min=19.89ms max=1779.73ms count=2
+12-27 23:28:20.676  3880  8923 I JarvisPerson: 0 a second, 1168 ms each, 69x87, Calm
+12-27 23:28:20.825  3880  7578 D TrafficStats: tagSocket(102) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:20.948  3880  4013 D EGL_emulation: app_time_stats: avg=26.37ms min=18.47ms max=37.10ms count=36
+12-27 23:28:21.344  3880  3880 I JarvisTv: simple ip: true
+12-27 23:28:21.795  3880  7578 D TrafficStats: tagSocket(135) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:21.816  3880  3880 I JarvisTv: google tv: the TV's Google TV remote service didn't answer at 10.0.2.2
+12-27 23:28:21.816  3880  3880 I JarvisTv: Your TV is set up through Sony's Simple IP control, sir: power, volume, inputs and the remote buttons work. Opening apps needs the TV's Google link, which didn't answer just now. Restart the TV and tap Test my TV to add it.
+12-27 23:28:21.969  3880  4013 D EGL_emulation: app_time_stats: avg=27.24ms min=20.26ms max=38.52ms count=36
+12-27 23:28:22.185  3880  8923 D EGL_emulation: app_time_stats: avg=1508.83ms min=1508.83ms max=1508.83ms count=1
+12-27 23:28:22.971  3880  4013 D EGL_emulation: app_time_stats: avg=25.12ms min=19.16ms max=34.43ms count=38
+12-27 23:28:23.508  3880  8923 D EGL_emulation: app_time_stats: avg=1321.90ms min=1321.90ms max=1321.90ms count=1
+12-27 23:28:23.985  3880  4013 D EGL_emulation: app_time_stats: avg=23.23ms min=17.76ms max=34.28ms count=41
+12-27 23:28:24.623  3880  8923 D EGL_emulation: app_time_stats: avg=1115.06ms min=1115.06ms max=1115.06ms count=1
+12-27 23:28:25.009  3880  4013 D EGL_emulation: app_time_stats: avg=25.11ms min=19.47ms max=37.95ms count=39
+12-27 23:28:26.027  3880  4013 D EGL_emulation: app_time_stats: avg=26.14ms min=20.21ms max=35.98ms count=37
+12-27 23:28:26.395   842   842 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-27 23:28:26.430  3880  8923 D EGL_emulation: app_time_stats: avg=903.11ms min=837.87ms max=968.36ms count=2
+12-27 23:28:26.430  3880  8923 I JarvisPerson: 0 a second, 20 ms each, 69x87, Calm
+12-27 23:28:27.031  3880  4013 D EGL_emulation: app_time_stats: avg=25.99ms min=19.25ms max=39.10ms count=37
+12-27 23:28:27.767  3880  8923 D EGL_emulation: app_time_stats: avg=668.65ms min=618.77ms max=718.52ms count=2
+12-27 23:28:28.046  3880  4013 D EGL_emulation: app_time_stats: avg=22.94ms min=17.39ms max=29.87ms count=42
+12-27 23:28:28.787  3880  8923 D EGL_emulation: app_time_stats: avg=509.76ms min=478.54ms max=540.98ms count=2
+12-27 23:28:29.055  3880  4013 D EGL_emulation: app_time_stats: avg=21.45ms min=16.66ms max=37.04ms count=44
+12-27 23:28:29.327   842   842 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-27 23:28:29.849  3880  8923 D EGL_emulation: app_time_stats: avg=353.94ms min=308.37ms max=394.35ms count=3
+12-27 23:28:30.073  3880  4013 D EGL_emulation: app_time_stats: avg=27.24ms min=18.53ms max=39.38ms count=36
+12-27 23:28:30.926  3880  8923 D EGL_emulation: app_time_stats: avg=215.40ms min=175.15ms max=271.69ms count=5
+12-27 23:28:31.089  3880  4013 D EGL_emulation: app_time_stats: avg=29.81ms min=17.50ms max=56.18ms count=33
+12-27 23:28:31.481  3880  8923 I JarvisPerson: 3 a second, 16 ms each, 69x87, Calm
+12-27 23:28:31.946  3880  8923 D EGL_emulation: app_time_stats: avg=127.41ms min=109.63ms max=148.44ms count=8
+12-27 23:28:32.093  3880  4013 D EGL_emulation: app_time_stats: avg=29.88ms min=22.18ms max=43.87ms count=32
+--------- beginning of kernel
+12-27 23:28:32.474     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8934 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 23:28:32.524     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8937 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 23:28:32.364   520  2315 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+12-27 23:28:32.365   520   550 D OomAdjuster: Not killing cached processes
+12-27 23:28:32.366   520  2315 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-27 23:28:32.381   520   540 I ActivityManager: Broadcast completed: result=0
+12-27 23:28:32.384  3880  7578 D TrafficStats: tagSocket(96) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:32.415   842   842 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-27 23:28:32.926  3880  7578 D TrafficStats: tagSocket(96) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:32.955  3880  8923 D EGL_emulation: app_time_stats: avg=100.76ms min=87.20ms max=126.40ms count=10
+12-27 23:28:33.120  3880  4013 D EGL_emulation: app_time_stats: avg=39.00ms min=25.73ms max=72.98ms count=24
+12-27 23:28:33.440  3880  3880 I JarvisTv: volume up: ok (NOTHING): TV volume 23.
+12-27 23:28:33.441  3880  3880 I JarvisTv: tv said: TV volume 23.
+12-27 23:28:33.985  3880  8923 D EGL_emulation: app_time_stats: avg=114.17ms min=86.74ms max=124.98ms count=9
+12-27 23:28:34.137  3880  4013 D EGL_emulation: app_time_stats: avg=39.55ms min=26.35ms max=58.54ms count=25
+12-27 23:28:35.083  3880  8923 D EGL_emulation: app_time_stats: avg=109.68ms min=84.94ms max=125.50ms count=10
+12-27 23:28:35.175  3880  4013 D EGL_emulation: app_time_stats: avg=30.45ms min=20.23ms max=46.60ms count=32
+12-27 23:28:35.431   842   842 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-27 23:28:36.120  3880  8923 D EGL_emulation: app_time_stats: avg=94.15ms min=77.86ms max=120.87ms count=11
+12-27 23:28:36.192  3880  4013 D EGL_emulation: app_time_stats: avg=30.65ms min=20.02ms max=63.92ms count=32
+12-27 23:28:36.632     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8945 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 23:28:36.472   520  2628 I ActivityManager: Broadcasting: Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }
+12-27 23:28:36.474   520  2628 I ActivityManager: Enqueued broadcast Intent { act=com.jithish.jarvis.TEST_WAKE flg=0x400000 cmp=com.jithish.jarvis/.services.WakeTestReceiver (has extras) }: 0
+12-27 23:28:36.506   520   540 I ActivityManager: Broadcast completed: result=0
+12-27 23:28:36.508  3880  7578 D TrafficStats: tagSocket(92) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:36.540  3880  8923 I JarvisPerson: 9 a second, 24 ms each, 69x87, Calm
+12-27 23:28:37.040  3880  7578 D TrafficStats: tagSocket(99) with statsTag=0xffffffff, statsUid=-1
+12-27 23:28:37.127  3880  8923 D EGL_emulation: app_time_stats: avg=91.54ms min=75.71ms max=106.38ms count=11
+12-27 23:28:37.210  3880  4013 D EGL_emulation: app_time_stats: avg=31.24ms min=20.34ms max=49.33ms count=31
+12-27 23:28:37.552  3880  3880 I JarvisTv: home: ok (NOTHING): Going to the TV's home screen.
+12-27 23:28:37.552  3880  3880 I JarvisTv: tv said: Going to the TV's home screen.
+12-27 23:28:38.196  3880  8923 D EGL_emulation: app_time_stats: avg=89.08ms min=66.67ms max=111.45ms count=12
+12-27 23:28:38.230  3880  4013 D EGL_emulation: app_time_stats: avg=31.25ms min=18.85ms max=48.51ms count=31
+12-27 23:28:38.654   520   550 D OomAdjuster: Not killing cached processes
+12-27 23:28:39.208  3880  8923 D EGL_emulation: app_time_stats: avg=84.28ms min=73.03ms max=94.68ms count=12
+12-27 23:28:39.256  3880  4013 D EGL_emulation: app_time_stats: avg=30.78ms min=19.58ms max=57.98ms count=31
+12-27 23:28:39.327   842   842 D StatusBarIconController: ignoring old pipeline callbacks, because the new mobile icons are enabled
+12-27 23:28:40.223  3880  8923 D EGL_emulation: app_time_stats: avg=84.51ms min=74.75ms max=95.19ms count=12
+12-27 23:28:40.278  3880  4013 D EGL_emulation: app_time_stats: avg=33.62ms min=20.54ms max=47.66ms count=29
+12-27 23:28:40.757     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8955 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
+12-27 23:28:40.637   520  2628 W ActivityTaskManager: callingPackage for (uid=2000, pid=8960) has no WPC
+12-27 23:28:40.639   842   858 D KeyguardService: setOccluded(false)
+12-27 23:28:40.639   842   858 D KeyguardViewMediator: setOccluded(false)
+12-27 23:28:40.639   520  2628 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.jithish.jarvis/.ui.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=3
+12-27 23:28:40.639   842   842 D KeyguardViewMediator: handleSetOccluded(false)
+12-27 23:28:40.640   842   892 D WindowManagerShell: onActivityRestartAttempt: ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity}
+12-27 23:28:41.289  3880  4013 D EGL_emulation: app_time_stats: avg=33.84ms min=20.93ms max=67.20ms count=29
+12-27 23:28:41.302  3880  8923 D EGL_emulation: app_time_stats: avg=89.84ms min=68.34ms max=108.65ms count=12
+12-27 23:28:41.456   842   842 D StatusBarIconController: ignoring old pipeline callback because the new wifi icon is enabled
+12-27 23:28:41.548  3880  8923 I JarvisPerson: 11 a second, 21 ms each, 69x87, Calm
+12-27 23:28:42.297  3880  4013 D EGL_emulation: app_time_stats: avg=31.85ms min=20.36ms max=47.26ms count=29
+12-27 23:28:42.310  3880  8923 D EGL_emulation: app_time_stats: avg=83.97ms min=64.52ms max=96.81ms count=12
+12-27 23:28:42.707  1100  1100 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_DOWN, actionButton=0, id[0]=0, x[0]=160.0, y[0]=320.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=591494, downTime=591494, deviceId=-1, source=0x1002, displayId=0, eventId=-976940075 }
+12-27 23:28:42.950   520   771 D ConnectivityService: releasing NetworkRequest [ REQUEST id=158, [ Transports: CELLULAR Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN&NOT_VCN_MANAGED Uid: 10132 RequestorUid: 10132 RequestorPkg: com.google.android.googlequicksearchbox UnderlyingNetworks: Null] ] (release request)
+12-27 23:28:42.950   520   771 I ConnectivityService: Update capabilities for net 101 : -FOREGROUND
+12-27 23:28:42.955   336   364 I netd    : networkSetPermissionForNetwork(101, 1) <1.60ms>
+12-27 23:28:43.161  3880  3880 W WindowOnBackDispatcher: OnBackInvokedCallback is not enabled for the application.
+12-27 23:28:43.161  3880  3880 W WindowOnBackDispatcher: Set 'android:enableOnBackInvokedCallback="true"' in the application manifest.
+12-27 23:28:43.315  3880  4013 D EGL_emulation: app_time_stats: avg=25.31ms min=4.99ms max=45.29ms count=36
+12-27 23:28:43.921  1100  1100 D TaplEvents: TIS / TouchInteractionService.onInputEvent: MotionEvent { action=ACTION_UP, actionButton=0, id[0]=0, x[0]=160.0, y[0]=320.0, toolType[0]=TOOL_TYPE_FINGER, buttonState=0, classification=NONE, metaState=0, flags=0x0, edgeFlags=0x0, pointerCount=1, historySize=0, eventTime=592707, downTime=591494, deviceId=-1, source=0x1002, displayId=0, eventId=-559937937 }
+12-27 23:28:44.327  3880  4013 D EGL_emulation: app_time_stats: avg=6.23ms min=4.61ms max=10.98ms count=61
+12-27 23:28:45.327  3880  4013 D EGL_emulation: app_time_stats: avg=6.24ms min=4.70ms max=12.22ms count=60
+12-27 23:28:45.640   520   543 E BLASTSyncEngine: WM sent Transaction to organized, but never received commit callback. Application ANR likely to follow.
+12-27 23:28:46.344  3880  4013 D EGL_emulation: app_time_stats: avg=6.32ms min=4.67ms max=12.82ms count=61
+12-27 23:28:47.034  8970  8970 W BpBinder: Linking to death on android.gui.ISurfaceComposer but there are no threads (yet?) listening to incoming transactions. See ProcessState::startThreadPool and ProcessState::setThreadPoolMaxThreadCount. Generally you should setup the binder threadpool before other initialization steps.
+12-27 23:28:47.034  8970  8970 W ProcessState: Extra binder thread started, but 0 threads requested. Do not use *startThreadPool when zero threads are requested.
+12-27 23:28:47.044   135   135 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-27 23:28:47.044  8970  8971 I Gralloc4: mapper 4.x is not supported
+12-27 23:28:47.250     0     0 I servicemanager: Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest.
+12-27 23:28:47.262  8972  8972 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-27 23:28:47.267  8972  8972 I AndroidRuntime: Using default boot image
+12-27 23:28:47.267  8972  8972 I AndroidRuntime: Leaving lock profiling enabled
+12-27 23:28:47.270  8972  8972 I app_process: Core platform API reporting enabled, enforcing=false
+12-27 23:28:47.270  8972  8972 I app_process: Using CollectorTypeCC GC.
+12-27 23:28:47.338  8972  8972 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-27 23:28:47.348  8972  8972 D app_process: Time zone APEX ICU file found: /apex/com.android.tzdata/etc/icu/icu_tzdata.dat
+12-27 23:28:47.348  8972  8972 D app_process: I18n APEX ICU file found: /apex/com.android.i18n/etc/icu/icudt72l.dat
+12-27 23:28:47.355  8972  8972 W app_process: Unexpected CPU variant for x86: x86_64.
+12-27 23:28:47.355  8972  8972 W app_process: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 23:28:47.356  3880  4013 D EGL_emulation: app_time_stats: avg=7.38ms min=4.65ms max=19.25ms count=60
+12-27 23:28:47.357  8972  8972 W app_process: ClassLoaderContext shared library size mismatch. Expected=2, found=0 (PCL[]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]} | PCL[])
+12-27 23:28:47.358  8972  8972 W app_process: ClassLoaderContext classpath size mismatch. expected=0, found=1 (PCL[]{PCL[/system/framework/android.test.runner.jar*4168958247]{PCL[/system/framework/android.test.base.jar*836642756]#PCL[/system/framework/android.test.mock.jar*3186112116]}#PCL[/system/framework/android.test.base.jar*836642756]} | PCL[/system/framework/android.test.runner.jar*4168958247])
+12-27 23:28:47.378  8972  8972 W libc    : Access denied finding property "ro.product.name_for_attestation"
+12-27 23:28:47.378  8972  8972 W libc    : Access denied finding property "ro.product.brand_for_attestation"
+12-27 23:28:47.379  8972  8972 W libc    : Access denied finding property "ro.product.model_for_attestation"
+12-27 23:28:47.380  8972  8972 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:28:47.370  8972  8972 W main    : type=1400 audit(0.0:378): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 23:28:47.383  8972  8972 D UiAutomationConnection: Created on user UserHandle{0}
+12-27 23:28:47.384  8972  8972 I UiAutomation: Initialized for user 0 on display 0
+12-27 23:28:47.384  8972  8972 W UiAutomation: Created with deprecatead constructor, assumes DEFAULT_DISPLAY
+12-27 23:28:47.370  8972  8972 W main    : type=1400 audit(0.0:379): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 23:28:47.386   520   905 D AccessibilityManagerService: changeCurrentUserForTestAutomationIfNeededLocked(0): ignoring because device doesn't support visible background users
+12-27 23:28:47.389   520   905 I UiAutomationManager: Registering UiTestAutomationService (id=com.android.server.accessibility/UiAutomation) when called by user 0
+12-27 23:28:47.391   520   905 D OomAdjuster: Not killing cached processes
+12-27 23:28:47.391   520   905 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 23:28:47.370  8972  8972 W main    : type=1400 audit(0.0:380): avc:  denied  { read } for  name="u:object_r:build_attestation_prop:s0" dev="tmpfs" ino=86 scontext=u:r:shell:s0 tcontext=u:object_r:build_attestation_prop:s0 tclass=file permissive=0
+12-27 23:28:47.399  8972  8986 V UiAutomation: Init UiAutomation@e82393f[id=121, displayId=0, flags=0]
+12-27 23:28:47.400   520  2628 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 23:28:48.359  3880  4013 D EGL_emulation: app_time_stats: avg=6.18ms min=4.68ms max=10.91ms count=61
+12-27 23:28:48.408  8972  8972 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10b8a; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(70, 644 - 277, 663); boundsInWindow: Rect(70, 644 - 277, 663); packageName: com.jithish.jarvis; className: android.widget.TextView; text: The remote, the one-tap test and pairing.; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-27 23:28:48.408  8972  8972 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10ba9; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(277, 640 - 284, 663); boundsInWindow: Rect(277, 640 - 284, 663); packageName: com.jithish.jarvis; className: android.widget.TextView; text: ›; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-27 23:28:48.409  8972  8972 W AccessibilityNodeInfoDumper: Fetch time: 13ms
+12-27 23:28:48.411   520  2628 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 23:28:48.411   520  2628 D AccessibilityManagerService: restoreCurrentUserForTestAutomationIfNeededLocked(): ignoring because device doesn't support visible background users
+12-27 23:28:48.412  8972  8972 D AndroidRuntime: Shutting down VM
+12-27 23:28:48.415   520   520 W WindowMagnificationMgr: requestConnection duplicated request: connect=false, mConnectionState=DISCONNECTED
+12-27 23:28:49.448     0     0 I binder  : undelivered transaction 988382, process died.
+12-27 23:28:49.489     0     0 I logd    : logdr: UID=2000 GID=2000 PID=8989 n tail=0 logMask=99 pid=0 start=0ns deadline=0ns
