@@ -59,6 +59,9 @@ jobs:
           grep -q "lib/arm64-v8a/libonnxruntime.so" ../../out/native-libs.txt
           grep -q "lib/arm64-v8a/libsherpa-ort.so" ../../out/native-libs.txt
           grep -q "lib/arm64-v8a/libsherpa-onnx-jni.so" ../../out/native-libs.txt
+          # Nothing in the app may report to a library's maker.
+          mkdir -p /tmp/look && unzip -qo app/build/outputs/apk/release/app-release-unsigned.apk -d /tmp/look
+          if grep -arlE "events\.data\.microsoft\.com|app-measurement\.com|crashlytics\.com" /tmp/look; then echo "::error::a library in the app reports to its maker"; exit 1; fi
       - name: Show build errors
         if: failure()
         run: |
