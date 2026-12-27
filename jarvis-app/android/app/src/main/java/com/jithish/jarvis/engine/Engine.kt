@@ -1842,7 +1842,11 @@ class Engine(private val context: Context) {
         if (proof) { voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) } }
         val st = _state.value
         if (st.confirm != null) return
-        if (st.phase != Phase.Idle) { stopAll(); return }
+        if (st.phase != Phase.Idle) {
+            // 4.0.1: he was still busy with something begun on another screen, and nothing shows here yet: the tap begins a talk here.
+            val here = live != null || overTalk.value || activityVisible || voiceScreenVisible
+            stopAll(); if (here) return
+        }
         if (!activityVisible && !voiceScreenVisible) {
             if (!stayOver()) showVoiceScreen()
             // Only Android itself may ask for the microphone; its question comes up over the app that's open.
