@@ -8,13 +8,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        build: ['52115740287']
-        kind: [half, visits]
-        go: [1, 2, 3, 4, 5, 6]
+        kind: ['37', on, off]
+        go: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: test-apks, path: /tmp/apks, run-id: '${{ matrix.build }}', github-token: '${{ github.token }}' }
+        with: { name: test-apks, path: /tmp/apks, run-id: "${{ matrix.kind == '37' && '51966986583' || '52115740287' }}", github-token: '${{ github.token }}' }
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; nohup bash s/watch.sh > /tmp/host.txt 2>&1 &
@@ -28,7 +27,10 @@ jobs:
           disk-size: 6000M
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: if [ ${{ matrix.kind }} = visits ]; then bash s/visits.sh /tmp/apks/jarvis-test.apk; else timeout 900 bash s/half.sh /tmp/apks/jarvis-test.apk out; fi
+          script: timeout 1080 bash s/taps.sh /tmp/apks/jarvis-test.apk ${{ matrix.kind }}
       - if: always()
         run: |
           awk 'NR%6==1' /tmp/host.txt; tail -4 /tmp/host.txt; sudo dmesg | grep -iE "oom|killed|segfault|trap" | tail -5 || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'taps-${{ matrix.kind }}-${{ matrix.go }}', path: out, if-no-files-found: ignore }
