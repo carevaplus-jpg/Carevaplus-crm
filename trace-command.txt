@@ -1,0 +1,97 @@
+Cmdline: /system/bin/simpleperf record -p 5646 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 57
+Error Callchains: 28, 49.122807%
+Event count: 28500000
+
+Children  Self   Symbol
+7.02%     0.00%  do_syscall_64
+7.02%     0.00%  entry_SYSCALL_64_after_hwframe
+3.51%     3.51%  ExecuteNterpImpl
+3.51%     3.51%  _raw_spin_unlock_irqrestore
+3.51%     3.51%  androidx.compose.runtime.composer.gapbuffer.changelist.Operation$MoveCurrentGroup.execute
+3.51%     3.51%  androidx.compose.ui.graphics.Color.convert-vNxB06k
+3.51%     1.75%  do_user_addr_fault
+3.51%     0.00%  __ioctl
+3.51%     0.00%  __se_sys_ioctl
+3.51%     0.00%  __x64_sys_ioctl
+3.51%     0.00%  asm_exc_page_fault
+3.51%     0.00%  binder_ioctl
+3.51%     0.00%  binder_ioctl_write_read
+3.51%     0.00%  exc_page_fault
+1.75%     1.75%  @plt
+1.75%     1.75%  NterpGetObjectInstanceField
+1.75%     1.75%  QuickImtConflictTrampoline
+1.75%     1.75%  SkPath::transform(SkMatrix const&, SkPath*, SkApplyPerspectiveClip) const
+1.75%     1.75%  SkStrikeCache::findOrCreateStrike(SkStrikeSpec const&)
+1.75%     1.75%  TT_Load_Context
+1.75%     1.75%  [DEDUPED] ?.clear
+1.75%     1.75%  android.view.IWindowSession$Stub$Proxy.relayoutAsync
+1.75%     1.75%  android::IPCThreadState::self()
+1.75%     1.75%  android::uirenderer::skiapipeline::SkiaRecordingCanvas::resetRecording(int, int, android::uirenderer::RenderNode*)
+1.75%     1.75%  androidx.compose.animation.AnimatedContentMeasurePolicy.measure-3p2s80s
+1.75%     1.75%  androidx.compose.animation.core.AnimationState.getValue
+1.75%     1.75%  androidx.compose.foundation.BorderModifierNodeElement.equals
+1.75%     1.75%  androidx.compose.runtime.ComposerKt$$ExternalSyntheticOutline0.m$1
+1.75%     1.75%  androidx.compose.runtime.DisposableEffectImpl.onRemembered
+1.75%     1.75%  androidx.compose.runtime.GapComposer.updateRememberedValue
+1.75%     1.75%  androidx.compose.runtime.snapshots.SnapshotIdSet.get
+1.75%     1.75%  androidx.compose.runtime.snapshots.SnapshotKt.advanceGlobalSnapshot
+1.75%     1.75%  androidx.compose.runtime.snapshots.SnapshotStateObserver$ObservedScopeMap.recordRead
+1.75%     1.75%  androidx.compose.ui.node.HitTestResultKt.traverseDescendants
+1.75%     1.75%  androidx.compose.ui.node.NodeKindKt.autoInvalidateNodeSelf
+1.75%     1.75%  androidx.compose.ui.platform.AndroidComposeView.dispatchDraw
+1.75%     1.75%  androidx.emoji2.text.EmojiProcessor.add
+1.75%     1.75%  androidx.emoji2.text.EmojiProcessor.get
+1.75%     1.75%  art::ArtMethod* art::ClassLinker::ResolveMethod<(art::ClassLinker::ResolveMode)1>(unsigned int, art::Handle<art::mirror::DexCache>, art::Handle<art::mirror::ClassLoader>, art::ArtMethod*, art::InvokeType)
+1.75%     1.75%  art::Thread::CreateInternalStackTrace(art::ScopedObjectAccessAlreadyRunnable const&) const
+1.75%     1.75%  art::mirror::Class::FindVirtualMethodForVirtualOrInterface(art::ArtMethod*, art::PointerSize)
+1.75%     1.75%  finish_task_switch
+1.75%     1.75%  hb_buffer_t::enlarge(unsigned int)
+1.75%     1.75%  kotlinx.coroutines.AwaitKt.getOrCreateCancellableContinuation
+1.75%     1.75%  kotlinx.coroutines.CancellableContinuationImpl.getResult
+1.75%     1.75%  kotlinx.coroutines.flow.StateFlowImpl$collect$1.invokeSuspend
+1.75%     1.75%  kotlinx.coroutines.internal.InlineList.updateThreadContext
+1.75%     1.75%  libcore.util.NativeAllocationRegistry.registerNativeAllocation
+1.75%     1.75%  memset_generic
+1.75%     1.75%  mmap_region
+1.75%     1.75%  next_uptodate_page
+1.75%     1.75%  nterp_op_const_wide
+1.75%     1.75%  nterp_op_instance_of
+1.75%     1.75%  nterp_op_invoke_interface
+1.75%     1.75%  nterp_op_invoke_virtual
+1.75%     1.75%  nterp_op_sub_int_2addr
+1.75%     1.75%  scudo::HybridMutex::tryLock()
+1.75%     1.75%  scudo::HybridMutex::unlock()
+1.75%     1.75%  scudo::SizeClassAllocator64<scudo::AndroidConfig>::popBatch(scudo::SizeClassAllocatorLocalCache<scudo::SizeClassAllocator64<scudo::AndroidConfig> >*, unsigned long)
+1.75%     1.75%  sk_ft_alloc(FT_MemoryRec_*, long) (.__uniq.323675718633992985652658630537108723239)
+1.75%     1.75%  std::__1::__hash_iterator<std::__1::__hash_node<android::LruCache<minikin::LayoutCacheKey, minikin::LayoutPiece*>::KeyedEntry*, void*>*> std::__1::__hash_table<android::LruCache<minikin::LayoutCacheKey, minikin::LayoutPiece*>::KeyedEntry*, android::LruCache<minikin::LayoutCacheKey, minikin::LayoutPiece*>::HashForEntry, android::LruCache<minikin::LayoutCacheKey, minikin::LayoutPiece*>::EqualityForHashedEntries, std::__1::allocator<android::LruCache<minikin::LayoutCacheKey, minikin::LayoutPiece*>::KeyedEntry*> >::find<android::LruCache<minikin::LayoutCacheKey, minikin::LayoutPiece*>::KeyedEntry*>(android::LruCache<minikin::LayoutCacheKey, minikin::LayoutPiece*>::KeyedEntry* const&)
+1.75%     1.75%  syscall
+1.75%     0.00%  __sched_text_start
+1.75%     0.00%  __wake_up
+1.75%     0.00%  __wake_up_sync_key
+1.75%     0.00%  __x64_sys_mmap
+1.75%     0.00%  __x64_sys_writev
+1.75%     0.00%  androidx.compose.ui.node.MeasurePassDelegate.<init>
+1.75%     0.00%  art::JNI<false>::CallObjectMethodV(_JNIEnv*, _jobject*, _jmethodID*, __va_list_tag*)
+1.75%     0.00%  binder_proc_transaction
+1.75%     0.00%  binder_transaction
+1.75%     0.00%  binder_wakeup_thread_ilocked
+1.75%     0.00%  data@app@~~J05ZzBz2W3gbJR7M79yUGA==@com.jithish.jarvis-b-tSGvoIE0ZSLrtIzypcyA==@base.apk@classes.dex[+14a313f]
+1.75%     0.00%  do_fault
+1.75%     0.00%  do_iter_write
+1.75%     0.00%  do_mmap
+1.75%     0.00%  do_writev
+1.75%     0.00%  filemap_map_pages
+1.75%     0.00%  handle_mm_fault
+1.75%     0.00%  ksys_mmap_pgoff
+1.75%     0.00%  mmap
+1.75%     0.00%  schedule
+1.75%     0.00%  sock_def_readable
+1.75%     0.00%  sock_write_iter
+1.75%     0.00%  unix_dgram_sendmsg
+1.75%     0.00%  vfs_writev
+1.75%     0.00%  vm_mmap_pgoff
+1.75%     0.00%  write_to_log(log_id, iovec*, unsigned long) (.__uniq.220335083604911598582518859745105420324)
+1.75%     0.00%  writev

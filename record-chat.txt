@@ -1,0 +1,5 @@
+pid 5646
+simpleperf I cmd_record.cpp:798] Recorded for 2.99622 seconds. Start post processing.
+simpleperf W dso.cpp:469] failed to read symbols from [virtio_blk]: File not found
+simpleperf W dso.cpp:469] failed to read symbols from [mac80211]: File not found
+simpleperf I cmd_record.cpp:891] Samples recorded: 3766. Samples lost: 0.

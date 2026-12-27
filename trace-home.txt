@@ -1,0 +1,74 @@
+Cmdline: /system/bin/simpleperf record -p 5646 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 38
+Error Callchains: 21, 55.263158%
+Event count: 19000000
+
+Children  Self   Symbol
+5.26%     5.26%  scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+5.26%     2.63%  exit_to_user_mode_loop
+5.26%     0.00%  NterpGetMethod
+5.26%     0.00%  asm_common_interrupt
+5.26%     0.00%  common_interrupt
+5.26%     0.00%  do_syscall_64
+5.26%     0.00%  entry_SYSCALL_64_after_hwframe
+5.26%     0.00%  exit_to_user_mode_prepare
+5.26%     0.00%  irqentry_exit
+5.26%     0.00%  irqentry_exit_to_user_mode
+2.63%     2.63%  ExecuteNterpImpl
+2.63%     2.63%  [DEDUPED]
+2.63%     2.63%  __futex_wait_ex(void volatile*, bool, int, bool, timespec const*)
+2.63%     2.63%  _raw_spin_unlock_irq
+2.63%     2.63%  android.view.ThreadedRenderer.updateViewTreeDisplayList
+2.63%     2.63%  android.view.View.canHaveDisplayList
+2.63%     2.63%  android::MessageQueue::raiseAndClearException(_JNIEnv*, char const*)
+2.63%     2.63%  androidx.compose.runtime.GapComposer.startReplaceGroup
+2.63%     2.63%  androidx.compose.runtime.snapshots.SnapshotKt.checkAndOverwriteUnusedRecordsLocked
+2.63%     2.63%  androidx.compose.ui.graphics.AndroidCanvas.drawRect
+2.63%     2.63%  androidx.compose.ui.graphics.AndroidCanvas.translate
+2.63%     2.63%  androidx.compose.ui.graphics.Color.getRed-impl
+2.63%     2.63%  androidx.compose.ui.graphics.colorspace.ColorSpace.toXy$androidx_compose_ui_ui_graphics
+2.63%     2.63%  androidx.compose.ui.platform.AndroidUiDispatcher$dispatchCallback$1.run
+2.63%     2.63%  art::mirror::Object* art::gc::Heap::AllocObjectWithAllocator<true, true, art::mirror::CopyObjectVisitor>(art::Thread*, art::ObjPtr<art::mirror::Class>, unsigned long, art::gc::AllocatorType, art::mirror::CopyObjectVisitor const&)
+2.63%     2.63%  art_jni_trampoline
+2.63%     2.63%  binder_free_buf_locked
+2.63%     2.63%  com.jithish.jarvis.ui.HoloCoreKt.holoCore-XfzWyG8
+2.63%     2.63%  com.jithish.jarvis.ui.VoiceFirstKt$$ExternalSyntheticLambda50.invoke
+2.63%     2.63%  java.lang.ThreadLocal.get
+2.63%     2.63%  java.util.Locale.equals
+2.63%     2.63%  kotlin.ranges.RangesKt.coerceIn
+2.63%     2.63%  kotlinx.coroutines.JobSupport.invokeOnCompletionInternal$kotlinx_coroutines_core
+2.63%     2.63%  kotlinx.coroutines.channels.BufferedChannel.tryResumeReceiver
+2.63%     2.63%  kotlinx.coroutines.channels.BufferedChannel.updateCellSend
+2.63%     2.63%  kotlinx.coroutines.internal.DispatchedContinuation.getContext
+2.63%     2.63%  kotlinx.coroutines.internal.InlineList.updateThreadContext
+2.63%     2.63%  mas_state_walk
+2.63%     2.63%  memset_generic
+2.63%     2.63%  nterp_op_check_cast_slow_path
+2.63%     2.63%  nterp_op_shr_int_lit8
+2.63%     2.63%  rikka.sui.Sui.drawLayer
+2.63%     2.63%  sin
+2.63%     2.63%  sun.util.calendar.BaseCalendar.getCalendarDateFromFixedDate
+2.63%     2.63%  syscall_enter_from_user_mode
+2.63%     0.00%  __do_softirq
+2.63%     0.00%  __epoll_pwait
+2.63%     0.00%  __ioctl
+2.63%     0.00%  __irq_exit_rcu
+2.63%     0.00%  __run_timers
+2.63%     0.00%  __se_sys_ioctl
+2.63%     0.00%  __x64_sys_ioctl
+2.63%     0.00%  asm_exc_page_fault
+2.63%     0.00%  asm_sysvec_apic_timer_interrupt
+2.63%     0.00%  binder_alloc_free_buf
+2.63%     0.00%  binder_free_buf
+2.63%     0.00%  binder_ioctl
+2.63%     0.00%  binder_ioctl_write_read
+2.63%     0.00%  com.jithish.jarvis.ui.HoloCoreKt$holoCore$1$1.invoke
+2.63%     0.00%  do_user_addr_fault
+2.63%     0.00%  exc_page_fault
+2.63%     0.00%  find_vma
+2.63%     0.00%  irq_exit_rcu
+2.63%     0.00%  mt_find
+2.63%     0.00%  run_timer_softirq
+2.63%     0.00%  sysvec_apic_timer_interrupt

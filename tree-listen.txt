@@ -1,0 +1,234 @@
+Cmdline: /system/bin/simpleperf record -p 6604 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 98
+Error Callchains: 42, 42.857143%
+Event count: 49000000
+
+Children  Self    Symbol
+14.29%    0.00%   asm_exc_page_fault
+       |
+       -- asm_exc_page_fault
+          |
+           -- exc_page_fault
+              do_user_addr_fault
+               |--7.14%-- [hit in function]
+               |
+                --92.86%-- handle_mm_fault
+                    |
+                    |--92.31%-- do_wp_page
+                    |           wp_page_copy
+                    |    |
+                    |    |--91.67%-- ptep_clear_flush
+                    |    |           flush_tlb_mm_range
+                    |    |           native_flush_tlb_multi
+                    |    |           on_each_cpu_cond_mask
+                    |    |           smp_call_function_many_cond
+                    |    |
+                    |     --8.33%-- __cgroup_throttle_swaprate
+                    |               blk_cgroup_congested
+                    |
+                     --7.69%-- __folio_alloc
+                               __alloc_pages
+                               get_page_from_freelist
+14.29%    1.02%   do_user_addr_fault
+       [skipped in brief callgraph mode]
+14.29%    0.00%   exc_page_fault
+       [skipped in brief callgraph mode]
+13.27%    0.00%   handle_mm_fault
+       [skipped in brief callgraph mode]
+12.24%    0.00%   do_wp_page
+       [skipped in brief callgraph mode]
+12.24%    0.00%   wp_page_copy
+       [skipped in brief callgraph mode]
+11.22%    11.22%  smp_call_function_many_cond
+11.22%    0.00%   entry_SYSCALL_64_after_hwframe
+       |
+       -- entry_SYSCALL_64_after_hwframe
+          |
+           -- do_syscall_64
+               |
+               |--54.55%-- __x64_sys_ioctl
+               |           __se_sys_ioctl
+               |           binder_ioctl
+               |           binder_ioctl_write_read
+               |           binder_transaction
+               |    |
+               |    |--83.33%-- binder_get_node_refs_for_txn
+               |    |           _raw_spin_lock
+               |    |           queued_spin_lock_slowpath
+               |    |
+               |     --16.67%-- binder_dec_node_tmpref
+               |                binder_dec_node_nilocked
+               |
+               |--27.27%-- __x64_sys_mmap
+               |           ksys_mmap_pgoff
+               |           vm_mmap_pgoff
+               |           do_mmap
+               |           mmap_region
+               |    |
+               |    |--66.67%-- do_mas_munmap
+               |    |           do_mas_align_munmap
+               |    |    |
+               |    |    |--50.00%-- __split_vma
+               |    |    |           __vma_adjust
+               |    |    |           mas_store_prealloc
+               |    |    |           mas_wr_store_entry
+               |    |    |           mas_wr_modify
+               |    |    |           mas_store_b_node
+               |    |    |           mas_mab_cp
+               |    |    |
+               |    |     --50.00%-- mas_preallocate
+               |    |                mas_alloc_nodes
+               |    |                kmem_cache_alloc_bulk
+               |    |                ___slab_alloc
+               |    |
+               |     --33.33%-- vma_mas_store
+               |                mas_store_prealloc
+               |                mas_wr_store_entry
+               |                memcpy
+               |
+               |--9.09%-- __x64_sys_epoll_pwait
+               |          __se_sys_epoll_pwait
+               |          do_epoll_wait
+               |          sock_poll
+               |          unix_dgram_poll
+               |
+                --9.09%-- __x64_sys_clone
+                          kernel_clone
+                          copy_process
+                          dup_task_struct
+                          account_kernel_stack
+11.22%    0.00%   do_syscall_64
+       [skipped in brief callgraph mode]
+11.22%    0.00%   flush_tlb_mm_range
+       [skipped in brief callgraph mode]
+11.22%    0.00%   native_flush_tlb_multi
+       [skipped in brief callgraph mode]
+11.22%    0.00%   on_each_cpu_cond_mask
+       [skipped in brief callgraph mode]
+11.22%    0.00%   ptep_clear_flush
+       [skipped in brief callgraph mode]
+6.12%     6.12%   NterpGetShorty
+6.12%     0.00%   __ioctl
+       |
+       -- __ioctl
+          |
+           -- entry_SYSCALL_64_after_hwframe
+              do_syscall_64
+              __x64_sys_ioctl
+              __se_sys_ioctl
+              binder_ioctl
+              binder_ioctl_write_read
+              binder_transaction
+               |
+               |--83.33%-- binder_get_node_refs_for_txn
+               |           _raw_spin_lock
+               |           queued_spin_lock_slowpath
+               |
+                --16.67%-- binder_dec_node_tmpref
+                           binder_dec_node_nilocked
+6.12%     0.00%   libart.so[+3cbe6f]
+       |
+       -- libart.so[+3cbe6f]
+          |
+           -- asm_exc_page_fault
+              exc_page_fault
+              do_user_addr_fault
+              handle_mm_fault
+              do_wp_page
+              wp_page_copy
+              ptep_clear_flush
+              flush_tlb_mm_range
+              native_flush_tlb_multi
+              on_each_cpu_cond_mask
+              smp_call_function_many_cond
+6.12%     0.00%   __se_sys_ioctl
+       [skipped in brief callgraph mode]
+6.12%     0.00%   __x64_sys_ioctl
+       [skipped in brief callgraph mode]
+6.12%     0.00%   binder_ioctl
+       [skipped in brief callgraph mode]
+6.12%     0.00%   binder_ioctl_write_read
+       [skipped in brief callgraph mode]
+6.12%     0.00%   binder_transaction
+       [skipped in brief callgraph mode]
+5.10%     5.10%   queued_spin_lock_slowpath
+5.10%     0.00%   _raw_spin_lock
+       [skipped in brief callgraph mode]
+5.10%     0.00%   binder_get_node_refs_for_txn
+       [skipped in brief callgraph mode]
+4.08%     1.02%   scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+       |
+       -- scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+          |
+           --75.00%-- asm_exc_page_fault
+                      exc_page_fault
+                      do_user_addr_fault
+               |--33.33%-- [hit in function]
+               |
+                --66.67%-- handle_mm_fault
+                           do_wp_page
+                           wp_page_copy
+                           ptep_clear_flush
+                           flush_tlb_mm_range
+                           native_flush_tlb_multi
+                           on_each_cpu_cond_mask
+                           smp_call_function_many_cond
+3.06%     0.00%   art_quick_alloc_object_resolved_region_tlab
+       |
+       -- art_quick_alloc_object_resolved_region_tlab
+          |
+           -- asm_exc_page_fault
+              exc_page_fault
+              do_user_addr_fault
+              handle_mm_fault
+              do_wp_page
+              wp_page_copy
+              ptep_clear_flush
+              flush_tlb_mm_range
+              native_flush_tlb_multi
+              on_each_cpu_cond_mask
+              smp_call_function_many_cond
+3.06%     0.00%   mmap
+       |
+       -- mmap
+          |
+           -- entry_SYSCALL_64_after_hwframe
+              do_syscall_64
+              __x64_sys_mmap
+              ksys_mmap_pgoff
+              vm_mmap_pgoff
+              do_mmap
+              mmap_region
+               |
+               |--66.67%-- do_mas_munmap
+               |           do_mas_align_munmap
+               |    |
+               |    |--50.00%-- __split_vma
+               |    |           __vma_adjust
+               |    |           mas_store_prealloc
+               |    |           mas_wr_store_entry
+               |    |           mas_wr_modify
+               |    |           mas_store_b_node
+               |    |           mas_mab_cp
+               |    |
+               |     --50.00%-- mas_preallocate
+               |                mas_alloc_nodes
+               |                kmem_cache_alloc_bulk
+               |                ___slab_alloc
+               |
+                --33.33%-- vma_mas_store
+                           mas_store_prealloc
+                           mas_wr_store_entry
+                           memcpy
+3.06%     0.00%   __x64_sys_mmap
+       [skipped in brief callgraph mode]
+3.06%     0.00%   do_mmap
+       [skipped in brief callgraph mode]
+3.06%     0.00%   ksys_mmap_pgoff
+       [skipped in brief callgraph mode]
+3.06%     0.00%   mmap_region
+       [skipped in brief callgraph mode]
+3.06%     0.00%   vm_mmap_pgoff
+       [skipped in brief callgraph mode]

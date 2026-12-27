@@ -1,0 +1,67 @@
+Cmdline: /system/bin/simpleperf record -p 5646 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 163
+Error Callchains: 82, 50.306748%
+Event count: 81500000
+
+Children  Self    Symbol
+25.77%    0.00%   asm_exc_page_fault
+25.77%    0.00%   do_user_addr_fault
+25.77%    0.00%   exc_page_fault
+25.77%    0.00%   handle_mm_fault
+25.15%    23.93%  smp_call_function_many_cond
+25.15%    0.00%   do_wp_page
+25.15%    0.00%   flush_tlb_mm_range
+25.15%    0.00%   native_flush_tlb_multi
+25.15%    0.00%   on_each_cpu_cond_mask
+25.15%    0.00%   ptep_clear_flush
+25.15%    0.00%   wp_page_copy
+12.27%    0.00%   do_syscall_64
+12.27%    0.00%   entry_SYSCALL_64_after_hwframe
+6.75%     0.61%   __ioctl
+6.13%     0.00%   __se_sys_ioctl
+6.13%     0.00%   __x64_sys_ioctl
+6.13%     0.00%   android.view.MotionEvent.recycle
+6.13%     0.00%   binder_ioctl
+6.13%     0.00%   binder_ioctl_write_read
+5.52%     0.61%   art_quick_lock_object
+4.29%     4.29%   _raw_spin_unlock_irqrestore
+4.29%     0.00%   art::ClassLinker::DoResolveString(art::dex::StringIndex, art::Handle<art::mirror::DexCache>)
+4.29%     0.00%   binder_transaction
+4.29%     0.00%   syscall
+3.68%     3.68%   finish_task_switch
+3.68%     0.61%   futex_wait
+3.68%     0.00%   __sched_text_start
+3.68%     0.00%   __se_sys_futex
+3.68%     0.00%   __x64_sys_futex
+3.68%     0.00%   binder_wakeup_thread_ilocked
+3.68%     0.00%   do_futex
+3.68%     0.00%   java.util.concurrent.atomic.AtomicInteger.getAndIncrement
+3.68%     0.00%   schedule
+3.07%     0.00%   __wake_up
+3.07%     0.00%   binder_proc_transaction
+2.45%     1.23%   exit_to_user_mode_loop
+2.45%     0.00%   asm_sysvec_reschedule_ipi
+2.45%     0.00%   exit_to_user_mode_prepare
+2.45%     0.00%   irqentry_exit
+2.45%     0.00%   irqentry_exit_to_user_mode
+2.45%     0.00%   libart.so[+3cbe6f]
+2.45%     0.00%   sysvec_reschedule_ipi
+1.84%     1.84%   artInstanceOfFromCode
+1.84%     1.84%   artQuickResolutionTrampoline
+1.84%     0.00%   art::ArenaAllocator::AllocFromNewArena(unsigned long)
+1.84%     0.00%   art_quick_alloc_object_initialized_region_tlab
+1.23%     1.23%   @plt
+1.23%     1.23%   ExecuteNterpImpl
+1.23%     1.23%   art::ArtMethod::GetOatQuickMethodHeader(unsigned long)
+1.23%     1.23%   art::CodeInfo::DecodeInlineInfoOnly(art::OatQuickMethodHeader const*)
+1.23%     1.23%   art::JValue art::InvokeVirtualOrInterfaceWithVarArgs<art::ArtMethod*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, art::ArtMethod*, __va_list_tag*)
+1.23%     1.23%   art::mirror::Class::FindClassMethod(art::ObjPtr<art::mirror::DexCache>, unsigned int, art::PointerSize)
+1.23%     1.23%   preempt_schedule_irq
+1.23%     1.23%   x2apic_send_IPI
+1.23%     0.61%   NterpCommonInvokeStatic
+1.23%     0.61%   art_quick_alloc_object_resolved_region_tlab
+1.23%     0.00%   native_send_call_func_single_ipi
+1.23%     0.00%   raw_irqentry_exit_cond_resched
+1.23%     0.00%   send_call_function_single_ipi

@@ -1,0 +1,65 @@
+Cmdline: /system/bin/simpleperf record -p 5646 -e task-clock -c 500000 --call-graph fp -o p.data --duration 3
+Arch: x86_64
+Event: task-clock (type 1, config 1)
+Samples: 169
+Error Callchains: 80, 47.337278%
+Event count: 84500000
+
+Children  Self   Symbol
+9.47%     0.00%  do_syscall_64
+9.47%     0.00%  entry_SYSCALL_64_after_hwframe
+4.73%     2.96%  exit_to_user_mode_loop
+4.73%     0.59%  do_user_addr_fault
+4.73%     0.00%  asm_exc_page_fault
+4.73%     0.00%  asm_sysvec_reschedule_ipi
+4.73%     0.00%  exc_page_fault
+4.73%     0.00%  exit_to_user_mode_prepare
+4.73%     0.00%  irqentry_exit
+4.73%     0.00%  irqentry_exit_to_user_mode
+4.73%     0.00%  sysvec_reschedule_ipi
+3.55%     3.55%  finish_task_switch
+3.55%     0.00%  __ioctl
+3.55%     0.00%  __sched_text_start
+3.55%     0.00%  __se_sys_ioctl
+3.55%     0.00%  __x64_sys_ioctl
+2.96%     2.37%  _raw_spin_unlock_irqrestore
+2.96%     0.59%  syscall
+2.96%     0.00%  binder_ioctl
+2.96%     0.00%  binder_ioctl_write_read
+2.96%     0.00%  binder_transaction
+2.37%     2.37%  ExecuteNterpImpl
+2.37%     2.37%  __rcu_read_unlock
+2.37%     1.78%  androidx.compose.material3.TextKt$$ExternalSyntheticLambda4.invoke
+2.37%     0.00%  __se_sys_futex
+2.37%     0.00%  __x64_sys_futex
+2.37%     0.00%  do_futex
+2.37%     0.00%  schedule
+1.78%     1.78%  NterpGetShorty
+1.78%     1.78%  art_quick_imt_conflict_trampoline
+1.78%     0.59%  scudo::Allocator<scudo::AndroidConfig, &(scudo_malloc_postinit)>::allocate(unsigned long, scudo::Chunk::Origin, unsigned long, bool)
+1.78%     0.00%  __epoll_pwait
+1.78%     0.00%  androidx.compose.runtime.composer.gapbuffer.SlotWriter.moveGroupGapTo
+1.78%     0.00%  asm_sysvec_apic_timer_interrupt
+1.78%     0.00%  binder_proc_transaction
+1.78%     0.00%  futex_wait
+1.78%     0.00%  handle_mm_fault
+1.78%     0.00%  sysvec_apic_timer_interrupt
+1.18%     1.18%  @plt
+1.18%     1.18%  NterpGetInstanceFieldOffset
+1.18%     1.18%  OT::ClassDef::get_class(unsigned int) const
+1.18%     1.18%  [DEDUPED]
+1.18%     1.18%  [DEDUPED] ?.hashCode
+1.18%     1.18%  __pow_finite
+1.18%     1.18%  androidx.collection.MutableScatterSet.findAbsoluteInsertIndex
+1.18%     1.18%  clock_gettime
+1.18%     1.18%  nterp_op_aget_wide
+1.18%     0.59%  __se_sys_epoll_pwait
+1.18%     0.59%  art_quick_alloc_object_resolved_region_tlab
+1.18%     0.59%  kotlin.ranges.RangesKt.coerceIn
+1.18%     0.59%  preempt_schedule_irq
+1.18%     0.00%  __mem_cgroup_charge
+1.18%     0.00%  __wake_up
+1.18%     0.00%  __x64_sys_epoll_pwait
+1.18%     0.00%  binder_wakeup_thread_ilocked
+1.18%     0.00%  memset_generic
+1.18%     0.00%  raw_irqentry_exit_cond_resched
