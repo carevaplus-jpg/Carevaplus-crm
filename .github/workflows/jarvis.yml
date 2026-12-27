@@ -2,7 +2,7 @@ name: JARVIS app (jarvis-app)
 
 on:
   push:
-    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32', 'claude/jarvis-app-35', 'claude/jarvis-app-36', 'claude/jarvis-app-37', 'claude/jarvis-app-40']
+    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32', 'claude/jarvis-app-35', 'claude/jarvis-app-36', 'claude/jarvis-app-37', 'claude/jarvis-app-40', 'claude/jarvis-full-**']
     paths: ['jarvis-app/**', '.github/workflows/jarvis.yml']
   workflow_dispatch:
 
@@ -171,7 +171,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 5dd7f0845b693f574cc96178b6ca2ef2c633d9d9
+          ref: c98c945
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
