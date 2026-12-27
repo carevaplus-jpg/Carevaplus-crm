@@ -1,0 +1,17 @@
+Tasks: 307 total,   1 running, 306 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3656432K used,   360092K free,    51496K buffers
+ Swap:  3012388K total,   236288K used,  2776100K free,  2021428K cached
+200%cpu   0%user   0%nice   0%sys 200%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 7337 root         20   0  10G 5.0M 4.2M R  0.0   0.1   0:00.01 top -b -n 1 -m 12
+ 7197 root         20   0    0    0    0 I  0.0   0.0   0:00.02 [kworker/0:0-virtio_vsock]
+ 7173 root         20   0    0    0    0 I  0.0   0.0   0:00.33 [kworker/1:0-virtio_vsock]
+ 5971 u0_a131      20   0  14G 183M 138M S  0.0   4.6   0:02.73 com.google.android.gms
+ 5955 u0_a131      20   0  13G 233M 153M S  0.0   5.9   0:18.22 com.google.android.gms.persistent
+ 4886 u0_a118      20   0  13G 106M  60M S  0.0   2.7   0:00.11 com.google.android.settings.intelligence
+ 4839 u0_a134      20   0  13G  91M  45M S  0.0   2.3   0:00.01 com.google.android.webview
+ 4726 system       20   0  13G 163M 116M S  0.0   4.1   0:00.61 com.android.settings
+ 4411 u0_a132      20   0  14G 170M 122M S  0.0   4.3   0:00.29 com.google.android.googlequicksearchbox
+ 4202 u0_a192      20   0  13G 219M 110M S  0.0   5.5   2:04.13 com.jithish.jarvis
+ 4162 u0_a140      20   0  14G 170M 127M S  0.0   4.3   0:00.60 com.google.android.gm
+ 3910 u0_a123      20   0  13G  99M  52M S  0.0   2.5   0:00.06 com.google.android.projection.gearhead:shared
