@@ -29,7 +29,6 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '${{ env.GRADLE_V }}', cache-read-only: false }
       - run: bash jarvis-app/android/scripts/fetch-sherpa.sh
-        if: matrix.what == 'phone'
       - name: Compile
         working-directory: jarvis-app/android
         run: |
