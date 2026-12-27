@@ -25,6 +25,8 @@ object Ready {
 
     /** How long a page with nothing in mind must stand still before it's worth a thought. */
     const val STEADY = 170L
+    /** Android gathers what changes on a page for a tenth of a second before it says so, and hands it on a moment later. */
+    const val SAID = 150L
     /** What was planned for isn't there and the page stands still: it isn't coming. */
     const val GIVE_UP = 420L
 
@@ -32,25 +34,28 @@ object Ready {
      * Looks until it can go on, and brings back the last look. [aim] gives what's wanted next when it's on a screen,
      * null when it isn't; without it, any page that stands still will do. [cut]: the owner has stepped in.
      */
-    suspend fun wait(step: AgentStep?, before: ScreenView, aim: ((ScreenView) -> UiNode?)?, glance: suspend () -> ScreenView, clock: () -> Long, cut: () -> Boolean = { false }, gap: Long = 35): ScreenView {
+    suspend fun wait(step: AgentStep?, before: ScreenView, aim: ((ScreenView) -> UiNode?)?, glance: suspend () -> ScreenView, clock: () -> Long, cut: () -> Boolean = { false }, gap: Long = 35, /** When the phone last said that something on the screen changed, by [clock]; null when nobody says so. */ moved: (() -> Long)? = null): ScreenView {
         val from = clock(); val lim = limits(step); val was = print(before)
         var last = 0; var stood = from; var where: String? = null; var v = before
         // Reading the page takes time from the app that is drawing it. On a phone where a look is slow, there are fewer of them and more patience.
-        var dear = 0L
+        var dear = 0L; var read = from
         while (true) {
-            kotlinx.coroutines.delay(maxOf(gap, minOf(dear, 260)))
-            val asked = clock()
+            val restless = moved == null || clock() - moved() < SAID
+            kotlinx.coroutines.delay(if (restless) maxOf(gap, minOf(dear, 260)) else gap)
+            val asked = clock(); val old = v
             if (cut()) return v
-            v = try { glance() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { ScreenView("", emptyList()) }; val now = clock(); val took = now - from
+            v = try { glance() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { ScreenView("", emptyList()) }; val now = clock(); val took = now - from; if (v !== old) read = asked
             dear = maxOf(dear * 3 / 4, now - asked); val idle = minOf(lim.idle + dear * 3, lim.most + dear * 2); val most = (if (v.loading) lim.most * 2 else lim.most) + dear * 4
             // Between two screens there's a moment with nothing on it.
             if (v.nodes.isEmpty() || v.app.isBlank()) { last = 0; stood = now; where = null; if (took >= most) return v; continue }
             val p = print(v); if (p != last) { stood = now; last = p }
-            val changed = p != was; val still = now - stood
+            // Nothing has changed since this page was read, and the phone would have said so by now: it stands still, and once is enough.
+            val calm = moved != null && moved() < read && now - read >= SAID
+            val changed = p != was; val still = if (calm) maxOf(now - stood, now - maxOf(moved!!(), from)) else now - stood
             val spot = aim?.invoke(v)?.let(::spot)
             if (took >= most || !changed && took >= idle) return v
             // The thing itself, in the same place twice, on a page that has moved on since the last step.
-            if (spot != null && spot == where && changed) return v
+            if (spot != null && (spot == where || calm) && changed) return v
             where = spot
             if (changed && !v.loading && spot == null && still >= (if (aim == null) STEADY else GIVE_UP)) return v
         }

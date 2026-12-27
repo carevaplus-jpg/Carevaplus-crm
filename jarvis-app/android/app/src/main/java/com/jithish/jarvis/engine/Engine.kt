@@ -1510,6 +1510,7 @@ class Engine(private val context: Context) {
             maxSteps = s.liveMaxSteps.coerceIn(5, 90),
             pictures = astra != null,
             // 4.1.0: looks for the next thing itself, and goes on the moment it's there. A screen nothing has happened on isn't read again.
+            clock = { android.os.SystemClock.uptimeMillis() }, moved = { eyesNow()?.movedAt ?: android.os.SystemClock.uptimeMillis() },
             glance = { val eyes = currentEyes(); val since = android.os.SystemClock.uptimeMillis(); last?.takeIf { lastEyes === eyes && eyes.sameSince(lookedAt) } ?: eyes.look().also { v -> spent[0] += android.os.SystemClock.uptimeMillis() - since; spent[1]++; lookedAt = since; last = v.takeIf { it.nodes.isNotEmpty() }; lastEyes = eyes } },
             // 3.0.0: one quick yes only for what the owner keeps it for; nothing a page says counts as their words.
             rules = s.askRules, owner = lastSaid.ifBlank { job },

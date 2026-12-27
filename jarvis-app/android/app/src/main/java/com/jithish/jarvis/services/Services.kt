@@ -506,6 +506,8 @@ class JarvisAccessibility : AccessibilityService() {
     // 3.2.0: what's being listened for, when the screen last changed, and the glass pane over other apps.
     internal var watching = false; internal var chats = false; internal var working = false
     @Volatile private var changedAt = 0L
+    /** 4.1.0: when the screen last changed, by [android.os.SystemClock.uptimeMillis]. */
+    val movedAt: Long get() = if (working) changedAt else android.os.SystemClock.uptimeMillis()
     /** Nothing on the screen has changed since [since], so what was read then still holds. */
     fun sameSince(since: Long) = working && changedAt < since
     val stage by lazy { Stage(this, pill = { inkPill(false) }) }
