@@ -16,8 +16,8 @@ android {
         applicationId = "com.jithish.jarvis.tv"
         minSdk = 26
         targetSdk = 35
-        versionCode = 24
-        versionName = "4.0.0"
+        versionCode = 25
+        versionName = "4.0.1"
     }
     buildTypes { release { isMinifyEnabled = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
