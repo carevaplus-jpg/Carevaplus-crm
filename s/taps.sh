@@ -6,7 +6,7 @@ for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $P
 look() { rm -f /tmp/ui.xml; for k in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1 && return; done; echo "<hierarchy/>" > /tmp/ui.xml; }
 adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 20
 P=; for i in 1 2 3 4 5 6; do look; P=$(python3 "$HERE/ui.py" /tmp/ui.xml "3D studio") && break; sleep 4; done; echo "studio at $P"; [ -n "$P" ] || exit 1
-[ "$KIND" = off ] && { adb shell am broadcast --include-stopped-packages -a com.jithish.jarvis.TEST_WAKE --ez personon false -n $PKG/.services.WakeTestReceiver >/dev/null; sleep 3; }
+[ "$KIND" = without ] && { adb shell am broadcast --include-stopped-packages -a com.jithish.jarvis.TEST_WAKE --ez personon false -n $PKG/.services.WakeTestReceiver >/dev/null; sleep 3; }
 ok=0; talk=0; none=0
 for i in $(seq 1 30); do w=$(python3 -c "print([3,4,5,6,7,8,9,10,12,14][($i-1)%10])")
   adb shell am force-stop $PKG; sleep 1; adb logcat -c; adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep $w; adb shell input tap $P; sleep 3; adb exec-out screencap -p > /tmp/s.png; look
