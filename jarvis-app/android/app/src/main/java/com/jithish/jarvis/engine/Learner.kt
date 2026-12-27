@@ -332,9 +332,12 @@ class Learner(private val e: Engine, private val context: Context, private val s
         fun bar(t: String) = p.show(t, false, "Stop" to { stopJob(); e.tell("Stopped, $who.") })
         val m = context.resources.displayMetrics
         suspend fun look(): ScreenView { var v = eyes().look(); repeat(4) { if (v.nodes.isEmpty() || v.app.isBlank()) { delay(350); v = eyes().look() } }; return v }
+        // 4.1.0: a page that hasn't changed since the last look isn't read again.
+        var seen: ScreenView? = null; var seenAt = 0L; var by: JarvisAccessibility? = null
+        suspend fun glance(): ScreenView { val now = eyes(); val since = android.os.SystemClock.uptimeMillis(); return seen?.takeIf { by === now && now.sameSince(seenAt) } ?: now.look().also { seen = it; seenAt = since; by = now } }
         val r = Replay(
-            job, values, observe = { look() }, size = { m.widthPixels to m.heightPixels }, act = { s: AgentStep, v -> eyes().agentAct(s, v) },
-            open = { s -> e.openPackage(s.pkg) && run { var t = 0; while (t < 9000 && look().app != s.pkg) { delay(300); t += 300 }; look().app == s.pkg } },
+            job, values, observe = { look() }, size = { m.widthPixels to m.heightPixels }, act = { s: AgentStep, v -> eyes().agentAct(s, v, settle = s is AgentStep.Scroll) }, glance = { glance() },
+            open = { s -> e.openPackage(s.pkg) && run { var t = 0; while (t < 9000 && glance().app != s.pkg) { delay(60); t += 60 }; look().app == s.pkg } },
             confirm = { q -> eyes().showLiveBar(q, true, onStop = {}, onYes = { e.answerConfirm(true) }, onNo = { e.answerConfirm(false) }); val yes = e.confirm(q, "Doing \"${job.name}\", as you showed me.", "Yes"); eyes().hideLiveBar(); yes },
             onStep = { n, of, line -> log("step $n of $of"); bar("$n of $of · $line") }, rules = e.settings.value.askRules,
         )

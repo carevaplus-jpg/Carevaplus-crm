@@ -312,6 +312,9 @@ class Replay(
     rules: AskRules = AskRules(),
     private val patienceMs: Long = 9_000,
     private val tick: Long = 450,
+    /** 4.1.0: one quick look, without waiting for a page that's still empty. */
+    private val glance: suspend () -> ScreenView = observe,
+    private val clock: () -> Long = { System.nanoTime() / 1_000_000 },
 ) {
     @Volatile private var stopped = false
     fun stop() { stopped = true }
@@ -328,9 +331,9 @@ class Replay(
             val s = job.steps[i]
             onStep(i + 1, job.steps.size, s.line())
             when (s.act) {
-                "open" -> { if (!open(s)) return lost(i); settle() }
-                "back" -> { act(AgentStep.Back, observe()); settle() }
-                "home" -> { act(AgentStep.Home, observe()); settle() }
+                "open" -> { val was = observe(); if (!open(s)) return lost(i); ready(AgentStep.OpenApp(s.text), was, i, there = true) }
+                "back" -> { val was = observe(); act(AgentStep.Back, was); ready(AgentStep.Back, was, i) }
+                "home" -> { val was = observe(); act(AgentStep.Home, was); ready(AgentStep.Home, was, i) }
                 "scroll" -> act(AgentStep.Scroll(s.text != "up"), observe())
                 "owner" -> return JobEnd.Yours(s.text, i + 1)
                 "see" -> Unit
@@ -343,7 +346,7 @@ class Replay(
                     AgentRisk.blocked(step, view)?.let { return JobEnd.Yours(it, i + 1) }
                     yes.question(step, view, owner)?.let { q -> if (!confirm(q)) return if (stopped) JobEnd.Stopped else JobEnd.Refused; if (stopped) return JobEnd.Stopped; yes.given(step, view) }
                     if (Regex("didn't|there's no", RegexOption.IGNORE_CASE).containsMatchIn(act(step, view))) return lost(i)
-                    settle()
+                    ready(step, view, i)
                     // Not pressed again: a second tap could undo the first. It's said at the end instead.
                     if (step is AgentStep.Tap && !stopped && !moved(view)) quiet += mark.label.ifBlank { s.line() }
                 }
@@ -353,7 +356,11 @@ class Replay(
         return JobEnd.Done
     }
 
-    private suspend fun settle() { var print = 0; repeat(6) { delay(tick / 2); val p = observe().fingerprint(); if (p == print) return; print = p } }
+/** 4.1.0: goes on the moment the next step's button is there and stands still, not when the whole page has gone quiet. */
+    private suspend fun ready(step: AgentStep, before: ScreenView, at: Int, /** The page may already have come. */ there: Boolean = false) {
+        val mark = job.steps.getOrNull(at + 1)?.takeIf { it.act in setOf("tap", "type", "hold") }?.mark; val (w, h) = size()
+        Ready.wait(step, if (there) ScreenView("", emptyList()) else before, mark?.let { m -> { v -> Finder.find(m, v, w, h) } }, glance, clock, { stopped })
+    }
 
     /** Whether the screen is any different from [before]; a slow page gets a moment. */
     private suspend fun moved(before: ScreenView): Boolean { val was = print(before); repeat(4) { if (stopped || print(observe()) != was) return true; delay(tick) }; return false }
