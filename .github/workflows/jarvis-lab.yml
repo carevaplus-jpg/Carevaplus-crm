@@ -94,7 +94,7 @@ jobs:
     needs: apk
     strategy:
       fail-fast: false
-      matrix: { part: [talk, smooth, jobs] }
+      matrix: { part: [talk, smooth, jobs, trace] }
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
