@@ -1,0 +1,160 @@
+--------- beginning of main
+12-27 23:19:44.488 I/JarvisPerson( 4183): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 371 ms
+12-27 23:20:32.770 I/JarvisPerson( 4183): standing over other apps
+12-27 23:20:33.454 I/JarvisPerson( 4183): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 49 ms
+12-27 23:20:37.687 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:20:38.179 I/JarvisTalk( 4183): hearing
+12-27 23:20:40.236 I/JarvisTalk( 4183): hearing
+--------- beginning of main
+12-27 23:20:45.221 I/JarvisTalk( 4183): over the app
+12-27 23:20:46.447 I/JarvisTalk( 4183): card up over the app
+12-27 23:20:48.433 I/JarvisTalk( 4183): buttons: Close at 68 689, Aa at 68 689, Stop at 68 689
+12-27 23:20:49.373 I/JarvisTalk( 4183): hearing
+12-27 23:20:49.681 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:20:56.083 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+--------- beginning of main
+12-27 23:21:03.992 I/JarvisTalk( 4183): hearing
+12-27 23:21:04.627 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:21:10.078 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:21:12.263 I/JarvisTalk( 4183): buttons: Close at 68 689, Aa at 68 689, Talk at 68 689
+12-27 23:21:13.592 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:21:19.985 I/JarvisTalk( 4183): hearing
+12-27 23:21:20.145 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:21:23.500 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+--------- beginning of main
+12-27 23:21:27.774 I/JarvisTalk( 4183): hearing
+12-27 23:21:28.331 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:21:30.208 I/JarvisTalk( 4183): typing line open
+12-27 23:21:35.974 I/JarvisTalk( 4183): buttons: Close at 578 443, Aa at 763 443, Talk at 936 443
+12-27 23:21:43.976 I/JarvisTalk( 4183): typing line shut
+12-27 23:21:45.376 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:21:48.200 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+--------- beginning of main
+12-27 23:21:52.452 I/JarvisTalk( 4183): buttons: No at 729 770, Delete at 919 770
+12-27 23:21:57.526 I/JarvisTalk( 4183): answered: true
+--------- beginning of main
+12-27 23:22:00.164 I/JarvisTalk( 4183): buttons: No at 729 770, Delete at 919 770
+12-27 23:22:03.363 I/JarvisTalk( 4183): answered: false
+12-27 23:22:04.199 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+--------- beginning of main
+12-27 23:22:06.610 I/JarvisTalk( 4183): no microphone (code 9), try 1
+12-27 23:22:07.394 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:22:07.849 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:22:07.849 I/JarvisTalk( 4183): door: microphone allowed
+12-27 23:22:09.774 I/JarvisTalk( 4183): hearing
+12-27 23:22:13.126 I/JarvisLive( 4183): shown 756 ms after the words
+--------- beginning of main
+12-27 23:22:16.055 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:22:16.850 I/JarvisTalk( 4183): no microphone (code 9), try 1
+12-27 23:22:17.909 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:22:18.112 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:22:18.112 I/JarvisTalk( 4183): door: microphone allowed
+12-27 23:22:18.348 I/JarvisTalk( 4183): no microphone (code 9), try 2
+12-27 23:22:19.854 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+--------- beginning of main
+12-27 23:22:22.409 I/JarvisLive( 4183): shown 131 ms after the words
+12-27 23:22:23.121 I/JarvisLive( 4183): shown 842 ms after the words
+12-27 23:22:23.121 I/JarvisNeeds( 4183): android.permission.READ_CONTACTS
+12-27 23:22:23.263 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:22:23.871 I/JarvisTalk( 4183): Android asks: READ_CONTACTS
+12-27 23:22:25.755 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:22:30.792 I/JarvisTalk( 4183): answer: allowed
+12-27 23:22:31.274 I/JarvisLive( 4183): shown 451 ms after the words
+12-27 23:22:32.263 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:22:32.462 I/JarvisLive( 4183): shown 1638 ms after the words
+12-27 23:22:33.973 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:22:37.658 I/JarvisTalk( 4183): closed by the owner
+12-27 23:22:37.953 I/JarvisTalk( 4183): card away
+--------- beginning of main
+12-27 23:22:43.936 I/JarvisTalk( 4183): over the app
+12-27 23:22:43.946 I/JarvisTalk( 4183): card up over the app
+12-27 23:22:44.185 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:22:45.504 I/JarvisTalk( 4183): buttons: Close at 68 689, Aa at 68 689, Talk at 68 689
+12-27 23:22:45.507 I/JarvisTalk( 4183): buttons: Close at 68 689, Aa at 68 689, Talk at 68 689
+12-27 23:22:46.116 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:22:51.315 I/JarvisTalk( 4183): closed by the owner
+12-27 23:22:51.452 I/JarvisTalk( 4183): card away
+--------- beginning of main
+12-27 23:22:53.038 I/JarvisTalk( 4183): over the app
+12-27 23:22:53.273 I/JarvisTalk( 4183): card up over the app
+12-27 23:22:53.915 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:22:54.066 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:22:54.799 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:22:55.176 I/JarvisTalk( 4183): hearing
+12-27 23:22:57.957 I/JarvisTalk( 4183): closed by the owner
+12-27 23:22:58.067 I/JarvisTalk( 4183): card away
+--------- beginning of main
+12-27 23:23:03.789 I/JarvisTalk( 4183): over the app
+12-27 23:23:03.819 I/JarvisTalk( 4183): card up over the app
+12-27 23:23:03.966 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:23:04.158 I/JarvisTalk( 4183): hearing
+12-27 23:23:04.354 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:23:04.513 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:23:06.711 I/JarvisTalk( 4183): closed by the owner
+12-27 23:23:06.793 I/JarvisTalk( 4183): card away
+--------- beginning of main
+12-27 23:23:08.087 I/JarvisPerson( 4183): gone from over other apps
+12-27 23:23:11.142 I/JarvisTalk( 4183): over the app
+12-27 23:23:11.151 I/JarvisTalk( 4183): card up over the app
+12-27 23:23:11.691 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:23:11.698 I/JarvisTalk( 4183): buttons: Close at 68 1181, Aa at 68 1181, Stop at 68 1181
+12-27 23:23:12.391 I/JarvisTalk( 4183): buttons: Close at 572 1262, Aa at 757 1262, Stop at 933 1262
+12-27 23:23:12.453 I/JarvisTalk( 4183): hearing
+12-27 23:23:15.708 I/JarvisTalk( 4183): closed by the owner
+12-27 23:23:15.812 I/JarvisTalk( 4183): card away
+12-27 23:23:17.322 I/JarvisPerson( 4183): standing over other apps
+12-27 23:23:18.829 I/JarvisPerson( 4183): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 76 ms
+--------- beginning of main
+12-27 23:23:22.082 I/JarvisTalk( 4183): over the app
+12-27 23:23:22.094 I/JarvisTalk( 4183): card up over the app
+12-27 23:23:22.301 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:23:22.747 I/JarvisTalk( 4183): hearing
+12-27 23:23:22.751 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:23:22.916 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:23:25.801 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:23:28.227 I/JarvisMission( 4183): Working: Waiting, Waiting
+12-27 23:23:28.233 I/JarvisMission( 4183): note: Split into 2 parts.
+12-27 23:23:28.233 I/JarvisMission( 4183): Working: Working, Waiting
+12-27 23:23:32.413 I/JarvisMission( 4183): Working: Done, Waiting
+12-27 23:23:32.476 I/JarvisMission( 4183): Working: Done, Working
+12-27 23:23:32.528 I/JarvisTalk( 4183): closed by the owner
+12-27 23:23:32.671 I/JarvisTalk( 4183): card away
+12-27 23:23:36.569 I/JarvisPdf( 4183): made Quotation for website and apps.pdf: 56761 bytes
+12-27 23:23:40.588 I/JarvisMission( 4183): Working: Done, Done
+12-27 23:23:40.590 I/JarvisMission( 4183): Checking: Done, Done
+12-27 23:23:44.598 I/JarvisMission( 4183): Done: Done, Done
+12-27 23:23:44.600 I/JarvisMission( 4183): times: 2 parts, together 1, work 12242 ms, clock 12340 ms, whole 20466 ms
+12-27 23:23:44.603 I/JarvisTalk( 4183): over the app
+12-27 23:23:44.642 I/JarvisTalk( 4183): card up over the app
+12-27 23:23:45.405 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:23:52.656 I/JarvisTalk( 4183): closed by the owner
+12-27 23:23:52.877 I/JarvisTalk( 4183): card away
+--------- beginning of main
+12-27 23:24:02.214 I/JarvisTalk( 4183): over the app
+12-27 23:24:02.233 I/JarvisTalk( 4183): card up over the app
+12-27 23:24:02.537 I/JarvisTalk( 4183): may hear from behind another app
+12-27 23:24:03.115 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:24:03.115 I/JarvisTalk( 4183): hearing
+12-27 23:24:03.316 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:24:04.643 I/JarvisLive( 4183): straight: open Settings and open Display
+12-27 23:24:04.734 I/JarvisLive( 4183): shown 648 ms after the words
+12-27 23:24:04.734 I/JarvisLive( 4183): start: open Settings and open Display
+12-27 23:24:04.804 I/JarvisLive( 4183): step 1: open Settings
+12-27 23:24:04.804 I/JarvisLive( 4183): first step 719 ms after the words
+12-27 23:24:05.435 I/JarvisTalk( 4183): card away
+12-27 23:24:07.469 I/JarvisLive( 4183): panel: Aa at 786 207
+12-27 23:24:11.373 I/JarvisLive( 4183): step 1: scroll down
+12-27 23:24:12.977 I/JarvisLive( 4183): step 2: tap "Display"
+12-27 23:24:13.775 I/JarvisLive( 4183): touch: mine, flags 0, tool 0, 355 ms ago
+12-27 23:24:15.830 I/JarvisLive( 4183): end: Finished: Done, sir.
+12-27 23:24:15.839 I/JarvisLive( 4183): looked 5 times in 2230 ms, acted for 4598 ms, 0 steps ahead, 2 by the words, 0 begun early, 0 shown, between steps 2486 1467
+12-27 23:24:16.039 I/JarvisTalk( 4183): card up over the app
+12-27 23:24:16.042 I/JarvisLive( 4183): panel: Close at 948 207
+12-27 23:24:16.725 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:24:24.819 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:24:25.847 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:24:34.043 I/JarvisTalk( 4183): hearing
+12-27 23:24:34.248 I/JarvisTalk( 4183): buttons: Close at 572 770, Aa at 757 770, Stop at 933 770
+12-27 23:24:40.224 I/JarvisTalk( 4183): buttons: Close at 578 770, Aa at 763 770, Talk at 936 770
+12-27 23:24:50.877 I/JarvisTalk( 4183): over: quiet for a while
+12-27 23:24:50.879 I/JarvisTalk( 4183): card away
