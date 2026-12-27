@@ -1,0 +1,3 @@
+MISSING: log: step 3 of 3
+MISSING: a shown job does the steps before paying
+MISSING: pays after the yes
