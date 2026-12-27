@@ -1,0 +1,23 @@
+--------- beginning of main
+         1798413727.622  3542  3542 I JarvisLive: shown 11119 ms after the words
+         1798413727.627  3542  3542 I JarvisLive: start: the brain talks nonsense
+         1798413727.931  3542  3542 I JarvisStage: light on
+         1798413728.888  3542  3542 I JarvisGlow: draw shown=0.015253659 target=0.0 size=1080x2337 hw=true
+         1798413729.329  3542  3542 I JarvisLive: panel: Aa at 786 207
+         1798413729.802  3542  3542 I JarvisLive: look: 1796 ms, 27 things
+         1798413730.831  3542  3542 I JarvisLive: look: 209 ms, 27 things
+         1798413730.902  3542  3542 I JarvisLive: end: Failed: I couldn't finish that: the brain's answers didn't make sense.
+         1798413730.902  3542  3542 I JarvisLive: looked 2 times in 2005 ms, acted for 0 ms, 0 steps ahead, 0 by the words, between steps 
+         1798413730.991  3542  3542 I JarvisGlow: show
+         1798413731.067  3542  3542 I JarvisGlow: draw shown=0.12 target=1.0 size=1080x2337 hw=true
+         1798413731.268  3542  3542 I JarvisLive: panel: Try again at 729 207
+         1798413732.129  3542  3542 I JarvisGlow: draw shown=0.5355959 target=1.0 size=1080x2337 hw=true
+         1798413733.248  3542  3542 I JarvisGlow: draw shown=0.85302615 target=1.0 size=1080x2337 hw=true
+         1798413734.273  3542  3542 I JarvisGlow: draw shown=0.95906764 target=1.0 size=1080x2337 hw=true
+         1798413735.377  3542  3542 I JarvisGlow: draw shown=0.9852793 target=1.0 size=1080x2337 hw=true
+         1798413736.531  3542  3542 I JarvisGlow: draw shown=0.9963922 target=1.0 size=1080x2337 hw=true
+         1798413737.018  3542  3542 I JarvisGlow: hide
+         1798413737.543  3542  3542 I JarvisGlow: draw shown=0.40767083 target=0.0 size=1080x2337 hw=true
+         1798413738.211  3542  3542 I JarvisStage: light off
+         1798413738.758  3542  3542 I JarvisGlow: draw shown=0.12901902 target=0.0 size=1080x2337 hw=true
+         1798413739.780  3542  3542 I JarvisGlow: draw shown=0.0244866 target=0.0 size=1080x2337 hw=true
