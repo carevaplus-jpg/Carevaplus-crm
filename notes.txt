@@ -1,0 +1,26 @@
+12-28 04:24:33.158  5026  5026 I JarvisLive: shown 181191 ms after the words
+12-28 04:24:33.158  5026  5026 I JarvisLive: start: open Settings and open Display
+12-28 04:24:33.170  5026  5026 I JarvisStage: light on
+12-28 04:24:33.177  5026  5026 I JarvisLive: step 1: open Settings
+12-28 04:24:33.184  5026  5026 I JarvisLive: first step 181211 ms after the words
+12-28 04:24:35.726  5026  5026 I JarvisLive: panel: Aa at 786 207
+12-28 04:24:42.674  5026  5026 I JarvisLive: step 1: scroll down
+12-28 04:24:44.782  5026  5026 I JarvisLive: step 2: tap "Display"
+12-28 04:24:45.020  5026  5026 I JarvisStage: arrow at 275,2062 in 120 ms
+12-28 04:24:45.387  5026  5026 I JarvisLive: touch: mine, flags 0, tool 0, 192 ms ago
+12-28 04:24:47.514  5026  5026 I JarvisLive: step 3: checking the result
+12-28 04:24:48.217  5026  5026 I JarvisLive: look: 702 ms, 28 things
+12-28 04:24:48.755  5026  5026 I JarvisLive: end: Finished: Done, sir. The Display settings are open, sir.
+12-28 04:24:48.755  5026  5026 I JarvisLive: looked 6 times in 2674 ms, acted for 7659 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 2254 1993
+12-28 04:24:49.161  5026  5026 I JarvisLive: panel: Close at 948 207
+12-28 04:24:53.166  5026  5026 I JarvisStage: light off
+the hand reader answered after 3 s
+12-28 04:27:38.421  5026  9815 I JarvisAir: picture: hands 1, first 88 ms, then 20 ms, tip 0.29,0.07 gap 0.99 droop -1.09
+air keyboard typed: text="Display size"
+12-28 04:27:55.030  5026  5026 I JarvisAir: open
+12-28 04:27:55.953  5026  5026 I JarvisAir: camera rate [30, 30]
+12-28 04:27:56.024  5026  5026 I JarvisAir: watching
+12-28 04:28:02.280  5026  5026 I JarvisAir: closed after 13 pictures; camera to finger 256 ms in the middle
+12-28 04:28:11.515  5026  5026 I JarvisAir: shown: frames 37, middle 144 ms, slow end 297 ms
+12-28 04:28:14.283  5026  5026 I JarvisAir: camera rate [30, 30]
+12-28 04:28:14.372  5026  5026 I JarvisAir: watching
