@@ -62,10 +62,17 @@ jobs() { local name=$1; small; adb shell settings put secure enabled_accessibili
   # The same kind of job with no door of its own: every step has to be found and pressed, as in any app.
   one job_steps "--es live 'open Settings, tap Display, then tap Screen timeout' --ez words true"; big
 }
-round() { local name=$1; adb uninstall $PKG >/dev/null 2>&1; adb install "$2" >/dev/null || { put "$name: install failed"; return; }
+# Put on fresh and opened, again and again: it has to be in front every time, and the thread that listens to the owner must not be held up for long.
+# What happened otherwise is kept whole.
+starts() { local name=$1 ok=0 bad=0 worst=""; for i in $(seq 1 10); do adb shell input keyevent 3; adb uninstall $PKG >/dev/null 2>&1; adb logcat -c; adb install "$APK" >/dev/null; for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
+    adb shell am start -n $PKG/.ui.MainActivity > /tmp/start.txt 2>&1; sleep 14; f=$(adb shell dumpsys activity activities | grep -m1 ResumedActivity); P=$(adb shell pidof $PKG | tr -d '\r'); adb logcat -d -b main,system,events,crash > /tmp/all.txt
+    w=$(grep -oE "Skipped [0-9]+ frames" /tmp/all.txt | grep -oE "[0-9]+" | sort -n | tail -1); worst="$worst $(( ${w:-0} * 1000 / 60 ))"
+    if echo "$f" | grep -q "$PKG"; then ok=$((ok+1)); else bad=$((bad+1)); { echo "== $name $i: $f"; cat /tmp/start.txt; echo "pid $P"; adb shell dumpsys activity exit-info $PKG | head -40; } >> "$OUT/$name-starts.txt"; cp /tmp/all.txt "$OUT/$name-start-$i.txt"; adb shell "cat /data/anr/anr_* 2>/dev/null | head -400" > "$OUT/$name-anr-$i.txt"; fi
+    [ $i = 1 ] && cp /tmp/all.txt "$OUT/$name-first.txt"; done; put "$name starts: $ok in front, $bad not; held up at worst (ms):$worst"; }
+round() { local name=$1; APK=$2; adb uninstall $PKG >/dev/null 2>&1; adb install "$2" >/dev/null || { put "$name: install failed"; return; }
   for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
   front; sleep 8; adb shell cmd package compile -m speed-profile -f $PKG >/dev/null; send "--es brain 10.0.2.2:8000"; send "--es voiceserver 10.0.2.2:8000"; sleep 1; adb shell am force-stop $PKG; sleep 1
   for w in $PARTS; do $w $name; done; adb logcat -d | grep -E "FATAL|AndroidRuntime" | head -20 >> "$OUT/crashes.txt"; }
-round old "$1"; round new "$2"; if [ -z "${ONCE:-}" ]; then round old2 "$1"; round new2 "$2"; fi
+case "$PARTS" in starts-new) PARTS=starts; round new "$2"; round old "$1"; ONCE=1;; starts*) PARTS=starts; round old "$1"; round new "$2"; ONCE=1;; *) round old "$1"; round new "$2";; esac; if [ -z "${ONCE:-}" ]; then round old2 "$1"; round new2 "$2"; fi
 for n in old new old2 new2; do [ -f "$OUT/$n-talk.txt" ] && python3 "$HERE/talk.py" $n "$OUT/$n-talk.txt" | tee -a "$OUT/numbers.txt"; done
 kill $MOCK 2>/dev/null; exit 0
