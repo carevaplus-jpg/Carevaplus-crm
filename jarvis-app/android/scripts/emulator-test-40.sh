@@ -27,13 +27,13 @@ if [ "$MODE" = phone ]; then
   read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
   adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 14; send "--es brain 10.0.2.2:8000"
   # 1. In the rings of the home screen.
-  wait_log "drawing with" 20; adb logcat -d -s JarvisPerson | grep -q "can't draw" && miss "it can be drawn on the test phone"; sleep 4; shot 01-home; expect "Character"
+  wait_log "drawing with" 20; adb logcat -d -s JarvisPerson | grep -q "can't draw" && miss "it can be drawn on the test phone"; sleep 4; shot 01-home; expect "Your TV"
   ask "tell me something nice"; for i in 1 2 3 4 5 6; do shot 02-home-talks-$i; sleep 0.5; done; sleep 6
   # 2. Over other apps.
   clear; adb shell screenrecord --size 540x1200 --bit-rate 6000000 --time-limit 100 /sdcard/film.mp4 & FILM=$!
   # Android's own Settings hides every app's windows over it, so another app is used.
   app() { adb shell am start -a android.intent.action.VIEW -d content://com.android.contacts/contacts -t vnd.android.cursor.dir/contact >/dev/null 2>&1; }
-  app; wait_log "standing over other apps" 12; sleep 5; shot 03-over; F1=$(frame); note "first place: $F1"; set -- $F1; [ $# = 4 ] || { miss "its window"; set -- $((W*6/10)) $((H*6/10)) $W $((H*8/10)); }
+  app; sleep 4; adb shell pm grant com.google.android.contacts android.permission.POST_NOTIFICATIONS 2>/dev/null; look; P=$(python3 "$HERE/ui.py" /tmp/ui.xml "Skip") && adb shell input tap $P; wait_log "standing over other apps" 12; sleep 5; shot 03-over; F1=$(frame); note "first place: $F1"; set -- $F1; [ $# = 4 ] || { miss "its window"; set -- $((W*6/10)) $((H*6/10)) $W $((H*8/10)); }
   X=$((($1+$3)/2)); Y=$((($2+$4)/2))
   # Dragged to the middle of the left, not to an edge: it stays exactly where it was put.
   adb shell input swipe $X $Y $((W*35/100)) $((H*30/100)) 1500 & sleep 0.9; shot 04-carried; wait $!; wait_log "put down at 0.[34][0-9], 0.[23][0-9]" 6; sleep 1; shot 05-put-down; note "after the drag: $(frame)"
@@ -82,6 +82,7 @@ else
   # 5. There again after a restart of the TV.
   adb reboot; sleep 5; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; for i in $(seq 1 30); do [ -n "$(frame)" ] && break; sleep 2; done; F=$(frame); note "after a restart: $F"; [ -n "$F" ] || miss "there again after a restart"; shot 13-after-restart
 fi
+[ "$MODE" = phone ] && P=$PKG || P=$TV; adb shell dumpsys activity exit-info $P > "$OUT/exits.txt"; adb logcat -d -s ActivityManager | grep -E "ANR|Killing.*jithish|died" | tail -20 >> "$OUT/exits.txt"; F=$(adb shell "ls -t /data/anr 2>/dev/null" | head -1 | tr -d "\r"); [ -n "$F" ] && adb pull "/data/anr/$F" "$OUT/anr.txt" >/dev/null 2>&1
 clear; adb logcat -d -b crash > "$OUT/crashes.txt"; grep -q "Process: com.jithish" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"
 [ $fail = 0 ] && echo "ALL SEEN" | tee "$OUT/RESULT.txt" || { echo "PROBLEMS" | tee "$OUT/RESULT.txt"; cat "$OUT/problems.txt"; }
 exit $fail
