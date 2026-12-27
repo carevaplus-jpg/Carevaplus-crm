@@ -47,20 +47,27 @@ internal class PhoneGl : Gl {
 
 /** Shows [actor]. [low] and [seen]: how much of its height the picture holds, from the floor up; [slow]: fewer pictures a second for a weaker screen. */
 class PersonaView(context: Context, private val actor: Actor, private val low: Float = -0.12f, private val seen: Float = 3.5f, private val slow: Boolean = false, /** The graphics chip can't do it here. */ private val trouble: (String) -> Unit = {}) : TextureView(context), TextureView.SurfaceTextureListener {
-    private val door = Object(); /** The thread that draws into one surface, for as long as Android keeps that surface. */ private class Turn { @Volatile var over = false; @Volatile var gone = false }
+    private val door = Object(); /** The thread that draws into one surface, for as long as Android keeps that surface. */ private class Turn { @Volatile var over = false; @Volatile var gone = false; @Volatile var live = false }
     private var turn: Turn? = null; private var wide = 0; private var high = 0; @Volatile private var shown = true
     /** Fewer pictures while it only stands about, for a phone that is low on power. */ @Volatile var frugal = false
     /** Pictures drawn, and how long the last hundred took, for the tests. */ @Volatile var pictures = 0L; private set
     init { isOpaque = false; surfaceTextureListener = this }
 
-    override fun onSurfaceTextureAvailable(s: SurfaceTexture, w: Int, h: Int) { synchronized(door) { wide = w; high = h; turn?.over = true; val t = Turn(); turn = t; door.notifyAll(); thread(name = "jarvis-person") { live(s, t) } } }
+    override fun onSurfaceTextureAvailable(s: SurfaceTexture, w: Int, h: Int) { synchronized(door) { wide = w; high = h; turn?.over = true; val t = Turn(); turn = t; door.notifyAll(); begin(s, t) } }
+    /** The page around the character comes first: its own drawing starts once the app has caught its breath. */
+    private fun begin(s: SurfaceTexture, t: Turn) {
+        var begun = false; val go = Runnable { if (!begun) { begun = true; if (!t.over) thread(name = "jarvis-person") { live(s, t) } } }
+        val wait = if (plain && first) 4_000L else 0L; first = false
+        if (wait > 0) postDelayed(go, wait) else { android.os.Looper.myQueue().addIdleHandler { go.run(); false }; postDelayed(go, 1_200) }
+    }
     override fun onSurfaceTextureSizeChanged(s: SurfaceTexture, w: Int, h: Int) { synchronized(door) { wide = w; high = h } }
     override fun onSurfaceTextureUpdated(s: SurfaceTexture) {}
     // Never holds the app up: a drawing that is under way gets a moment to end, and is cut off by Android otherwise.
-    override fun onSurfaceTextureDestroyed(s: SurfaceTexture): Boolean { synchronized(door) { val t = turn; turn = null; if (t != null) { t.over = true; door.notifyAll(); val from = SystemClock.uptimeMillis(); while (!t.gone && SystemClock.uptimeMillis() - from < 60) door.wait(20) } }; return true }
+    override fun onSurfaceTextureDestroyed(s: SurfaceTexture): Boolean { synchronized(door) { val t = turn; turn = null; if (t != null) { t.over = true; door.notifyAll(); if (!t.live) return true; val from = SystemClock.uptimeMillis(); while (!t.gone && SystemClock.uptimeMillis() - from < 60) door.wait(20) } }; return true }
     override fun onVisibilityAggregated(v: Boolean) { super.onVisibilityAggregated(v); synchronized(door) { shown = v; door.notifyAll() } }
 
     private fun live(s: SurfaceTexture, turn: Turn) {
+        turn.live = true
         var d: EGLDisplay = EGL14.EGL_NO_DISPLAY; var c: EGLContext = EGL14.EGL_NO_CONTEXT; var f: EGLSurface = EGL14.EGL_NO_SURFACE
         try {
             android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DISPLAY)
@@ -92,5 +99,6 @@ class PersonaView(context: Context, private val actor: Actor, private val low: F
     }
     companion object { const val TAG = "JarvisPerson"
         /** No graphics chip at all, as on a test phone in a computer: a small picture without smoothing. */
-        private val plain = android.os.Build.HARDWARE.let { it.contains("ranchu") || it.contains("goldfish") } }
+        private val plain = android.os.Build.HARDWARE.let { it.contains("ranchu") || it.contains("goldfish") }
+        private var first = true }
 }

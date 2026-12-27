@@ -48,7 +48,9 @@ else
   send "--es wallpair $C --es wallat 127.0.0.1:$P"; wait_log "paired: Done" 20; wait_log "on the TV" 15; sleep 4; shot 02-joined; expect "Duties today"; expect "Press OK and talk"
   said "start two jobs: plan the opening of a small tea shop; compare three phones for travel"; wait_log "asked from the TV, as a guest" 8; sleep 9; shot 03-jobs; expect "Tea shop opening"; expect "2 jobs"
   said "how is the tea shop going"; sleep 5; shot 04-answer; expect "tea shop"
-  said "how many duties today"; sleep 3; shot 05-duties; expect "(three|3) duties "
+  duties() { said "how many duties today"; sleep 3; shot 05-duties; for i in 1 2 3; do look; grep -qE "(three|3) duties " /tmp/ui.xml && return 0; sleep 1; done; return 1; }
+  # A job that finishes just then is told next and takes the answer's place on the board: then it's asked once more.
+  duties || { sleep 6; duties; } || expect "(three|3) duties "
   # A guest at the TV gets nothing private.
   said "who called"; sleep 4; expect "callers today"; said "send a WhatsApp message to Amma saying hello"; sleep 6; shot 06-private; expect "private|on the phone"
   # With the names off, the TV doesn't say what the jobs are about.

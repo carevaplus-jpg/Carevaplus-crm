@@ -25,7 +25,7 @@ if [ "$MODE" = phone ]; then
   for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p || true; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow
   adb logcat -G 16M >/dev/null 2>&1; adb logcat -c
   read W H < <(adb shell wm size | tail -1 | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
-  adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 14; send "--es brain 10.0.2.2:8000"
+  adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 16; send "--es brain 10.0.2.2:8000"
   # 1. In the rings of the home screen.
   wait_log "drawing with" 20; adb logcat -d -s JarvisPerson | grep -q "can't draw" && miss "it can be drawn on the test phone"; sleep 4; shot 01-home; expect "Your TV"
   ask "tell me something nice"; for i in 1 2 3 4 5 6; do shot 02-home-talks-$i; sleep 0.5; done; sleep 6
@@ -80,7 +80,7 @@ else
   wait $FILM; adb pull /sdcard/film.mp4 "$OUT/film.mp4" >/dev/null 2>&1; adb shell am start -n $TV/.WallActivity >/dev/null; sleep 5; shot 12-back-on-own-screen; wait $DRIVE; grep -q "driver: done" "$OUT/driver.txt" || miss "the stand-in phone's whole round"
   adb logcat -d -s JarvisPerson | grep "a second" | tail -4 | tee -a "$OUT/notes.txt"; adb shell dumpsys meminfo $TV | head -40 > "$OUT/memory.txt"
   # 5. There again after a restart of the TV.
-  clear; adb shell appops get $TV SYSTEM_ALERT_WINDOW | tee -a "$OUT/notes.txt"; adb reboot; sleep 5; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; for i in $(seq 1 30); do [ -n "$(frame)" ] && break; sleep 2; done; F=$(frame); note "after a restart: $F"; adb shell appops get $TV SYSTEM_ALERT_WINDOW | tee -a "$OUT/notes.txt"; adb shell dumpsys activity services $TV | head -12 >> "$OUT/notes.txt"; sleep 6; [ -n "$F" ] || miss "there again after a restart"; shot 13-after-restart
+  clear; adb shell appops write-settings; adb shell appops get $TV SYSTEM_ALERT_WINDOW | tee -a "$OUT/notes.txt"; adb reboot; sleep 5; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; for i in $(seq 1 30); do [ -n "$(frame)" ] && break; sleep 2; done; F=$(frame); note "after a restart: $F"; adb shell appops get $TV SYSTEM_ALERT_WINDOW | tee -a "$OUT/notes.txt"; adb shell dumpsys activity services $TV | head -12 >> "$OUT/notes.txt"; sleep 6; [ -n "$F" ] || miss "there again after a restart"; shot 13-after-restart
 fi
 [ "$MODE" = phone ] && P=$PKG || P=$TV; adb shell dumpsys activity exit-info $P > "$OUT/exits.txt"; adb logcat -d -s ActivityManager | grep -E "ANR|Killing.*jithish|died" | tail -20 >> "$OUT/exits.txt"; F=$(adb shell "ls -t /data/anr 2>/dev/null" | head -1 | tr -d "\r"); [ -n "$F" ] && adb pull "/data/anr/$F" "$OUT/anr.txt" >/dev/null 2>&1
 clear; adb logcat -d -b crash > "$OUT/crashes.txt"; grep -q "Process: com.jithish" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"

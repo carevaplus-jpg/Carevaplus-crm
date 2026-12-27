@@ -2301,7 +2301,9 @@ class Engine(private val context: Context) {
             val want = s.floatingOrb && !person.wanted && free
             runCatching {
                 val working = live != null || showcase.on
-                if (person.wanted && free && !FloatingPerson.isShown) FloatingPerson.show(context, person.actor, person.spot, person.floating)
+                // Just started: JARVIS may be on its way to its own screen, so the character waits a moment.
+                val settled = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime() > 3_000
+                if (person.wanted && free && settled && !FloatingPerson.isShown) FloatingPerson.show(context, person.actor, person.spot, person.floating)
                 else if (!(person.wanted && free) && FloatingPerson.isShown) FloatingPerson.hide()
                 if (FloatingPerson.isShown) { if (!working) FloatingPerson.back(context); FloatingPerson.again(context) }
                 if (s.personOn && (FloatingPerson.isShown || activityVisible || voiceScreenVisible)) person.tell(_state.value, working, JarvisAccessibility.instance?.cursorAt())
