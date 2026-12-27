@@ -1522,7 +1522,7 @@ class Engine(private val context: Context) {
             // Step out of JARVIS's own voice screen so the agent sees the owner's apps.
             val covered = withContext(Dispatchers.Main) { com.jithish.jarvis.ui.VoiceActivity.current?.let { it.finish(); true } ?: false }
             if (covered) delay(220)
-            val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) }
+            val outcome = runCatching { agent.run(job) }.getOrElse { if (it is kotlinx.coroutines.CancellationException) com.jithish.jarvis.core.AgentOutcome.Stopped(0) else { android.util.Log.w("JarvisLive", "the job broke off", it); com.jithish.jarvis.core.AgentOutcome.Failed("something went wrong", 0) } }
             astra?.let { a -> val spent = (a.dollars() * 1_000_000).toLong(); if (spent > 0) settings.update { it.copy(astraSpentMicros = it.astraSpentMicros + spent) } }
             val line = outcome.spoken(who); val mineStill = live === agent
             if (mineStill) { live = null; liveJob = null; asked = null; jobFlag(false) }

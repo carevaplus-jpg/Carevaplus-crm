@@ -38,7 +38,7 @@ object Ready {
         while (true) {
             kotlinx.coroutines.delay(gap)
             if (cut()) return v
-            v = glance(); val now = clock(); val took = now - from
+            v = try { glance() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { ScreenView("", emptyList()) }; val now = clock(); val took = now - from
             val most = if (v.loading) lim.most * 2 else lim.most
             // Between two screens there's a moment with nothing on it.
             if (v.nodes.isEmpty() || v.app.isBlank()) { last = 0; stood = now; where = null; if (took >= most) return v; continue }
