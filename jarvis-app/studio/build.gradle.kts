@@ -2,7 +2,7 @@
 // phone and the TV, and drawn with the app's own drawing code for pictures and films.
 //   gradle run --args="bake"            makes ../people/persona/*.jvp
 //   gradle run --args="shots /tmp/out"  draws pictures (needs Mesa's software OpenGL ES: libegl1 libgles2 libgl1-mesa-dri)
-plugins { kotlin("jvm") version "2.1.21"; application }
+plugins { kotlin("jvm") version "2.5.0"; application }
 repositories { maven("https://maven-central.storage-download.googleapis.com/maven2/"); mavenCentral() }
 dependencies {
     for (m in listOf("lwjgl", "lwjgl-opengles", "lwjgl-egl")) implementation("org.lwjgl:$m:3.3.6")
