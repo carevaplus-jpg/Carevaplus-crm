@@ -56,6 +56,7 @@ import com.jithish.jarvis.core.Habit
 import com.jithish.jarvis.core.PcLink
 import com.jithish.jarvis.core.Friend
 import com.jithish.jarvis.services.FloatingOrb
+import com.jithish.jarvis.services.FloatingPerson
 import com.jithish.jarvis.offline.OfflineBrainManager
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -137,6 +138,8 @@ sealed class UiEvent {
     // 3.2.0
     data object Interpret : UiEvent()
     data object Home : UiEvent()
+    /** 4.0.0: the character's page. */
+    data object Person : UiEvent()
     data object AirKeys : UiEvent()
 }
 
@@ -269,6 +272,14 @@ class Engine(private val context: Context) {
         cloudRequest = { cloudVoice() },
         onCloudProblem = { why -> _voiceProblem.value = why },
     )
+    /** 4.0.0: the character, and the mouths it reads from JARVIS's voice. */
+    val lips get() = speaker.lips
+    val saying get() = speaker.isSpeaking || ackSpeaking
+    val person: PersonDesk by lazy { PersonDesk(this, context) }
+    /** [text] as JARVIS's own voice for the TV's loudspeaker; false when only the TV's voice can say it. */
+    fun voiceTo(text: String, out: (ShortArray, Int, String?) -> Unit, failed: (String) -> Unit) = speaker.sendTo(text, out, failed)
+    /** The character says hello from its page, in the voice that's chosen. */
+    fun hello() { stopAll(); configureVoice(); val t = "Hello! I'm JARVIS. Put me wherever you like, and tell me what you need."; _state.update { it.copy(reply = t) }; speaker.speak(t) }
     /** 0.8.0: the last thing that went wrong with a cloud voice, for Settings. */
     private val _voiceProblem = MutableStateFlow("")
     val voiceProblem: StateFlow<String> = _voiceProblem.asStateFlow()
@@ -533,13 +544,13 @@ class Engine(private val context: Context) {
                     }
                 }
             }
+            // 4.0.0: the character stays on the TV over other apps, so when the TV comes on while the phone is in hand, they join again.
+            if (settings.value.tvPerson.let { it.on && it.over } && context.getSystemService(android.os.PowerManager::class.java).isInteractive) wall.look()
             // 3.0.0: now and then, look back over recent talks for lasting things.
             if (_state.value.phase == Phase.Idle && live == null) runCatching { withContext(Dispatchers.Default) { lookBack() } }
             // 0.6.0: look for a new JARVIS every few hours, and install it only while nothing is happening.
             runCatching {
-                val last = store.get(UPDATE_KEY)?.toLongOrNull() ?: 0L
-                if (settings.value.autoUpdate && _state.value.phase == Phase.Idle && System.currentTimeMillis() - last > Updater.EVERY_HOURS * 3600_000) {
-                    store.put(UPDATE_KEY, System.currentTimeMillis().toString())
+                if (settings.value.autoUpdate && _state.value.phase == Phase.Idle && com.jithish.jarvis.core.Updates.due(System.currentTimeMillis(), updater.answered, updater.tried, Updater.EVERY_HOURS)) {
                     updater.start(auto = true)
                 }
             }
@@ -690,6 +701,8 @@ class Engine(private val context: Context) {
         // 3.7.0: where the answer is said, and how much the one who asked may have done.
         tvTurn = fromTv; speaker.away = if (fromTv) { t -> wall.speak(t) } else null; voiceGate.guest = !free
         com.jithish.jarvis.core.TvWallTalk.parse(clean)?.let { on -> listener.stop(); cancelTurn(); speaker.stop(); runTurn(clean) { onText, onStatus -> val t = if (on) { onStatus("Going to the TV"); wall.show() } else { wall.stop(); "I'm off the TV." }; onText(t); Turn(t, listOf(Msg.user(clean), Msg.assistant(t)), "phone", Tools.TV) }; return }
+        // 4.0.0: "Stand in the corner", "get bigger", "wave": for the character, at once and without a brain.
+        if (_state.value.confirm == null) com.jithish.jarvis.persona.PersonAsk.parse(clean, fromTv)?.let { a -> listener.stop(); cancelTurn(); speaker.stop(); onPhone(clean, "person") { person.heed(a) }; return }
         // 3.0.0: a yes or no, typed or said, answers the question on the screen and doesn't start something new.
         if (_state.value.confirm != null) { YesNo.parse(clean)?.let { answerConfirm(it); return }; answerConfirm(false) }
         listener.stop()
@@ -1678,11 +1691,11 @@ class Engine(private val context: Context) {
             if (VoiceActivity.current != null) delay(450)
             val text = withContext(Dispatchers.Main) { svc.screenText() }.orEmpty()
             capturing = true
-            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false); com.jithish.jarvis.services.SiriGlow.update(context, false, Phase.Idle, 0f, "") }
+            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false); com.jithish.jarvis.services.SiriGlow.update(context, false, Phase.Idle, 0f, "") }
             delay(300)
             val bmp = runCatching { svc.capture() }.getOrNull()
             capturing = false
-            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true) }
+            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true) }
             val uri = bmp?.let { jpegDataUri(it) }
             val vision = settings.value.brain().visionRoutes().isNotEmpty()
             if (uri != null && vision) jarvis.see(ask, uri, onText, onStatus, screenText = text)
@@ -1696,11 +1709,11 @@ class Engine(private val context: Context) {
         withContext(Dispatchers.Main) { svc.frontApp() }?.let(com.jithish.jarvis.core.HandsOff::name)?.let { return com.jithish.jarvis.core.HandsOff.why(it) }
         val text = withContext(Dispatchers.Main) { svc.screenText() }.orEmpty()
         capturing = true
-        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false) }
+        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false) }
         delay(250)
         val bmp = runCatching { svc.capture() }.getOrNull()
         capturing = false
-        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true) }
+        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true) }
         val seen = bmp?.let { jpegDataUri(it) }?.let { runCatching { jarvis.describe(question.ifBlank { "What's on this screen?" }, it) }.getOrNull() }
         return buildString {
             appendLine("Screen text:"); appendLine(text.take(5000))
@@ -2260,26 +2273,39 @@ class Engine(private val context: Context) {
 
     private val orbActions = object : FloatingOrb.Actions {
         override fun onTap() = wakeByHand(proof = true)
-        override fun onDoubleTap() {
-            voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
-            if (JarvisAccessibility.instance != null) screenSense("what's this")
-            else { notice("Turn on screen access in JARVIS Settings so I can see your screen."); wakeByHand(proof = true) }
-        }
-        override fun onHide() {
-            orbHiddenUntil = android.os.SystemClock.elapsedRealtime() + 60 * 60_000L
-            sounds.play(Sounds.Cue.No)
-            postHeadsUp("The orb is hidden for an hour. Say \"Hey Jarvis\" any time.")
-        }
+        override fun onDoubleTap() = whatsThis()
+        override fun onHide() = orbAway()
         override fun onMoved(side: Int, height: Float) = settings.update { it.copy(orbSide = side, orbHeight = height) }
     }
 
-    /** Shows the orb over other apps when it's wanted, and keeps it in step with JARVIS. */
+    /** Two taps on the orb or the character: "what's this?" about the screen. */
+    fun whatsThis() {
+        voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
+        if (JarvisAccessibility.instance != null) screenSense("what's this")
+        else { notice("Turn on screen access in JARVIS Settings so I can see your screen."); wakeByHand(proof = true) }
+    }
+    fun orbAway() {
+        orbHiddenUntil = android.os.SystemClock.elapsedRealtime() + 60 * 60_000L
+        sounds.play(Sounds.Cue.No)
+        postHeadsUp(if (person.wanted) "I'm out of the way for an hour. Say \"show yourself\" or \"Hey Jarvis\" any time." else "The orb is hidden for an hour. Say \"Hey Jarvis\" any time.")
+    }
+    fun orbBack() { orbHiddenUntil = 0 }
+
+    /** Shows the character, or the orb, over other apps when it's wanted, and keeps it in step with JARVIS. */
     private fun orbLoop() = scope.launch {
         val power = context.getSystemService(android.os.PowerManager::class.java)
         while (true) {
             val s = settings.value
-            val want = s.floatingOrb && FloatingOrb.allowed(context) && !activityVisible && !voiceScreenVisible &&
+            val free = FloatingOrb.allowed(context) && !activityVisible && !voiceScreenVisible &&
                 power.isInteractive && !sensors.locked() && android.os.SystemClock.elapsedRealtime() > orbHiddenUntil
+            val want = s.floatingOrb && !person.wanted && free
+            runCatching {
+                val working = live != null || showcase.on
+                if (person.wanted && free && !FloatingPerson.isShown) FloatingPerson.show(context, person.actor, person.spot, person.floating)
+                else if (!(person.wanted && free) && FloatingPerson.isShown) FloatingPerson.hide()
+                if (FloatingPerson.isShown) { if (!working) FloatingPerson.back(context); FloatingPerson.again(context) }
+                if (s.personOn && (FloatingPerson.isShown || activityVisible || voiceScreenVisible)) person.tell(_state.value, working, JarvisAccessibility.instance?.cursorAt())
+            }.onFailure { android.util.Log.w("JarvisPerson", "character update failed", it) }
             runCatching {
                 if (want && !FloatingOrb.isShown) FloatingOrb.show(context, s.orbSide, s.orbHeight, orbActions)
                 else if (!want && FloatingOrb.isShown) FloatingOrb.hide(context)
@@ -2291,7 +2317,7 @@ class Engine(private val context: Context) {
                 }
             }.onFailure { android.util.Log.w("JarvisOrb", "orb update failed", it) }
             // 3.2.0: at rest the orb needs telling only when something changes; a look every second keeps up with the screen and the lock.
-            if (FloatingOrb.isShown && lively) delay(40) else { delay(80); if (!power.isInteractive) untilLively(5_000) else untilLively(1_200) }
+            if ((FloatingOrb.isShown || s.personOn) && lively) delay(if (FloatingOrb.isShown) 40 else 60) else { delay(80); if (!power.isInteractive) untilLively(5_000) else untilLively(1_200) }
         }
     }
 
@@ -2410,7 +2436,6 @@ class Engine(private val context: Context) {
         private const val NIGHT_KEY = "last_night_nudge"
         private const val BRIEF_KEY = "last_briefing_day"
         private const val EVENING_KEY = "last_evening_day"
-        private const val UPDATE_KEY = "last_update_check"
         private const val SEEN_CODE_KEY = "seen_version_code"
         private const val SEEN_NAME_KEY = "seen_version_name"
         private const val WATCHED_KEY = "update_watched_at"

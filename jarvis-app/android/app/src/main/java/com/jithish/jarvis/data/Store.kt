@@ -274,6 +274,16 @@ data class AppSettings(
     val wallNames: Boolean = true,
     val wallTalk: Boolean = true,
     val wallTrust: Boolean = false,
+    /** 4.0.0: the character: over other apps in place of the orb, on the home screen, who it is and where it stands. */
+    val personOn: Boolean = true,
+    val personHome: Boolean = true,
+    val personWho: String = "future",
+    val personX: Float = 0.82f,
+    val personY: Float = 0.70f,
+    val personSize: Float = 0.48f,
+    /** It may dance when music starts. */
+    val personMoves: Boolean = true,
+    val tvPerson: com.jithish.jarvis.persona.TvPerson = com.jithish.jarvis.persona.TvPerson(),
 ) {
     val askRules get() = com.jithish.jarvis.core.AskRules(askPay, askErase, askReach)
 

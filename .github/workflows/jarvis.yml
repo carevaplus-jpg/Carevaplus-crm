@@ -2,7 +2,7 @@ name: JARVIS app (jarvis-app)
 
 on:
   push:
-    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32', 'claude/jarvis-app-35', 'claude/jarvis-app-36', 'claude/jarvis-app-37']
+    branches: ['claude/jarvis-app', 'claude/jarvis-app-31', 'claude/jarvis-app-32', 'claude/jarvis-app-35', 'claude/jarvis-app-36', 'claude/jarvis-app-37', 'claude/jarvis-app-40']
     paths: ['jarvis-app/**', '.github/workflows/jarvis.yml']
   workflow_dispatch:
 

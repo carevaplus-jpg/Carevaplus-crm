@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Asks for nothing: no events, no look into windows, no gestures. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackVisual" android:canRetrieveWindowContent="false" android:description="@string/over_door" android:notificationTimeout="0" />

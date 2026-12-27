@@ -757,6 +757,8 @@ private fun UpdateCard(engine: Engine) {
             Column(Modifier.weight(1f)) {
                 Text("JARVIS ${engine.updater.installedName}", color = J.text, style = MaterialTheme.typography.titleMedium)
                 Text(u.status.ifBlank { "I look for a new version every few hours, download it on Wi-Fi and install it while I'm idle." }, color = J.text2, fontSize = 13.sp)
+                // 4.0.0: always says which version is here, which is the newest, and when it last looked.
+                Text(remember(u) { engine.updater.line() }, color = J.text2, fontSize = 13.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
         u.available?.notes?.takeIf { it.isNotBlank() && u.available!!.versionCode > engine.updater.installedCode }?.let {

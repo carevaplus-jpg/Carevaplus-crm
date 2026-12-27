@@ -170,6 +170,7 @@ class NeuralSpeaker(
     private val onUtteranceDone: () -> Unit,
     private val fallback: (String) -> Unit,
     private val onSpeed: (String) -> Unit,
+    /** 4.0.0: where the character reads its mouth. */ private val lips: com.jithish.jarvis.persona.LipTrack = com.jithish.jarvis.persona.LipTrack(),
 ) {
     @Volatile var level: Float = 0f; private set
     private val maker = Executors.newSingleThreadExecutor { r -> Thread(r, "jarvis-voice").apply { priority = Thread.MAX_PRIORITY - 1 } }
@@ -216,7 +217,7 @@ class NeuralSpeaker(
         pending.incrementAndGet()
         ready[readyKey(text, choice)]?.let { (samples, sr) ->
             val gain = choice.pack.gain
-            player.execute { play(samples, sr, e, gain) }
+            player.execute { play(samples, sr, e, gain, text) }
             player.execute { finish(e) }
             return
         }
@@ -239,9 +240,22 @@ class NeuralSpeaker(
                 android.util.Log.i("JarvisVoice", "made $ms ms of speech in $made ms with ${choice.speaker.label}")
                 onSpeed(speed.verdict())
                 val samples = audio.samples; val sr = audio.sampleRate; val gain = choice.pack.gain
-                player.execute { play(samples, sr, e, gain) }
+                player.execute { play(samples, sr, e, gain, piece) }
             }
             player.execute { finish(e) }
+        }
+    }
+
+    /** 4.0.0: the same voice for another loudspeaker: nothing is played here. */
+    fun send(text: String, choice: NeuralChoice, rate: Float, out: (ShortArray, Int, String?) -> Unit, failed: (String) -> Unit) {
+        val e = epoch.get()
+        maker.execute {
+            val engine = runCatching { ensure(choice) }.getOrNull(); if (engine == null) { if (epoch.get() == e) failed(text); return@execute }
+            for (piece in VoiceText.pieces(VoiceText.clean(text))) { if (epoch.get() != e) break
+                val a = runCatching { engine.generate(piece, choice.speaker.sid, rate.coerceIn(0.6f, 1.8f)) }.getOrNull(); if (a == null || a.samples.isEmpty()) { failed(piece); continue }
+                val all = ShortArray(a.samples.size) { (softLimit(a.samples[it] * choice.pack.gain).coerceIn(-1f, 1f) * 32000f).toInt().toShort() }
+                // In pieces of half a second, so that a stop is heard at once.
+                val step = a.sampleRate / 2; var i = 0; while (i < all.size && epoch.get() == e) { out(all.copyOfRange(i, minOf(i + step, all.size)), a.sampleRate, if (i == 0) piece else null); i += step } }
         }
     }
 
@@ -291,7 +305,7 @@ class NeuralSpeaker(
         return t
     }
 
-    private fun play(samples: FloatArray, rate: Int, e: Int, gain: Float) {
+    private fun play(samples: FloatArray, rate: Int, e: Int, gain: Float, words: String) {
         if (epoch.get() != e) return
         val t = trackFor(rate)
         runCatching { t.setVolume(volume) }
@@ -299,6 +313,9 @@ class NeuralSpeaker(
             runCatching { t.play() }
             written = t.playbackHeadPosition.toLong() and 0xffffffffL
         }
+        // All of it is made already, so the character's mouth is read ahead and waits for its moment.
+        val at = SystemClock.uptimeMillis() + (written - (t.playbackHeadPosition.toLong() and 0xffffffffL)).coerceAtLeast(0) * 1000 / rate + com.jithish.jarvis.persona.LipTrack.EAR
+        lips.put(at, com.jithish.jarvis.persona.Lips.of(ShortArray(samples.size) { (samples[it].coerceIn(-1f, 1f) * 32000f).toInt().toShort() }, rate), words)
         val step = rate / 50 // 20 ms
         val chunk = ShortArray(step)
         var i = 0

@@ -136,7 +136,9 @@ class Updater(private val context: Context) {
                 note("JARVIS ${info.versionName} is ready", "Tap to download it (${info.sizeBytes / 1_000_000} MB) and update.")
                 return done("Version ${info.versionName} is out. I'll download it on Wi-Fi, or tap Check for updates now.", info)
             }
-            val problem = withContext(Dispatchers.IO) { download(info, file) }
+            var problem = withContext(Dispatchers.IO) { download(info, file) }
+            // 4.0.0: the same file by GitHub's other way, when the usual one is slow to answer or cut off on this network.
+            if (problem != null) Updates.otherWay(info.apkUrl)?.let { u -> Log.i(TAG, "the usual way: $problem; trying the other"); problem = withContext(Dispatchers.IO) { download(info, file, u) } }
             if (problem != null) return fail("The download of ${info.versionName} didn't finish: $problem. Tap Try again.", info)
             // Read back from the phone's own storage, so what gets installed is what was checked.
             if (!withContext(Dispatchers.IO) { verify(file, info) }) { file.delete(); return fail("The saved file didn't match its fingerprint. Tap Try again.", info) }
@@ -177,29 +179,37 @@ class Updater(private val context: Context) {
             status = if (opened) "Tap Update on Android's screen. If you missed it, tap Install now." else "Ready to install. Tap Install now, then Update.")
     }
 
-    private fun read(url: String): UpdateInfo? = runCatching { get(url) }.getOrNull()?.let(Updates::parse)
+    private fun read(url: String): UpdateInfo? = runCatching { get(url) }.onFailure { Log.i(TAG, "${URL(url).host} not reached: ${it.message}") }.getOrNull()?.let(Updates::parse)
 
     /** The usual address can be a few minutes behind, so a check the owner asks for looks at the source too. */
     private fun newest(auto: Boolean): UpdateInfo? {
         val usual = read(Updates.FEED)
-        return if (auto || Updates.isNewer(usual, installedCode)) usual else Updates.newest(usual, read(Updates.FRESH))
+        // 4.0.0: when the usual address isn't reached, the look by itself goes the other way too; before, it gave up for six hours.
+        return (if (Updates.isNewer(usual, installedCode) || auto && usual != null) usual else Updates.newest(usual, read(Updates.FRESH))).also { seen(it) }
     }
+
+    /** 4.0.0: when it last looked, when it last got an answer, and the newest it saw; kept, so the page can say it. */
+    private val kept = context.getSharedPreferences("updates", Context.MODE_PRIVATE)
+    val answered: Long get() = kept.getLong("answered", 0); val tried: Long get() = kept.getLong("tried", 0)
+    private fun seen(i: UpdateInfo?) { val now = System.currentTimeMillis(); kept.edit().putLong("tried", now).apply { if (i != null) { putLong("answered", now); putInt("code", i.versionCode); putString("name", i.versionName) } }.apply() }
+    fun line(): String = Updates.line(installedName, installedCode, kept.getString("name", null)?.let { UpdateInfo(kept.getInt("code", 0), it, "", "", 0, "") }, answered, tried, System.currentTimeMillis())
 
     private fun get(url: String): String {
         val c = URL(url).openConnection() as HttpURLConnection
-        if (url == Updates.FRESH) c.setRequestProperty("Accept", "application/vnd.github.raw+json")
+        if (c.url.host == "api.github.com") c.setRequestProperty("Accept", "application/vnd.github.raw+json")
         c.connectTimeout = 10_000; c.readTimeout = 15_000; c.setRequestProperty("Cache-Control", "no-cache")
         return c.inputStream.use { it.readBytes().decodeToString() }.also { c.disconnect() }
     }
 
-    private fun download(info: UpdateInfo, file: File): String? = runCatching<String?> {
+    private fun download(info: UpdateInfo, file: File, from: String = info.apkUrl): String? = runCatching<String?> {
         val part = File(file.path + ".part")
-        var url = URL(info.apkUrl)
+        var url = URL(from)
         var c: HttpURLConnection
         var hops = 0
         // GitHub sends release downloads on to its file servers; follow only https.
         while (true) {
             c = url.openConnection() as HttpURLConnection
+            if (url.host == "api.github.com") c.setRequestProperty("Accept", "application/vnd.github.raw+json")
             c.instanceFollowRedirects = false; c.connectTimeout = 15_000; c.readTimeout = 30_000
             val code = c.responseCode
             if (code in 300..399 && hops++ < 5) {

@@ -90,6 +90,18 @@ object Updates {
     /** 3.3.0: the feed's own host can hand out a copy five minutes old, so a check the owner asks for also reads it from here, straight from the source. */
     const val FRESH = "https://api.github.com/repos/$REPO/contents/jarvis/update.json?ref=jarvis-updates"
     fun newest(a: UpdateInfo?, b: UpdateInfo?) = listOfNotNull(a, b).maxByOrNull { it.versionCode }
+
+    /** 4.0.0: the same file from GitHub's other address, for a network that doesn't reach the usual one; null when there is no such way. */
+    fun otherWay(url: String): String? { if (!safeUrl(url)) return null; val p = java.net.URI(url).path.removePrefix("/$REPO/"); if (java.net.URI(url).host != "raw.githubusercontent.com") return null; val ref = p.substringBefore('/'); val file = p.substringAfter('/', ""); if (ref.isBlank() || file.isBlank()) return null
+        return "https://api.github.com/repos/$REPO/contents/$file?ref=$ref" }
+    /** When to look by itself again: six hours after an answer, but a quarter of an hour after nothing was reached. */
+    fun due(now: Long, answered: Long, tried: Long, hours: Long = 6): Boolean = now - answered > hours * 3_600_000 && now - tried > 15 * 60_000 || answered > now || tried > now
+    /** What the page says about the versions, in words that can be checked: this one, the newest seen, and when it last looked. */
+    fun line(installed: String, code: Int, newest: UpdateInfo?, answered: Long, tried: Long, now: Long): String {
+        fun ago(t: Long): String { val m = ((now - t) / 60_000).coerceAtLeast(0); return when { m < 2 -> "just now"; m < 60 -> "$m minutes ago"; m < 120 -> "an hour ago"; m < 48 * 60 -> "${m / 60} hours ago"; else -> "${m / 1440} days ago" } }
+        val seen = if (answered <= 0) "I haven't reached the update page yet." else if (newest == null || newest.versionCode <= code) "The newest is $installed. I looked ${ago(answered)}." else "The newest is ${newest.versionName}. I looked ${ago(answered)}."
+        return "This phone has $installed. $seen" + if (tried > answered + 60_000) " My last try, ${ago(tried)}, didn't get through." else ""
+    }
 }
 
 /** 0.6.0: microphone loudness on a decibel scale and a test for "the phone is giving us silence". */

@@ -16,8 +16,8 @@ android {
         minSdk = 28 // Android 9+: MediaPipe 1.5 needs it
         targetSdk = 35
         // -Pjarvis.testCode=99 makes the "newer version" that the emulator test updates to.
-        versionCode = (project.findProperty("jarvis.testCode") as String?)?.toInt() ?: 23
-        versionName = (project.findProperty("jarvis.testName") as String?) ?: "3.7.0"
+        versionCode = (project.findProperty("jarvis.testCode") as String?)?.toInt() ?: 24
+        versionName = (project.findProperty("jarvis.testName") as String?) ?: "4.0.0"
         // Almost every phone sold since 2019 is 64-bit ARM; one ABI keeps the APK small.
         // The emulator test build adds x86_64 with -Pjarvis.allAbis=true.
         ndk {
@@ -52,6 +52,8 @@ android {
 
     // The core logic lives in ../../core so it can be tested on any computer.
     sourceSets["main"].java.srcDir("../../core/src/main/kotlin")
+    // 4.0.0: the characters, sculpted in ../../studio.
+    sourceSets["main"].assets.srcDir("../../people")
     // 0.4.0: the neural voices' native code, fetched and prepared by scripts/fetch-sherpa.sh.
     sourceSets["main"].jniLibs.srcDir("sherpa/jni")
 

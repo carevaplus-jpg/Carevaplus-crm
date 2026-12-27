@@ -552,10 +552,10 @@ class JarvisAccessibility : AccessibilityService() {
         if (Build.VERSION.SDK_INT < 30) return null
         // 3.2.0: Android 14 can picture just the app's own window, so JARVIS's light and arrow needn't blink out for it.
         if (Build.VERSION.SDK_INT >= 34) appWindow()?.let { w -> shoot { ex, cb -> takeScreenshotOfWindow(w.id, ex, cb) }?.let { return it } }
-        withContext(Dispatchers.Main) { stage.hidden(true); panel.visible(false); FloatingOrb.setVisibleForCapture(false) }
+        withContext(Dispatchers.Main) { stage.hidden(true); panel.visible(false); FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false) }
         delay(90)
         return try { shoot { ex, cb -> takeScreenshot(android.view.Display.DEFAULT_DISPLAY, ex, cb) } }
-            finally { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { stage.hidden(false); panel.visible(true); FloatingOrb.setVisibleForCapture(true) } }
+            finally { withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { stage.hidden(false); panel.visible(true); FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true) } }
     }
 
     /** The app the owner sees: the top application window, never JARVIS's own bars and rings. */
@@ -752,7 +752,7 @@ class JarvisAccessibility : AccessibilityService() {
     private suspend fun gestureTap(x: Float, y: Float, ms: Long): Boolean {
         mineFrom = android.os.SystemClock.uptimeMillis(); mineUntil = mineFrom + ms + 3_000; android.util.Log.i("JarvisLive", "by gesture")
         val covered = withContext(Dispatchers.Main) { panel.covers(x, y).also { if (it) panel.through(true) } }
-        if (covered) delay(60)
+        if (withContext(Dispatchers.Main) { FloatingPerson.stepAside(this@JarvisAccessibility, x, y) } || covered) delay(60)
         return try { kotlinx.coroutines.withTimeoutOrNull(ms + LOST) { sendTap(x, y, ms) } ?: true.also { android.util.Log.i("JarvisLive", "tap: no word back") } } finally { mineUntil = android.os.SystemClock.uptimeMillis() + 60; if (covered) withContext(kotlinx.coroutines.NonCancellable + Dispatchers.Main) { panel.through(false) } }
     }
 
@@ -766,6 +766,9 @@ class JarvisAccessibility : AccessibilityService() {
         if (!sent && cont.isActive) cont.resumeWith(Result.success(false))
     }
 
+    /** Where JARVIS's arrow is on the screen while it works, for the character's eyes. */
+    fun cursorAt(): FloatArray? = stage.at
+
     suspend fun tapAt(x: Float, y: Float): Boolean = gestureTap(x, y, 60)
 
     private suspend fun swipe(down: Boolean) {
@@ -773,6 +776,7 @@ class JarvisAccessibility : AccessibilityService() {
         val m = resources.displayMetrics
         val x = m.widthPixels / 2f
         val (a, b) = if (down) m.heightPixels * 0.72f to m.heightPixels * 0.3f else m.heightPixels * 0.3f to m.heightPixels * 0.72f
+        if (withContext(Dispatchers.Main) { listOf(a, (a + b) / 2, b).any { FloatingPerson.stepAside(this@JarvisAccessibility, x, it) } }) delay(60)
         val path = android.graphics.Path().apply { moveTo(x, a); lineTo(x, b) }
         val word = kotlinx.coroutines.withTimeoutOrNull(350 + LOST) { kotlinx.coroutines.suspendCancellableCoroutine<Unit> { cont ->
             val sent = dispatchGesture(android.accessibilityservice.GestureDescription.Builder().addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 350)).build(),

@@ -58,9 +58,10 @@ data class TvBoard(
 
 /**
  * One message. From the phone: "board", "say" (speak [text]), "hush", "again" (open the remote's microphone once
- * more), "bye". From the TV: "ask" (something said into the remote), "stop". Either way: "ping".
+ * more), "bye"; 4.0.0: "mouth" (how the character's mouth moves, from [n] thousandths of a second on), "sound" (JARVIS's
+ * own voice, [n] samples a second). From the TV: "ask" (something said into the remote), "stop". Either way: "ping", "person".
  */
-@Serializable data class TvMsg(val kind: String, val text: String = "", val board: TvBoard? = null)
+@Serializable data class TvMsg(val kind: String, val text: String = "", val board: TvBoard? = null, val person: com.jithish.jarvis.persona.TvPerson? = null, val data: String = "", val n: Long = 0)
 
 // ---------- the lock ----------
 

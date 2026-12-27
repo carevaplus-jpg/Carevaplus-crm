@@ -65,10 +65,13 @@ fun AliveSettings(engine: Engine, onMemory: () -> Unit) {
     Column {
         SectionTitle("Alive and always on")
         GlassCard {
-            ToggleRow("Always-there orb", "A small glowing orb floats over any app. Tap to talk, double-tap for \"what's this?\", drag to move, hold to hide it for an hour. Needs \"Display over other apps\".", s.floatingOrb) { v ->
+            BigButton("My character", Modifier.fillMaxWidth()) { engine.show(com.jithish.jarvis.engine.UiEvent.Person) }
+            Spacer(Modifier.height(8.dp))
+            if (s.personOn) Text("The character stands over your other apps in place of the orb. Who it is, where it stands and its place on the TV are on its own page.", color = J.text2, style = MaterialTheme.typography.bodyMedium)
+            else ToggleRow("Always-there orb", "A small glowing orb floats over any app. Tap to talk, double-tap for \"what's this?\", drag to move, hold to hide it for an hour. Needs \"Display over other apps\".", s.floatingOrb) { v ->
                 engine.settings.update { it.copy(floatingOrb = v) }; if (v) overlay()
             }
-            key(tick) { if (s.floatingOrb && !Settings.canDrawOverlays(context)) PermissionRow("Display over other apps", "So the orb can float over your apps.", false) { overlay() } }
+            key(tick) { if ((s.floatingOrb || s.personOn) && !Settings.canDrawOverlays(context)) PermissionRow("Display over other apps", "So I can stay with you over your apps.", false) { overlay() } }
             ToggleRow("Moods through the day", "Brisk in the morning, warm in the evening, calm and softer at night. Now: ${mood.label}.", s.moods) { v -> engine.settings.update { it.copy(moods = v) } }
             ToggleRow("Wave and swipe", "With the screen on, wave at the front camera to wake me, swipe your hand left or right to change the song. Pictures stay on your phone; Android shows its camera dot while I watch.", s.handMotions) { v ->
                 if (v && !context.granted(Manifest.permission.CAMERA)) askCamera.launch(Manifest.permission.CAMERA)

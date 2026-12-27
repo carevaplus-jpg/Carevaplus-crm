@@ -6,6 +6,12 @@
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- The remote's microphone, only while OK has been pressed to talk. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- 4.0.0: the character over other TV apps, and there again when the TV starts. The owner allows it on the TV's own page. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
@@ -30,6 +36,15 @@
                 <data android:scheme="jarvis-tv" android:host="wall" />
             </intent-filter>
         </activity>
+        <service android:name=".OverService" android:exported="false" android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Shows the owner's assistant character over other TV apps while they have it switched on, and keeps the line to their phone." />
+        </service>
+        <receiver android:name=".BootReceiver" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter></receiver>
+        <!-- For TVs without a page for "Display over other apps": it reads nothing and presses nothing, it only lets the character be drawn. -->
+        <service android:name=".OverDoor" android:exported="true" android:label="JARVIS character" android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/over_door" />
+        </service>
         <!-- Emulator test hook; only adb or the system (holders of DUMP) can send to it. -->
         <receiver android:name=".WallTestReceiver" android:exported="true" android:permission="android.permission.DUMP"><intent-filter><action android:name="com.jithish.jarvis.tv.TEST" /></intent-filter></receiver>
     </application>
