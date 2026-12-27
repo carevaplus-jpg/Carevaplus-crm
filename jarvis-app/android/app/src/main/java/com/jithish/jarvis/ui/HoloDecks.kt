@@ -103,18 +103,19 @@ fun HomeDeck(
     onFile: () -> Unit = {}, onDismiss: () -> Unit = {}, dock: Boolean = true, touch: Modifier = Modifier, doors: List<DockItem> = emptyList(), /** 4.0.0: the character, in the middle of the rings. */ person: (@Composable (Modifier) -> Unit)? = null, extra: @Composable ColumnScope.() -> Unit = {},
 ) {
     val clock = frameClock(calm = v.mood == HoloMood.Calm); val model = remember { HoloModel(460, plates = true) }; val eye = remember { Eye() }; val pose = livePose(v.mood, v.level, v.tint)
+    androidx.compose.runtime.LaunchedEffect(Unit) { Opening.come() }
     BoxWithConstraints(Modifier.fillMaxSize().background(Color(0xFF020409)).then(touch)) {
         val tall = maxHeight; val wide = maxWidth; val short = tall < 660.dp
         val radius = min(wide.value * 0.205f, tall.value * (if (short) 0.095f else 0.112f)); val at = if (short) 0.32f else 0.355f
         val room by androidx.compose.animation.animateColorAsState(v.tint, tween(600), label = "room")
-        SlowLight { t -> roomGlow(t, room, 0.8f); stillFloor(room, Offset(size.width / 2, size.height * at), radius.dp.toPx() * 1.12f, 0.3f) }
+        SlowLight(Modifier.from(Opening.LIGHT)) { t -> roomGlow(t, room, 0.8f); stillFloor(room, Offset(size.width / 2, size.height * at), radius.dp.toPx() * 1.12f, 0.3f) }
         // On a layer of its own, so a new picture of the core doesn't have the whole page put down again.
-        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+        Canvas(Modifier.from(Opening.FLOOR).fillMaxSize().graphicsLayer()) {
             val t = clock.value; val p = pose(); val c = Offset(size.width / 2, size.height * at); val r = radius.dp.toPx()
-            motes(t, p.tint); movingFloor(t, p.tint, c, r * 1.12f, p.energy); holoCore(model, eye, t, p, c, r, detail = true)
+            motes(t, p.tint); movingFloor(t, p.tint, c, r * 1.12f, p.energy); if (Opening.layer >= Opening.CORE) holoCore(model, eye, t, p, c, r, detail = true)
             drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color(0x99020409), Color(0xD9020409)), size.height * 0.60f, size.height), Offset(0f, size.height * 0.60f), Size(size.width, size.height * 0.40f))
         }
-        if (person != null) { val high = tall * (if (short) 0.34f else 0.375f); person(Modifier.align(Alignment.TopCenter).offset(y = tall * at - high * 0.49f).size(high * 0.8f, high)) }
+        if (person != null) { val high = tall * (if (short) 0.34f else 0.375f); person(Modifier.from(Opening.PERSON).align(Alignment.TopCenter).offset(y = tall * at - high * 0.49f).size(high * 0.8f, high)) }
         Column(Modifier.fillMaxSize().then(inset).padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -129,7 +130,7 @@ fun HomeDeck(
                     Text(v.clock, color = J.text.copy(alpha = 0.9f), fontSize = 15.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false)
                     Text(v.day, color = J.text2, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
                 }
-                if (dock) { Spacer(Modifier.width(12.dp)); HoloIconButton(JIcons.Tune, "Settings", onSettings) }
+                if (dock) { Spacer(Modifier.width(12.dp)); Box(Modifier.from(Opening.BUTTONS)) { HoloIconButton(JIcons.Tune, "Settings", onSettings) } }
             }
             // The core is drawn in this space.
             Spacer(Modifier.height(tall * (if (short) 0.455f else 0.50f) - 30.dp))
@@ -142,7 +143,7 @@ fun HomeDeck(
                 val need = if (last.length > 120) 112.dp else if (last.length > 70) 68.dp else 56.dp; val tight = need > space; val small = short || last.length > 90
                 Text(if (v.hearing) "\u201C$last\u201D" else last, color = if (v.hearing) lerp(v.tint, Color.White, 0.6f) else J.text, fontSize = if (tight) 15.sp else if (small) 16.5.sp else 20.sp, lineHeight = if (tight) 19.sp else if (small) 22.sp else 27.sp, textAlign = TextAlign.Center,
                     overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Light, modifier = Modifier.alpha(shown))
-                if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (shown < 0.05f && v.mood == HoloMood.Calm && v.hints.isNotEmpty() && space > 70.dp) Column(Modifier.from(Opening.BUTTONS), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("Tap to talk, or try", color = J.text2, fontSize = 13.sp)
                     Spacer(Modifier.height(10.dp))
                     v.hints.chunked(2).take(if (space < 126.dp) 1 else 2).forEach { pair -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 8.dp)) { pair.forEach { h -> HoloChip(h, tint = v.tint) { onHint(h) } } } }
@@ -159,12 +160,12 @@ fun HomeDeck(
                 Text(n, color = J.amber, fontSize = 13.sp, lineHeight = 18.sp, modifier = Modifier.weight(1f).padding(vertical = 10.dp))
                 Box(Modifier.size(44.dp).springClick(onDismiss).semantics { contentDescription = "Dismiss" }, contentAlignment = Alignment.Center) { Text("\u00D7", color = J.text2, fontSize = 20.sp) } }
                 Spacer(Modifier.height(10.dp)) }
-            extra()
+            Column(Modifier.from(Opening.BUTTONS), horizontalAlignment = Alignment.CenterHorizontally) { extra() }
             // 3.1.0: a second row, where the screen is tall enough for both; the same pages are under Settings.
-            if (dock && doors.isNotEmpty()) { (if (full > 1 || full == 1 && (low || v.caption.length > 70)) emptyList() else if (full == 1 || low && above > 0 || tall < 720.dp || v.caption.length > 70) listOf(doors.take(4)) else listOf(doors.take(4), doors.drop(4))).filter { it.isNotEmpty() }.forEach { row -> if (row.size <= 4) Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }
+            if (dock && doors.isNotEmpty()) { (if (full > 1 || full == 1 && (low || v.caption.length > 70)) emptyList() else if (full == 1 || low && above > 0 || tall < 720.dp || v.caption.length > 70) listOf(doors.take(4)) else listOf(doors.take(4), doors.drop(4))).filter { it.isNotEmpty() }.forEach { row -> if (row.size <= 4) Row(Modifier.from(Opening.BUTTONS).fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.weight(1f)) } }
                 // More than four slide sideways, with the next one peeping in.
-                else androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 8.dp)) { val one = (maxWidth - 24.dp) / 4.35f; Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.width(one)) } } } }; Spacer(Modifier.height(4.dp)) }
-            if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk)
+                else androidx.compose.foundation.layout.BoxWithConstraints(Modifier.from(Opening.BUTTONS).fillMaxWidth().padding(bottom = 8.dp)) { val one = (maxWidth - 24.dp) / 4.35f; Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { row.forEach { d -> DoorTile(d, v.tint, Modifier.width(one)) } } } }; Spacer(Modifier.height(4.dp)) }
+            if (dock) HoloDock(left, right, v.mood != HoloMood.Calm, v.tint, if (v.mood == HoloMood.Calm) JIcons.Mic else JIcons.Stop, onTalk, Modifier.from(Opening.BUTTONS))
             Spacer(Modifier.height(if (short) 8.dp else 14.dp))
         }
     }
