@@ -2412,6 +2412,7 @@ class Engine(private val context: Context) {
 
     /** Two taps on the orb or the character: "what's this?" about the screen. */
     fun whatsThis() {
+        if (_state.value.phase == Phase.Listening) stopAll()
         voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
         if (JarvisAccessibility.instance != null) screenSense("what's this")
         else if (!activityVisible && stayOver()) tell("I can't see this app yet, because my Screen access is off. Ask me \"what's on my screen\" and I'll take you to Android's switch for it.")

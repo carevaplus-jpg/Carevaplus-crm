@@ -49,7 +49,8 @@ object FloatingPerson {
         fun settle() { val (w, h) = screen(app); spot = Spot((p.x + p.width / 2f) / w, (p.y + p.height / 2f) / h, spot.size).kept(w.toFloat() / h); slideTo(app, spot); acts.moved(spot) }
         val taps = GestureDetector(app, object : GestureDetector.SimpleOnGestureListener() {
             override fun onDown(e: MotionEvent) = true
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean { who.on { rig.poke() }; acts.tap(); return true }
+            // 4.1.0: a tap is answered at once; a second one right after takes it back and asks "what's this?" instead.
+            override fun onSingleTapUp(e: MotionEvent): Boolean { who.on { rig.poke() }; acts.tap(); return true }
             override fun onDoubleTap(e: MotionEvent): Boolean { acts.twice(); return true }
         })
         val pinch = ScaleGestureDetector(app, object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
