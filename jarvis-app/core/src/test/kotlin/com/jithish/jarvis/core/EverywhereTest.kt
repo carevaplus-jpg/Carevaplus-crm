@@ -75,6 +75,18 @@ class EverywhereTest {
         assertEquals(listOf(AgentStep.OpenApp("Settings"), AgentStep.Scroll(true), AgentStep.Tap(2)), q.did); assertEquals(0, thoughts)
     }
 
+    @Test fun `on a slow phone a page that shows late isn't taken for the end of it`() = runBlocking {
+        // Whatever a step does is only seen one moment later: the app that opens, the page that scrolls, the switch that turns.
+        val done = phone; var late = home; val p = Phone(home) { s, v -> if (s is AgentStep.Wait) late else { done.now = late; done.act(s); late = done.now; v } }
+        val end = agent(p, "open Settings, open Display and turn off Adaptive brightness", { _, t, _ -> error("no thought: $t") }).run("x")
+        assertTrue(end is AgentOutcome.Finished, end.toString())
+        assertEquals(listOf(AgentStep.OpenApp("Settings"), AgentStep.Scroll(true), AgentStep.Tap(2), AgentStep.Tap(3)), p.did.filter { it !is AgentStep.Wait })
+        // At the real end of a page it looks once more, and then it's the brain's turn.
+        val q = Phone(lower) { _, v -> v }; var asked = 0
+        agent(q, "tap Wallpaper", { _, _, _ -> asked++; """{"action":"ask","question":"?"}""" }).run("tap Wallpaper")
+        assertEquals(1, asked); assertTrue(q.did.count { it is AgentStep.Wait } <= 1, q.did.toString())
+    }
+
     @Test fun `a switch that's already right is left alone`() = runBlocking {
         val p = phone; assertTrue(agent(p, "open Settings, open Display and turn on Adaptive brightness", { _, _, _ -> error("no thought") }).run("x") is AgentOutcome.Finished)
         assertFalse(AgentStep.Tap(3) in p.did)

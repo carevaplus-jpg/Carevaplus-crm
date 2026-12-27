@@ -196,7 +196,7 @@ class PlainJob(private val plain: Plain, /** Whether this app (by name) is the p
     /** The app was opened already, before the first look. */
     fun opened(app: String) { if ((plain.wishes.getOrNull(at) as? Wish.Open)?.app.equals(app, true)) asked = true }
     private fun on() { at++; stage = 0; scrolls = 0; asked = false; again = 0 }
-    private fun go(s: AgentStep): AgentMove { steps++; return AgentMove(s) }
+    private fun go(s: AgentStep): AgentMove { steps++; again = 0; return AgentMove(s) }
 
     /** 4.1.0: whether there's a thing to look out for next, and that thing on [v] once it's there. */
     val aims: Boolean get() = !over && when (plain.wishes.getOrNull(at)) { is Wish.Press, is Wish.Flip, is Wish.Find, is Wish.Write -> true; else -> false }
@@ -222,11 +222,11 @@ class PlainJob(private val plain: Plain, /** Whether this app (by name) is the p
             }
             when (w) {
                 is Wish.Open -> { val there = front(w.app, v.app); if (there == true || there == null && asked) { on(); before = null; continue }
-                    if (asked) return stop(); asked = true; return go(AgentStep.OpenApp(w.app)) }
+                    if (asked) return wait(v) ?: stop(); asked = true; return go(AgentStep.OpenApp(w.app)) }
                 is Wish.Press -> { OnPage.one(v, w.words)?.let { n -> on(); before = v.fingerprint(); return go(AgentStep.Tap(n.id)) }; return further(v) }
                 is Wish.Flip -> { val s = OnPage.switch(v, w.words) ?: return further(v)
                     if (s.checked == w.on) { on(); before = null; continue }
-                    if (asked) return stop(); asked = true; return go(AgentStep.Tap(s.id)) }
+                    if (asked) return wait(v) ?: stop(); asked = true; return go(AgentStep.Tap(s.id)) }
                 is Wish.Scroll -> { on(); before = null; return go(AgentStep.Scroll(w.down)) }
                 Wish.Back -> { on(); before = null; return go(AgentStep.Back) }
                 Wish.Home -> { on(); before = null; return go(AgentStep.Home) }
@@ -250,7 +250,9 @@ class PlainJob(private val plain: Plain, /** Whether this app (by name) is the p
     private var seen = 0
     private fun further(v: ScreenView): AgentMove? {
         val print = v.nodes.joinToString("|") { "${it.label}${it.top}" }.hashCode()
-        if (scrolls > 0 && print == seen || scrolls >= 6 || v.nodes.none { it.scrollable }) return if (scrolls == 0) wait(v) ?: stop() else stop()
+        // 4.1.0: a slow phone may still show the page from before the press or the scroll. It's looked at once more before it's taken for the end.
+        if (before != null && before == v.fingerprint() || scrolls > 0 && print == seen || v.nodes.none { it.scrollable }) wait(v)?.let { return it }
+        if (scrolls > 0 && print == seen || scrolls >= 6 || v.nodes.none { it.scrollable }) return stop()
         seen = print; scrolls++; return go(AgentStep.Scroll(true))
     }
 }
