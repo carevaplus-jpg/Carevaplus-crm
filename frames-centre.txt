@@ -1,0 +1,20 @@
+Applications Graphics Acceleration Info:
+Uptime: 200143 Realtime: 200143
+
+** Graphics info for pid 4347 [com.jithish.jarvis] **
+
+Stats since: 139651302341ns
+Total frames rendered: 241
+Janky frames: 241 (100.00%)
+Janky frames (legacy): 241 (100.00%)
+50th percentile: 150ms
+90th percentile: 350ms
+95th percentile: 400ms
+99th percentile: 600ms
+Number Missed Vsync: 117
+Number High input latency: 0
+Number Slow UI thread: 148
+Number Slow bitmap uploads: 29
+Number Slow issue draw commands: 241
+Number Frame deadline missed: 241
+Number Frame deadline missed (legacy): 241
