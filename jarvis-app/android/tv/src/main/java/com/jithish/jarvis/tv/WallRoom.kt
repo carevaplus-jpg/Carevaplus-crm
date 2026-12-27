@@ -36,8 +36,8 @@ class WallRoom private constructor(private val app: Context) {
     var person: TvPerson = prefs.getString("p", null)?.let { runCatching { JarvisJson.decodeFromString(TvPerson.serializer(), it) }.getOrNull() } ?: TvPerson(); private set
     val actor = Actor(Looks.of(person.who), lips)
     var speaking = false; private set; var heardAt = 0L; var offset = 0L; private set
-    val mouth = WallMouth(app, lips) { on -> main.post { speaking = on; face = face.copy(speaking = on) } }
-    val link = WallLink(app, keys, { m -> main.post { got(m) } }) { linked, code, problem -> main.post { val was = face.linked; face = face.copy(linked = linked, code = code, problem = problem, phone = keys.phone); if (linked && !was) { heardAt = SystemClock.elapsedRealtime(); report(); link.send(TvMsg("deck", n = if (open != null) 1 else 0)) }; if (!linked) actor.now(Doing.Calm); open?.changed() } }
+    val mouth: WallMouth = WallMouth(app, lips) { on -> main.post { speaking = on; face = face.copy(speaking = on) } }
+    val link: WallLink = WallLink(app, keys, { m -> main.post { got(m) } }) { linked, code, problem -> main.post { val was = face.linked; face = face.copy(linked = linked, code = code, problem = problem, phone = keys.phone); if (linked && !was) { heardAt = SystemClock.elapsedRealtime(); report(); link.send(TvMsg("deck", n = if (open != null) 1 else 0)) }; if (!linked) actor.now(Doing.Calm); open?.changed() } }
     /** The open screen, while there is one. */ var open: WallActivity? = null; private set
     private var serves = false; private var sleeps = false; @Volatile private var trouble = ""
     val over = OverWindow(app, this)

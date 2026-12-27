@@ -436,6 +436,8 @@ class WakeTestReceiver : android.content.BroadcastReceiver() {
             intent.hasExtra("airpic") -> kotlin.concurrent.thread { android.util.Log.i("JarvisAir", "picture: " + runCatching { com.jithish.jarvis.senses.HandCam.tryOn(context, java.io.File(context.getExternalFilesDir(null), intent.getStringExtra("airpic").orEmpty())) }.getOrElse { it.toString() }) }
             intent.hasExtra("kept") -> e.settings.value.let { k -> android.util.Log.i("JarvisStore", "kept: openai=${k.openaiKey.isNotBlank()} brain=${k.customBaseUrl.isNotBlank()} lessons=${e.learner.lessons.all.size} upgraded=${k.upgraded32}") }
             intent.hasExtra("say") -> e.interpreter.heard(intent.getStringExtra("say").orEmpty(), if (intent.getStringExtra("tongue") == "ta") com.jithish.jarvis.core.Tongue.TAMIL else com.jithish.jarvis.core.Tongue.ENGLISH)
+            // 4.0.0 test hook: the character, or the orb in its place.
+            intent.hasExtra("personon") -> e.settings.update { it.copy(personOn = intent.getBooleanExtra("personon", true)) }
             // 3.7.0 test hooks: the TV app on the same machine, its code, and something said into its remote.
             intent.hasExtra("wallpair") -> { e.wall.testHost = intent.getStringExtra("wallat").orEmpty(); e.go { android.util.Log.i("JarvisWall", "paired: " + e.wall.pair(intent.getStringExtra("wallpair").orEmpty())) } }
             intent.hasExtra("wallnames") -> e.settings.update { it.copy(wallNames = intent.getBooleanExtra("wallnames", true)) }

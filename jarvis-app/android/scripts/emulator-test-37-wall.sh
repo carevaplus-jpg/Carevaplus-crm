@@ -17,6 +17,7 @@ code() { look; grep -oE '"[A-Z2-9]{4} [A-Z2-9]{4}"' /tmp/ui.xml | head -1 | tr -
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1
 adb install -r "$APKS/jarvis-tv-test.apk" || { echo "TV install failed" > "$OUT/problems.txt"; exit 1; }
 adb logcat -G 8M >/dev/null 2>&1; adb logcat -c
+adb shell appops set $TV SYSTEM_ALERT_WINDOW allow || true # 4.0.0 asks for it on the screen; that is tried in emulator-test-40.sh
 
 if [ "$MODE" = tv ]; then
   adb shell "cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER" | tee "$OUT/launcher.txt" | grep -q "$TV" || miss "JARVIS among the TV's apps"

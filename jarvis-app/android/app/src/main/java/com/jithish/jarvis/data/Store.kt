@@ -278,9 +278,9 @@ data class AppSettings(
     val personOn: Boolean = true,
     val personHome: Boolean = true,
     val personWho: String = "future",
-    val personX: Float = 0.82f,
-    val personY: Float = 0.70f,
-    val personSize: Float = 0.48f,
+    val personX: Float = 0.84f,
+    val personY: Float = 0.46f,
+    val personSize: Float = 0.42f,
     /** It may dance when music starts. */
     val personMoves: Boolean = true,
     val tvPerson: com.jithish.jarvis.persona.TvPerson = com.jithish.jarvis.persona.TvPerson(),
