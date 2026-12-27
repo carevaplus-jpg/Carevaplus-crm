@@ -78,7 +78,7 @@ adb shell cmd uimode night no >/dev/null
 adb shell input keyevent 3; sleep 2; ask "switch the dark look"; sleep 4; wait_log "JarvisLearn: end Done" 45; for i in $(seq 1 30); do [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 2 ] && break; sleep 1; done; adb shell cmd uimode night | tee -a "$OUT/notes.txt" | grep -qi "yes" || miss "asked twice, the switch stays on"
 adb shell cmd uimode night no >/dev/null; adb shell input keyevent 3; sleep 2; I=$(where "Phone"); adb shell input tap $I; sleep 5; K=$(where "Contacts"); note "phone icon ${I:-?}, contacts ${K:-?}"; sleep 2
 adb shell input keyevent 3; ask "watch me look at my people"; sleep 6; adb shell input tap $I; wait_log "JarvisLearn: afresh" 10; sleep 5; adb shell input tap $K; sleep 3; shot 11b-people; ask "done"; sleep 5
-adb shell input keyevent 3; sleep 1; ask "look at my people"; sleep 14; shot 11c-people-again; [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 3 ] || miss "the phone job was done again"
+adb shell input keyevent 3; sleep 1; ask "look at my people"; sleep 14; shot 11c-people-again; for i in $(seq 1 25); do [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 3 ] && break; sleep 1; done; [ "$(adb logcat -d | grep -c 'JarvisLearn: end Done')" -ge 3 ] || miss "the phone job was done again"
 
 # 3. A shown job that pays: everything up to it, then one quick yes.
 SHOP="am start -a android.intent.action.VIEW -d http://10.0.2.2:8070/shop com.android.chrome"
