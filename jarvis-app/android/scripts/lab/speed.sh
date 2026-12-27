@@ -13,10 +13,10 @@ adb install -r "$3" >/dev/null; adb shell pm grant com.jithish.ear android.permi
 # Three in the afternoon, so no morning report comes in between.
 adb shell cmd alarm set-timezone Etc/GMT$(python3 -c "import time;h=(time.gmtime().tm_hour-15)%24;h=h-24 if h>12 else h;print('%+d'%h)") >/dev/null 2>&1
 
-talk() { local name=$1; front; sleep 6; : > "$OUT/$name-talk.txt"
+talk() { local name=$1; small; front; sleep 6; : > "$OUT/$name-talk.txt"
   while IFS= read -r said; do
     adb shell settings put global jarvis_ear "'$said'"; adb logcat -c
-    adb shell 'log -t LabTap down; cmd input tap 540 1150'
+    adb shell 'log -t LabTap down; cmd input tap 270 575'
     for k in $(seq 1 40); do adb logcat -d -s JarvisVoice | grep -q "first sound" && break; sleep 0.25; done
     [ -f "$OUT/$name-first.txt" ] || { adb exec-out screencap -p > "$OUT/$name-talk.png"; adb logcat -d -v time | grep -vE "chatty|audit|GnssHAL|wificond" | tail -1500 > "$OUT/$name-first.txt"; }
     adb shell settings put global jarvis_ear "''"; sleep 1.2; adb logcat -d -v epoch -s LabTap Ear JarvisVoice JarvisTurn RecognitionService SpeechRecognizer >> "$OUT/$name-talk.txt"; echo "== $said" >> "$OUT/$name-talk.txt"
@@ -28,6 +28,7 @@ why is the sky blue in the morning
 who wrote the epic Silappathikaram
 turn off the torch
 S
+  big
 }
 # The test phone paints in software, so its screen is made four times smaller: the time per picture is then the app's, not the painter's.
 small() { adb shell wm size 540x1200; adb shell wm density 210; sleep 2; }

@@ -29,7 +29,8 @@ class Listener(private val context: Context) {
 
     private var recognizer: SpeechRecognizer? = null
     private var usingOnDevice = false
-    private val main = android.os.Handler(context.mainLooper)
+    /** Its messages don't wait for the picture that is being drawn, so the end of a sentence is noticed on time. */
+    private val main = android.os.Handler.createAsync(context.mainLooper)
     /** Each listening has its number, so word from an earlier one is never taken for this one's. */
     private var seat = 0
 
