@@ -1,0 +1,264 @@
+--------- beginning of main
+12-27 23:21:23.546  3715  3819 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:21:23.621  3715  3819 I JarvisMission: note: Split into 8 parts, 6 of them at once.
+12-27 23:21:23.621  3715  3819 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:21:23.622  3715  3819 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:21:23.622  3715  3819 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:21:23.622  3715  3819 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:21:23.622  3715  3819 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:21:23.622  3715  3819 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:21:29.780  3715  4016 I JarvisMission: Working: Working, Working, Done, Working, Working, Working, Waiting, Waiting
+12-27 23:21:29.941  3715  6100 I JarvisMission: Working: Working, Working, Done, Working, Working, Done, Waiting, Waiting
+12-27 23:21:30.038  3715  3819 I JarvisMission: Working: Working, Working, Done, Done, Working, Done, Waiting, Waiting
+12-27 23:21:31.073  3715  6116 I JarvisMission: Working: Working, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:21:36.023  3715  6100 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:21:36.025  3715  6100 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Working, Waiting
+12-27 23:21:40.359  3715  3811 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Working, Waiting
+12-27 23:21:40.722  3715  6121 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting
+12-27 23:21:40.723  3715  6121 I JarvisMission: note: Split into 4 parts, 3 of them at once.
+12-27 23:21:40.723  3715  6121 I JarvisMission: Working: Working, Waiting, Waiting, Waiting
+12-27 23:21:40.723  3715  6121 I JarvisMission: Working: Working, Working, Waiting, Waiting
+12-27 23:21:40.746  3715  6121 I JarvisMission: Working: Working, Working, Working, Waiting
+12-27 23:21:42.070  3715  6100 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Waiting
+12-27 23:21:42.143  3715  6100 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Working
+12-27 23:21:48.305  3715  3811 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:21:48.306  3715  3811 I JarvisMission: Checking: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:21:50.118  3715  6099 I JarvisMission: Done: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:21:50.293  3715  6099 I JarvisMission: times: 8 parts, together 6, work 59686 ms, clock 24566 ms, whole 28395 ms
+12-27 23:21:51.319  3715  6100 I JarvisMission: Working: Done, Working, Working, Waiting
+12-27 23:21:51.420  3715  3819 I JarvisMission: Working: Done, Working, Done, Waiting
+12-27 23:21:54.548  3715  4016 I JarvisMission: Working: Done, Done, Done, Waiting
+12-27 23:21:54.565  3715  4016 I JarvisMission: Working: Done, Done, Done, Working
+12-27 23:22:00.605  3715  6121 I JarvisMission: Working: Done, Done, Done, Done
+12-27 23:22:00.613  3715  6121 I JarvisMission: Checking: Done, Done, Done, Done
+12-27 23:22:02.284  3715  6121 I JarvisMission: Done: Done, Done, Done, Done
+12-27 23:22:02.301  3715  6121 I JarvisMission: times: 4 parts, together 3, work 40701 ms, clock 19833 ms, whole 23647 ms
+--------- beginning of main
+12-27 23:23:42.974  3715  6100 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:23:42.981  3715  6100 I JarvisMission: note: Split into 8 parts, 6 of them at once.
+12-27 23:23:42.981  3715  6100 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:23:42.982  3715  6100 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:23:42.990  3715  6100 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:23:42.990  3715  6100 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:23:42.990  3715  6100 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:23:42.990  3715  6100 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:23:49.017  3715  6100 I JarvisMission: Working: Working, Working, Working, Working, Working, Done, Waiting, Waiting
+12-27 23:23:49.082  3715  6749 I JarvisMission: Working: Working, Working, Working, Done, Working, Done, Waiting, Waiting
+12-27 23:23:49.139  3715  6740 I JarvisMission: Working: Working, Working, Done, Done, Working, Done, Waiting, Waiting
+12-27 23:23:51.553  3715  6121 I JarvisMission: Working: Working, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:23:55.046  3715  6767 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:23:55.055  3715  6767 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Working, Waiting
+12-27 23:23:55.123  3715  6754 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Working, Waiting
+12-27 23:24:01.135  3715  6767 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Waiting
+12-27 23:24:01.152  3715  6767 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Working
+12-27 23:24:07.217  3715  6767 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:24:07.281  3715  6767 I JarvisMission: Checking: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:24:08.984  3715  6754 I JarvisMission: Done: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:24:09.298  3715  6754 I JarvisMission: times: 8 parts, together 6, work 59310 ms, clock 24217 ms, whole 27715 ms
+--------- beginning of main
+12-27 23:25:13.778  3715  6754 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:25:13.793  3715  6754 I JarvisMission: note: Split into 8 parts, 6 of them at once.
+12-27 23:25:13.793  3715  6754 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:25:13.793  3715  6754 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:25:13.793  3715  6754 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:25:13.793  3715  6754 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:25:13.793  3715  6754 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:25:13.793  3715  6754 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:25:19.904  3715  6913 I JarvisMission: Working: Working, Working, Working, Working, Working, Done, Waiting, Waiting
+12-27 23:25:27.198  3715  6913 I JarvisMission: Working: Working, Working, Working, Done, Working, Done, Waiting, Waiting
+12-27 23:25:33.372  3715  6913 I JarvisMission: Working: Working, Working, Done, Done, Working, Done, Waiting, Waiting
+12-27 23:25:40.734  3715  6914 I JarvisMission: Working: Working, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:25:46.766  3715  6914 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:25:46.774  3715  6914 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Working, Waiting
+12-27 23:25:52.796  3715  6913 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Working, Waiting
+12-27 23:26:18.012  3715  6767 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Waiting
+12-27 23:26:18.110  3715  6767 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Working
+12-27 23:26:33.241  3715  6754 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:26:33.244  3715  6754 I JarvisMission: Checking: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:26:34.900  3715  6754 I JarvisMission: Done: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:26:35.008  3715  6754 I JarvisMission: times: 8 parts, together 3, work 82846 ms, clock 79416 ms, whole 83350 ms
+--------- beginning of main
+12-27 23:27:38.000  3715  6767 I JarvisMission: note: Groq 120b: free limit reached for now. Another brain took over the planning.
+12-27 23:27:39.794  3715  7214 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting
+12-27 23:27:39.800  3715  7214 I JarvisMission: note: Split into 4 parts, 3 of them at once.
+12-27 23:27:39.800  3715  7214 I JarvisMission: Working: Working, Waiting, Waiting, Waiting
+12-27 23:27:39.800  3715  7214 I JarvisMission: Working: Working, Working, Waiting, Waiting
+12-27 23:27:39.800  3715  7214 I JarvisMission: Working: Working, Working, Working, Waiting
+12-27 23:27:50.483  3715  7213 I JarvisMission: Working: Working, Done, Working, Waiting
+12-27 23:27:50.492  3715  7213 I JarvisMission: Working: Working, Done, Done, Waiting
+12-27 23:27:54.049  3715  6754 I JarvisMission: Working: Done, Done, Done, Waiting
+12-27 23:27:54.062  3715  6754 I JarvisMission: Working: Done, Done, Done, Working
+12-27 23:28:00.168  3715  6767 I JarvisMission: Working: Done, Done, Done, Done
+12-27 23:28:00.195  3715  6767 I JarvisMission: Checking: Done, Done, Done, Done
+12-27 23:28:01.826  3715  6754 I JarvisMission: Done: Done, Done, Done, Done
+12-27 23:28:01.849  3715  6754 I JarvisMission: times: 4 parts, together 3, work 41671 ms, clock 20351 ms, whole 24762 ms
+--------- beginning of main
+12-27 23:28:34.400  3715  7230 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:34.402  3715  7230 I JarvisMission: note: Split into 8 parts, 6 of them at once.
+12-27 23:28:34.402  3715  7230 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:34.409  3715  7230 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:34.409  3715  7230 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:34.409  3715  7230 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:34.410  3715  7230 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:28:34.410  3715  7230 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:28:39.613  3715  7213 I JarvisMission: Working: Waiting, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:28:39.636  3715  7213 I JarvisMission: Working: Waiting, Waiting, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:28:39.639  3715  7213 I JarvisMission: Working: Waiting, Waiting, Waiting, Working, Working, Working, Waiting, Waiting
+12-27 23:28:39.640  3715  7213 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Working, Working, Waiting, Waiting
+12-27 23:28:39.640  3715  7213 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Working, Waiting, Waiting
+12-27 23:28:39.645  3715  7213 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:39.646  3715  7213 I JarvisMission: Paused: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:48.041  3715  7362 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:48.042  3715  7362 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:48.043  3715  7362 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:48.043  3715  7362 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:48.043  3715  7362 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:28:48.044  3715  7362 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:28:48.044  3715  7362 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:28:51.487  3715  6754 I JarvisMission: note: You added: Serve only cold drinks
+12-27 23:28:54.481  3715  7213 I JarvisMission: Working: Working, Working, Working, Working, Working, Done, Waiting, Waiting
+12-27 23:28:54.501  3715  7213 I JarvisMission: Working: Working, Working, Done, Working, Working, Done, Waiting, Waiting
+12-27 23:28:55.802  3715  7230 I JarvisMission: Working: Working, Working, Done, Done, Working, Done, Waiting, Waiting
+12-27 23:28:57.225  3715  6754 I JarvisMission: Working: Working, Working, Waiting, Done, Working, Done, Waiting, Waiting
+12-27 23:28:57.231  3715  6754 I JarvisMission: note: 3 parts are being done for that.
+12-27 23:28:57.231  3715  6754 I JarvisMission: Working: Working, Working, Working, Done, Working, Done, Waiting, Waiting
+12-27 23:29:00.160  3715  7230 I JarvisMission: Stopped: Failed, Failed, Failed, Done, Failed, Done, Waiting, Waiting
+--------- beginning of main
+12-27 23:29:05.301  3715  7214 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:29:05.402  3715  7214 I JarvisMission: note: Split into 8 parts, 6 of them at once.
+12-27 23:29:05.402  3715  7214 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:29:05.403  3715  7214 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:29:05.403  3715  7214 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:29:05.403  3715  7214 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:29:05.403  3715  7214 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:29:05.404  3715  7214 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:29:07.729  3715  7214 I JarvisMission: Working: Working, Waiting, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:29:07.864  3715  7214 I JarvisMission: note: "Look up the licences needed" waits until 11:33 PM: the free web searches are used up for now.
+12-27 23:29:07.865  3715  7214 I JarvisMission: Working: Waiting, Waiting, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:29:07.865  3715  7214 I JarvisMission: note: "Look up what tea shops charge" waits until 11:33 PM: the free web searches are used up for now.
+12-27 23:29:11.440  3715  7230 I JarvisMission: note: Gemini flash: free limit reached for now. Another brain took over "Work out the starting costs".
+12-27 23:29:11.443  3715  7230 I JarvisMission: Working: Waiting, Waiting, Working, Working, Working, Done, Waiting, Waiting
+12-27 23:29:18.000  3715  7230 I JarvisMission: note: Groq 20b: free limit reached for now. Another brain took over "Work out the starting costs".
+12-27 23:29:18.504  3715  6754 I JarvisMission: Working: Waiting, Waiting, Working, Waiting, Working, Done, Waiting, Waiting
+12-27 23:29:18.505  3715  6754 I JarvisMission: note: "Work out the starting costs" waits until 11:32 PM: free limit reached for now.
+12-27 23:29:18.505  3715  6754 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Working, Done, Waiting, Waiting
+12-27 23:29:18.505  3715  6754 I JarvisMission: note: "Write the menu" waits until 11:32 PM: free limit reached for now.
+12-27 23:29:18.506  3715  6754 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Done, Waiting, Waiting
+12-27 23:29:18.506  3715  6754 I JarvisMission: note: "Plan the opening week" waits until 11:32 PM: free limit reached for now.
+12-27 23:29:18.506  3715  6754 I JarvisMission: Resting: Waiting, Waiting, Waiting, Waiting, Waiting, Done, Waiting, Waiting
+12-27 23:29:18.506  3715  6754 I JarvisMission: note: Free limit reached for now. I'll go on at 11:32 PM.
+12-27 23:29:18.512  3715  6754 I JarvisMission: sleeping: goes on in 112 s
+12-27 23:31:11.252  3715  3715 I JarvisMission: going on: Resting, 1 of 8
+12-27 23:31:11.252  3715  7230 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Done, Waiting, Waiting
+12-27 23:31:11.253  3715  7230 I JarvisMission: Working: Waiting, Waiting, Working, Waiting, Waiting, Done, Waiting, Waiting
+12-27 23:31:11.253  3715  7230 I JarvisMission: Working: Waiting, Waiting, Working, Working, Waiting, Done, Waiting, Waiting
+12-27 23:31:11.253  3715  7230 I JarvisMission: Working: Waiting, Waiting, Working, Working, Working, Done, Waiting, Waiting
+12-27 23:31:17.272  3715  7230 I JarvisMission: Working: Waiting, Waiting, Working, Working, Done, Done, Waiting, Waiting
+12-27 23:31:17.524  3715  6754 I JarvisMission: Working: Waiting, Waiting, Done, Working, Done, Done, Waiting, Waiting
+12-27 23:31:17.524  3715  6754 I JarvisMission: Working: Waiting, Waiting, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:32:07.729  3715  7899 I JarvisMission: Working: Waiting, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:32:07.828  3715  7899 I JarvisMission: Working: Working, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:32:17.954  3715  7891 I JarvisMission: Working: Working, Done, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:32:18.052  3715  7230 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:32:18.052  3715  7230 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Working, Waiting
+12-27 23:32:24.061  3715  7230 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Waiting
+12-27 23:32:24.063  3715  7230 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Working
+12-27 23:32:30.074  3715  7230 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:32:30.076  3715  7230 I JarvisMission: Checking: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:32:31.685  3715  7230 I JarvisMission: Done: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:32:31.721  3715  7230 I JarvisMission: times: 8 parts, together 3, work 56525 ms, clock 204658 ms, whole 208528 ms
+--------- beginning of main
+12-27 23:32:47.780  3715  7230 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:32:47.867  3715  7230 I JarvisMission: note: Split into 8 parts, 6 of them at once.
+12-27 23:32:47.871  3715  7230 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:32:47.871  3715  7230 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:32:47.871  3715  7230 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:32:47.873  3715  7230 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:32:47.873  3715  7230 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:32:47.873  3715  7230 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:32:54.007  3715  8315 I JarvisMission: Working: Working, Working, Done, Working, Working, Working, Waiting, Waiting
+12-27 23:32:54.020  3715  8315 I JarvisMission: Working: Working, Working, Done, Working, Working, Done, Waiting, Waiting
+12-27 23:32:55.236  3715  8301 I JarvisMission: Working: Working, Working, Done, Done, Working, Done, Waiting, Waiting
+12-27 23:32:55.374  3715  7900 I JarvisMission: Working: Working, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:33:02.996  8335  8361 I JarvisMission: going on: Working, 4 of 8
+12-27 23:33:03.005  8335  8362 I JarvisMission: Working: Waiting, Waiting, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:33:03.009  8335  8362 I JarvisMission: Working: Working, Waiting, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:33:03.010  8335  8362 I JarvisMission: Working: Working, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:33:13.924  8335  8411 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:33:13.932  8335  8411 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Working, Waiting
+12-27 23:33:13.934  8335  8411 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Working, Waiting
+12-27 23:33:19.962  8335  8362 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Waiting
+12-27 23:33:19.967  8335  8362 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Working
+12-27 23:33:25.998  8335  8362 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:33:26.007  8335  8362 I JarvisMission: Checking: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:33:27.632  8335  8362 I JarvisMission: Done: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:33:27.702  8335  8362 I JarvisMission: times: 8 parts, together 4, work 58291 ms, clock 38106 ms, whole 42023 ms
+--------- beginning of main
+12-27 23:33:35.004  8335  8360 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting
+12-27 23:33:35.006  8335  8360 I JarvisMission: note: Split into 4 parts, 2 of them at once.
+12-27 23:33:35.007  8335  8360 I JarvisMission: Working: Working, Waiting, Waiting, Waiting
+12-27 23:33:35.007  8335  8360 I JarvisMission: Working: Working, Working, Waiting, Waiting
+12-27 23:33:41.025  8335  8360 I JarvisMission: Working: Working, Done, Waiting, Waiting
+12-27 23:33:41.030  8335  8360 I JarvisMission: Working: Working, Done, Waiting, Working
+12-27 23:33:41.033  8335  8360 I JarvisMission: Working: Done, Done, Waiting, Working
+12-27 23:33:41.042  8335  8360 I JarvisMission: Working: Done, Done, Held, Working
+12-27 23:33:47.051  8335  8411 I JarvisMission: Working: Done, Done, Held, Done
+12-27 23:33:47.054  8335  8411 I JarvisMission: Asking: Done, Done, Held, Done
+12-27 23:33:56.075  8335  8411 I JarvisMission: Working: Done, Done, Held, Done
+12-27 23:33:56.076  8335  8411 I JarvisMission: Working: Done, Done, Failed, Done
+12-27 23:33:56.076  8335  8411 I JarvisMission: Checking: Done, Done, Failed, Done
+12-27 23:33:57.705  8335  8360 I JarvisMission: Done: Done, Done, Failed, Done
+12-27 23:33:57.710  8335  8360 I JarvisMission: times: 4 parts, together 2, work 18048 ms, clock 12042 ms, whole 24386 ms
+--------- beginning of main
+12-27 23:34:10.721  8335  8361 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting
+12-27 23:34:10.723  8335  8411 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:10.723  8335  8411 I JarvisMission: note: Split into 8 parts, 6 of them at once.
+12-27 23:34:10.723  8335  8411 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:10.725  8335  8411 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:10.725  8335  8411 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:10.725  8335  8411 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:10.725  8335  8411 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:34:10.725  8335  8411 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:34:10.752  8335  8361 I JarvisMission: note: Split into 4 parts, 3 of them at once.
+12-27 23:34:10.752  8335  8361 I JarvisMission: Working: Working, Waiting, Waiting, Waiting
+12-27 23:34:10.754  8335  8361 I JarvisMission: Working: Working, Working, Waiting, Waiting
+12-27 23:34:10.755  8335  8361 I JarvisMission: Working: Working, Working, Working, Waiting
+12-27 23:34:16.805  8335  8411 I JarvisMission: Working: Working, Working, Working, Working, Working, Done, Waiting, Waiting
+12-27 23:34:16.876  8335  8360 I JarvisMission: Working: Working, Working, Done, Working, Working, Done, Waiting, Waiting
+12-27 23:34:18.086  8335  8362 I JarvisMission: Working: Working, Working, Done, Done, Working, Done, Waiting, Waiting
+12-27 23:34:18.123  8335  8362 I JarvisMission: Working: Working, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:34:22.837  8335  8520 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:34:22.839  8335  8520 I JarvisMission: Working: Done, Working, Done, Done, Done, Done, Working, Waiting
+12-27 23:34:22.898  8335  8360 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Working, Waiting
+12-27 23:34:28.327  8335  8745 I JarvisMission: Working: Working, Done, Working, Waiting
+12-27 23:34:28.353  8335  8411 I JarvisMission: Working: Working, Done, Done, Waiting
+12-27 23:34:28.876  8335  8745 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Waiting
+12-27 23:34:28.876  8335  8745 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Working
+12-27 23:34:31.510  8335  8740 I JarvisMission: Working: Done, Done, Done, Waiting
+12-27 23:34:31.645  8335  8740 I JarvisMission: Working: Done, Done, Done, Working
+12-27 23:34:34.927  8335  8745 I JarvisMission: Working: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:34:34.929  8335  8745 I JarvisMission: Checking: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:34:36.549  8335  8411 I JarvisMission: Done: Done, Done, Done, Done, Done, Done, Done, Done
+12-27 23:34:36.586  8335  8411 I JarvisMission: times: 8 parts, together 6, work 60533 ms, clock 24159 ms, whole 27970 ms
+12-27 23:34:37.851  8335  8740 I JarvisMission: Working: Done, Done, Done, Done
+12-27 23:34:37.861  8335  8740 I JarvisMission: Checking: Done, Done, Done, Done
+12-27 23:34:39.566  8335  8745 I JarvisMission: Done: Done, Done, Done, Done
+12-27 23:34:39.575  8335  8745 I JarvisMission: times: 4 parts, together 3, work 38875 ms, clock 19764 ms, whole 30985 ms
+12-27 23:34:47.239  8335  8740 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting
+12-27 23:34:47.244  8335  8740 I JarvisMission: note: Split into 4 parts, 3 of them at once.
+12-27 23:34:47.244  8335  8740 I JarvisMission: Working: Working, Waiting, Waiting, Waiting
+12-27 23:34:47.273  8335  8740 I JarvisMission: Working: Working, Working, Waiting, Waiting
+12-27 23:34:47.273  8335  8740 I JarvisMission: Working: Working, Working, Working, Waiting
+12-27 23:34:47.298  8335  8411 I JarvisMission: Working: Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:47.298  8335  8411 I JarvisMission: note: Split into 8 parts, 6 of them at once.
+12-27 23:34:47.298  8335  8411 I JarvisMission: Working: Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:47.298  8335  8411 I JarvisMission: Working: Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:47.298  8335  8411 I JarvisMission: Working: Working, Working, Working, Waiting, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:47.298  8335  8411 I JarvisMission: Working: Working, Working, Working, Working, Waiting, Waiting, Waiting, Waiting
+12-27 23:34:47.298  8335  8411 I JarvisMission: Working: Working, Working, Working, Working, Working, Waiting, Waiting, Waiting
+12-27 23:34:47.298  8335  8411 I JarvisMission: Working: Working, Working, Working, Working, Working, Working, Waiting, Waiting
+12-27 23:34:53.374  8335  8520 I JarvisMission: Working: Working, Working, Working, Working, Working, Done, Waiting, Waiting
+12-27 23:34:54.539  8335  8411 I JarvisMission: Working: Working, Working, Done, Working, Working, Done, Waiting, Waiting
+12-27 23:34:54.570  8335  8362 I JarvisMission: Working: Working, Working, Done, Working, Done, Done, Waiting, Waiting
+12-27 23:34:57.010  8335  8754 I JarvisMission: Working: Working, Working, Done, Done, Done, Done, Waiting, Waiting
+12-27 23:34:59.612  8335  8520 I JarvisMission: Working: Working, Working, Done, Waiting
