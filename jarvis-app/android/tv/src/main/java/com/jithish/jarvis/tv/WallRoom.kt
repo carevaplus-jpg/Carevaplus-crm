@@ -57,6 +57,7 @@ class WallRoom private constructor(private val app: Context) {
     /** What the TV says about standing over other apps: "yes", "no", or "never" where it has no page for that. */
     fun may(): String = when { Settings.canDrawOverlays(app) || OverDoor.now != null -> "yes"; Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${app.packageName}")).resolveActivity(app.packageManager) == null -> "never"; else -> "no" }
     val wantsOver get() = person.on && person.over && keys.paired && trouble.isEmpty() && may() == "yes"
+    val why get() = "on ${person.on}, over ${person.over}, paired ${keys.paired}, allowed ${may()}, trouble '$trouble'"
     val here get() = person.on && trouble.isEmpty()
     /** Puts it where it belongs right now: over other apps, or on JARVIS's own screen, or nowhere. */
     private fun stand() { if (open == null && serves && !sleeps && wantsOver) over.show(person.spot) else over.hide(); face = face.copy(person = if (here) person.spot else null); open?.changed() }

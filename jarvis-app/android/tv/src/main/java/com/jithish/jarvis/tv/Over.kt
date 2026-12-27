@@ -67,7 +67,7 @@ class OverWindow(private val app: Context, private val room: WallRoom) {
     /** While it's being moved, the arrows go to it and not to the app below. */
     fun keys(on: Boolean) { val v = view ?: return; val p = lp ?: return; p.flags = if (on) FLAGS and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv() else FLAGS; runCatching { wm?.updateViewLayout(v, p) }; if (on) { v.requestFocus(); walker.up() } }
     fun hide() { val v = view ?: return; if (walker.on) walker.down(); slide?.cancel(); runCatching { wm?.removeView(v) }; view = null; lp = null; Log.i(WallLink.TAG, "gone from over other apps") }
-    private companion object { const val FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED }
+    private companion object { /* Not FLAG_NOT_TOUCHABLE: Android draws such a window over other apps at no more than 80%, so one could see through him. A TV has no touch. */ const val FLAGS = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED }
 }
 
 /** Keeps the character, and the line to the phone, while other apps are in front. */
@@ -88,7 +88,8 @@ class OverService : Service() {
 }
 
 /** There again after the TV was unplugged. */
-class BootReceiver : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { if (i.action == Intent.ACTION_BOOT_COMPLETED && WallRoom.of(c).wantsOver) OverService.start(c) } }
+class BootReceiver : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { if (i.action != Intent.ACTION_BOOT_COMPLETED) return
+    val r = WallRoom.of(c); Log.i(WallLink.TAG, "the TV was started: ${r.why}"); if (r.wantsOver) OverService.start(c) } }
 
 /** The other way in, for a TV that has no page for "Display over other apps". It looks at nothing. */
 class OverDoor : AccessibilityService() {

@@ -63,24 +63,24 @@ else
   adb install -r "$APKS/jarvis-tv-test.apk" || { echo "TV install failed" > "$OUT/problems.txt"; exit 1; }
   adb logcat -G 8M >/dev/null 2>&1; adb logcat -c; key() { adb shell input keyevent "$@"; }; drv() { for i in $(seq 1 $2); do grep -qE "$1" "$OUT/driver.txt" && { echo "driver: $1"; return 0; }; sleep 1; done; miss "stand-in phone: $1"; return 1; }
   adb shell am start -n $TV/.WallActivity >/dev/null; sleep 8; look; C=$(grep -oE '"[A-Z2-9]{4} [A-Z2-9]{4}"' /tmp/ui.xml | head -1 | tr -d '" '); P=$(adb logcat -d -s JarvisWall | grep -oE "waiting on [0-9]+" | tail -1 | grep -oE "[0-9]+"); adb forward tcp:47399 tcp:$P
-  (cd "$HERE/../../core" && gradle -q wallDriver --args="127.0.0.1:47399 $C 60000 four" > "$OUT/driver.txt" 2>&1) & DRIVE=$!
+  (cd "$HERE/../../core" && gradle -q wallDriver --args="127.0.0.1:47399 $C 60000 four $OUT/.go" > "$OUT/driver.txt" 2>&1) & DRIVE=$!
   # 1. On JARVIS's own screen, and the question whether it may stay over other apps.
   wait_log "joined to the phone$" 60; wait_log "drawing with" 20; sleep 3; shot 01-own-screen; expect "Shall I stay on the screen"; shot 02-question; key 22; sleep 1; shot 03-not-now-lit; key 21; key 66; wait_log "door opened" 6; sleep 3; shot 04-tv-page; adb shell dumpsys activity activities | grep -m1 ResumedActivity >> "$OUT/notes.txt"
   # What the owner does there with the remote.
   adb shell appops set $TV SYSTEM_ALERT_WINDOW allow; key 4; sleep 4; adb shell dumpsys activity activities | grep -m1 ResumedActivity | grep -q "$TV" || adb shell am start -n $TV/.WallActivity >/dev/null; sleep 3
   # 2. The remote's arrows move it.
-  key 21; key 21; key 21; key 21; key 19; key 19; sleep 1; shot 05-arrows; expect "The arrows move me"; key 23; wait_log "put down at" 5; drv "from the TV: person at 0.7" 6; sleep 1; shot 06-moved
+  key 21; key 21; key 21; key 21; key 19; key 19; sleep 1; shot 05-arrows; for i in 1 2 3 4; do key 21; look; grep -q "The arrows move me" /tmp/ui.xml && break; done; grep -q "The arrows move me" /tmp/ui.xml || miss "The arrows move me"; key 21; key 23; wait_log "put down at" 5; drv "from the TV: person at 0.[4-7]" 6; sleep 1; shot 06-moved
   # 3. Over other apps.
   clear; adb shell screenrecord --bit-rate 6000000 --time-limit 120 /sdcard/film.mp4 & FILM=$!
   key 3; wait_log "standing over other apps" 12; sleep 4; shot 07-home; adb shell am start -a android.settings.SETTINGS >/dev/null; sleep 4; shot 08-settings-hides-it; key 3; sleep 2; adb shell dumpsys activity services $TV | grep -q OverService || miss "its service"
-  F1=$(frame); drv "showing jobs" 70; sleep 3; F2=$(frame); note "moved from the phone: $F1 -> $F2"; [ "$F1" != "$F2" ] || miss "the phone moves it"; for i in 1 2 3 4 5 6; do shot 09-talks-$i; sleep 0.6; done; wait_log "speaking" 14
+  sleep 5; shot 08b-over-home; F1=$(frame); touch "$OUT/.go"; drv "showing jobs" 70; sleep 3; F2=$(frame); note "moved from the phone: $F1 -> $F2"; [ "$F1" != "$F2" ] || miss "the phone moves it"; for i in 1 2 3 4 5 6; do shot 09-talks-$i; sleep 0.6; done; wait_log "speaking" 14
   # 4. "Move me with the remote", over another app.
-  drv "showing a call" 80; sleep 2; key 22; key 22; key 22; key 22; key 22; sleep 1; shot 10-remote; key 23; wait_log "put down at" 9; note "by the remote: $(frame)"; adb shell dumpsys activity activities | grep -m1 ResumedActivity | tee -a "$OUT/notes.txt"
+  clear; F1=$(frame); drv "showing a call" 80; wait_log "picked up" 20; sleep 1; key 22; key 22; key 22; key 22; key 22; sleep 1; shot 10-remote; key 23; wait_log "put down at" 9; sleep 1; F2=$(frame); note "by the remote: $F1 -> $F2"; [ "$F1" != "$F2" ] || miss "the remote moves it over another app"; adb shell dumpsys activity activities | grep -m1 ResumedActivity | tee -a "$OUT/notes.txt"
   sleep 6; for i in 1 2 3; do shot 11-own-voice-$i; sleep 0.7; done
   wait $FILM; adb pull /sdcard/film.mp4 "$OUT/film.mp4" >/dev/null 2>&1; adb shell am start -n $TV/.WallActivity >/dev/null; sleep 5; shot 12-back-on-own-screen; wait $DRIVE; grep -q "driver: done" "$OUT/driver.txt" || miss "the stand-in phone's whole round"
   adb logcat -d -s JarvisPerson | grep "a second" | tail -4 | tee -a "$OUT/notes.txt"; adb shell dumpsys meminfo $TV | head -40 > "$OUT/memory.txt"
   # 5. There again after a restart of the TV.
-  adb reboot; sleep 5; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; for i in $(seq 1 30); do [ -n "$(frame)" ] && break; sleep 2; done; F=$(frame); note "after a restart: $F"; [ -n "$F" ] || miss "there again after a restart"; shot 13-after-restart
+  clear; adb shell appops get $TV SYSTEM_ALERT_WINDOW | tee -a "$OUT/notes.txt"; adb reboot; sleep 5; adb wait-for-device; for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; for i in $(seq 1 30); do [ -n "$(frame)" ] && break; sleep 2; done; F=$(frame); note "after a restart: $F"; adb shell appops get $TV SYSTEM_ALERT_WINDOW | tee -a "$OUT/notes.txt"; adb shell dumpsys activity services $TV | head -12 >> "$OUT/notes.txt"; sleep 6; [ -n "$F" ] || miss "there again after a restart"; shot 13-after-restart
 fi
 [ "$MODE" = phone ] && P=$PKG || P=$TV; adb shell dumpsys activity exit-info $P > "$OUT/exits.txt"; adb logcat -d -s ActivityManager | grep -E "ANR|Killing.*jithish|died" | tail -20 >> "$OUT/exits.txt"; F=$(adb shell "ls -t /data/anr 2>/dev/null" | head -1 | tr -d "\r"); [ -n "$F" ] && adb pull "/data/anr/$F" "$OUT/anr.txt" >/dev/null 2>&1
 clear; adb logcat -d -b crash > "$OUT/crashes.txt"; grep -q "Process: com.jithish" "$OUT/crashes.txt" && miss "no crash (see crashes.txt)"
