@@ -1,0 +1,23 @@
+    topResumedActivity=ActivityRecord{efae8fc u0 com.android.tv.settings/.device.apps.specialaccess.SystemAlertActivity t6}
+moved from the phone: 1216 398 1664 959  -> 9 345 527 993 
+by the remote: 9 345 527 993  -> 201 345 719 993 
+      topResumedActivity=ActivityRecord{40d1ebf u0 com.google.android.tvlauncher/.MainActivity t5}
+12-27 20:23:11.309  2786  4217 I JarvisPerson: 12 a second, 16 ms each, 207x259, Calm
+12-27 20:23:16.336  2786  4217 I JarvisPerson: 11 a second, 16 ms each, 207x259, Calm
+12-27 20:23:21.393  2786  4217 I JarvisPerson: 12 a second, 15 ms each, 207x259, Calm
+12-27 20:23:26.486  2786  4217 I JarvisPerson: 12 a second, 14 ms each, 207x259, Calm
+SYSTEM_ALERT_WINDOW: allow; time=+46s335ms ago; duration=+264ms
+after a restart: 201 345 719 993 
+SYSTEM_ALERT_WINDOW: allow; time=+1s986ms ago (running)
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{2d7ee2b u0 com.jithish.jarvis.tv/.OverService}
+    intent={cmp=com.jithish.jarvis.tv/.OverService}
+    packageName=com.jithish.jarvis.tv
+    processName=com.jithish.jarvis.tv
+    baseDir=/data/app/~~qZOFffgixGGxt-VQlO82zg==/com.jithish.jarvis.tv-EyDW6MVigeeoi6wZTvZGqQ==/base.apk
+    dataDir=/data/user/0/com.jithish.jarvis.tv
+    app=ProcessRecord{954f3ce 2320:com.jithish.jarvis.tv/u0a122}
+    mAllowWhileInUsePermissionInFgsReason=DENIED
+    allowUiJobScheduling=true
+    recentCallingPackage=com.jithish.jarvis.tv
