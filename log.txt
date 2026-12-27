@@ -1,0 +1,34 @@
+--------- beginning of main
+12-28 04:17:58.530  4842  4842 I JarvisWall: a code is showing
+12-28 04:17:58.545  4842  4842 I JarvisWall: waiting on 47370, not paired
+12-28 04:17:59.602  4842  4871 I JarvisWall: announced
+12-28 04:18:02.684  4842  4842 I JarvisWall: voice ready
+12-28 04:18:07.025  4842  5015 I JarvisWall: turned away: code
+12-28 04:18:07.030  4472  4472 I JarvisWall: paired: That isn't the code on the TV.
+12-28 04:18:10.515  4842  5061 I JarvisWall: joined to the phone, newly paired
+12-28 04:18:10.516  4842  5061 I JarvisWall: line ended: EOFException
+12-28 04:18:10.929  4472  4472 I JarvisWall: paired: Done. I'm on sdk_gphone64_x86_64 now.
+12-28 04:18:10.949  4842  5067 I JarvisWall: joined to the phone
+12-28 04:18:10.949  4472  4520 I JarvisWall: on the TV
+12-28 04:18:11.240  4472  4472 I JarvisWall: the TV's character: on at 0.87, 0.7, over apps false/yes
+12-28 04:18:24.212  4842  4842 I JarvisWall: said into the remote: 85 letters
+12-28 04:18:24.216  4472  4472 I JarvisWall: asked from the TV, as a guest
+12-28 04:18:51.496  4842  4842 I JarvisWall: said into the remote: 25 letters
+12-28 04:18:51.811  4472  4472 I JarvisWall: asked from the TV, as a guest
+12-28 04:19:04.389  4842  4842 I JarvisWall: said into the remote: 21 letters
+12-28 04:19:04.714  4472  4472 I JarvisWall: asked from the TV, as a guest
+12-28 04:19:15.196  4842  4842 I JarvisWall: said into the remote: 10 letters
+12-28 04:19:15.215  4472  4472 I JarvisWall: asked from the TV, as a guest
+12-28 04:19:22.762  4842  4842 I JarvisWall: said into the remote: 44 letters
+12-28 04:19:23.198  4472  4472 I JarvisWall: asked from the TV, as a guest
+12-28 04:19:37.082  4842  5067 I JarvisWall: line ended: SocketException
+12-28 04:19:37.104  4472  4589 I JarvisWall: TV line: EOFException
+12-28 04:19:39.742  4842  4842 I JarvisWall: waiting on 47370, paired
+12-28 04:19:40.698  4842  4871 I JarvisWall: announced
+12-28 04:19:49.114  4842  6317 I JarvisWall: joined to the phone
+12-28 04:19:49.133  4472  5372 I JarvisWall: on the TV
+12-28 04:19:49.208  4472  4472 I JarvisWall: the TV's character: on at 0.87, 0.7, over apps false/yes
+12-28 04:19:52.856  4842  4842 I JarvisWall: said into the remote: 24 letters
+12-28 04:19:52.858  4472  4472 I JarvisWall: asked from the TV, as a guest
+12-28 04:19:52.863  4472  4589 I JarvisWall: TV line: SocketException
+12-28 04:19:52.864  4842  6317 I JarvisWall: line ended: EOFException
