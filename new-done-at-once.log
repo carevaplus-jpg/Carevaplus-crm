@@ -1,0 +1,18 @@
+--------- beginning of main
+         1798412122.652  7255  7255 I JarvisLive: shown 10187 ms after the words
+         1798412122.652  7255  7255 I JarvisLive: start: is it already done
+         1798412122.659  7255  7255 I JarvisStage: light on
+         1798412122.791  7255  7255 I JarvisLive: look: 128 ms, 27 things
+         1798412122.795  7255  7255 I JarvisLive: panel: Aa at 786 207
+         1798412123.392  7255  7255 I JarvisLive: end: Finished: It was done already, sir.
+         1798412123.392  7255  7255 I JarvisLive: looked 1 times in 128 ms, acted for 0 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+         1798412123.600  7255  7255 I JarvisGlow: show
+         1798412123.630  7255  7255 I JarvisGlow: draw shown=0.12 target=1.0 size=1080x2337 hw=true
+         1798412123.798  7255  7255 I JarvisLive: panel: Close at 948 207
+         1798412124.640  7255  7255 I JarvisGlow: draw shown=0.721499 target=1.0 size=1080x2337 hw=true
+         1798412125.678  7255  7255 I JarvisGlow: draw shown=0.9399354 target=1.0 size=1080x2337 hw=true
+         1798412126.226  7255  7255 I JarvisStage: light off
+         1798412126.715  7255  7255 I JarvisGlow: draw shown=0.9809908 target=1.0 size=1080x2337 hw=true
+         1798412126.931  7255  7255 I JarvisGlow: hide
+         1798412127.767  7255  7255 I JarvisGlow: draw shown=0.16455716 target=0.0 size=1080x2337 hw=true
+         1798412128.781  7255  7255 I JarvisGlow: draw shown=0.018729327 target=0.0 size=1080x2337 hw=true

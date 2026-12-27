@@ -1,0 +1,22 @@
+--------- beginning of main
+         1798411784.250  4184  4184 I JarvisGlow: draw shown=0.13447031 target=0.0 size=1080x2337 hw=true
+         1798411786.009  4184  4184 I JarvisGlow: show
+         1798411786.013  4184  4298 I JarvisLive: shown 925 ms after the words
+         1798411786.059  4184  4184 I JarvisGlow: draw shown=0.22413382 target=1.0 size=1080x2337 hw=true
+         1798411786.171  4184  4184 I JarvisStage: light on
+         1798411786.236  4184  4184 I JarvisGlow: hide
+         1798411786.461  4184  4298 I JarvisLive: shown 1373 ms after the words
+         1798411787.245  4184  4184 I JarvisGlow: draw shown=0.17356923 target=0.0 size=1080x2337 hw=true
+         1798411787.365  4184  4184 I JarvisStage: light on
+         1798411787.514  4184  4184 I JarvisLive: panel: Stop at 957 207
+         1798411788.920  4184  4184 I JarvisGlow: draw shown=0.13441202 target=0.0 size=1080x2337 hw=true
+         1798411789.166  4184  4184 I JarvisStage: arrow at 540,1016 in 120 ms
+         1798411790.978  4184  4184 I JarvisGlow: draw shown=0.10408867 target=0.0 size=1080x2337 hw=true
+         1798411792.389  4184  4184 I JarvisGlow: draw shown=0.091598034 target=0.0 size=1080x2337 hw=true
+         1798411793.215  4184  4184 I JarvisGlow: show
+         1798411793.280  4184  4184 I JarvisStage: light off
+         1798411793.575  4184  4184 I JarvisGlow: draw shown=0.2805309 target=1.0 size=1080x2337 hw=true
+         1798411794.379  4184  4184 I JarvisGlow: hide
+         1798411794.659  4184  4184 I JarvisGlow: draw shown=0.3017852 target=0.0 size=1080x2337 hw=true
+         1798411795.781  4184  4184 I JarvisGlow: draw shown=0.10853238 target=0.0 size=1080x2337 hw=true
+         1798411796.844  4184  4184 I JarvisGlow: draw shown=0.023407305 target=0.0 size=1080x2337 hw=true

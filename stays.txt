@@ -1,0 +1,16 @@
+old-one-press: light stayed 10162 ms, job took 7274 ms, after the end 3044 ms, hands seen 0, listening glow 10555 ms. Finished: Done, sir.
+old-open-app: light stayed 7109 ms, job took never, after the end -, hands seen 0, listening glow 8370 ms. 
+old-display: light stayed 14996 ms, job took 12641 ms, after the end 2627 ms, hands seen 0, listening glow 15288 ms. Finished: Done, sir.
+    topResumedActivity=ActivityRecord{8cc2f4f u0 com.android.settings/.SubSettings t11}
+old-brain-lost: light stayed 8946 ms, job took 1627 ms, after the end 7332 ms, hands seen 0, listening glow 5395 ms. Failed: I couldn't finish that: the brain's answers did
+old-done-at-once: light stayed 3400 ms, job took 753 ms, after the end 2655 ms, hands seen 0, listening glow 3577 ms. Finished: It was done already, sir.
+old-whole-job: light stayed 17665 ms, job took 13675 ms, after the end 4212 ms, hands seen 0, listening glow 5291 ms. Finished: Done, sir. The Display settings are open, sir
+old-restart: steps after it 4, light again 1
+new-one-press: light stayed 6837 ms, job took 3889 ms, after the end 3006 ms, hands seen 0, listening glow 7481 ms. Finished: Done, sir.
+new-open-app: light stayed 6144 ms, job took never, after the end -, hands seen 0, listening glow 7123 ms. 
+new-display: light stayed 8044 ms, job took never, after the end -, hands seen 0, listening glow 9303 ms. 
+    topResumedActivity=ActivityRecord{fe8ddc7 u0 com.android.settings/.Settings$DisplaySettingsActivity t18}
+new-brain-lost: light stayed 9531 ms, job took 2085 ms, after the end 7453 ms, hands seen 0, listening glow 5586 ms. Failed: I couldn't finish that: the brain's answers did
+new-done-at-once: light stayed 3567 ms, job took 740 ms, after the end 2834 ms, hands seen 0, listening glow 3331 ms. Finished: It was done already, sir.
+new-whole-job: light stayed 12262 ms, job took 7881 ms, after the end 4403 ms, hands seen 0, listening glow 5203 ms. Finished: Done, sir. The Display settings are open, sir
+new-restart: steps after it 4, light again 1

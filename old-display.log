@@ -1,0 +1,39 @@
+--------- beginning of main
+         1798411811.237  4184  4184 I JarvisGlow: draw shown=0.07648012 target=0.0 size=1080x2337 hw=true
+         1798411812.886  4184  4184 I JarvisLive: straight: open the Display settings
+         1798411812.887  4184  4184 I JarvisGlow: show
+         1798411812.915  4184  4184 I JarvisGlow: draw shown=0.15551768 target=1.0 size=1080x2337 hw=true
+         1798411812.974  4184  4184 I JarvisLive: shown 820 ms after the words
+         1798411812.974  4184  4184 I JarvisLive: start: open the Display settings
+         1798411813.068  4184  4184 I JarvisGlow: hide
+         1798411813.246  4184  4184 I JarvisStage: light on
+         1798411813.404  4184  4184 I JarvisLive: step 1: open Settings
+         1798411813.404  4184  4184 I JarvisLive: first step 1251 ms after the words
+         1798411814.763  4184  4184 I JarvisGlow: draw shown=0.22603288 target=0.0 size=1080x2337 hw=true
+         1798411815.919  4184  4184 I JarvisGlow: draw shown=0.19890894 target=0.0 size=1080x2337 hw=true
+         1798411816.126  4184  4184 I JarvisLive: panel: Aa at 786 207
+         1798411817.181  4184  4184 I JarvisGlow: draw shown=0.15403509 target=0.0 size=1080x2337 hw=true
+         1798411818.653  4184  4184 I JarvisGlow: draw shown=0.13555089 target=0.0 size=1080x2337 hw=true
+         1798411820.240  4184  4184 I JarvisGlow: draw shown=0.09237413 target=0.0 size=1080x2337 hw=true
+         1798411821.046  4184  4184 I JarvisLive: look: 1792 ms, 27 things
+         1798411821.064  4184  4184 I JarvisLive: step 1: scroll down
+         1798411821.547  4184  4184 I JarvisGlow: draw shown=0.048748773 target=0.0 size=1080x2337 hw=true
+         1798411822.583  4184  4184 I JarvisGlow: draw shown=0.029234413 target=0.0 size=1080x2337 hw=true
+         1798411822.592  4184  4184 I JarvisLive: look: 345 ms, 31 things
+         1798411822.603  4184  4184 I JarvisLive: step 2: tap "Display"
+         1798411822.949  4184  4184 I JarvisStage: arrow at 275,2062 in 162 ms
+         1798411823.718  4184  4184 I JarvisGlow: draw shown=0.015427932 target=0.0 size=1080x2337 hw=true
+         1798411824.153  4184  4184 I JarvisLive: touch: mine, flags 0, tool 0, 883 ms ago
+         1798411824.981  4184  4184 I JarvisGlow: draw shown=0.011947391 target=0.0 size=1080x2337 hw=true
+         1798411825.613  4184  4184 I JarvisLive: look: 523 ms, 28 things
+         1798411825.615  4184  4184 I JarvisLive: end: Finished: Done, sir.
+         1798411825.615  4184  4184 I JarvisLive: looked 3 times in 2660 ms, acted for 9517 ms, 0 steps ahead, 2 by the words, between steps 1811 358
+         1798411825.765  4184  4184 I JarvisGlow: show
+         1798411825.792  4184  4184 I JarvisLive: panel: Close at 948 207
+         1798411826.024  4184  4184 I JarvisGlow: draw shown=0.2256 target=1.0 size=1080x2337 hw=true
+         1798411827.032  4184  4184 I JarvisGlow: draw shown=0.7549192 target=1.0 size=1080x2337 hw=true
+         1798411828.118  4184  4184 I JarvisGlow: draw shown=0.95348597 target=1.0 size=1080x2337 hw=true
+         1798411828.175  4184  4184 I JarvisGlow: hide
+         1798411828.242  4184  4184 I JarvisStage: light off
+         1798411829.131  4184  4184 I JarvisGlow: draw shown=0.3017577 target=0.0 size=1080x2337 hw=true
+         1798411830.250  4184  4184 I JarvisGlow: draw shown=0.044350494 target=0.0 size=1080x2337 hw=true

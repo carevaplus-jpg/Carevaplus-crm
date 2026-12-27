@@ -1,0 +1,33 @@
+--------- beginning of main
+         1798411760.988  4184  4184 I JarvisGlow: hide
+         1798411761.250  4184  4184 I JarvisGlow: draw shown=0.1056 target=0.0 size=1080x2337 hw=true
+         1798411762.514  4184  4184 I JarvisLive: straight: Press Connected devices
+         1798411762.516  4184  4184 I JarvisGlow: show
+         1798411762.524  4184  4184 I JarvisGlow: draw shown=0.20177664 target=1.0 size=1080x2337 hw=true
+         1798411762.537  4184  4184 I JarvisLive: shown 574 ms after the words
+         1798411762.537  4184  4184 I JarvisLive: start: Press Connected devices
+         1798411762.693  4184  4184 I JarvisStage: light on
+         1798411765.808  4184  4184 I JarvisGlow: draw shown=0.38185582 target=1.0 size=1080x2337 hw=true
+         1798411765.810  4184  4184 I JarvisGlow: hide
+         1798411765.836  4184  4184 I JarvisLive: look: 3042 ms, 27 things
+         1798411765.850  4184  4184 I JarvisLive: step 1: tap "Connected devices"
+         1798411766.004  4184  4184 I JarvisLive: first step 4040 ms after the words
+         1798411766.178  4184  4184 I JarvisLive: panel: Aa at 786 207
+         1798411766.778  4184  4184 I JarvisStage: arrow at 412,1097 in 120 ms
+         1798411767.213  4184  4184 I JarvisGlow: draw shown=0.20151749 target=0.0 size=1080x2337 hw=true
+         1798411767.763  4184  4184 I JarvisLive: touch: mine, flags 0, tool 0, 494 ms ago
+         1798411768.414  4184  4184 I JarvisGlow: draw shown=0.13732854 target=0.0 size=1080x2337 hw=true
+         1798411769.810  4184  4184 I JarvisLive: look: 2046 ms, 13 things
+         1798411769.811  4184  4184 I JarvisLive: end: Finished: Done, sir.
+         1798411769.811  4184  4184 I JarvisLive: looked 2 times in 5088 ms, acted for 1759 ms, 0 steps ahead, 1 by the words, between steps 
+         1798411770.202  4184  4184 I JarvisGlow: draw shown=0.10634722 target=0.0 size=1080x2337 hw=true
+         1798411770.268  4184  4184 I JarvisGlow: show
+         1798411770.965  4184  4184 I JarvisLive: panel: Close at 948 207
+         1798411771.263  4184  4184 I JarvisGlow: draw shown=0.39100066 target=1.0 size=1080x2337 hw=true
+         1798411772.729  4184  4184 I JarvisGlow: draw shown=0.80726486 target=1.0 size=1080x2337 hw=true
+         1798411772.855  4184  4184 I JarvisStage: light off
+         1798411773.071  4184  4184 I JarvisGlow: hide
+         1798411773.751  4184  4184 I JarvisGlow: draw shown=0.5658896 target=0.0 size=1080x2337 hw=true
+         1798411774.812  4184  4184 I JarvisGlow: draw shown=0.20351346 target=0.0 size=1080x2337 hw=true
+         1798411775.875  4184  4184 I JarvisGlow: draw shown=0.04389198 target=0.0 size=1080x2337 hw=true
+         1798411776.903  4184  4184 I JarvisGlow: draw shown=0.010757085 target=0.0 size=1080x2337 hw=true
