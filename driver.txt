@@ -1,0 +1,9 @@
+driver: paired with AOSP TV on x86
+driver: met again
+driver: showing quiet
+driver: from the TV: deck 
+driver: from the TV: person at 0.87 0.70 size 0.52 over false may yes turn 0
+driver: showing jobs
+driver: showing a call
+driver: from the TV: ask how many duties today
+driver: done

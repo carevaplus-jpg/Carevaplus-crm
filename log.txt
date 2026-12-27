@@ -1,0 +1,9 @@
+--------- beginning of main
+12-27 23:54:21.323  2713  2713 I JarvisWall: a code is showing
+12-27 23:54:21.332  2713  2713 I JarvisWall: waiting on 47370, not paired
+12-27 23:54:22.284  2713  2772 I JarvisWall: announced
+12-27 23:54:24.244  2713  2713 I JarvisWall: voice ready
+12-27 23:54:35.408  2713  2713 I JarvisWall: a code is showing
+12-27 23:54:43.652  2713  3740 I JarvisWall: joined to the phone, newly paired
+12-27 23:54:45.193  2713  3832 I JarvisWall: joined to the phone
+12-27 23:55:17.045  2713  2713 I JarvisWall: said into the remote: 21 letters

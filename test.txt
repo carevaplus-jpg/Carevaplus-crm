@@ -1,0 +1,3 @@
+Broadcasting: Intent { act=com.jithish.jarvis.tv.TEST flg=0x400000 cmp=com.jithish.jarvis.tv/.WallTestReceiver (has extras) }
+Broadcast completed: result=0
+Back ended the listening first
