@@ -24,7 +24,8 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - name: Which Gradle
-        run: echo "GRADLE_V=$(cat jarvis-app/android/gradle-version.txt 2>/dev/null || echo 8.14.3)" >> $GITHUB_ENV
+        run: |
+          echo "GRADLE_V=$(cat jarvis-app/android/gradle-version.txt 2>/dev/null || echo 8.14.3)" >> $GITHUB_ENV
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '${{ env.GRADLE_V }}', cache-read-only: false }
       - run: bash jarvis-app/android/scripts/fetch-sherpa.sh
@@ -37,4 +38,5 @@ jobs:
           gradle $T --no-daemon -Pjarvis.allAbis=true 2>&1 | tee /tmp/build.log
       - name: Show build errors
         if: failure()
-        run: grep -nE "^e: |error:|What went wrong|Exception|^> |Could not" /tmp/build.log | head -60 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
+        run: |
+          grep -nE "^e: |error:|What went wrong|Exception|^> |Could not" /tmp/build.log | head -60 | while IFS= read -r l; do echo "::error::${l:0:900}"; done
