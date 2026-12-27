@@ -1446,7 +1446,7 @@ class Engine(private val context: Context) {
         fun bar(text: String) { eyesNow()?.showLiveBar(text, false, onStop = { stopLive() }, onYes = {}, onNo = {}, onTalk = if (liveSessionOn) ({ startListening(quiet = true) }) else null, onWords = { submitTyped(it) }, onWriting = { on -> if (on) live?.pause() else live?.resume() }) }
         // The app the owner named, unless it's the one in front already.
         val opener = (com.jithish.jarvis.core.HeadStart.app(lastSaid, actions::named) ?: com.jithish.jarvis.core.HeadStart.app(job, actions::named))
-            ?.takeIf { name -> val front = eyesNow()?.frontApp(); front == null || front != (if (name.equals("settings", true)) "com.android.settings" else actions.appPackage(name)) }
+            ?.takeIf { name -> val front = eyesNow()?.frontApp(); front == null || com.jithish.jarvis.core.SettingsPages.of(name) != null || front != (if (name.equals("settings", true)) "com.android.settings" else actions.appPackage(name)) }
         /** How long it was between one step's end and the next one's start. */
         val gaps = mutableListOf<Long>(); var doneAt = 0L
         /** Looking (ms, times) and acting (ms), so a slow job can be told from a slow brain. */
@@ -1508,7 +1508,7 @@ class Engine(private val context: Context) {
             },
             onHand = { on -> android.util.Log.i("JarvisLive", if (on) "yours" else "mine again"); if (on) bar("Yours. I'll go on when you let go."); if (settings.value.workLight) eyesNow()?.stage?.yours(on) },
             onNext = { t -> eyesNow()?.let { e -> e.panel.next(t); if (t.isEmpty() && settings.value.workLight) e.stage.say("Thinking", busy = true) } },
-            plain = plain?.let { p -> com.jithish.jarvis.core.PlainJob(p) { name, pkg -> if (name.equals("settings", true)) pkg == "com.android.settings" else actions.appPackage(name)?.let { it == pkg } } },
+            plain = plain?.let { p -> com.jithish.jarvis.core.PlainJob(p) { name, pkg -> if (name.equals("settings", true)) pkg == "com.android.settings" else if (com.jithish.jarvis.core.SettingsPages.of(name) != null) null /* Which of its pages is in front can't be told from the app. */ else actions.appPackage(name)?.let { it == pkg } } },
             addressAs = who,
             maxSteps = s.liveMaxSteps.coerceIn(5, 90),
             pictures = astra != null,

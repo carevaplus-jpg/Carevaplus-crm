@@ -112,7 +112,7 @@ object PlainWords {
             // "open Instagram reels": the app, and a place in it. An app's own settings are somewhere different in each.
             if (!Regex("""\bsettings?\b""", RegexOption.IGNORE_CASE).containsMatchIn(what)) HeadStart.starts(what, isApp)?.let { (a, next) -> if (next != null && next != "," && !a.equals("settings", true)) return button(name(what).drop(a.length).trim().removePrefix("app ").trim())?.let { within(a) + Wish.Press(it) } }
             if (isApp("Settings")) {
-                inPage.matchEntire(what)?.let { m -> val a = button(m.groupValues[1]); val b = button(m.groupValues[2]); return if (a == null || b == null) null else if (b.equals("phone", true)) within("Settings") + Wish.Press(a) else within("Settings") + Wish.Press(b) + Wish.Press(a) }
+                inPage.matchEntire(what)?.let { m -> val a = button(m.groupValues[1]); val b = button(m.groupValues[2]); return if (a == null || b == null) null else if (isApp("$b settings")) within("$b settings") + Wish.Press(a) else if (b.equals("phone", true)) within("Settings") + Wish.Press(a) else within("Settings") + Wish.Press(b) + Wish.Press(a) }
                 page.matchEntire(what)?.let { m -> if (app(m.groupValues[1], isApp) != null) return null; return button(m.groupValues[1])?.let { if (opened != null && !opened.equals("settings", true)) null else within("Settings") + Wish.Press(it) } }
             }
             return if (before.isEmpty()) null else button(what)?.let { listOf(Wish.Press(it)) }

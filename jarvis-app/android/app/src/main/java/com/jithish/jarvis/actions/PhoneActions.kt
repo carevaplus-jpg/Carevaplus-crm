@@ -137,6 +137,8 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         // "carevaplus.com": a page on the web.
         if (com.jithish.jarvis.core.PlainWords.site(wanted) && launch(Intent(Intent.ACTION_VIEW, Uri.parse(if (wanted.startsWith("http", true)) wanted else "https://$wanted")))) return "Opening $wanted."
         if (special != null && launch(special)) return "Opening ${wanted.replaceFirstChar { it.uppercase() }}."
+        // 4.1.0: a page of the phone's Settings has a door of its own, unless an app is called just that.
+        com.jithish.jarvis.core.SettingsPages.of(wanted)?.let { p -> if (appList().none { normalize(it.first) == n } && launch(Intent(p.action))) return "Opening ${p.name}." }
         val pm = context.packageManager
         val best = appFor(n) ?: return "I couldn't find an app called $wanted on your phone."
         val intent = pm.getLaunchIntentForPackage(best.second) ?: return "${best.first} can't be opened directly."
@@ -166,7 +168,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         return best(n)?.first
     }
     /** The app a name means, for looking whether it's in front. Null for the phone's own camera, dialler and settings, which differ from phone to phone. */
-    fun appPackage(name: String): String? = normalize(name).let { n -> if (n in setOf("camera", "settings", "phone settings", "dialer", "phone", "dial pad", "dialpad")) null else appFor(n)?.second }
+    fun appPackage(name: String): String? = com.jithish.jarvis.core.SettingsPages.of(name)?.let { Intent(it.action).resolveActivity(context.packageManager)?.packageName ?: "com.android.settings" } ?: normalize(name).let { n -> if (n in setOf("camera", "settings", "phone settings", "dialer", "phone", "dial pad", "dialpad")) null else appFor(n)?.second }
 
     /** 4.1.0: the names on this phone, favourites first, kept for ten minutes. Read off the main thread. */
     @Volatile private var names: Pair<Long, List<String>> = 0L to emptyList()
@@ -185,7 +187,7 @@ class PhoneActions(private val context: Context, private val engine: Engine) : T
         return runCatching { context.contentResolver.query(ContactsContract.Contacts.CONTENT_URI, arrayOf(ContactsContract.Contacts.DISPLAY_NAME_PRIMARY), null, null, null)?.use { c -> var hit = false; while (!hit && c.moveToNext()) hit = c.getString(0)?.let { normalize(it) == wanted || com.jithish.jarvis.core.Translit.match(name, it) >= 90 } == true; hit } }.getOrNull() == true
     }
     /** Whether this very name is an app here, from the list that's already in hand. */
-    fun named(name: String): Boolean = normalize(name).let { n -> n == "settings" || n == "camera" || n.length > 1 && appList().any { normalize(it.first) == n } }
+    fun named(name: String): Boolean = normalize(name).let { n -> n == "settings" || n == "camera" || com.jithish.jarvis.core.SettingsPages.of(name) != null || n.length > 1 && appList().any { normalize(it.first) == n } }
     fun isApp(name: String): Boolean { val n = normalize(name); val pm = context.packageManager; return pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0).any { normalize(it.loadLabel(pm).toString()) == n } }
     /** Opens an app at its first page, the way it opens fresh from the home screen. */
     suspend fun openPackage(pkg: String): Boolean = context.packageManager.getLaunchIntentForPackage(pkg)?.let { launch(it.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)) } == true
