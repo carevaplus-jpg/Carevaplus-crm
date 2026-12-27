@@ -1,0 +1,29 @@
+brains: callers will say ['I am in Salem']
+brains: wrote down 1.3 s of sound (a wav at 16000): I am in Salem
+brains: callers will say ['I need a nurse for my mother', 'She is seventy two', 'In Salem', 'From tomorrow, for the nights', 'My name is Sample']
+brains: wrote down 2.0 s of sound (a wav at 16000): I need a nurse for my mother
+brains: openai/gpt-oss-120b busy=1 {"want": "care", "service": "Home Nursing Care", "
+brains: wrote down 1.7 s of sound (a wav at 16000): She is seventy two
+brains: openai/gpt-oss-120b busy=1 {}
+brains: wrote down 1.1 s of sound (a wav at 16000): In Salem
+brains: openai/gpt-oss-120b busy=1 {"place": "Salem"}
+brains: wrote down 2.3 s of sound (a wav at 16000): From tomorrow, for the nights
+brains: openai/gpt-oss-120b busy=1 {"from": "tomorrow, nights"}
+brains: wrote down 1.6 s of sound (a wav at 16000): My name is Sample
+brains: openai/gpt-oss-120b busy=1 {"name": "Sample Caller"}
+brains: callers will say ['My father is not breathing', 'My name is Sample']
+brains: wrote down 2.0 s of sound (a wav at 16000): My father is not breathing
+brains: openai/gpt-oss-120b busy=1 {}
+brains: wrote down 1.6 s of sound (a wav at 16000): My name is Sample
+brains: openai/gpt-oss-120b busy=1 {"name": "Sample Caller"}
+brains: callers will say ['Hello, I want to ask something']
+brains: callers will say ['Hello']
+brains: callers will say ['I am looking for a job as a nurse', 'I finished GNM and worked three years', 'Erode', 'My name is Sample']
+brains: wrote down 2.3 s of sound (a wav at 16000): I am looking for a job as a nurse
+brains: openai/gpt-oss-120b busy=1 {"want": "job", "service": "Home Nursing Care"}
+brains: wrote down 1.7 s of sound (a wav at 16000): I finished GNM and worked three years
+brains: openai/gpt-oss-120b busy=1 {}
+brains: wrote down 0.9 s of sound (a wav at 16000): Erode
+brains: openai/gpt-oss-120b busy=1 {}
+brains: wrote down 1.0 s of sound (a wav at 16000): My name is Sample
+brains: openai/gpt-oss-120b busy=1 {"name": "Sample Caller"}

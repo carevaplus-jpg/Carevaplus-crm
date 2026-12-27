@@ -1,0 +1,6 @@
+12-27 23:47:56.767  3828  3828 I JarvisDesk: facts: helper: ASK
+12-27 23:48:16.970  5460  5475 I JarvisCall: line open: hear 0 at 16000, speak 0 at 16000, to 18
+12-27 23:48:17.576  5460  5475 I JarvisCall: line open: hear 0 at 16000, speak 1 at 16000, to 18
+12-27 23:48:18.266  5460  5475 I JarvisCall: line open: hear 1 at 16000, speak 2 at 16000, to 18
+12-27 23:48:18.987  5460  5475 I JarvisCall: line open: hear 1 at 16000, speak 3 at 16000, to 18
+12-27 23:48:19.181  3828  3828 I JarvisDesk: facts: helper: ready, sdk 34, line there, redirect offered, mode 2, uid 2000, ways [0=open, 1=open, 2=open, 3=open], a piece of 320
