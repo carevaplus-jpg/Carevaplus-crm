@@ -3,7 +3,7 @@
 # answer, jobs in other apps, and how smoothly pages move. Usage: speed.sh <old apk> <new apk> <ear apk> <out> [parts]
 set -u
 PKG=com.jithish.jarvis; HERE=$(cd "$(dirname "$0")" && pwd); OUT=$4; PARTS=${5:-talk smooth jobs}; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
-ADB=$(command -v adb); adb() { timeout 60 "$ADB" "$@"; }
+ADB=$(command -v adb); adb() { timeout 60 "$ADB" "$@" </dev/null; }
 send() { adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >/dev/null 2>&1; }
 put() { echo "$1" | tee -a "$OUT/numbers.txt"; }
 front() { adb shell am start -n $PKG/.ui.MainActivity >/dev/null 2>&1; }
@@ -18,6 +18,7 @@ talk() { local name=$1; front; sleep 6; : > "$OUT/$name-talk.txt"
     adb shell settings put global jarvis_ear "'$said'"; adb logcat -c
     adb shell 'log -t LabTap down; cmd input tap 540 1150'
     for k in $(seq 1 40); do adb logcat -d -s JarvisVoice | grep -q "first sound" && break; sleep 0.25; done
+    [ -f "$OUT/$name-first.txt" ] || { adb exec-out screencap -p > "$OUT/$name-talk.png"; adb logcat -d -v time | grep -vE "chatty|audit|GnssHAL|wificond" | tail -1500 > "$OUT/$name-first.txt"; }
     adb shell settings put global jarvis_ear "''"; sleep 1.2; adb logcat -d -v epoch -s LabTap Ear JarvisVoice JarvisTurn >> "$OUT/$name-talk.txt"; echo "== $said" >> "$OUT/$name-talk.txt"
     adb shell am force-stop $PKG; front; sleep 7
   done <<'S'

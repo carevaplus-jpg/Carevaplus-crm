@@ -20,8 +20,8 @@ class Ear : RecognitionService() {
 
     override fun onStartListening(intent: Intent, cb: Callback) {
         val my = ++turn; val words = Settings.Global.getString(contentResolver, "jarvis_ear").orEmpty().split(' ').filter { it.isNotBlank() }
-        val silence = intent.getLongExtra("android.speech.extra.SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS", 1500)
-        Log.i("Ear", "start, silence $silence"); cb.readyForSpeech(Bundle())
+        val silence = (intent.extras?.get(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS) as? Number)?.toLong() ?: 1500L
+        Log.i("Ear", "start, silence $silence, ${words.size} words"); cb.readyForSpeech(Bundle())
         fun at(ms: Long, what: () -> Unit) = main.postDelayed({ if (my == turn) runCatching(what) }, ms)
         if (words.isEmpty()) { at(4_000) { cb.error(SpeechRecognizer.ERROR_SPEECH_TIMEOUT) }; return }
         val lead = 300L; val each = 260L; val end = lead + words.size * each
@@ -35,6 +35,6 @@ class Ear : RecognitionService() {
     }
     private var over: (() -> Unit)? = null; private var shown = 0
     override fun onStopListening(cb: Callback) { Log.i("Ear", "stop"); val o = over ?: return; over = null; turn++; main.postDelayed({ runCatching(o) }, 120) }
-    override fun onCancel(cb: Callback) { turn++; over = null }
+    override fun onCancel(cb: Callback) { Log.i("Ear", "cancelled"); turn++; over = null }
     private fun result(w: List<String>) = Bundle().apply { putStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION, arrayListOf(w.joinToString(" "))) }
 }
