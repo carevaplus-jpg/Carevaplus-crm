@@ -110,6 +110,9 @@ data class WakeDebug(
 
 data class ChatLine(val id: Long, val fromUser: Boolean, val text: String, val note: String? = null)
 
+/** What stands under the question when a job in the owner's apps asks for a yes. */
+private const val LIVE_ASK = "JARVIS is working in your apps."
+
 data class Confirm(val title: String, val detail: String, val yesLabel: String, val answer: CompletableDeferred<Boolean>)
 
 /** One-off things the screen should do: open the camera, scroll the conversation. */
@@ -353,12 +356,14 @@ class Engine(private val context: Context) {
         if (!listener.available) { notice("This phone has no speech recognizer. Install or update the Google app."); return }
         cancelTurn()
         speaker.stop()
-        quietListen = quiet
+        quietListen = quiet; earTries = 0
         _state.update { it.copy(phase = Phase.Listening, heard = "", reply = if (quiet) it.reply else "", status = "Listening", level = 0f, notice = null) }
         // The wake word may still hold the microphone for a moment; it lets go as soon as it sees us listening.
-        if (wakeMicOpen) scope.launch {
+        // 4.0.1: from behind another app, Android first has to be told that a talk is going on.
+        if (wakeMicOpen || !mayHear()) scope.launch {
             var waited = 0
             while (wakeMicOpen && waited < 600) { delay(40); waited += 40 }
+            ear()
             if (_state.value.phase == Phase.Listening) beginRecognizer()
         } else beginRecognizer()
     }
@@ -370,7 +375,8 @@ class Engine(private val context: Context) {
         listener.quickTurns = s.quickTurns
         // 0.8.0: open the line to the brain while the owner is still talking.
         scope.launch(Dispatchers.IO) { runCatching { brain.warm() }; runCatching { speaker.warmLine() }; runCatching { actions.people() }; runCatching { actions.named("jarvis") } }
-        listener.start(s.listenLanguage, s.preferOnDeviceListening, object : Listener.Callback {
+        val hears = object : Listener.Callback {
+            override fun onReady() { android.util.Log.i("JarvisTalk", "hearing") }
             override fun onLevel(level: Float) { _micLevel.value = level }
             override fun onPartial(text: String) {
                 _state.update { it.copy(heard = text) }
@@ -389,13 +395,16 @@ class Engine(private val context: Context) {
             }
             override fun onError(message: String, code: Int) {
                 textSink = null
-                // If Android won't let JARVIS listen from behind another app, open the voice screen and try again.
-                if (glowWake && !liveSessionOn && !activityVisible && !voiceScreenVisible && code in listOf(
-                        android.speech.SpeechRecognizer.ERROR_AUDIO, android.speech.SpeechRecognizer.ERROR_CLIENT,
-                        android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, -1)) {
-                    glowWake = false
-                    showVoiceScreen()
-                    scope.launch { delay(700); startListening() }
+                // 4.0.1: Android didn't let JARVIS hear from behind the app that's open: ask for the microphone properly and
+                // try once more, right here. The owner is never taken to another page for it.
+                if (overTalk.value && !liveSessionOn && !activityVisible && !voiceScreenVisible && code in NO_EAR) {
+                    android.util.Log.i("JarvisTalk", "no microphone (code $code), try ${earTries + 1}")
+                    if (earTries++ == 0) {
+                        scope.launch { delay(if (code == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY) 400 else 60); ear(again = code != android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY)
+                            if (_state.value.phase == Phase.Listening) beginRecognizer() }
+                        return
+                    }
+                    _state.update { it.copy(phase = Phase.Idle, status = if (quietListen) "" else DEAF, level = 0f) }
                     return
                 }
                 // A follow-up that hears nothing just goes quiet; no need to say so.
@@ -403,7 +412,9 @@ class Engine(private val context: Context) {
                 if (liveSessionOn) { if (silent) sessionErrors = 0 else sessionErrors++ }
                 _state.update { it.copy(phase = Phase.Idle, status = if (silent) "" else message, level = 0f) }
             }
-        })
+        }
+        if (testDeaf > 0) { testDeaf--; hears.onError("", android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS); return }
+        listener.start(s.listenLanguage, s.preferOnDeviceListening, hears)
     }
 
     /** What the talk button and the orb do: the morning briefing first if it's due, otherwise listen. */
@@ -464,13 +475,8 @@ class Engine(private val context: Context) {
         // Light the screen and show the voice mode, even over the lock screen, when Android allows it;
         // otherwise JARVIS answers by voice alone.
         val s = settings.value
-        if (!activityVisible && !voiceScreenVisible) {
-            // 0.6.0: when the phone is unlocked, answer over whatever is on screen with the Siri-style glow.
-            if (s.siriGlow && com.jithish.jarvis.services.SiriGlow.allowed(context) && !sensors.locked()) {
-                glowWake = true; glowUntil = android.os.SystemClock.elapsedRealtime() + 2500
-            }
-            else showVoiceScreen()
-        }
+        // 4.0.1: when the phone is unlocked, he answers over whatever is on screen.
+        if (!activityVisible && !voiceScreenVisible && !stayOver()) showVoiceScreen()
         when {
             morningBriefingDue() -> { chime(); briefing(greet = true, listenAfter = true) }
             s.wakeReply == "voice" && s.speakReplies -> acknowledgeThenListen()
@@ -716,7 +722,7 @@ class Engine(private val context: Context) {
         listener.stop()
         cancelTurn()
         speaker.stop()
-        lastSaid = clean; askedAt = android.os.SystemClock.elapsedRealtime()
+        lastSaid = clean; askedAt = android.os.SystemClock.elapsedRealtime(); saidAt = askedAt
         if (!free) { guestAsk(clean); return }
         // 3.1.0: corrections, taught jobs, the business and waiting messages.
         if (!tv.isCode(clean) && (live == null || learner.watching) && learner.heard(clean, again)) return
@@ -782,7 +788,7 @@ class Engine(private val context: Context) {
         // 2.0.0: the 3D studio, missions and daily routines are understood on the phone, with no brain needed.
         com.jithish.jarvis.core.StudioCommand.parse(clean, studioOpen && activityVisible)?.let { c -> onPhone(clean, "studio") { studioCommand(c) }; return }
         // 3.6.0: how a job is going, pausing, changing and stopping it, and starting several, all in plain words.
-        MissionTalk.parse(clean, missions.list.value)?.let { o -> onPhone(clean, "mission") { if (activityVisible && (o == JobOrder.Show || o is JobOrder.Status || o is JobOrder.Which)) _events.tryEmit(UiEvent.Missions); missions.heed(o) }; return }
+        MissionTalk.parse(clean, missions.list.value)?.let { o -> onPhone(clean, "mission") { if (activityVisible && (o == JobOrder.Show || o is JobOrder.Status || o is JobOrder.Which)) _events.tryEmit(UiEvent.Missions); if (o == JobOrder.Show && !activityVisible && missions.list.value.any { it.open }) MissionTalk.status(missions.list.value.filter { it.open }) else missions.heed(o) }; return }
         // 3.7.0: who called the front desk, and switching it on or off.
         if (com.jithish.jarvis.core.DeskBook.asked(clean)) { onPhone(clean, "desk") { if (activityVisible) _events.tryEmit(UiEvent.Desk); if (sensors.locked()) "Unlock the phone and I'll tell you who called." else com.jithish.jarvis.core.DeskBook.spoken(desk.notes.value, settings.value.addressAs.ifBlank { "sir" }, System.currentTimeMillis()) }; return }
         com.jithish.jarvis.core.DeskBook.switched(clean)?.let { on -> onPhone(clean, "desk") { val lacks = desk.missing()
@@ -846,9 +852,13 @@ class Engine(private val context: Context) {
         }
         val quick = QuickCommands.parse(clean)
         val screenOn = JarvisAccessibility.instance != null
-        if (quick is QuickCommands.Quick.Look || (quick is QuickCommands.Quick.ThisThing && (activityVisible || !screenOn))) {
+        if (quick is QuickCommands.Quick.Look || (quick is QuickCommands.Quick.ThisThing && (activityVisible || !screenOn && !overTalk.value))) {
             _state.update { it.copy(phase = Phase.Idle, heard = clean, reply = "", status = "", level = 0f) }
-            _events.tryEmit(UiEvent.OpenVision(clean, true))
+            // 4.0.1: Android gives the camera only to a page in front, so over another app its page is opened for it.
+            if (!activityVisible && overTalk.value) scope.launch {
+                runCatching { context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
+                var t = 0; while (!activityVisible && t < 5_000) { delay(50); t += 50 }; delay(500); _events.tryEmit(UiEvent.OpenVision(clean, true))
+            } else _events.tryEmit(UiEvent.OpenVision(clean, true))
             return
         }
         if (screenOn && (quick is QuickCommands.Quick.ThisThing || quick is QuickCommands.Quick.Screen)) {
@@ -1122,8 +1132,107 @@ class Engine(private val context: Context) {
         WakeScreen.post(context, intent)
     }
 
-    /** 0.6.0: true while JARVIS answers over another app with the Siri-style glow instead of its own screen. */
-    @Volatile private var glowWake = false
+    // ---------- 4.0.1: a talk over the app that's open ----------
+
+    /** A talk is going on over another app: the answer card is up, and stays until it has been quiet for a while. */
+    private val overTalk = MutableStateFlow(false)
+    @Volatile private var cardUntil = 0L
+    private var earTries = 0; @Volatile private var saidAt = 0L
+    /** For the emulator test: how many times Android is to refuse the microphone. */
+    @Volatile var testDeaf = 0
+    private val NO_EAR = setOf(android.speech.SpeechRecognizer.ERROR_AUDIO, android.speech.SpeechRecognizer.ERROR_CLIENT, android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS, android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY, -1)
+    private val DEAF = "Android isn't letting me hear just now. Tap Talk to try again, or Aa to type."
+
+    /** The owner is in another app, with the phone open, and JARVIS may show itself there. */
+    private fun canStayOver() = !activityVisible && !voiceScreenVisible && (com.jithish.jarvis.services.SiriGlow.allowed(context) || JarvisAccessibility.instance != null) && screenOn()
+
+    /** Begins, or goes on with, a talk over the app that's open. False when only JARVIS's own screen can do it. */
+    private fun stayOver(): Boolean {
+        if (!canStayOver()) return false
+        val now = android.os.SystemClock.elapsedRealtime(); if (!overTalk.value) android.util.Log.i("JarvisTalk", "over the app")
+        cardUntil = now + 6_000; overTalk.value = true
+        if (settings.value.siriGlow && com.jithish.jarvis.services.SiriGlow.allowed(context)) glowUntil = maxOf(glowUntil, now + 2500)
+        return true
+    }
+
+    /** Android lets JARVIS hear now: it's in front, or one of its microphone services runs. */
+    private fun mayHear() = activityVisible || voiceScreenVisible || sensors.locked() || com.jithish.jarvis.services.TalkService.up || com.jithish.jarvis.services.WakeService.up && !wakeDebug.value.mutedByAndroid
+
+    /**
+     * Makes sure Android lets JARVIS hear from behind another app. First quietly, which works while the character or
+     * the orb is on the screen; when that's refused, or [again], through the see-through step.
+     */
+    private suspend fun ear(again: Boolean = false) {
+        if (!again && mayHear()) return
+        val talk = com.jithish.jarvis.services.TalkService
+        if (!again) { talk.start(context); var t = 0; while (!talk.settled && t < 900) { delay(30); t += 30 }; if (talk.up) return }
+        // Not in the middle of a job: that would put the see-through step in front of the app being worked in.
+        if (!overTalk.value || live != null || !com.jithish.jarvis.services.SiriGlow.allowed(context)) return
+        val was = doors; if (com.jithish.jarvis.services.TalkDoor.open(context)) { var t = 0; while (doors == was && t < 1_800) { delay(30); t += 30 }; delay(80) }
+    }
+    @Volatile private var doors = 0
+    /** The see-through step has done its part. */
+    fun doorDone() { doors++ }
+
+    /** The owner answered Android's own question about [permission]. */
+    fun allowed(permission: String, ok: Boolean) {
+        stayOver()
+        if (permission == Manifest.permission.RECORD_AUDIO) {
+            if (ok) { if (settings.value.wakeEnabled) com.jithish.jarvis.services.WakeService.start(context); if (_state.value.phase == Phase.Idle) wakeByHand(proof = true) }
+            else _state.update { it.copy(phase = Phase.Idle, heard = "", reply = "Without the microphone I can't hear you, but you can type to me here. To allow it, open JARVIS's App info in Android's Settings, then Permissions.", status = "") }
+            return
+        }
+        // What was asked a moment ago is done now, without having to say it again. A call isn't: that's asked for anew.
+        val fresh = lastSaid.isNotBlank() && android.os.SystemClock.elapsedRealtime() - saidAt < 90_000 && permission != Manifest.permission.CALL_PHONE && permission != Manifest.permission.CAMERA
+        if (ok && fresh) submit(lastSaid) else tell(if (ok) "Thank you. Tell me again and I'll do it." else "Without that I can't do it. You can allow it under Check-up.")
+    }
+
+    /** The owner closes the card: JARVIS stops talking and listening. Big jobs go on. */
+    fun closeTalk() {
+        if (_state.value.phase != Phase.Idle || speaker.isSpeaking) stopAll()
+        android.util.Log.i("JarvisTalk", "closed by the owner"); overTalk.value = false; glowUntil = 0
+    }
+
+    private val cardActs = object : com.jithish.jarvis.services.TalkCard.Acts {
+        override fun talk() { if (_state.value.phase != Phase.Idle || speaker.isSpeaking) stopAll(); wakeByHand(proof = true) }
+        override fun stop() = stopAll()
+        override fun send(text: String) { stayOver(); submitTyped(text) }
+        override fun answer(yes: Boolean) = answerConfirm(yes)
+        override fun close() = closeTalk()
+    }
+
+    /** Keeps the answer card in step with JARVIS while a talk goes on over another app. */
+    private fun talkLoop() = scope.launch {
+        val card = com.jithish.jarvis.services.TalkCard; val talk = com.jithish.jarvis.services.TalkService
+        while (true) {
+            val st = _state.value; val now = android.os.SystemClock.elapsedRealtime(); val there = (overTalk.value || st.confirm != null) && canStayOver()
+            val busy = st.phase != Phase.Idle || speaker.isSpeaking || ackSpeaking || turnJob?.isActive == true || live != null || st.confirm != null || card.writing
+            if (overTalk.value) {
+                // A long answer stays long enough to be read.
+                if (busy) cardUntil = maxOf(cardUntil, now + (7_000 + st.reply.length * 45L).coerceAtMost(40_000))
+                if (!there || !busy && now > cardUntil) { overTalk.value = false; android.util.Log.i("JarvisTalk", if (there) "over: quiet for a while" else "over: another screen") }
+            }
+            if (talk.up && !overTalk.value && !busy && !liveSessionOn) talk.stop(context)
+            // A job in the owner's apps has its own panel at the top, with its own yes.
+            val ask = st.confirm?.takeIf { !(live != null && it.detail == LIVE_ASK) }
+            val want = there && (ask != null || overTalk.value && live == null && !liveSessionOn) && !airKeys.open
+            runCatching {
+                if (capturing) card.visible(false)
+                else if (want) card.show(context, com.jithish.jarvis.services.TalkCard.Face(st.phase, st.heard, listOf(st.reply, st.notice.orEmpty()).filter { it.isNotBlank() }.distinct().joinToString("\n"), when {
+                    ask != null -> "Say yes or no, or tap"
+                    st.phase == Phase.Listening -> "Listening"
+                    st.phase == Phase.Thinking -> st.status.ifBlank { "Thinking" }
+                    st.phase == Phase.Idle -> st.status.ifBlank { missions.list.value.filter { it.running }.let { l -> if (l.isEmpty()) "" else "At work on ${if (l.size == 1) l[0].title.take(48) else "${l.size} jobs"}: ${l.sumOf { it.done }} of ${l.sumOf { it.steps.size }} parts done" } }
+                    else -> ""
+                }, ask?.title.orEmpty(), ask?.detail.orEmpty(), ask?.yesLabel ?: "Yes"), if (FloatingPerson.isShown) FloatingPerson.bounds() else FloatingOrb.bounds(), cardActs)
+                else card.hide()
+            }.onFailure { android.util.Log.w("JarvisTalk", "card update failed", it) }
+            if (overTalk.value || card.isShown || st.confirm != null) delay(90)
+            else if (talk.up) delay(400)
+            else withTimeoutOrNull(20_000) { kotlinx.coroutines.flow.combine(overTalk, _state) { o, x -> o || x.confirm != null }.first { it } }
+        }
+    }
+
     /** Keeps the glow up until this time, so it shows the moment JARVIS wakes and fades out gently. */
     @Volatile private var glowUntil = 0L
 
@@ -1152,11 +1261,10 @@ class Engine(private val context: Context) {
                     Phase.Speaking -> st.reply.takeLast(80)
                     else -> ""
                 }
-                runCatching { com.jithish.jarvis.services.SiriGlow.update(context, want, st.phase, level, caption) }
+                runCatching { com.jithish.jarvis.services.SiriGlow.update(context, want, st.phase, level, caption, wordless = com.jithish.jarvis.services.TalkCard.isShown) }
                     .onFailure { android.util.Log.w("JarvisGlow", "glow update failed", it) }
                 on = want
             }
-            if (!busy) glowWake = false
             if (on) delay(40) else if (busy) delay(120) else { delay(60); untilLively(20_000) }
         }
     }
@@ -1357,7 +1465,7 @@ class Engine(private val context: Context) {
             },
             confirm = { question ->
                 eyesNow()?.showLiveBar(question, true, onStop = {}, onYes = { answerConfirm(true) }, onNo = { answerConfirm(false) })
-                val yes = confirm(question, "JARVIS is working in your apps.", "Yes")
+                val yes = confirm(question, LIVE_ASK, "Yes")
                 bar(if (yes) "Going ahead" else "Stopped")
                 yes
             },
@@ -1713,11 +1821,11 @@ class Engine(private val context: Context) {
             if (VoiceActivity.current != null) delay(450)
             val text = withContext(Dispatchers.Main) { svc.screenText() }.orEmpty()
             capturing = true
-            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false); com.jithish.jarvis.services.SiriGlow.update(context, false, Phase.Idle, 0f, "") }
+            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false); com.jithish.jarvis.services.TalkCard.visible(false); com.jithish.jarvis.services.SiriGlow.update(context, false, Phase.Idle, 0f, "") }
             delay(300)
             val bmp = runCatching { svc.capture() }.getOrNull()
             capturing = false
-            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true) }
+            withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true); com.jithish.jarvis.services.TalkCard.visible(true) }
             val uri = bmp?.let { jpegDataUri(it) }
             val vision = settings.value.brain().visionRoutes().isNotEmpty()
             if (uri != null && vision) jarvis.see(ask, uri, onText, onStatus, screenText = text)
@@ -1731,11 +1839,11 @@ class Engine(private val context: Context) {
         withContext(Dispatchers.Main) { svc.frontApp() }?.let(com.jithish.jarvis.core.HandsOff::name)?.let { return com.jithish.jarvis.core.HandsOff.why(it) }
         val text = withContext(Dispatchers.Main) { svc.screenText() }.orEmpty()
         capturing = true
-        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false) }
+        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(false); FloatingPerson.visible(false); com.jithish.jarvis.services.TalkCard.visible(false) }
         delay(250)
         val bmp = runCatching { svc.capture() }.getOrNull()
         capturing = false
-        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true) }
+        withContext(Dispatchers.Main) { FloatingOrb.setVisibleForCapture(true); FloatingPerson.visible(true); com.jithish.jarvis.services.TalkCard.visible(true) }
         val seen = bmp?.let { jpegDataUri(it) }?.let { runCatching { jarvis.describe(question.ifBlank { "What's on this screen?" }, it) }.getOrNull() }
         return buildString {
             appendLine("Screen text:"); appendLine(text.take(5000))
@@ -1758,9 +1866,9 @@ class Engine(private val context: Context) {
         if (st.confirm != null) return
         if (st.phase != Phase.Idle) { stopAll(); return }
         if (!activityVisible && !voiceScreenVisible) {
-            if (settings.value.siriGlow && com.jithish.jarvis.services.SiriGlow.allowed(context) && !sensors.locked()) {
-                glowWake = true; glowUntil = android.os.SystemClock.elapsedRealtime() + 2500
-            } else showVoiceScreen()
+            if (!stayOver()) showVoiceScreen()
+            // Only Android itself may ask for the microphone; its question comes up over the app that's open.
+            else if (!hasMicPermission() && com.jithish.jarvis.services.TalkDoor.ask(context, Manifest.permission.RECORD_AUDIO)) return
         }
         chime()
         scope.launch { delay(150); startListening() }
@@ -1816,6 +1924,8 @@ class Engine(private val context: Context) {
                 return@launch
             }
             if (activityVisible) _events.tryEmit(UiEvent.Permission(what))
+            // 4.0.1: Android's own question comes up over the app that's open.
+            else if (canStayOver() && com.jithish.jarvis.services.SiriGlow.allowed(context) && com.jithish.jarvis.services.TalkDoor.ask(context, what)) stayOver()
             else runCatching { context.startActivity(Intent(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_PERMISSION, what).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)) }
         }
     }
@@ -1948,7 +2058,7 @@ class Engine(private val context: Context) {
     internal fun ownerAsked(words: String) { lastSaid = words }
     internal fun keepWay(text: String): Long? = memory.add(text, "way", "told")?.id.also { saveMemory() }
     /** Says a question nobody asked for yet, then listens for the answer. */
-    internal fun askAloud(line: String) { tell(line); scope.launch { delay(400); var t = 0; while (speaker.isSpeaking && t < 12_000) { delay(150); t += 150 }; if (_state.value.phase == Phase.Idle && hasMicPermission()) startListening(quiet = true) } }
+    internal fun askAloud(line: String) { stayOver(); tell(line); scope.launch { delay(400); var t = 0; while (speaker.isSpeaking && t < 12_000) { delay(150); t += 150 }; if (_state.value.phase == Phase.Idle && hasMicPermission()) startListening(quiet = true) } }
     /** Who still waits: [count] for the notification, which anyone may see; [aloud] with names only when the phone is open. */
     internal fun follow(count: String, aloud: String?) {
         if (aloud != null && activityVisible) notice(aloud) else postHeadsUp(count, MainActivity.EXTRA_REPLIES)
@@ -2150,7 +2260,7 @@ class Engine(private val context: Context) {
             // One that was changed or let go on meanwhile isn't over any more.
             if (missions.find(m.id)?.stage != m.stage) return@launch
             val said = if (asks || m.name.isBlank()) line else "${m.name}: $line"
-            addLine(false, said, "mission"); tell(said)
+            addLine(false, said, "mission"); stayOver(); tell(said)
         }
     } }
 
@@ -2304,6 +2414,7 @@ class Engine(private val context: Context) {
     fun whatsThis() {
         voiceGate.onOwnerProof(); _state.update { it.copy(guarded = false) }
         if (JarvisAccessibility.instance != null) screenSense("what's this")
+        else if (!activityVisible && stayOver()) tell("I can't see this app yet, because my Screen access is off. Ask me \"what's on my screen\" and I'll take you to Android's switch for it.")
         else { notice("Turn on screen access in JARVIS Settings so I can see your screen."); wakeByHand(proof = true) }
     }
     fun orbAway() {
@@ -2406,6 +2517,7 @@ class Engine(private val context: Context) {
         watch()
         voiceMeter()
         glowLoop()
+        talkLoop()
         orbLoop()
         lifeLoop()
         // 0.7.0: friend manner, Tamil-English mixing and the always-there orb, once after updating.

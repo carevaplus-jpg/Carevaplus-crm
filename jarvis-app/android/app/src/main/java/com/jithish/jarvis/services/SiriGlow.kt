@@ -28,6 +28,8 @@ class SiriGlowView(context: Context) : View(context) {
     var phase: Phase = Phase.Idle
     var level = 0f
     var caption = ""
+    /** 4.0.1: the words are on the talk card, so the glow keeps quiet. */
+    var wordless = false
     /** 0 hidden to 1 fully shown; animated in and out. */
     private var shown = 0f
     private var target = 0f
@@ -86,7 +88,7 @@ class SiriGlowView(context: Context) : View(context) {
         // 3.2.0: the glow is one kept picture, coloured afresh each frame, instead of eight wide strokes and a new gradient every time.
         edge.draw(c, width, height, density, spin, shown, (swell / 1.8f).coerceIn(0.2f, 1f))
         // The caption: a small glass pill near the bottom.
-        val line = caption.ifBlank { when (phase) { Phase.Listening -> "Listening"; Phase.Thinking -> "Thinking"; Phase.Speaking -> "JARVIS"; else -> "" } }
+        val line = if (wordless) "" else caption.ifBlank { when (phase) { Phase.Listening -> "Listening"; Phase.Thinking -> "Thinking"; Phase.Speaking -> "JARVIS"; else -> "" } }
         if (line.isNotBlank()) {
             val maxW = w - 64f * density
             val shownText = TextUtils.ellipsize(line, text, maxW - 36f * density, TextUtils.TruncateAt.START).toString()
@@ -109,7 +111,7 @@ object SiriGlow {
 
     fun allowed(context: Context) = Settings.canDrawOverlays(context)
 
-    fun update(context: Context, visible: Boolean, phase: Phase, level: Float, caption: String) {
+    fun update(context: Context, visible: Boolean, phase: Phase, level: Float, caption: String, wordless: Boolean = false) {
         if (!visible) { view?.show(false); return }
         if (!allowed(context)) return
         val v = view ?: runCatching {
@@ -129,7 +131,7 @@ object SiriGlow {
             }
             SiriGlowView(context.applicationContext).also { wm.addView(it, lp); view = it; android.util.Log.i("JarvisGlow", "glow window added") }
         }.onFailure { android.util.Log.w("JarvisGlow", "glow window failed", it) }.getOrNull() ?: return
-        v.phase = phase; v.level = level; v.caption = caption
+        v.phase = phase; v.level = level; v.caption = caption; v.wordless = wordless
         v.show(true)
     }
 }
