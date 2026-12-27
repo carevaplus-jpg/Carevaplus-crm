@@ -1,0 +1,511 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+
+> Task :app:configureCMakeRelease[arm64-v8a]
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+C/C++: CMAKE_BUILD_TYPE=Release
+
+> Task :app:buildCMakeRelease[arm64-v8a]
+> Task :app:mergeReleaseJniLibFolders
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:generateReleaseResources
+> Task :app:packageReleaseResources
+> Task :app:compileReleaseAidl
+> Task :app:mergeReleaseNativeLibs
+> Task :app:processReleaseNavigationResources
+> Task :app:stripReleaseDebugSymbols
+> Task :app:javaPreCompileRelease
+> Task :app:parseReleaseLocalResources
+> Task :app:mergeReleaseArtProfile
+> Task :app:generateReleaseRFile
+> Task :app:checkReleaseAarMetadata
+> Task :app:extractReleaseNativeSymbolTables
+> Task :app:mapReleaseSourceSetPaths
+> Task :app:compileReleaseNavigationResources
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease
+> Task :app:processReleaseMainManifest
+> Task :app:processReleaseManifest
+> Task :app:processReleaseManifestForPackage
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseResources
+> Task :app:mergeReleaseAssets
+> Task :app:processReleaseResources
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:compressReleaseAssets
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:writeReleaseAppMetadata
+> Task :app:optimizeReleaseResources
+> Task :app:writeReleaseSigningConfigVersions
+> Task :tv:preBuild UP-TO-DATE
+> Task :tv:preReleaseBuild UP-TO-DATE
+> Task :tv:mergeReleaseJniLibFolders
+> Task :tv:mergeReleaseNativeLibs
+> Task :tv:checkReleaseDuplicateClasses
+
+> Task :tv:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :tv:generateReleaseResources
+> Task :tv:extractReleaseNativeSymbolTables
+> Task :tv:packageReleaseResources
+> Task :tv:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :tv:processReleaseNavigationResources
+> Task :tv:parseReleaseLocalResources
+> Task :tv:share
+> Task :tv:javaPreCompileRelease
+> Task :tv:generateReleaseRFile
+> Task :tv:mergeReleaseArtProfile
+> Task :tv:checkReleaseAarMetadata
+> Task :tv:mapReleaseSourceSetPaths
+> Task :tv:compileReleaseNavigationResources
+> Task :tv:mergeReleaseResources
+> Task :tv:createReleaseCompatibleScreenManifests
+> Task :tv:extractDeepLinksRelease
+> Task :tv:processReleaseMainManifest
+> Task :tv:processReleaseManifest
+> Task :tv:processReleaseManifestForPackage
+> Task :tv:processReleaseResources
+> Task :tv:extractProguardFiles
+> Task :tv:mergeReleaseStartupProfile
+> Task :tv:generateReleaseAssets UP-TO-DATE
+> Task :tv:mergeReleaseAssets
+> Task :app:mergeReleaseNativeDebugMetadata
+> Task :tv:extractReleaseVersionControlInfo
+> Task :tv:optimizeReleaseResources
+> Task :tv:compressReleaseAssets
+> Task :tv:collectReleaseDependencies
+> Task :tv:sdkReleaseDependencyData
+> Task :tv:writeReleaseAppMetadata
+> Task :tv:writeReleaseSigningConfigVersions
+> Task :app:compileReleaseKotlin
+> Task :tv:compileReleaseKotlin
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Brain.kt:143:30 'fun CoroutineScope.launch(context: Job, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> Unit): Job' is deprecated. Passing a Job to coroutine builders breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Business.kt:67:113 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Business.kt:88:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Business.kt:94:86 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Connect.kt:114:77 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/DeskEar.kt:108:206 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Devices.kt:159:33 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Devices.kt:254:37 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Lessons.kt:272:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LastTurn'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/LiveAgent.kt:322:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/LiveAgent.kt:512:33 'fun <T> CoroutineScope.async(context: Job, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> T): Deferred<T>' is deprecated. Passing a Job to coroutine builders breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Mcp.kt:58:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Mcp.kt:66:31 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Mcp.kt:81:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Mcp.kt:149:44 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Mcp.kt:176:181 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Mcp.kt:180:243 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Mission.kt:199:39 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Nine.kt:129:38 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Plan.kt:118:84 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Plan.kt:141:243 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Plan.kt:164:178 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Plan.kt:303:56 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Plan.kt:312:71 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Plan.kt:316:91 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Plan.kt:317:59 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Ready.kt:49:43 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Long'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Ready.kt:51:77 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Long'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Ready.kt:65:117 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Long'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/SelfCheck.kt:10:171 Unused return value of 'matches'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/SelfCheck.kt:10:199 Unused return value of 'matches'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/SelfCheck.kt:17:52 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Taught.kt:336:67 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Taught.kt:337:67 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Taught.kt:338:29 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Taught.kt:381:13 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Transport.kt:137:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Transport.kt:145:28 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Transport.kt:161:67 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Transport.kt:177:43 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Transport.kt:182:28 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/Transport.kt:208:33 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvLinks.kt:468:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvLinks.kt:508:56 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvLinks.kt:512:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvLinks.kt:543:32 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvPilot.kt:388:44 Unnecessary safe call on a receiver of non-null type 'TvEyes'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvPilot.kt:394:27 Unnecessary safe call on a receiver of non-null type 'TvEyes'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvPilot.kt:472:61 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvPlay.kt:211:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvPlay.kt:251:57 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/TvPlay.kt:277:60 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/WakeWord.kt:118:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/WakeWord.kt:118:38 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/WakeWord.kt:118:67 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/core/WakeWord.kt:119:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/ui/CommandDeck.kt:317:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/ui/PersonaView.kt:50:24 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/ui/PersonaView.kt:104:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/build/shared/com/jithish/jarvis/ui/PersonaView.kt:104:276 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/Over.kt:66:291 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/Over.kt:68:167 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/Over.kt:69:89 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/Over.kt:82:32 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:34:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:91:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:91:45 The corresponding parameter in the supertype 'ComponentActivity' is named 'requestCode'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:91:56 The corresponding parameter in the supertype 'ComponentActivity' is named 'permissions'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:91:74 The corresponding parameter in the supertype 'ComponentActivity' is named 'grantResults'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:91:95 'fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray): Unit' is deprecated. This method has been deprecated in favor of using the Activity Result API
+      which brings increased type safety via an {@link ActivityResultContract} and the prebuilt
+      contracts for common intents available in
+      {@link androidx.activity.result.contract.ActivityResultContracts}, provides hooks for
+      testing, and allow receiving results in separate, testable classes independent from your
+      activity. Use
+      {@link #registerForActivityResult(ActivityResultContract, ActivityResultCallback)} passing
+      in a {@link RequestMultiplePermissions} object for the {@link ActivityResultContract} and
+      handling the result in the {@link ActivityResultCallback#onActivityResult(Object) callback}.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:92:69 The corresponding parameter in the supertype 'ComponentActivity' is named 'requestCode'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:92:77 The corresponding parameter in the supertype 'ComponentActivity' is named 'resultCode'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:92:85 The corresponding parameter in the supertype 'ComponentActivity' is named 'data'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:94:35 The corresponding parameter in the supertype 'ComponentActivity' is named 'event'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallActivity.kt:112:30 The corresponding parameter in the supertype 'ComponentActivity' is named 'intent'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallLink.kt:64:93 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallLink.kt:71:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallLink.kt:74:105 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallLink.kt:84:14 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallLink.kt:85:67 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallLink.kt:85:112 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallLink.kt:85:142 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallRoom.kt:77:67 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallRoom.kt:90:269 Unnecessary safe call on a receiver of non-null type 'TvBoard'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallVoice.kt:56:35 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallVoice.kt:56:41 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallVoice.kt:71:52 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallVoice.kt:71:84 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallVoice.kt:74:93 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallVoice.kt:74:157 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/tv/src/main/java/com/jithish/jarvis/tv/WallVoice.kt:98:19 Unused return value of 'runCatching'.
+
+> Task :tv:compileReleaseJavaWithJavac NO-SOURCE
+> Task :tv:mergeReleaseGeneratedProguardFiles
+> Task :tv:compressReleaseJavaRes
+> Task :tv:mergeReleaseJavaResource
+> Task :tv:generateReleaseLintVitalReportModel
+> Task :tv:expandReleaseArtProfileWildcards
+> Task :tv:produceReleaseComposeMapping
+> Task :tv:reportReleaseComposeMappingErrors
+
+> Task :app:compileReleaseKotlin
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/JarvisApp.kt:12:36 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/JarvisApp.kt:12:69 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/actions/PhoneActions.kt:155:97 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/actions/PhoneActions.kt:178:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/actions/PhoneActions.kt:399:71 'constructor(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Date' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/actions/PhoneActions.kt:608:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallDesk.kt:164:64 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallDesk.kt:275:132 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallLine.kt:48:199 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallLine.kt:87:38 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallLine.kt:88:39 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallLine.kt:88:77 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallLine.kt:119:72 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallShell.kt:55:55 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallShell.kt:94:42 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallShell.kt:114:34 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallShell.kt:116:37 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallShell.kt:116:105 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/call/CallShell.kt:117:32 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/AppDock.kt:131:17 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/AppDock.kt:134:23 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/AppDock.kt:231:17 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/AppDock.kt:234:23 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/AppDock.kt:250:17 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/AppDock.kt:308:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/CloudVoice.kt:51:28 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/CloudVoice.kt:93:33 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/CloudVoice.kt:147:53 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/CloudVoice.kt:155:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/CloudVoice.kt:157:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/CloudVoice.kt:194:20 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/CloudVoice.kt:204:16 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:379:40 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:379:70 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:379:106 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:379:140 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:555:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:580:67 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:582:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:598:16 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:639:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:875:17 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:1140:52 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:1336:78 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:1745:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:1751:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:1953:18 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:1982:25 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2068:14 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2161:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2168:17 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2270:191 'fun create(contentType: MediaType?, content: ByteArray, offset: Int = ..., byteCount: Int = ...): RequestBody' is deprecated. Moved to extension function. Put the 'content' argument first to fix Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2270:348 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2311:31 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2339:25 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2384:91 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2487:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2488:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Engine.kt:2557:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/MissionDesk.kt:153:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/MissionDesk.kt:154:18 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/MissionDesk.kt:190:164 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/MissionDesk.kt:238:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/NeuralVoice.kt:99:46 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/NeuralVoice.kt:213:54 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/NeuralVoice.kt:267:16 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/NeuralVoice.kt:305:53 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/NeuralVoice.kt:313:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/NeuralVoice.kt:315:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/NeuralVoice.kt:358:20 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/PhoneEyes.kt:36:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/ReminderAlarms.kt:128:17 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/ReminderAlarms.kt:136:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/ReminderAlarms.kt:165:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/ReminderAlarms.kt:167:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Sensors.kt:177:39 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Shelf.kt:31:115 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Sounds.kt:32:13 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Sounds.kt:80:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:60:169 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:66:233 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:146:38 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:146:49 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:227:29 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:241:41 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:241:61 'constructor(p0: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:241:87 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:369:37 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:369:61 'constructor(p0: String!, p1: String!): Locale' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Speech.kt:386:20 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/StudioRoom.kt:96:27 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/StudioRoom.kt:202:13 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:152:25 Unnecessary non-null assertion (!!) on a non-null receiver of type 'TvFound'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:275:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:337:95 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:342:202 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:351:119 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:360:93 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:376:17 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:384:15 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:385:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvRoom.kt:385:71 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:73:205 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:73:248 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:80:195 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:87:162 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:95:87 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:98:22 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:98:161 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:98:206 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:104:148 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:104:193 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:124:29 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:133:383 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:137:64 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:147:73 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:171:207 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:171:322 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:172:40 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:185:101 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:188:154 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:189:84 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:201:97 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/TvWall.kt:204:88 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Updater.kt:275:40 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/Updater.kt:304:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/VoiceIdManager.kt:90:46 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/engine/VoiceIdManager.kt:237:21 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/offline/OfflineBrainManager.kt:91:42 Elvis operator (?:) always returns the left operand of non-nullable type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/senses/HandCam.kt:92:51 'constructor<T>(baseBuilder: ExtendableBuilder<T>): Camera2Interop.Extender<T>' is deprecated. Use the camera2Interop extension function on UseCase.Builder (e.g., 'builder.camera2Interop { setPhysicalCameraId(physicalCameraId) }') or SessionConfig.Builder for capture request options and callbacks instead.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/senses/HandCam.kt:135:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/senses/HandCam.kt:137:26 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/senses/HandCam.kt:137:56 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/senses/Senses.kt:174:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/senses/Senses.kt:176:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/senses/Senses.kt:176:50 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/AirKeyboard.kt:142:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/AirKeyboard.kt:143:46 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/AirKeyboard.kt:146:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/AirKeyboard.kt:229:16 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/AirKeyboard.kt:231:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/AirKeyboard.kt:232:46 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingOrb.kt:261:93 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingOrb.kt:267:21 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingOrb.kt:285:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingPerson.kt:66:117 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingPerson.kt:79:264 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingPerson.kt:84:410 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingPerson.kt:89:323 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingPerson.kt:96:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingPerson.kt:103:82 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingPerson.kt:110:107 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/FloatingPerson.kt:116:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/GestureWatch.kt:96:25 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/GestureWatch.kt:105:39 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Hands.kt:90:42 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/LivePanel.kt:76:144 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/LivePanel.kt:113:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/LivePanel.kt:120:223 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/LivePanel.kt:123:50 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/ScreenDoor.kt:19:55 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/ScreenDoor.kt:31:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/ScreenDoor.kt:32:22 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:65:45 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:68:44 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:132:27 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:258:99 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:315:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:319:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:361:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:381:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:490:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:491:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:492:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:494:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:593:25 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:681:56 'var isChecked: Boolean' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:926:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:933:16 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:963:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:969:17 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:1014:70 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:1024:153 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:1027:70 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Services.kt:1034:70 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Stage.kt:237:25 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/TalkCard.kt:138:124 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/TalkCard.kt:148:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/TalkCard.kt:157:223 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/TalkCard.kt:162:69 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/TalkDoor.kt:59:40 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Watching.kt:41:5 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Watching.kt:47:35 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Watching.kt:56:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Watching.kt:62:112 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Watching.kt:97:63 'val labeledBy: AccessibilityNodeInfo!' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Watching.kt:144:238 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/services/Watching.kt:162:36 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/CommandDeck.kt:317:13 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/DeskDeck.kt:101:38 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/DeskUi.kt:52:59 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/MoreDecks.kt:202:9 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/MoreUi.kt:62:24 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/PersonUi.kt:54:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/PersonaView.kt:50:24 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/PersonaView.kt:104:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/PersonaView.kt:104:276 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/Screens.kt:99:62 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/Screens.kt:99:98 'fun interface VisualTransformation : Any' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to OutputTransformation.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/Screens.kt:362:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/Screens.kt:365:17 'fun Slider(value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., valueRange: ClosedFloatingPointRange<Float> = ..., steps: Int = ..., onValueChangeFinished: (() -> Unit)? = ..., colors: SliderColors = ..., interactionSource: MutableInteractionSource = ...): Unit' is deprecated. Use the Slider overload that accepts SliderState, onValueChange, and onValueChangeFinished instead.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/Screens.kt:738:17 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/Smooth.kt:12:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/ThreeDecks.kt:81:17 'fun BasicTextField(value: String, onValueChange: (String) -> Unit, modifier: Modifier = ..., enabled: Boolean = ..., readOnly: Boolean = ..., textStyle: TextStyle = ..., keyboardOptions: KeyboardOptions = ..., keyboardActions: KeyboardActions = ..., singleLine: Boolean = ..., maxLines: Int = ..., minLines: Int = ..., visualTransformation: VisualTransformation = ..., onTextLayout: (TextLayoutResult) -> Unit = ..., interactionSource: MutableInteractionSource? = ..., cursorBrush: Brush = ..., decorationBox: ComposableFunction1<ComposableFunction0<Unit>, Unit> = ...): Unit' is deprecated. Use the BasicTextField(state: TextFieldState, ...) overload instead. To migrate: create a TextFieldState via rememberTextFieldState(initialText) in composition or TextFieldState(initialText) in a state holder; read text from state.text and update it programmatically via state.edit { ... } or state.setTextAndPlaceCursorAtEnd(text); observe text changes for side effects via snapshotFlow { state.text }.collect { ... }; and replace onValueChange input filtering with InputTransformation, visualTransformation with OutputTransformation (or BasicSecureTextField for passwords), singleLine/maxLines/minLines with TextFieldLineLimits, decorationBox with TextFieldDecorator, and keyboardActions with KeyboardActionHandler. See https://developer.android.com/develop/ui/compose/text/migrate-state-based for full migration guidance.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/ThreeDecks.kt:82:65 'constructor(mask: Char = ...): PasswordVisualTransformation' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to BasicSecureTextField and other SecureTextField composables for password inputs.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/ThreeDecks.kt:82:101 'fun interface VisualTransformation : Any' is deprecated. The TextField flavors that use VisualTransformation are deprecated. Please refer to OutputTransformation.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/ThreeUi.kt:69:179 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/app/src/main/java/com/jithish/jarvis/ui/VisionScreen.kt:118:50 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Brain.kt:143:30 'fun CoroutineScope.launch(context: Job, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> Unit): Job' is deprecated. Passing a Job to coroutine builders breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Business.kt:67:113 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Business.kt:88:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Business.kt:94:86 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Connect.kt:114:77 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/DeskEar.kt:108:206 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Devices.kt:159:33 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Devices.kt:254:37 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Lessons.kt:272:49 Unnecessary non-null assertion (!!) on a non-null receiver of type 'LastTurn'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/LiveAgent.kt:322:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/LiveAgent.kt:512:33 'fun <T> CoroutineScope.async(context: Job, start: CoroutineStart = ..., block: suspend CoroutineScope.() -> T): Deferred<T>' is deprecated. Passing a Job to coroutine builders breaks structured concurrency, leading to hard-to-diagnose errors. This pattern should be avoided. This overload will be deprecated with an error in the future.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:58:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:66:31 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:81:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:149:44 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:176:181 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mcp.kt:180:243 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Mission.kt:199:39 This declaration needs opt-in. Its usage should be marked with '@kotlinx.coroutines.ExperimentalCoroutinesApi' or '@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)'
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Nine.kt:129:38 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:118:84 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:141:243 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:164:178 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:303:56 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:312:71 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:316:91 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Plan.kt:317:59 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Ready.kt:49:43 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Long'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Ready.kt:51:77 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Long'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Ready.kt:65:117 Unnecessary non-null assertion (!!) on a non-null receiver of type '() -> Long'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/SelfCheck.kt:10:171 Unused return value of 'matches'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/SelfCheck.kt:10:199 Unused return value of 'matches'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/SelfCheck.kt:17:52 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Taught.kt:336:67 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Taught.kt:337:67 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Taught.kt:338:29 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Taught.kt:381:13 Unused return value of 'invoke'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:137:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:145:28 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:161:67 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:177:43 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:182:28 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/Transport.kt:208:33 Unused return value of 'runCatching'. It was coerced to 'Unit' due to a functional parameter type.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvLinks.kt:468:19 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvLinks.kt:508:56 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvLinks.kt:512:13 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvLinks.kt:543:32 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPilot.kt:388:44 Unnecessary safe call on a receiver of non-null type 'TvEyes'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPilot.kt:394:27 Unnecessary safe call on a receiver of non-null type 'TvEyes'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPilot.kt:472:61 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPlay.kt:211:34 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPlay.kt:251:57 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/TvPlay.kt:277:60 Unnecessary safe call on a receiver of non-null type 'ResponseBody'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/WakeWord.kt:118:9 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/WakeWord.kt:118:38 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/WakeWord.kt:118:67 Unused return value of 'runCatching'.
+w: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/core/src/main/kotlin/com/jithish/jarvis/core/WakeWord.kt:119:9 Unused return value of 'runCatching'.
+
+> Task :tv:lintVitalAnalyzeRelease
+> Task :tv:minifyReleaseWithR8
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:compressReleaseJavaRes
+> Task :app:mergeReleaseJavaResource
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:lintVitalAnalyzeRelease
+> Task :tv:mergeReleaseComposeMapping
+> Task :tv:compileReleaseArtProfile
+> Task :app:minifyReleaseWithR8
+> Task :tv:lintVitalReportRelease
+> Task :tv:lintVitalRelease
+> Task :tv:packageRelease
+> Task :tv:createReleaseApkListingFileRedirect
+> Task :tv:assembleRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping
+> Task :app:compileReleaseArtProfile
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_5-1798410924117.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/Carevaplus-crm/Carevaplus-crm/jarvis-app/android/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 6m 42s
+102 actionable tasks: 102 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
