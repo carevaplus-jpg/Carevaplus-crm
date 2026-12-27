@@ -1,0 +1,14 @@
+first place: 726 877 1088 1330 
+after the drag: 223 513 585 966 
+top left: -6 19 356 472
+bigger after 1 looks: -31 13 440 602
+12-27 23:57:08.569  4186  4186 I JarvisPerson: stepped aside
+turned: 964 245 1435 834 
+back up: 304 905 775 1494 
+--------- beginning of main
+12-27 23:58:31.001  4186  4252 I JarvisUpdate: api.github.com not reached: https://api.github.com/repos/carevaplus-jpg/Carevaplus-crm/contents/jarvis/update.json?ref=jarvis-updates
+12-27 23:58:32.249  4186  4252 I JarvisUpdate: You have the newest JARVIS, version 4.1.0.
+12-27 23:58:54.642  4186  7307 I JarvisPerson: 1 a second, 182 ms each, 188x235, Calm
+12-27 23:59:04.512  4186  7307 I JarvisPerson: 4 a second, 17 ms each, 188x235, Calm
+12-27 23:59:10.163  4186  7307 I JarvisPerson: 1 a second, 17 ms each, 188x235, Calm
+drawn with the screen off: 0 then 0
