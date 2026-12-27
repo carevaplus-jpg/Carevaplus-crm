@@ -1,0 +1,17 @@
+Tasks: 317 total,   1 running, 316 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3550272K used,   466252K free,    49288K buffers
+ Swap:  3012388K total,   291072K used,  2721316K free,  1850864K cached
+200%cpu   0%user   0%nice   8%sys 192%idle   0%iow   0%irq   0%sirq   0%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 8126 root         20   0  10G 5.0M 4.2M R  3.8   0.1   0:00.01 top -b -n 1 -m 12
+  398 audioserver  20   0  11G  29M  23M S  3.8   0.7   0:00.96 audioserver
+   24 root         20   0    0    0    0 I  3.8   0.0   0:03.65 [kworker/1:0-virtio_vsock]
+ 8088 root         20   0    0    0    0 I  0.0   0.0   0:00.00 [kworker/0:0-events]
+ 6974 u0_a132      20   0  13G 135M  89M S  0.0   3.4   0:00.10 com.google.android.gms.ui
+ 6943 u0_a132      20   0  13G 206M 141M S  0.0   5.2   0:02.65 com.google.android.gms
+ 6907 u0_a132      20   0  13G 234M 154M S  0.0   5.9   0:19.38 com.google.android.gms.persistent
+ 6354 root          0 -20    0    0    0 I  0.0   0.0   0:00.64 [kworker/1:3H-kblockd]
+ 6280 u0_a130      20   0  13G 152M  98M S  0.0   3.8   0:00.28 com.google.android.apps.messaging:rcs
+ 6036 u0_a138      20   0  13G 108M  62M S  0.0   2.7   0:00.06 com.google.android.marvin.talkback
+ 6017 u0_a171      20   0  13G  92M  46M S  0.0   2.3   0:00.02 com.google.android.healthconnect.controller
+ 5981 u0_a181      20   0  13G 105M  58M S  0.0   2.6   0:00.03 com.google.android.cellbroadcastreceiver
