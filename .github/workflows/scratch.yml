@@ -8,9 +8,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        build: ['51966986583', '52106371527']
-        kind: [visits, connect]
-        go: [1, 2, 3]
+        build: ['52106371527']
+        kind: [half]
+        go: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -28,7 +28,7 @@ jobs:
           disk-size: 6000M
           profile: pixel_6
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
-          script: if [ ${{ matrix.kind }} = visits ]; then bash s/visits.sh /tmp/apks/jarvis-test.apk; else timeout 1100 bash s/emulator-test-32.sh /tmp/apks/jarvis-test.apk out; fi
+          script: timeout 900 bash s/half.sh /tmp/apks/jarvis-test.apk out
       - if: always()
         run: |
           awk 'NR%6==1' /tmp/host.txt; tail -4 /tmp/host.txt; sudo dmesg | grep -iE "oom|killed|segfault|trap" | tail -5 || true
