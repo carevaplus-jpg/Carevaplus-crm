@@ -32,6 +32,7 @@ fun main(a: Array<String>) {
             ImageIO.write(sheet, "png", File(a[1])); println("saved ${a[1]}") }
     }
     if (a.firstOrNull() == "choose") choose(File(a[1]), File(a[2]), a[3])
+    if (a.firstOrNull() == "story") story(File(a[1]), File(a[2]), File(a[3]))
     if (a.firstOrNull() == "trio") trio(File(a[1]))
     kotlin.system.exitProcess(0)
 }
