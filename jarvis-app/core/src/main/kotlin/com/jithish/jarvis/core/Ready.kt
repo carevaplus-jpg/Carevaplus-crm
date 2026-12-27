@@ -35,17 +35,20 @@ object Ready {
     suspend fun wait(step: AgentStep?, before: ScreenView, aim: ((ScreenView) -> UiNode?)?, glance: suspend () -> ScreenView, clock: () -> Long, cut: () -> Boolean = { false }, gap: Long = 35): ScreenView {
         val from = clock(); val lim = limits(step); val was = print(before)
         var last = 0; var stood = from; var where: String? = null; var v = before
+        // Reading the page takes time from the app that is drawing it. On a phone where a look is slow, there are fewer of them and more patience.
+        var dear = 0L
         while (true) {
-            kotlinx.coroutines.delay(gap)
+            kotlinx.coroutines.delay(maxOf(gap, minOf(dear, 260)))
+            val asked = clock()
             if (cut()) return v
-            v = glance(); val now = clock(); val took = now - from
-            val most = if (v.loading) lim.most * 2 else lim.most
+            v = try { glance() } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Exception) { ScreenView("", emptyList()) }; val now = clock(); val took = now - from
+            dear = maxOf(dear * 3 / 4, now - asked); val idle = minOf(lim.idle + dear * 3, lim.most + dear * 2); val most = (if (v.loading) lim.most * 2 else lim.most) + dear * 4
             // Between two screens there's a moment with nothing on it.
             if (v.nodes.isEmpty() || v.app.isBlank()) { last = 0; stood = now; where = null; if (took >= most) return v; continue }
             val p = print(v); if (p != last) { stood = now; last = p }
             val changed = p != was; val still = now - stood
             val spot = aim?.invoke(v)?.let(::spot)
-            if (took >= most || !changed && took >= lim.idle) return v
+            if (took >= most || !changed && took >= idle) return v
             // The thing itself, in the same place twice, on a page that has moved on since the last step.
             if (spot != null && spot == where && changed) return v
             where = spot

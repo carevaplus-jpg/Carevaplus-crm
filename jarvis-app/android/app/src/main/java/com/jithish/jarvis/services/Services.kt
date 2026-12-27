@@ -640,12 +640,19 @@ class JarvisAccessibility : AccessibilityService() {
     @Volatile private var lastNodes: Map<Int, AccessibilityNodeInfo> = emptyMap()
 
     /** 3.2.0: reads the screen away from the thread that draws, so the light and the arrow never stutter for it. */
-    suspend fun look(): com.jithish.jarvis.core.ScreenView = withContext(Dispatchers.Default) { snapshot() }
+    suspend fun look(): com.jithish.jarvis.core.ScreenView = withContext(Dispatchers.Default) {
+        // 4.1.0: a page can go away while it's being read. That's a moment with nothing on the screen, never the end of a job.
+        try { snapshot() } catch (e: RuntimeException) { android.util.Log.w("JarvisLive", "the page went while it was read", e); try { snapshot(ahead = false) } catch (_: RuntimeException) { com.jithish.jarvis.core.ScreenView("", emptyList()) } }
+    }
+
+    /** One thing under another. Asked for with its whole branch first; when Android trips over that, by itself. */
+    private fun child(n: AccessibilityNodeInfo, i: Int, ahead: Boolean): AccessibilityNodeInfo? =
+        (if (ahead && Build.VERSION.SDK_INT >= 33) runCatching { n.getChild(i, AHEAD) }.getOrNull() else null) ?: runCatching { n.getChild(i) }.getOrNull()
 
     /** A numbered list of what's on screen now: visible items with text, or that can be tapped or typed in. */
-    @Synchronized fun snapshot(): com.jithish.jarvis.core.ScreenView {
+    @Synchronized fun snapshot(/** Whether Android hands over whole branches at once. */ ahead: Boolean = Build.VERSION.SDK_INT >= 33): com.jithish.jarvis.core.ScreenView {
         // 4.1.0: Android hands the whole page over in a few big pieces, in the order it's read here, instead of one thing at a time.
-        val root = (if (Build.VERSION.SDK_INT >= 33) windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.getRoot(AHEAD) } else appRoot()) ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
+        val root = (if (ahead) windows.filter { it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION }.sortedByDescending { it.layer }.firstNotNullOfOrNull { it.getRoot(AHEAD) } else appRoot()) ?: rootInActiveWindow ?: return com.jithish.jarvis.core.ScreenView("", emptyList()).also { lastNodes = emptyMap() }
         val out = mutableListOf<com.jithish.jarvis.core.UiNode>()
         val map = HashMap<Int, AccessibilityNodeInfo>()
         val r = android.graphics.Rect()
@@ -674,7 +681,7 @@ class JarvisAccessibility : AccessibilityService() {
                     map[id] = n
                 }
             }
-            for (i in 0 until n.childCount) walk(if (Build.VERSION.SDK_INT >= 33) n.getChild(i, AHEAD) else n.getChild(i), depth + 1)
+            for (i in 0 until n.childCount) walk(child(n, i, ahead), depth + 1)
         }
         walk(root, 0)
         lastNodes = map
