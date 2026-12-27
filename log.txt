@@ -1,0 +1,138 @@
+12-27 22:42:57.224 I/lowmemorykiller(  153): lmkd data connection established
+12-27 22:43:02.052 I/am_low_memory(  547): 3
+12-27 22:43:19.732 V/BackupManagerService(  547): [UserID:0] restoreAtInstall pkg=com.jithish.jarvis token=1 restoreSet=0
+12-27 22:43:19.735 I/am_kill (  547): [0,3886,com.android.intentresolver,945,change com.android.intentresolver]
+12-27 22:43:19.737 I/am_kill (  547): [0,3950,com.android.nfc,935,change com.android.nfc]
+12-27 22:43:19.843 I/sysui_multi_action(  547): [757,1243,758,4,806,com.jithish.jarvis,1241,android.permission.RECORD_AUDIO]
+12-27 22:43:19.927 I/sysui_multi_action(  547): [757,1243,758,4,806,com.jithish.jarvis,1241,android.permission.POST_NOTIFICATIONS]
+12-27 22:43:20.005 I/sysui_multi_action(  547): [757,1243,758,4,806,com.jithish.jarvis,1241,android.permission.READ_CONTACTS]
+12-27 22:43:20.036 I/sysui_multi_action(  547): [757,1243,758,4,806,com.jithish.jarvis,1241,android.permission.CALL_PHONE]
+12-27 22:43:20.109 I/sysui_multi_action(  547): [757,1243,758,4,806,com.jithish.jarvis,1241,android.permission.READ_CALENDAR]
+12-27 22:43:20.266 I/sysui_multi_action(  547): [757,1243,758,4,806,com.jithish.jarvis,1241,android.permission.WRITE_CALENDAR]
+12-27 22:43:20.475 D/CarrierSvcBindHelper( 1142): onPackageAdded: com.jithish.jarvis
+12-27 22:43:20.593 D/ImsResolver( 1142): maybeAddedImsService, packageName: com.jithish.jarvis
+12-27 22:43:20.605 I/wm_create_activity(  547): [0,11568122,8,com.jithish.jarvis/.ui.MainActivity,NULL,NULL,NULL,268435456]
+12-27 22:43:20.636 I/ActivityTaskManager(  547): START u0 {flg=0x10000000 cmp=com.jithish.jarvis/.ui.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-27 22:43:20.637 V/WindowManagerShell(  909): Transition requested: android.os.BinderProxy@416544e TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.jithish.jarvis/.ui.MainActivity } baseActivity=ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity} topActivity=ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity} numActivities=1 lastActiveTime=39114 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d85d96f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{517967c com.jithish.jarvis.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 22:43:20.669 I/am_proc_start(  547): [0,4319,10192,com.jithish.jarvis,next-top-activity,{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity}]
+12-27 22:43:20.669 I/ActivityManager(  547): Start proc 4319:com.jithish.jarvis/u0a192 for next-top-activity {com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity}
+12-27 22:43:20.729 I/.jithish.jarvis( 4319): Using CollectorTypeCC GC.
+12-27 22:43:20.731 W/.jithish.jarvis( 4319): Unexpected CPU variant for x86: x86_64.
+12-27 22:43:20.731 W/.jithish.jarvis( 4319): Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-27 22:43:20.733 E/.jithish.jarvis( 4319): Not starting debugger since process cannot load the jdwp agent.
+12-27 22:43:20.740 I/am_proc_bound(  547): [0,4319,com.jithish.jarvis]
+12-27 22:43:20.742 I/wm_restart_activity(  547): [0,11568122,8,com.jithish.jarvis/.ui.MainActivity]
+12-27 22:43:20.743 I/wm_set_resumed_activity(  547): [0,com.jithish.jarvis/.ui.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-27 22:43:20.831 W/ziparchive( 4319): Unable to open '/data/app/~~IoMBAqnmGxct8nQdZnFxEA==/com.jithish.jarvis-VLY0C13K_dGOixvjGTh4Rw==/base.dm': No such file or directory
+12-27 22:43:20.831 W/ziparchive( 4319): Unable to open '/data/app/~~IoMBAqnmGxct8nQdZnFxEA==/com.jithish.jarvis-VLY0C13K_dGOixvjGTh4Rw==/base.dm': No such file or directory
+12-27 22:43:20.922 D/CoreBackPreview(  547): Window{c2867be u0 Splash Screen com.jithish.jarvis}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d1c36db, mPriority=0, mIsAnimationCallback=false}
+12-27 22:43:21.225 V/WindowManager(  547): Sent Transition #8 createdAt=12-27 22:43:20.549 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.jithish.jarvis/.ui.MainActivity } baseActivity=ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity} topActivity=ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity} numActivities=1 lastActiveTime=39114 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{98b2177 Task{1bc6ee4 #8 type=standard A=10192:com.jithish.jarvis}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{d79b1e4 com.jithish.jarvis.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-27 22:43:21.226 V/WindowManager(  547):     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{98b2177 Task{1bc6ee4 #8 type=standard A=10192:com.jithish.jarvis}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0xfcf3a11 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{b5c664d Task{c3e39c4 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x5291858 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-27 22:43:21.293 I/am_kill (  547): [0,4264,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence]
+12-27 22:43:21.345 D/nativeloader( 4319): Configuring clns-6 for other apk /data/app/~~IoMBAqnmGxct8nQdZnFxEA==/com.jithish.jarvis-VLY0C13K_dGOixvjGTh4Rw==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~IoMBAqnmGxct8nQdZnFxEA==/com.jithish.jarvis-VLY0C13K_dGOixvjGTh4Rw==/lib/x86_64:/data/app/~~IoMBAqnmGxct8nQdZnFxEA==/com.jithish.jarvis-VLY0C13K_dGOixvjGTh4Rw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.jithish.jarvis
+12-27 22:43:21.350 V/GraphicsEnvironment( 4319): ANGLE GameManagerService for com.jithish.jarvis: false
+12-27 22:43:21.350 V/GraphicsEnvironment( 4319): com.jithish.jarvis is not listed in per-application setting
+12-27 22:43:21.954 E/AppHibernationService(  547): Package com.jithish.jarvis is not installed for user 0
+12-27 22:43:21.954 E/AppHibernationService(  547): Package com.jithish.jarvis is not installed for any user
+12-27 22:43:21.954 E/AppHibernationService(  547): Package com.jithish.jarvis is not installed for user 0
+12-27 22:43:21.954 E/AppHibernationService(  547): Package com.jithish.jarvis is not installed for any user
+12-27 22:43:22.031 D/ConnectivityService(  547): requestNetwork for uid/pid:10192/4319 activeRequest: null callbackRequest: 110 [NetworkRequest [ REQUEST id=111, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.jithish.jarvis UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-27 22:43:22.033 D/WifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=111, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.jithish.jarvis UnderlyingNetworks: Null] ]
+12-27 22:43:22.033 D/UntrustedWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=111, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.jithish.jarvis UnderlyingNetworks: Null] ]
+12-27 22:43:22.033 D/OemPaidWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=111, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.jithish.jarvis UnderlyingNetworks: Null] ]
+12-27 22:43:22.033 D/MultiInternetWifiNetworkFactory(  547): got request NetworkRequest [ REQUEST id=111, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: com.jithish.jarvis UnderlyingNetworks: Null] ]
+12-27 22:43:22.034 I/JarvisStart( 4319): process 816 ms, engine 390 ms
+12-27 22:43:22.106 I/wm_on_create_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,performCreate,41]
+12-27 22:43:22.110 I/wm_on_start_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,handleStartActivity,4]
+12-27 22:43:22.111 I/wm_on_resume_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,RESUME_ACTIVITY,0]
+12-27 22:43:22.118 I/wm_on_top_resumed_gained_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,topStateChangedWhenResumed]
+12-27 22:43:22.297 D/CoreBackPreview(  547): Window{47a7953 u0 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b858ca4, mPriority=0, mIsAnimationCallback=false}
+12-27 22:43:22.381 I/input_focus(  547): [Focus request 47a7953 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity,reason=UpdateInputWindows]
+12-27 22:43:22.533 I/JarvisStart( 4319): first picture ready 1706 ms after the process began
+12-27 22:43:22.956 W/ziparchive(  547): Unable to open '/data/app/~~IoMBAqnmGxct8nQdZnFxEA==/com.jithish.jarvis-VLY0C13K_dGOixvjGTh4Rw==/base.dm': No such file or directory
+12-27 22:43:22.956 I/input_focus(  547): [Focus entering 47a7953 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-27 22:43:22.958 I/sysui_multi_action(  547): [319,687,321,670,322,2393,325,39,757,761,758,7,759,1,806,com.jithish.jarvis,871,com.jithish.jarvis.ui.MainActivity,904,com.android.shell,905,0,945,202,1320,12,1321,1]
+12-27 22:43:22.958 I/wm_activity_launch_time(  547): [0,11568122,com.jithish.jarvis/.ui.MainActivity,2393]
+12-27 22:43:22.958 I/ActivityTaskManager(  547): Displayed com.jithish.jarvis/.ui.MainActivity for user 0: +2s393ms
+12-27 22:43:23.059 I/ImeTracker(  547): com.jithish.jarvis:2b4142e2: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 22:43:23.059 I/ImeTracker(  547): com.jithish.jarvis:2b4142e2: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 22:43:23.280 I/GoogleInputMethodService( 1677): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.jithish.jarvis fieldId=0 fieldName=null extras=null}, false)
+12-27 22:43:23.905 W/InputManager-JNI(  547): Input channel object 'c2867be Splash Screen com.jithish.jarvis (client)' was disposed without first being removed with the input manager!
+12-27 22:43:23.905 D/CoreBackPreview(  547): Window{c2867be u0 Splash Screen com.jithish.jarvis EXITING}: Setting back callback null
+12-27 22:43:26.404 I/.jithish.jarvis( 4319): Compiler allocated 4525KB to compile void com.jithish.jarvis.ui.HoloCoreKt.holoCore-XfzWyG8(androidx.compose.ui.graphics.drawscope.DrawScope, com.jithish.jarvis.ui.HoloModel, com.jithish.jarvis.ui.Eye, float, com.jithish.jarvis.ui.HoloPose, long, float, boolean)
+12-27 22:43:26.455 I/JarvisUpdate( 4319): You have the newest JARVIS, version 4.1.0.
+12-27 22:43:27.109 I/JarvisStart( 4319): home put up in 4188 ms
+12-27 22:43:28.356 D/ProfileInstaller( 4319): Installing profile for com.jithish.jarvis
+12-27 22:43:30.884 I/am_pss  (  547): [4319,10192,com.jithish.jarvis,54695936,49139712,0,190038016,0,2,3]
+12-27 22:43:31.270 I/.jithish.jarvis( 4319): Background concurrent copying GC freed 332635(8552KB) AllocSpace objects, 33(1780KB) LOS objects, 49% free, 5430KB/10MB, paused 30us,10us total 462.643ms
+12-27 22:43:32.773 I/JarvisPerson( 4319): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 245 ms
+12-27 22:43:32.949 I/.jithish.jarvis( 4319): Background concurrent copying GC freed 1468(77KB) AllocSpace objects, 0(0B) LOS objects, 49% free, 10MB/21MB, paused 72us,11us total 132.831ms
+12-27 22:43:35.619 D/SharedPreferencesImpl( 4319): Time required to fsync /data/user/0/com.jithish.jarvis/shared_prefs/jarvis_secure.xml: [<1: 0, <2: 1, <4: 1, <8: 1, <16: 0, <32: 0, <64: 0, <128: 0, <256: 0, <512: 0, <1024: 1, <2048: 0, <4096: 0, <8192: 0, <16384: 0, >=16384: 0]
+12-27 22:43:36.952 D/CarrierSvcBindHelper( 1142): onPackageModified: com.jithish.jarvis
+12-27 22:43:36.987 D/ImsResolver( 1142): maybeAddedImsService, packageName: com.jithish.jarvis
+12-27 22:43:37.213 I/notification_cancel_all(  547): [1000,547,com.jithish.jarvis,0,0,0,5,NULL]
+12-27 22:43:37.215 I/SdkSandboxManager(  547): No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.jithish.jarvis, mAppProcessToken='null'}
+12-27 22:43:37.477 I/wm_relaunch_resume_activity(  547): [0,11568122,8,com.jithish.jarvis/.ui.MainActivity,80000000]
+12-27 22:43:37.594 D/CarrierSvcBindHelper( 1142): onPackageModified: com.jithish.jarvis
+12-27 22:43:37.613 D/ImsResolver( 1142): maybeAddedImsService, packageName: com.jithish.jarvis
+12-27 22:43:37.699 I/SafetyLabelChangedBroadcastReceiver(  910): received broadcast packageName: com.jithish.jarvis, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-27 22:43:37.780 I/wm_on_top_resumed_lost_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,pausing]
+12-27 22:43:37.780 I/wm_on_paused_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,performPause,0]
+12-27 22:43:38.041 I/wm_on_stop_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,handleRelaunchActivity,0]
+12-27 22:43:38.048 I/wm_on_destroy_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,performDestroy,0]
+12-27 22:43:38.049 D/CoreBackPreview(  547): Window{47a7953 u0 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity}: Setting back callback null
+12-27 22:43:38.093 W/InputManager-JNI(  547): Input channel object '47a7953 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity (client)' was disposed without first being removed with the input manager!
+12-27 22:43:38.103 I/wm_on_create_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,performCreate,4]
+12-27 22:43:38.108 I/wm_on_start_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,handleStartActivity,1]
+12-27 22:43:38.108 I/wm_on_resume_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,RESUME_ACTIVITY,0]
+12-27 22:43:38.108 I/wm_on_top_resumed_gained_called( 4319): [11568122,com.jithish.jarvis.ui.MainActivity,topWhenResuming]
+12-27 22:43:38.158 E/AndroidRuntime( 4856): FATAL EXCEPTION: main
+12-27 22:43:38.180 D/CoreBackPreview(  547): Window{4006205 u0 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@26c3bc, mPriority=0, mIsAnimationCallback=false}
+12-27 22:43:38.207 I/input_focus(  547): [Focus request 4006205 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity,reason=UpdateInputWindows]
+12-27 22:43:38.310 I/AiAiEcho( 1747): AppFetcherImplV2 updateApps package:[com.jithish.jarvis], userId:[0], reason:[package is added.].
+12-27 22:43:38.442 I/WindowManager(  547): finishDrawing of relaunch: Window{4006205 u0 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity} 965ms
+12-27 22:43:38.465 I/input_focus(  547): [Focus entering 4006205 com.jithish.jarvis/com.jithish.jarvis.ui.MainActivity (server),reason=Window became focusable. Previous reason: NOT_VISIBLE]
+12-27 22:43:38.500 I/ImeTracker(  547): com.jithish.jarvis:abfd145: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-27 22:43:38.501 I/ImeTracker(  547): com.jithish.jarvis:abfd145: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-27 22:43:38.503 I/GoogleInputMethodService( 1677): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.jithish.jarvis fieldId=0 fieldName=null extras=null}, false)
+12-27 22:43:38.609 I/JarvisPerson( 4319): drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 97 ms
+12-27 22:43:38.639 I/AiAiEcho( 1747): AppFetcherImpl onPackageChanged com.jithish.jarvis.
+12-27 22:43:38.639 I/AiAiEcho( 1747): AppIndexer Package:[com.jithish.jarvis] UserProfile:[0] Enabled:[true].
+12-27 22:43:38.639 I/AiAiEcho( 1747): AppFetcherImplV2 updateApps package:[com.jithish.jarvis], userId:[0], reason:[package is updated.].
+12-27 22:43:39.181 I/BlockstoreStorage( 1582): Clearing Blockstore Data for package com.jithish.jarvis [CONTEXT service_id=258 ]
+12-27 22:43:39.307 I/AiAiEcho( 1747): AppFetcherImpl onPackageChanged com.jithish.jarvis.
+12-27 22:43:39.309 I/AiAiEcho( 1747): AppIndexer Package:[com.jithish.jarvis] UserProfile:[0] Enabled:[true].
+12-27 22:43:39.309 I/AiAiEcho( 1747): AppFetcherImplV2 updateApps package:[com.jithish.jarvis], userId:[0], reason:[package is updated.].
+12-27 22:43:42.404 I/am_pss  (  547): [4319,10192,com.jithish.jarvis,70991872,65597440,0,206352384,0,2,3]
+12-27 22:43:44.732 I/JarvisPerson( 4319): 0 a second, 835 ms each, 288x360, Calm
+12-27 22:43:48.927 I/am_kill (  547): [0,4396,com.google.android.settings.intelligence,0,change com.google.android.settings.intelligence]
+12-27 22:43:49.293 I/AccessibilityNodeInfoDumper( 5175): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@bdd9; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(1055, 1935 - 1099, 1996); boundsInWindow: Rect(1055, 1935 - 1099, 1996); packageName: com.jithish.jarvis; className: android.widget.TextView; text: Replies; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-27 22:43:49.940 I/JarvisPerson( 4319): 0 a second, 90 ms each, 288x360, Calm
+12-27 22:43:54.896 I/JarvisPerson( 4319): 1 a second, 86 ms each, 288x360, Calm
+12-27 22:43:57.283 I/.jithish.jarvis( 4319): Compiler allocated 5385KB to compile void com.jithish.jarvis.ui.HoloCoreKt.holoCore-XfzWyG8(androidx.compose.ui.graphics.drawscope.DrawScope, com.jithish.jarvis.ui.HoloModel, com.jithish.jarvis.ui.Eye, float, com.jithish.jarvis.ui.HoloPose, long, float, boolean)
+12-27 22:43:57.355 I/am_kill (  547): [0,2557,com.google.android.gm,0,change com.google.android.gm]
+12-27 22:44:00.039 I/JarvisPerson( 4319): 1 a second, 134 ms each, 288x360, Calm
+12-27 22:44:03.086 I/AccessibilityNodeInfoDumper( 5424): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@bde5; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(1055, 1935 - 1099, 1996); boundsInWindow: Rect(1055, 1935 - 1099, 1996); packageName: com.jithish.jarvis; className: android.widget.TextView; text: Replies; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-27 22:44:05.282 I/JarvisPerson( 4319): 2 a second, 118 ms each, 288x360, Calm
+12-27 22:44:10.686 I/JarvisPerson( 4319): 2 a second, 118 ms each, 288x360, Calm
+12-27 22:44:15.949 I/JarvisPerson( 4319): 2 a second, 105 ms each, 288x360, Calm
+12-27 22:44:20.190 I/lowmemorykiller(  153): lmkd data connection established
+12-27 22:44:20.336 I/lowmemorykiller(  153): Using psi monitors for memory pressure detection
+12-27 22:44:20.336 I/lowmemorykiller(  153): Properties reinitilized
+12-27 22:44:20.336 I/lowmemorykiller( 6266): lmkd updated properties successfully
+12-27 22:44:20.336 I/lowmemorykiller(  153): lmkd data connection dropped
+12-27 22:44:20.336 I/lowmemorykiller(  153): closing lmkd data connection
+12-27 22:44:20.796 I/AccessibilityNodeInfoDumper( 6054): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@bdf1; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(1055, 1935 - 1099, 1996); boundsInWindow: Rect(1055, 1935 - 1099, 1996); packageName: com.jithish.jarvis; className: android.widget.TextView; text: Replies; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-27 22:44:21.314 I/JarvisPerson( 4319): 2 a second, 92 ms each, 288x360, Calm
+12-27 22:44:26.776 I/JarvisPerson( 4319): 2 a second, 116 ms each, 288x360, Calm
+12-27 22:44:31.900 I/JarvisPerson( 4319): 2 a second, 99 ms each, 288x360, Calm
+12-27 22:44:35.713 I/AccessibilityNodeInfoDumper( 6323): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@bdfd; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(1055, 1935 - 1099, 1996); boundsInWindow: Rect(1055, 1935 - 1099, 1996); packageName: com.jithish.jarvis; className: android.widget.TextView; text: Replies; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-27 22:44:36.929 I/JarvisPerson( 4319): 2 a second, 117 ms each, 288x360, Calm
+12-27 22:44:41.988 I/JarvisPerson( 4319): 2 a second, 97 ms each, 288x360, Calm
+12-27 22:44:47.290 I/JarvisPerson( 4319): 2 a second, 114 ms each, 288x360, Calm
+12-27 22:44:49.065 I/AccessibilityNodeInfoDumper( 6472): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@be09; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(1055, 1935 - 1099, 1996); boundsInWindow: Rect(1055, 1935 - 1099, 1996); packageName: com.jithish.jarvis; className: android.widget.TextView; text: Replies; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
+12-27 22:44:52.259 I/JarvisPerson( 4319): 1 a second, 119 ms each, 288x360, Calm
+12-27 22:44:54.763 I/.jithish.jarvis( 4319): Compiler allocated 4140KB to compile java.lang.Object androidx.compose.material3.TextKt$$ExternalSyntheticLambda5.invoke(java.lang.Object, java.lang.Object)
+12-27 22:44:57.649 I/JarvisPerson( 4319): 2 a second, 118 ms each, 288x360, Calm
+12-27 22:45:02.989 I/JarvisPerson( 4319): 2 a second, 110 ms each, 288x360, Calm
+12-27 22:45:04.433 I/AccessibilityNodeInfoDumper( 6549): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@be12; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(1055, 1935 - 1099, 1996); boundsInWindow: Rect(1055, 1935 - 1099, 1996); packageName: com.jithish.jarvis; className: android.widget.TextView; text: Replies; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]; isTextSelectable: false
