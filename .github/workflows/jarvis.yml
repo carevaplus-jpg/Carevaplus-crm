@@ -171,7 +171,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: c98c945b2fcefa82300a29d8e4cebffa3ba0bc52
+          ref: b7741722c1647c7c293c4a4470ac6320010e3ddc
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
