@@ -1,0 +1,1 @@
+fresh-new-2: in front every 5 s: .ui.MainActivity .ui.MainActivity .ui.MainActivity .ui.MainActivity .ui.MainActivity .ui.MainActivity .ui.MainActivity .ui.MainActivity; said not to answer 0 times; held up 2583 ms; load 13.87 7.68 3.01 3/2926 6509
