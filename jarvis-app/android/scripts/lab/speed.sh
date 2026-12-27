@@ -9,7 +9,7 @@ put() { echo "$1" | tee -a "$OUT/numbers.txt"; }
 front() { adb shell am start -n $PKG/.ui.MainActivity >/dev/null 2>&1; }
 MOCK_THINK=0.6 MOCK_FIRST=0.35 MOCK_VOICE=0.25 MOCK_STREAM=0.06 python3 "$HERE/../mock-openjarvis.py" 8000 > "$OUT/mock.txt" 2>&1 & MOCK=$!
 adb root >/dev/null 2>&1; sleep 2; adb wait-for-device; adb shell settings put global hide_error_dialogs 1; adb shell settings put global stay_on_while_plugged_in 7; adb shell settings put system screen_off_timeout 1800000
-adb install -r "$3" >/dev/null; adb shell settings put secure voice_recognition_service com.jithish.ear/.Ear
+adb install -r "$3" >/dev/null; adb shell pm grant com.jithish.ear android.permission.RECORD_AUDIO; adb shell appops set com.jithish.ear RECORD_AUDIO allow; adb shell settings put secure voice_recognition_service com.jithish.ear/.Ear
 # Three in the afternoon, so no morning report comes in between.
 adb shell cmd alarm set-timezone Etc/GMT$(python3 -c "import time;h=(time.gmtime().tm_hour-15)%24;h=h-24 if h>12 else h;print('%+d'%h)") >/dev/null 2>&1
 
@@ -19,7 +19,7 @@ talk() { local name=$1; front; sleep 6; : > "$OUT/$name-talk.txt"
     adb shell 'log -t LabTap down; cmd input tap 540 1150'
     for k in $(seq 1 40); do adb logcat -d -s JarvisVoice | grep -q "first sound" && break; sleep 0.25; done
     [ -f "$OUT/$name-first.txt" ] || { adb exec-out screencap -p > "$OUT/$name-talk.png"; adb logcat -d -v time | grep -vE "chatty|audit|GnssHAL|wificond" | tail -1500 > "$OUT/$name-first.txt"; }
-    adb shell settings put global jarvis_ear "''"; sleep 1.2; adb logcat -d -v epoch -s LabTap Ear JarvisVoice JarvisTurn >> "$OUT/$name-talk.txt"; echo "== $said" >> "$OUT/$name-talk.txt"
+    adb shell settings put global jarvis_ear "''"; sleep 1.2; adb logcat -d -v epoch -s LabTap Ear JarvisVoice JarvisTurn RecognitionService SpeechRecognizer >> "$OUT/$name-talk.txt"; echo "== $said" >> "$OUT/$name-talk.txt"
     adb shell am force-stop $PKG; front; sleep 7
   done <<'S'
 what is the capital of France
