@@ -1,0 +1,97 @@
+--------- beginning of main
+12-27 23:19:41.935  3839  3927 I JarvisUpdate: You have the newest JARVIS, version 4.1.0.
+12-27 23:19:49.697  3839  4534 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 279 ms
+12-27 23:19:55.766  3839  4534 I JarvisPerson: 0 a second, 809 ms each, 288x360, Calm
+12-27 23:20:01.137  3839  4534 I JarvisPerson: 0 a second, 131 ms each, 288x360, Calm
+12-27 23:20:02.840  4800  4800 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 23:20:02.855  4800  4800 I AndroidRuntime: Using default boot image
+12-27 23:20:02.855  4800  4800 I AndroidRuntime: Leaving lock profiling enabled
+12-27 23:20:03.285  4800  4800 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:20:06.485  3839  4534 I JarvisPerson: 1 a second, 117 ms each, 288x360, Calm
+12-27 23:20:11.485  3839  4534 I JarvisPerson: 1 a second, 125 ms each, 288x360, Calm
+12-27 23:20:11.959  4800  4800 D AndroidRuntime: Shutting down VM
+12-27 23:20:16.679  3839  4534 I JarvisPerson: 2 a second, 91 ms each, 288x360, Thinking
+12-27 23:20:21.827  3839  4534 I JarvisPerson: 2 a second, 81 ms each, 288x360, Speaking, speaking
+12-27 23:20:26.980  3839  4534 I JarvisPerson: 2 a second, 109 ms each, 288x360, Speaking, speaking
+12-27 23:20:32.082  3839  4534 I JarvisPerson: 2 a second, 112 ms each, 288x360, Listening
+12-27 23:20:37.215  3839  4534 I JarvisPerson: 2 a second, 114 ms each, 288x360, Listening
+--------- beginning of main
+12-27 23:20:42.561  3839  4534 I JarvisPerson: 2 a second, 122 ms each, 288x360, Calm
+12-27 23:20:44.428  3839  3839 I JarvisPerson: standing over other apps
+12-27 23:20:44.873  3839  5386 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 28 ms
+12-27 23:20:47.925  5413  5413 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 23:20:47.932  5413  5413 I AndroidRuntime: Using default boot image
+12-27 23:20:47.934  5413  5413 I AndroidRuntime: Leaving lock profiling enabled
+12-27 23:20:48.410  5413  5413 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:20:50.128  5413  5413 D AndroidRuntime: Shutting down VM
+12-27 23:20:50.939  3839  5386 I JarvisPerson: 0 a second, 553 ms each, 144x181, Calm
+12-27 23:20:57.790  3839  5386 I JarvisPerson: 1 a second, 74 ms each, 144x181, Calm
+12-27 23:20:59.152  3839  3839 I JarvisPerson: put down at 0.38, 0.31
+12-27 23:21:02.795  3839  5386 I JarvisPerson: 3 a second, 35 ms each, 144x181, Calm
+12-27 23:21:07.938  3839  5386 I JarvisPerson: 3 a second, 92 ms each, 188x235, Speaking
+12-27 23:21:13.165  3839  5386 I JarvisPerson: 2 a second, 61 ms each, 188x235, Calm
+12-27 23:21:18.392  3839  5386 I JarvisPerson: 4 a second, 59 ms each, 188x235, Calm
+--------- beginning of main
+12-27 23:21:23.458  3839  5386 I JarvisPerson: 8 a second, 27 ms each, 188x235, Thinking
+12-27 23:21:28.612  3839  5386 I JarvisPerson: 4 a second, 74 ms each, 188x235, Speaking, speaking
+12-27 23:21:33.883  3839  5386 I JarvisPerson: 2 a second, 100 ms each, 188x235, Listening
+12-27 23:21:39.016  3839  5386 I JarvisPerson: 1 a second, 129 ms each, 188x235, Calm
+12-27 23:21:44.228  3839  5386 I JarvisPerson: 2 a second, 85 ms each, 188x235, Listening
+12-27 23:21:49.614  3839  5386 I JarvisPerson: 3 a second, 71 ms each, 188x235, Listening
+12-27 23:21:52.371  3839  4534 I JarvisPerson: 0 a second, 146 ms each, 288x360, Calm
+12-27 23:21:54.451  3839  3839 I JarvisPerson: gone from over other apps
+12-27 23:21:57.805  3839  4534 I JarvisPerson: 1 a second, 159 ms each, 720x900, Calm
+12-27 23:22:03.279  3839  4534 I JarvisPerson: 1 a second, 202 ms each, 720x900, Speaking
+12-27 23:22:09.051  3839  4534 I JarvisPerson: 1 a second, 220 ms each, 720x900, Calm
+12-27 23:22:12.134  3839  3839 I JarvisPerson: standing over other apps
+12-27 23:22:13.819  3839  7106 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 105 ms
+12-27 23:22:19.292  3839  7106 I JarvisPerson: 0 a second, 1251 ms each, 188x235, Listening
+12-27 23:22:24.783  3839  7106 I JarvisPerson: 0 a second, 103 ms each, 188x235, Listening
+12-27 23:22:30.426  3839  7106 I JarvisPerson: 1 a second, 123 ms each, 188x235, Calm
+--------- beginning of main
+12-27 23:22:35.387  3839  3839 I JarvisPerson: put down at 0.50, 0.50
+12-27 23:22:35.652  3839  7106 I JarvisPerson: 1 a second, 73 ms each, 188x235, Calm
+12-27 23:22:36.386  3839  3839 I JarvisPerson: gone from over other apps
+12-27 23:22:37.166  3839  3839 I JarvisPerson: standing over other apps
+12-27 23:22:38.452  3839  7364 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 391 ms
+12-27 23:22:42.559  3839  3839 I JarvisPerson: gone from over other apps
+12-27 23:22:46.415  3839  3839 I JarvisPerson: standing over other apps
+12-27 23:22:47.885  3839  7453 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 520 ms
+12-27 23:22:50.682  3839  3839 I JarvisPerson: gone from over other apps
+12-27 23:22:52.666  3839  7460 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 573 ms
+12-27 23:22:53.772  3839  7461 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 416 ms
+12-27 23:23:00.093  3839  7461 I JarvisPerson: 0 a second, 846 ms each, 248x309, Calm
+12-27 23:23:02.195  7504  7504 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 23:23:02.203  7504  7504 I AndroidRuntime: Using default boot image
+12-27 23:23:02.209  7504  7504 I AndroidRuntime: Leaving lock profiling enabled
+12-27 23:23:02.562  7504  7504 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:23:04.285  7504  7504 D AndroidRuntime: Shutting down VM
+12-27 23:23:05.407  3839  7461 I JarvisPerson: 0 a second, 90 ms each, 248x309, Calm
+12-27 23:23:10.479  3839  7461 I JarvisPerson: 1 a second, 126 ms each, 248x309, Calm
+12-27 23:23:13.310  7560  7560 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 23:23:13.316  7560  7560 I AndroidRuntime: Using default boot image
+12-27 23:23:13.316  7560  7560 I AndroidRuntime: Leaving lock profiling enabled
+12-27 23:23:13.496  7560  7560 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:23:15.092  7560  7560 D AndroidRuntime: Shutting down VM
+12-27 23:23:15.707  3839  7461 I JarvisPerson: 2 a second, 80 ms each, 248x309, Calm
+12-27 23:23:20.739  3839  7461 I JarvisPerson: 2 a second, 121 ms each, 248x309, Calm
+12-27 23:23:25.851  3839  7461 I JarvisPerson: 2 a second, 85 ms each, 248x309, Calm
+12-27 23:23:31.025  3839  7461 I JarvisPerson: 2 a second, 89 ms each, 248x309, Calm
+12-27 23:23:36.379  3839  7461 I JarvisPerson: 2 a second, 101 ms each, 248x309, Calm
+12-27 23:23:39.573  7631  7631 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 23:23:39.579  7631  7631 I AndroidRuntime: Using default boot image
+12-27 23:23:39.580  7631  7631 I AndroidRuntime: Leaving lock profiling enabled
+12-27 23:23:40.027  7631  7631 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-27 23:23:41.443  3839  7461 I JarvisPerson: 2 a second, 66 ms each, 248x309, Calm
+12-27 23:23:41.910  7631  7631 D AndroidRuntime: Shutting down VM
+12-27 23:23:45.001  3839  5755 I JarvisUpdate: You have the newest JARVIS, version 4.1.0.
+12-27 23:23:46.606  3839  7461 I JarvisPerson: 3 a second, 82 ms each, 248x309, Speaking
+12-27 23:23:51.719  3839  7461 I JarvisPerson: 2 a second, 92 ms each, 248x309, Calm
+12-27 23:23:56.959  3839  7461 I JarvisPerson: 2 a second, 96 ms each, 248x309, Calm
+12-27 23:24:01.775  3839  3839 I JarvisPerson: standing over other apps
+12-27 23:24:02.112  3839  7722 I JarvisPerson: drawing with Android Emulator OpenGL ES Translator (Google SwiftShader), ready in 45 ms
+12-27 23:24:07.527  3839  7722 I JarvisPerson: 1 a second, 277 ms each, 188x235, Calm
+12-27 23:24:17.238  3839  7722 I JarvisPerson: 3 a second, 16 ms each, 188x235, Calm
+12-27 23:24:22.908  3839  7722 I JarvisPerson: 1 a second, 19 ms each, 188x235, Calm
+--------- beginning of main
+12-27 23:24:24.931  3839  3839 I JarvisPerson: gone from over other apps
