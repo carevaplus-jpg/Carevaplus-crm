@@ -350,7 +350,7 @@ class Engine(private val context: Context) {
         if (!listener.available) { notice("This phone has no speech recognizer. Install or update the Google app."); return }
         cancelTurn()
         speaker.stop()
-        quietListen = quiet; earTries = 0
+        quietListen = quiet; earTries = 0; val turn = ++earTurn
         _state.update { it.copy(phase = Phase.Listening, heard = "", reply = if (quiet) it.reply else "", status = "Listening", level = 0f, notice = null) }
         // The wake word may still hold the microphone for a moment; it lets go as soon as it sees us listening.
         // 4.0.1: from behind another app, Android first has to be told that a talk is going on.
@@ -358,7 +358,7 @@ class Engine(private val context: Context) {
             var waited = 0
             while (wakeMicOpen && waited < 600) { delay(40); waited += 40 }
             ear()
-            if (_state.value.phase == Phase.Listening) beginRecognizer()
+            if (_state.value.phase == Phase.Listening && turn == earTurn) beginRecognizer()
         } else beginRecognizer()
     }
 
@@ -395,8 +395,9 @@ class Engine(private val context: Context) {
                 if (overTalk.value && !liveSessionOn && !activityVisible && !voiceScreenVisible && code in NO_EAR) {
                     android.util.Log.i("JarvisTalk", "no microphone (code $code), try ${earTries + 1}")
                     if (earTries++ == 0) {
+                        val turn = earTurn
                         scope.launch { delay(if (code == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY) 400 else 60); ear(again = code != android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY)
-                            if (_state.value.phase == Phase.Listening) beginRecognizer() }
+                            if (_state.value.phase == Phase.Listening && turn == earTurn) beginRecognizer() }
                         return
                     }
                     _state.update { it.copy(phase = Phase.Idle, status = if (quietListen) "" else DEAF, level = 0f) }
@@ -1138,6 +1139,8 @@ class Engine(private val context: Context) {
     /** A talk is going on over another app: the answer card is up, and stays until it has been quiet for a while. */
     private val overTalk = MutableStateFlow(false)
     @Volatile private var cardUntil = 0L
+    /** Counts the times the owner was listened to, so a second try never lands in a later talk. */
+    private var earTurn = 0
     private var earTries = 0; @Volatile private var saidAt = 0L
     /** For the emulator test: how many times Android is to refuse the microphone. */
     @Volatile var testDeaf = 0

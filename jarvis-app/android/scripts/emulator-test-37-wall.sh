@@ -40,6 +40,8 @@ else
   send() { adb shell "am broadcast --include-stopped-packages -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >> "$OUT/test.txt" 2>&1; }
   adb install -r "$APKS/jarvis-test.apk" || { echo "install failed" > "$OUT/problems.txt"; exit 1; }
   for p in RECORD_AUDIO POST_NOTIFICATIONS READ_CONTACTS; do adb shell pm grant $PKG android.permission.$p || true; done; adb shell appops set $PKG SYSTEM_ALERT_WINDOW allow || true
+  # The stand-in office counts its days in India, and so does the owner's phone.
+  adb shell cmd alarm set-timezone Asia/Kolkata
   adb shell wm size 1920x1080; adb shell wm density 320; adb shell settings put system accelerometer_rotation 0
   adb shell am start -n $PKG/.ui.MainActivity >/dev/null; sleep 12; send "--es lanes http://10.0.2.2:8036 --ei n 4"; send "--es bizbase http://10.0.2.2:8031 --es biz careva"; sleep 3
   # One small test phone plays the phone and the TV at once here; the phone's own character over the TV app would be a second one to draw. It has its own tests.

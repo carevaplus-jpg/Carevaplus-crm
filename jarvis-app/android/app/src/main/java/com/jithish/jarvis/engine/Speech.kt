@@ -45,13 +45,16 @@ class Listener(private val context: Context) {
         val r = if (onDevice) SpeechRecognizer.createOnDeviceSpeechRecognizer(context) else SpeechRecognizer.createSpeechRecognizer(context)
         usingOnDevice = onDevice
         recognizer = r
+        // 4.0.1: what a listener that was already let go still sends isn't about the talk that's going on now.
+        fun mine() = recognizer === r
         r.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params: Bundle?) = callback.onReady()
+            override fun onReadyForSpeech(params: Bundle?) { if (mine()) callback.onReady() }
             override fun onBeginningOfSpeech() {}
-            override fun onRmsChanged(rmsdB: Float) = callback.onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f))
+            override fun onRmsChanged(rmsdB: Float) { if (mine()) callback.onLevel(((rmsdB + 2f) / 12f).coerceIn(0f, 1f)) }
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
             override fun onError(error: Int) {
+                if (!mine()) return
                 // The phone's own recognizer may not have this language: try the normal one once.
                 if (usingOnDevice && (error == ERROR_LANGUAGE_NOT_SUPPORTED || error == ERROR_LANGUAGE_UNAVAILABLE || error == SpeechRecognizer.ERROR_CLIENT)) {
                     start(language, false, callback, shortAnswer)
@@ -60,10 +63,12 @@ class Listener(private val context: Context) {
                 callback.onError(describe(error), error)
             }
             override fun onResults(results: Bundle?) {
+                if (!mine()) return
                 val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 if (text.isBlank()) callback.onError("I didn't catch that.", SpeechRecognizer.ERROR_NO_MATCH) else callback.onFinal(text)
             }
             override fun onPartialResults(partialResults: Bundle?) {
+                if (!mine()) return
                 partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.let {
                     if (it.isNotBlank()) callback.onPartial(it)
                 }

@@ -11,7 +11,9 @@ shot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 miss() { echo "MISSING: $1" | tee -a "$OUT/problems.txt"; fail=1; }
 note() { echo "$1" | tee -a "$OUT/notes.txt"; }
 keep() { adb logcat -d -v time -s JarvisTalk JarvisPerson JarvisNeeds JarvisLive JarvisMission JarvisPdf AndroidRuntime:E | grep -vE "a second|JarvisGlow.*draw" >> "$OUT/log.txt"; }
-clear() { keep; adb logcat -c; }
+# The card says where its buttons are only when they change, so the last word on them outlives a clear.
+LAST=""; buttons() { local b; b=$(adb logcat -d -s JarvisTalk | grep "buttons: " | tail -1); [ -n "$b" ] && LAST="$b"; echo "$LAST"; }
+clear() { buttons >/dev/null; keep; adb logcat -c; }
 wait_log() { for i in $(seq 1 $2); do adb logcat -d -s JarvisTalk JarvisPerson JarvisNeeds JarvisLive JarvisMission JarvisPdf | grep -qE -- "$1" && { echo "log seen after ${i}: $1"; return 0; }; sleep 0.7; done; miss "${3:-log: $1}"; return 1; }
 send() { adb shell "am broadcast -a com.jithish.jarvis.TEST_WAKE $1 -n $PKG/.services.WakeTestReceiver" >> "$OUT/test-wake.txt" 2>&1; }
 ask() { echo "ask: $1"; send "--es ask '$1'"; }
@@ -20,7 +22,7 @@ frame() { adb shell dumpsys window windows | tr -d '\r' | grep -A40 "Window{.*$1
 card() { adb shell dumpsys window windows | grep -q "JARVIS answer"; }
 tap_him() { set -- $(frame "JARVIS character"); [ $# = 4 ] || { miss "he stands over $(front)"; return 1; }; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
 # Presses a button of the card, where the card itself says it is.
-press() { sleep 1; P=$(adb logcat -d -s JarvisTalk | grep "buttons: " | tail -1 | grep -oE "$1 at [0-9]+ [0-9]+" | grep -oE "[0-9]+ [0-9]+"); [ -n "$P" ] && adb shell input tap $P || miss "the button $1"; }
+press() { sleep 1; buttons >/dev/null; P=$(echo "$LAST" | grep -oE "$1 at [0-9]+ [0-9]+" | grep -oE "[0-9]+ [0-9]+"); [ -n "$P" ] && adb shell input tap $P || miss "the button $1"; }
 still_in() { F=$(front); note "$2: in front is $F"; case "$F" in *"$1"*) ;; *) miss "$2: still in $1, but $F is in front";; esac; }
 adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; adb shell settings put global hide_error_dialogs 1
 python3 "$HERE/mock-openjarvis.py" 8000 > "$OUT/mock.txt" 2>&1 & MOCK=$!
@@ -39,7 +41,7 @@ adb logcat -b events -c; clear
 adb shell screenrecord --size 540x1200 --bit-rate 5000000 --time-limit 120 /sdcard/film.mp4 & FILM=$!
 # 1. The first app: a tap, he listens, and the answer stands there to read.
 A=com.google.android.contacts; tap_him; wait_log "over the app" 8 "a tap starts a talk over Contacts"; wait_log "hearing|no microphone" 10; sleep 0.6; shot 01-contacts-listens; card || miss "the card is up while he listens"; still_in contacts "after the tap"
-ask "tell me something nice"; sleep 4; shot 02-contacts-answers; card || miss "the answer card over Contacts"; still_in contacts "while he answers"
+N=$(adb logcat -d -s JarvisTalk | grep -c "no microphone"); ask "tell me something nice"; sleep 4; shot 02-contacts-answers; [ "$(adb logcat -d -s JarvisTalk | grep -c "no microphone")" = "$N" ] || miss "a word from the old listening doesn't touch the answer"; card || miss "the answer card over Contacts"; still_in contacts "while he answers"
 adb shell uiautomator dump --windows /sdcard/w.xml >/dev/null 2>&1 && adb pull /sdcard/w.xml "$OUT/windows.xml" >/dev/null 2>&1 && { grep -qi "OpenJarvis brain" "$OUT/windows.xml" && note "the answer can be read on the card" || note "the card's words weren't in the dump"; }
 # 2. A follow-up by the button, and one that's typed.
 clear; sleep 5; ask "remind me in 10 minutes to call Ravi"; sleep 5; shot 03-contacts-reminder; still_in contacts "after a reminder"
