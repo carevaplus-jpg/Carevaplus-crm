@@ -1,0 +1,32 @@
+old job_words run 1 DID NOT FINISH
+old job_words run 2 DID NOT FINISH
+old job_words run 3 DID NOT FINISH
+old job_words run 4 DID NOT FINISH
+old job_words 0 ()
+old job_thought run 1 DID NOT FINISH
+old job_thought run 2 DID NOT FINISH
+old job_thought run 3 DID NOT FINISH
+old job_thought run 4 DID NOT FINISH
+old job_thought 0 ()
+old job_planned run 1 DID NOT FINISH
+old job_planned run 2 DID NOT FINISH
+old job_planned run 3 DID NOT FINISH
+old job_planned run 4 DID NOT FINISH
+old job_planned 0 ()
+old job_steps run 1 DID NOT FINISH
+old job_steps run 2 DID NOT FINISH
+old job_steps run 3 DID NOT FINISH
+old job_steps run 4 DID NOT FINISH
+old job_steps 0 ()
+new job_words 4122 (5361 2931 4002 4242 )
+new job_thought 4627 (4642 4387 5259 4613 )
+new job_planned 7718 (7316 8097 8104 7339 )
+new job_steps 7980 (7891 8485 7416 8070 )
+old2 job_words 7073 (9990 6333 7569 6578 )
+old2 job_thought 10562 (10162 11050 10839 10286 )
+old2 job_planned 12111 (12147 11526 12075 12884 )
+old2 job_steps 9079 (9513 9113 9046 8751 )
+new2 job_words 3941 (7677 3880 3789 4003 )
+new2 job_thought 5342 (5001 5684 5699 4778 )
+new2 job_planned 7565 (7528 7030 7979 7603 )
+new2 job_steps 8607 (8877 8470 7255 8744 )
