@@ -1,0 +1,313 @@
+Success
+1874
+2162
+1950
+1557
+1691
+1756
+1747
+1824
+1847
+2080
+1664
+1692
+Start: process 149 ms, engine 225 ms
+Start: first picture ready 508 ms after the process began
+Start: process 104 ms, engine 374 ms
+Start: first picture ready 573 ms after the process began
+16953
+Live: look: 3875 ms, 27 things
+Live: look: 288 ms, 31 things
+Live: look: 1506 ms, 28 things
+Live: look: 90 ms, 28 things
+Live: looked 4 times in 5759 ms, acted for 7179 ms, 0 steps ahead, 0 by the words, between steps 5058 1299
+15239
+Live: look: 987 ms, 27 things
+Live: look: 101 ms, 31 things
+Live: look: 799 ms, 28 things
+Live: look: 6 ms, 28 things
+Live: looked 4 times in 1893 ms, acted for 8320 ms, 0 steps ahead, 0 by the words, between steps 2270 1110
+14382
+Live: look: 1843 ms, 27 things
+Live: look: 450 ms, 31 things
+Live: look: 426 ms, 28 things
+Live: look: 30 ms, 28 things
+Live: looked 4 times in 2749 ms, acted for 6616 ms, 0 steps ahead, 0 by the words, between steps 3148 1596
+14961
+Live: look: 3895 ms, 27 things
+Live: look: 112 ms, 31 things
+Live: look: 1033 ms, 28 things
+Live: look: 72 ms, 28 things
+Live: looked 4 times in 5112 ms, acted for 5463 ms, 0 steps ahead, 0 by the words, between steps 4923 1144
+15092
+Live: look: 2530 ms, 27 things
+Live: look: 14 ms, 31 things
+Live: look: 704 ms, 28 things
+Live: look: 7 ms, 28 things
+Live: looked 4 times in 3255 ms, acted for 6673 ms, 0 steps ahead, 0 by the words, between steps 3783 1020
+15851
+Live: look: 604 ms, 16 things
+Live: look: 750 ms, 27 things
+Live: look: 657 ms, 31 things
+Live: look: 850 ms, 28 things
+Live: look: 232 ms, 24 things
+Live: look: 188 ms, 24 things
+Live: looked 6 times in 3281 ms, acted for 7532 ms, 2 steps ahead, 0 by the words, between steps 1856 1683 852
+17460
+Live: look: 559 ms, 16 things
+Live: look: 1661 ms, 27 things
+Live: look: 113 ms, 31 things
+Live: look: 324 ms, 28 things
+Live: look: 851 ms, 24 things
+Live: look: 767 ms, 24 things
+Live: looked 6 times in 4275 ms, acted for 8189 ms, 2 steps ahead, 0 by the words, between steps 2749 1129 326
+16138
+Live: look: 785 ms, 16 things
+Live: look: 1442 ms, 27 things
+Live: look: 68 ms, 31 things
+Live: look: 528 ms, 28 things
+Live: look: 998 ms, 24 things
+Live: look: 341 ms, 24 things
+Live: looked 6 times in 4162 ms, acted for 7201 ms, 2 steps ahead, 0 by the words, between steps 2506 1087 534
+17463
+Live: look: 667 ms, 16 things
+Live: look: 2349 ms, 27 things
+Live: look: 27 ms, 31 things
+Live: look: 1011 ms, 28 things
+Live: look: 152 ms, 24 things
+Live: look: 39 ms, 24 things
+Live: looked 6 times in 4245 ms, acted for 7439 ms, 2 steps ahead, 0 by the words, between steps 3366 1046 1012
+16019
+Live: look: 627 ms, 16 things
+Live: look: 1497 ms, 27 things
+Live: look: 138 ms, 31 things
+Live: look: 368 ms, 28 things
+Live: look: 530 ms, 24 things
+Live: look: 166 ms, 24 things
+Live: looked 6 times in 3326 ms, acted for 7812 ms, 2 steps ahead, 0 by the words, between steps 2603 1167 370
+15424
+8380
+10073
+9132
+4432
+6947
+Success
+741
+788
+691
+671
+714
+671
+653
+734
+676
+654
+758
+651
+Start: process 46 ms, engine 186 ms
+Start: first picture ready 404 ms after the process began
+Start: process 28 ms, engine 131 ms
+Start: first picture ready 214 ms after the process began
+9861
+Live: looked 3 times in 3305 ms, acted for 4826 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+10264
+Live: looked 7 times in 3183 ms, acted for 3847 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+8847
+Live: looked 2 times in 2759 ms, acted for 3671 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+10343
+Live: looked 3 times in 3220 ms, acted for 3833 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+9694
+Live: looked 4 times in 2410 ms, acted for 3734 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+9471
+Live: looked 2 times in 1749 ms, acted for 4766 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 2379
+11134
+Live: looked 4 times in 3267 ms, acted for 4178 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 4428
+10258
+Live: looked 3 times in 3479 ms, acted for 3802 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 4975
+11478
+Live: looked 3 times in 4032 ms, acted for 4092 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 5203
+12884
+Live: looked 4 times in 5069 ms, acted for 4016 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 6566
+9694
+7384
+11177
+8465
+7232
+6223
+6996
+Live: looked 3 times in 2452 ms, acted for 3323 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7872
+Live: looked 1 times in 3228 ms, acted for 3645 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7652
+Live: looked 3 times in 2466 ms, acted for 3910 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+9839
+Live: looked 4 times in 4230 ms, acted for 3902 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+10612
+Live: looked 5 times in 3890 ms, acted for 3520 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+5030
+Live: looked 1 times in 861 ms, acted for 2969 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7160
+Live: looked 3 times in 1616 ms, acted for 3282 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7622
+Live: looked 6 times in 1617 ms, acted for 3552 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7350
+Live: looked 3 times in 1948 ms, acted for 3492 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7382
+Live: looked 3 times in 1625 ms, acted for 3342 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+Success
+1743
+1681
+2317
+1677
+1729
+1769
+1949
+1773
+1989
+1622
+1869
+1719
+Start: process 122 ms, engine 243 ms
+Start: first picture ready 600 ms after the process began
+Start: process 144 ms, engine 260 ms
+Start: first picture ready 590 ms after the process began
+14931
+Live: look: 1743 ms, 27 things
+Live: look: 192 ms, 31 things
+Live: look: 1212 ms, 28 things
+Live: look: 53 ms, 28 things
+Live: looked 4 times in 3200 ms, acted for 7977 ms, 0 steps ahead, 0 by the words, between steps 2964 1230
+15552
+Live: look: 4756 ms, 27 things
+Live: look: 144 ms, 31 things
+Live: look: 806 ms, 28 things
+Live: look: 67 ms, 28 things
+Live: looked 4 times in 5773 ms, acted for 5442 ms, 0 steps ahead, 0 by the words, between steps 5783 1160
+13577
+Live: look: 1757 ms, 27 things
+Live: look: 77 ms, 31 things
+Live: look: 412 ms, 28 things
+Live: look: 16 ms, 28 things
+Live: looked 4 times in 2262 ms, acted for 7789 ms, 0 steps ahead, 0 by the words, between steps 2948 1104
+13775
+Live: look: 2871 ms, 27 things
+Live: look: 75 ms, 31 things
+Live: look: 968 ms, 28 things
+Live: look: 10 ms, 28 things
+Live: looked 4 times in 3924 ms, acted for 5348 ms, 0 steps ahead, 0 by the words, between steps 4161 1100
+13645
+Live: look: 1553 ms, 27 things
+Live: look: 202 ms, 31 things
+Live: look: 475 ms, 28 things
+Live: look: 94 ms, 28 things
+Live: looked 4 times in 2324 ms, acted for 6868 ms, 0 steps ahead, 0 by the words, between steps 2792 1213
+16201
+Live: look: 585 ms, 16 things
+Live: look: 2207 ms, 27 things
+Live: look: 370 ms, 31 things
+Live: look: 888 ms, 28 things
+Live: look: 660 ms, 24 things
+Live: look: 208 ms, 24 things
+Live: looked 6 times in 4918 ms, acted for 6148 ms, 2 steps ahead, 0 by the words, between steps 3223 1387 889
+16332
+Live: look: 672 ms, 16 things
+Live: look: 2032 ms, 27 things
+Live: look: 415 ms, 31 things
+Live: look: 1010 ms, 28 things
+Live: look: 193 ms, 24 things
+Live: look: 1 ms, 24 things
+Live: looked 6 times in 4323 ms, acted for 7463 ms, 2 steps ahead, 0 by the words, between steps 3050 1609 1012
+17074
+Live: look: 649 ms, 16 things
+Live: look: 1602 ms, 27 things
+Live: look: 219 ms, 31 things
+Live: look: 912 ms, 28 things
+Live: look: 917 ms, 24 things
+Live: look: 300 ms, 24 things
+Live: looked 6 times in 4599 ms, acted for 7232 ms, 2 steps ahead, 0 by the words, between steps 2641 1232 920
+16040
+Live: look: 638 ms, 16 things
+Live: look: 1892 ms, 27 things
+Live: look: 173 ms, 31 things
+Live: look: 844 ms, 28 things
+Live: look: 1058 ms, 24 things
+Live: look: 276 ms, 24 things
+Live: looked 6 times in 4881 ms, acted for 6101 ms, 2 steps ahead, 0 by the words, between steps 2906 1307 855
+16400
+Live: look: 738 ms, 16 things
+Live: look: 2374 ms, 27 things
+Live: look: 195 ms, 31 things
+Live: look: 514 ms, 28 things
+Live: look: 287 ms, 24 things
+Live: look: 7 ms, 24 things
+Live: looked 6 times in 4115 ms, acted for 7158 ms, 2 steps ahead, 0 by the words, between steps 3474 1207 518
+6992
+6827
+7331
+6832
+10569
+11831
+Success
+1074
+934
+1029
+1007
+976
+951
+939
+898
+993
+941
+1143
+1012
+Start: process 384 ms, engine 330 ms
+Start: first picture ready 784 ms after the process began
+Start: process 62 ms, engine 207 ms
+Start: first picture ready 371 ms after the process began
+10353
+Live: looked 3 times in 3041 ms, acted for 5035 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+8953
+Live: looked 2 times in 3076 ms, acted for 3713 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+10370
+Live: looked 3 times in 3314 ms, acted for 4006 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+9934
+Live: looked 2 times in 2870 ms, acted for 3946 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+9130
+Live: looked 2 times in 1356 ms, acted for 3914 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+12632
+Live: look: 677 ms, 24 things
+Live: looked 5 times in 4392 ms, acted for 3931 ms, 1 steps ahead, 0 by the words, 1 begun early, 0 shown, between steps 5737
+11890
+Live: looked 4 times in 3533 ms, acted for 4153 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 5364
+12778
+Live: looked 4 times in 3415 ms, acted for 4334 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 5641
+11818
+Live: looked 3 times in 3312 ms, acted for 4310 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 5064
+11568
+Live: looked 5 times in 3546 ms, acted for 3855 ms, 1 steps ahead, 0 by the words, 1 begun early, 1 shown, between steps 5718
+12594
+8506
+9345
+6144
+9906
+5799
+7700
+Live: looked 3 times in 2660 ms, acted for 3467 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7501
+Live: looked 2 times in 2631 ms, acted for 3760 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+8797
+Live: looked 5 times in 3182 ms, acted for 3708 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7647
+Live: looked 2 times in 2602 ms, acted for 3911 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+9158
+Live: looked 6 times in 2549 ms, acted for 3870 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+4749
+Live: looked 1 times in 542 ms, acted for 2978 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7847
+Live: looked 4 times in 1756 ms, acted for 3378 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+6642
+Live: looked 1 times in 911 ms, acted for 4028 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+6817
+Live: looked 1 times in 1444 ms, acted for 3581 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 
+7805
+Live: looked 3 times in 1997 ms, acted for 3541 ms, 0 steps ahead, 0 by the words, 0 begun early, 0 shown, between steps 

@@ -1,0 +1,2 @@
+12-27 23:52:25.318  5228  5228 I JarvisStore: kept: openai=true brain=true lessons=1 upgraded=true
+12-27 23:52:38.613  5478  5478 I JarvisStore: kept: openai=true brain=true lessons=1 upgraded=true
