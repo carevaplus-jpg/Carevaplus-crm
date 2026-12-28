@@ -1,0 +1,2 @@
+Row: 0 address=5550123, body=Yes, I will come at 6, type=2
+Row: 1 address=5550123, body=Can you come at 6 pm today?, type=1
