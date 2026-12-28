@@ -1,0 +1,16 @@
+old-one-press: light stayed 8497 ms, job took 5368 ms, after the end 3223 ms, hands seen 0, listening glow 8773 ms. Finished: Done, sir.
+old-open-app: light stayed 5988 ms, job took never, after the end -, hands seen 0, listening glow 7515 ms. 
+old-display: light stayed 12990 ms, job took 9981 ms, after the end 3077 ms, hands seen 0, listening glow 13201 ms. Finished: Done, sir.
+    topResumedActivity=ActivityRecord{ae718e0 u0 com.android.settings/.SubSettings t11}
+old-brain-lost: light stayed 8881 ms, job took 1546 ms, after the end 7347 ms, hands seen 0, listening glow 5399 ms. Failed: I couldn't finish that: the brain's answers did
+old-done-at-once: light stayed 3698 ms, job took 823 ms, after the end 2886 ms, hands seen 0, listening glow 3867 ms. Finished: It was done already, sir.
+old-whole-job: light stayed 15665 ms, job took 11509 ms, after the end 4178 ms, hands seen 0, listening glow 5094 ms. Finished: Done, sir. The Display settings are open, sir
+old-restart: steps after it 5, light again 1
+new-one-press: light stayed 6680 ms, job took 4155 ms, after the end 2636 ms, hands seen 0, listening glow 7368 ms. Finished: Done, sir.
+new-open-app: light stayed 6308 ms, job took never, after the end -, hands seen 0, listening glow 8090 ms. 
+new-display: light stayed 6148 ms, job took never, after the end -, hands seen 0, listening glow 6919 ms. 
+    topResumedActivity=ActivityRecord{a365651 u0 com.android.settings/.Settings$DisplaySettingsActivity t18}
+new-brain-lost: light stayed 9161 ms, job took 1946 ms, after the end 7226 ms, hands seen 0, listening glow 5467 ms. Failed: I couldn't finish that: the brain's answers did
+new-done-at-once: light stayed 3396 ms, job took 765 ms, after the end 2640 ms, hands seen 0, listening glow 3651 ms. Finished: It was done already, sir.
+new-whole-job: light stayed 12019 ms, job took 7860 ms, after the end 4166 ms, hands seen 0, listening glow 5110 ms. Finished: Done, sir. The Display settings are open, sir
+new-restart: steps after it 3, light again 1
